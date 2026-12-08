@@ -1,0 +1,21 @@
+# ??????? LF?PowerShell/????? CRLF?????????
+* text=auto
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.webp binary
+*.gif binary
+*.onnx binary
+*.so binary
+*.aar binary
+*.jar binary
+*.apk binary
+*.zip binary
+*.7z binary
+*.ttf binary
+*.otf binary
+*.wav binary
