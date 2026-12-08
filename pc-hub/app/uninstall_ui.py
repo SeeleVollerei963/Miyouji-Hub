@@ -140,7 +140,8 @@ class UninstallDialog(QDialog):
             self.btn_go.setEnabled(True)
             self.btn_go.setText("卸载")
             return
-        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+        # 只用 CREATE_NO_WINDOW：DETACHED_PROCESS 会让 powershell 子进程空转/直接退出（实测 marker 不落地）
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         subprocess.Popen(
             [
                 "powershell.exe", "-NoProfile", "-WindowStyle", "Hidden",
