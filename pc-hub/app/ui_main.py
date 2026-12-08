@@ -95,7 +95,7 @@ QPushButton#nav {{
 QPushButton#nav:hover {{ background: rgba(255,255,255,0.06); color: {TEXT}; }}
 QPushButton#nav:checked {{
     background: {ACCENT_DIM}; color: {ACCENT}; font-weight: 600;
-    border-left: 3px solid {ACCENT}; padding-left: 12px;
+    border-left: 3px solid {ACCENT}; padding-left: 12px; border-radius: 6px;
 }}
 QPushButton#nav:disabled {{ color: #566070; }}
 QFrame#qrbase {{ background: rgba(12, 16, 26, 0.55); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; }}
@@ -1051,7 +1051,7 @@ class HubWindow(QMainWindow):
 
         right = QWidget()
         rl = QVBoxLayout(right)
-        rl.setContentsMargins(22, 12, 22, 2)
+        rl.setContentsMargins(22, 12, 22, 0)
         rl.setSpacing(0)
 
         head = QHBoxLayout()
@@ -1074,15 +1074,15 @@ class HubWindow(QMainWindow):
         self.stack.addWidget(self._page_account())
         self.stack.addWidget(self._page_settings())
         rl.addWidget(self.stack, 1)
-        rl.addSpacing(6)
 
         self.foot_dot = QLabel("●")
         self.foot_dot.setStyleSheet(f"color: {AMBER}; font-size: 12px;")
         frow = QHBoxLayout()
-        frow.setContentsMargins(2, 0, 2, 2)
+        frow.setContentsMargins(2, 0, 2, 0)
         frow.addWidget(self.foot_dot)
         self.foot_text = QLabel("正在启动…")
         self.foot_text.setObjectName("key")
+        self.foot_text.setStyleSheet("font-size: 10px;")
         frow.addWidget(self.foot_text, 1)
         self.foot_stat = QLabel("")
         self.foot_stat.setObjectName("key")
@@ -1202,7 +1202,7 @@ class HubWindow(QMainWindow):
         gen = QFrame()
         gen.setObjectName("card")
         gv = QVBoxLayout(gen)
-        gv.setContentsMargins(18, 14, 18, 14)
+        gv.setContentsMargins(20, 12, 20, 14)
         gv.setSpacing(8)
         h2 = QHBoxLayout()
         lab2 = QLabel("米游姬实时数据")
@@ -1238,7 +1238,7 @@ class HubWindow(QMainWindow):
         row.addLayout(col, 1)
         gv.addLayout(row)
 
-        self._vals["resin_time"] = QLabel("米游社：未绑定")
+        self._vals["resin_time"] = QLabel("--")
         self._vals["resin_time"].setStyleSheet(f"color: {MUTED}; font-size: 11px;")
         gv.addWidget(self._vals["resin_time"])
         gen.setFixedHeight(230)
@@ -2216,12 +2216,12 @@ class HubWindow(QMainWindow):
         ok_at = st.get("miyoushe_ok_at")
         err = st.get("miyoushe_error")
         if err:
-            self._vals["resin_time"].setText(f"米游社：{err}")
+            self._vals["resin_time"].setText("--")
             self._vals["resin_time"].setStyleSheet(f"color: {RED}; font-size: 11px;")
         elif ok_at:
-            self._vals["resin_time"].setText(f"米游社：{time.strftime('%H:%M', time.localtime(ok_at))} 更新")
+            self._vals["resin_time"].setText(time.strftime('%H:%M 更新', time.localtime(ok_at)))
         else:
-            self._vals["resin_time"].setText("米游社：未绑定")
+            self._vals["resin_time"].setText("")
         if hasattr(self, "acct_status"):
             if err:
                 self._acct_hint(str(err), RED)
