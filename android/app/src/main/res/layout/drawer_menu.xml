@@ -1,0 +1,730 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  侧边抽屉：背景贴屏幕左侧 X=0，内部左右留白由 MainActivity 按刘海/圆角安全区动态设置。
+  列表行规范：左侧发光图标 + 主标题 + 弹性留白 + 右侧箭头/状态；单行高度 60dp。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/popupRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_drawer"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="2dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/ivMenuAvatar"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_avatar_ring"
+            android:contentDescription="希儿头像"
+            android:padding="2dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/avatar_seele" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvMenuName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="希儿"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvHomepage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingEnd="4dp"
+                android:text="主页 ›"
+                android:textColor="@color/home_link"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/btnDrawerClose"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:clickable="true"
+            android:contentDescription="关闭菜单"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="@color/muted"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="2dp"
+        android:background="@color/line" />
+
+    <com.seele.agest.GlowScrollView
+        android:id="@+id/drawerScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/headerCommon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:drawableStart="@drawable/bg_section_tick"
+                android:drawableEnd="@drawable/ic_section_expanded"
+                android:drawablePadding="7dp"
+                android:focusable="true"
+                android:letterSpacing="0.12"
+                android:paddingStart="10dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="3dp"
+                android:text="常用"
+                android:textColor="@color/muted"
+                android:textSize="9sp" />
+
+            <LinearLayout
+                android:id="@+id/groupCommon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/rowListen"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_mic" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="听我说" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowTools"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_toolbox" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="工具箱" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowScene"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_scene" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="场景" />
+
+                    <TextView
+                        android:id="@+id/tvScene"
+                        style="@style/SeeleMenuRowStatus"
+                        android:text="日常" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowFocus"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_focus" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="专注模式" />
+
+                    <TextView
+                        android:id="@+id/tvFocus"
+                        style="@style/SeeleMenuRowStatus"
+                        android:text="未开始" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowProfile"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_profile" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="资料" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowStatus"
+                        android:text="查看" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowReminder"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_focus" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="提醒" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowStatus"
+                        android:text="新建" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowLocalMemory"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_memory" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="本地记忆" />
+
+                    <TextView
+                        android:id="@+id/tvLocalMemory"
+                        style="@style/SeeleMenuRowStatus"
+                        android:text="查看" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                
+
+                
+
+                
+
+                                                
+
+
+
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/headerAppearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:clickable="true"
+                android:drawableStart="@drawable/bg_section_tick"
+                android:drawableEnd="@drawable/ic_section_expanded"
+                android:drawablePadding="7dp"
+                android:focusable="true"
+                android:letterSpacing="0.12"
+                android:paddingStart="10dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="3dp"
+                android:text="角色与外观"
+                android:textColor="@color/muted"
+                android:textSize="9sp" />
+
+            <LinearLayout
+                android:id="@+id/groupAppearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/rowSkin"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_skin" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="皮肤" />
+
+                    <TextView
+                        android:id="@+id/tvSkin"
+                        style="@style/SeeleMenuRowStatus"
+                        android:text="愈生佑翎" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowBg"
+                    style="@style/SeeleMenuRow"
+                    android:visibility="gone">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_scene" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="动态背景" />
+
+                    <TextView
+                        android:id="@+id/tvBg"
+                        style="@style/SeeleMenuRowStatus"
+                        android:text="樱色庭园" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowStandby"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_standby" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="待机动作" />
+
+                    <Switch
+                        android:id="@+id/tvStandby"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:showText="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:thumbTint="@color/switch_thumb"
+                        android:trackTint="@color/switch_track" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowStandbyVoice"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_mic" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="待机语音" />
+
+                    <Switch
+                        android:id="@+id/tvStandbyVoice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:showText="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:thumbTint="@color/switch_thumb"
+                        android:trackTint="@color/switch_track" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowNightVoice"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_standby" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="深夜分级语音" />
+
+                    <Switch
+                        android:id="@+id/tvNightVoice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:showText="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:thumbTint="@color/switch_thumb"
+                        android:trackTint="@color/switch_track" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowPet"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_standby" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="陪伴模式" />
+
+                    <Switch
+                        android:id="@+id/tvPet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:showText="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:thumbTint="@color/switch_thumb"
+                        android:trackTint="@color/switch_track" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowDnd"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_standby" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="终端静音 · 勿扰" />
+
+                    <Switch
+                        android:id="@+id/tvDnd"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:showText="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:thumbTint="@color/switch_thumb"
+                        android:trackTint="@color/switch_track" />
+                </LinearLayout>
+
+                
+
+                
+
+                
+
+                
+
+                
+
+                
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/headerControl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:clickable="true"
+                android:drawableStart="@drawable/bg_section_tick"
+                android:drawableEnd="@drawable/ic_section_expanded"
+                android:drawablePadding="7dp"
+                android:focusable="true"
+                android:letterSpacing="0.12"
+                android:paddingStart="10dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="3dp"
+                android:text="终端控制"
+                android:textColor="@color/muted"
+                android:textSize="9sp" />
+
+            <LinearLayout
+                android:id="@+id/groupControl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/rowWake"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_wake" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="语音唤醒" />
+
+                    <Switch
+                        android:id="@+id/tvWake"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:showText="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:thumbTint="@color/switch_thumb"
+                        android:trackTint="@color/switch_track" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/headerConnect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:clickable="true"
+                android:drawableStart="@drawable/bg_section_tick"
+                android:drawableEnd="@drawable/ic_section_expanded"
+                android:drawablePadding="7dp"
+                android:focusable="true"
+                android:letterSpacing="0.12"
+                android:paddingStart="10dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="3dp"
+                android:text="连接与数据"
+                android:textColor="@color/muted"
+                android:textSize="9sp" />
+
+            <LinearLayout
+                android:id="@+id/groupConnect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/rowConnect"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_settings" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="连接设置" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowTest"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_test" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="测试事件" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowMemory"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_memory"
+                        android:tint="@color/rose" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="清空对话记忆"
+                        android:textColor="@color/rose" />
+
+                    <ImageView
+                        style="@style/SeeleMenuRowArrow"
+                        android:tint="@color/rose" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/headerSafety"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:clickable="true"
+                android:drawableStart="@drawable/bg_section_tick"
+                android:drawableEnd="@drawable/ic_section_expanded"
+                android:drawablePadding="7dp"
+                android:focusable="true"
+                android:letterSpacing="0.12"
+                android:paddingStart="10dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="3dp"
+                android:text="关于与安全"
+                android:textColor="@color/muted"
+                android:textSize="9sp" />
+
+            <LinearLayout
+                android:id="@+id/groupSafety"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/rowAbout"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_dots" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="关于" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowHelp"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_dots" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="使用说明" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowLegal"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_dots" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="法律与版权" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowPrivacy"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_dots" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="隐私说明" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowChangelog"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_dots" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="更新日志" />
+
+                    <ImageView style="@style/SeeleMenuRowArrow" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowLock"
+                    style="@style/SeeleMenuRow">
+
+                    <ImageView
+                        style="@style/SeeleMenuRowIcon"
+                        android:src="@drawable/ic_menu_lock"
+                        android:tint="@color/rose" />
+
+                    <TextView
+                        style="@style/SeeleMenuRowTitle"
+                        android:text="锁定终端"
+                        android:textColor="#FFFF4D5E" />
+
+                    <ImageView
+                        style="@style/SeeleMenuRowArrow"
+                        android:tint="@color/rose" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </com.seele.agest.GlowScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="4dp"
+        android:background="@color/line" />
+
+    <TextView
+        android:id="@+id/tvPopupVersion"
+        android:layout_width="wrap_content"
+        android:layout_height="26dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="0dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:text="v1.01 · 查看更新"
+        android:textColor="@color/muted"
+        android:textSize="10sp" />
+</LinearLayout>

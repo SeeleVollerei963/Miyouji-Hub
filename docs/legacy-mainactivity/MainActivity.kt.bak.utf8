@@ -1,0 +1,2602 @@
+package com.seele.agest
+
+import android.Manifest
+import android.app.AlertDialog
+import android.app.Dialog
+import android.app.admin.DevicePolicyManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.media.AudioManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.util.Log
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import android.view.animation.DecelerateInterpolator
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.badlogic.gdx.ApplicationListener
+import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.backends.android.AndroidApplication
+import com.badlogic.gdx.graphics.GL20
+import com.badlogic.gdx.graphics.OrthographicCamera
+import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer
+import com.badlogic.gdx.utils.viewport.ExtendViewport
+import java.io.File
+import com.seele.agest.databinding.ActivityMainBinding
+import com.seele.agest.databinding.DialogSettingsBinding
+import com.seele.agest.databinding.DialogSkinBinding
+import com.seele.agest.databinding.PopupMenuBinding
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.concurrent.Executors
+
+/**
+ * 娑撹崵绮撶粩顖ょ窗
+ * - 娑撳﹤宕愮仦蹇ョ窗libGDX + Spine 鐢苯鍔?
+ * - 娑撳宕愮仦蹇ョ窗娴滃娆㈠ù?/ 闁氨鐓? / 鐠佸墽鐤? / Kiosk
+ *
+ * 濞夈劍鍓伴敍娆皀droidApplication 缂佈勫 Activity閿涘苯娲滃銈堢箹闁插奔绗夐崘宥囨暏 AppCompatActivity閵??
+ * 瑜版挸澧犻崗鍫熸▔缁??1_idle閿涙稐绨ㄦ禒璺哄煂鏉堢偓妞傞悽?setMood() 閸掑洤濮╂担婧库偓?
+ */
+class MainActivity : AndroidApplication(), ApplicationListener {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var prefs: Prefs
+    private lateinit var client: BridgeClient
+    private var watch: WatchBleClient? = null
+    private var watchState = "閺堫亣绻涢幒?
+    private val adapter = EventAdapter()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    private lateinit var batch: PolygonSpriteBatch
+    private lateinit var camera: OrthographicCamera
+    private lateinit var viewport: ExtendViewport
+    private var gradient: ShapeRenderer? = null
+    private var gradientCamera: OrthographicCamera? = null
+    private val gradientTop = com.badlogic.gdx.graphics.Color.valueOf("121A2B")
+    private val gradientBottom = com.badlogic.gdx.graphics.Color.valueOf("0C1220")
+    private lateinit var spine: SpineBundle
+    private var uiBg: com.badlogic.gdx.graphics.Texture? = null
+    private var currentMood: String = "IDLE"
+    private var lastAnimatedId: Int = -1
+    private lateinit var voice: VoiceEngine
+    private val mihoyo = MihoyoClient()
+    private lateinit var agent: AgentEngine
+    private lateinit var memory: ConversationMemory
+    private val audioExecutor = Executors.newSingleThreadExecutor()
+    private var recording = false
+    private var focusEndAt = 0L
+    private val focusHandler = Handler(Looper.getMainLooper())
+    private var menuOverlay: FrameLayout? = null
+    private var skinOverlay: FrameLayout? = null
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private var uiState = "STANDBY"
+    private var firstEventScan = true
+    private var listenAfterSpeech = false
+    private val standbyAction = Runnable { enterStandby("timeout") }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applyContentInsets()
+
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        applyImmersive()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+
+        prefs = Prefs(this)
+
+        // GLSurfaceView 韫囧懘銆忛崷?setContentView 娑斿鎮楅幐鍌氬煂 avatarHost閵??
+        val glView = initializeForView(this)
+        binding.avatarHost.addView(
+            glView,
+            0,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        glView.isClickable = false
+        binding.petTouchArea?.setOnClickListener {
+            when {
+                prefs.petMode -> petTap()
+                uiState == "STANDBY" -> enterListening("touch")
+            }
+        }
+
+        client = BridgeClient(prefs.baseUrl, prefs.token)
+        initWatch()
+
+        binding.recycler.layoutManager = LinearLayoutManager(this)
+        binding.recycler.adapter = adapter
+
+        binding.btnMenu.setOnClickListener { toggleTopMenu() }
+        binding.root.setOnClickListener {
+            when {
+                prefs.petMode -> petTap()
+                uiState == "STANDBY" -> enterListening("touch")
+            }
+        }
+        binding.standbyTouchArea?.setOnClickListener {
+            if (!prefs.petMode && uiState == "STANDBY") enterListening("touch")
+        }
+
+        if (prefs.wakeEnabled && !prefs.petMode) startWakeService()
+
+        if (prefs.petMode != prefs.localTts) prefs.localTts = prefs.petMode
+        initVoice()
+        memory = ConversationMemory(this)
+        initAgent()
+        handleWakeIntent(intent)
+        focusEndAt = prefs.focusEndAt
+        if (focusEndAt > System.currentTimeMillis()) scheduleFocusFinish()
+        binding.root.postDelayed({ showBriefingIfNeeded() }, 1500)
+
+        scope.launch {
+            EventRepository.events.collect { list ->
+                if (prefs.petMode) {
+                    adapter.submitList(emptyList())
+                    binding.tvCount.text = "閺堫剙婀撮梽顏冨嵆"
+                    binding.tvEmpty.visibility = View.VISIBLE
+                    return@collect
+                }
+                adapter.submitList(list)
+                binding.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+                binding.tvCount.text = "${list.size} 閺夆?茬皑娴??
+
+                val newest = list.firstOrNull()
+                newest?.let { watch?.sendEvent("${it.event} ${it.message}") }
+                if (firstEventScan) {
+                    firstEventScan = false
+                    lastAnimatedId = newest?.id ?: -1
+                    return@collect
+                }
+                if (newest != null && newest.id != lastAnimatedId && uiState == "STANDBY" && !prefs.petMode) {
+                    lastAnimatedId = newest.id
+                    binding.tvDialog.text = "娴滃娆㈤敍?{newest.message}"
+                    binding.tvDialog.visibility = View.VISIBLE
+                    when {
+                        newest.event.startsWith("device.") || newest.event == "reminder" -> {
+                            // 鐠佹儳顦鍌氱埗/閸掓壆鍋ｉ幓鎰板晪閸欘亝鎸遍幎銉礉娑撳秷鍤滈崝銊ョ磻妤??
+                            setMood("SPEAK")
+                            speak(eventAnnouncement(newest))
+                            scheduleStandby(4000L)
+                        }
+                        newest.event == "mihoyo.roster" -> {
+                            setMood("HAPPY")
+                            scheduleStandby(3000L)
+                        }
+                        else -> enterListening("event", eventAnnouncement(newest))
+                    }
+                    return@collect
+                }
+                if (newest != null && newest.id != lastAnimatedId && ::spine.isInitialized) {
+                    lastAnimatedId = newest.id
+                    when {
+                        newest.priority == "high" -> {
+                            setMood("ANNOYED")
+                            speak(
+                                listOf("閸掝偅鍘￠敍灞惧灉閸︺劊鈧??, "閸戞椽鏁婃禍鍡礉鐟曚胶婀呴惇瀣偋閿??).random()
+                            )
+                        }
+                        newest.event.contains("reward") || newest.event.contains("end") -> {
+                            setMood("HAPPY")
+                            speak(
+                                listOf("鐎瑰本鍨氭禍鍡礉鏉堟稖瀚ゆ禍鍡愨偓?, "鏉堟稖瀚ゆ禍鍡礉閻喓娈戝鍫濆Й閸旀稐绨￠妴?).random()
+                            )
+                        }
+                        newest.event.contains("start") -> {
+                            setMood("SPEAK")
+                            speak("瀵偓婵绨￠敍灞惧灉闂勵亙缍橀惇瀣絻閵??)
+                        }
+                        newest.event.contains("screenshot") || newest.event.contains("shot") -> {
+                            setMood("THINK")
+                            speak("閻鍩屾禍鍡愨偓?)
+                        }
+                        else -> {
+                            setMood("WAVE")
+                            speak("閺堝鏌婇惃鍕З闂堟瑣鈧??)
+                        }
+                    }
+                }
+            }
+        }
+
+        startAssistant()
+        updateStatus()
+        updatePetUi()
+        enterStandby("launch")
+    }
+
+    // ---------------- Spine / libGDX ----------------
+
+    override fun create() {
+        batch = PolygonSpriteBatch()
+        camera = OrthographicCamera()
+        viewport = ExtendViewport(VIEW_W, VIEW_H, camera)
+        viewport.update(Gdx.graphics.width, Gdx.graphics.height, true)
+        camera.position.set(viewport.worldWidth / 2f, viewport.worldHeight / 2f, 0f)
+        camera.update()
+
+        spine = buildSpine(prefs.skinIndex)
+        uiBg = com.badlogic.gdx.graphics.Texture(Gdx.files.internal("ui_bg.jpg")).apply {
+            setFilter(com.badlogic.gdx.graphics.Texture.TextureFilter.Linear, com.badlogic.gdx.graphics.Texture.TextureFilter.Linear)
+        }
+    }
+
+    private fun buildSpine(index: Int): SpineBundle {
+        val skin = SpineSkins.byIndex(index)
+        val bundle = SpineBundle(
+            Gdx.files.internal("spine/${skin.assetBase}.atlas"),
+            Gdx.files.internal("spine/${skin.assetBase}.skel")
+        )
+        bundle.playIdle()
+        bundle.advance(0f)
+        val fitTop = VIEW_H * 0.965f
+        val fitHeight = VIEW_H * 0.84f * skin.fitFactor
+        bundle.fitTo(
+            viewport.worldWidth * 0.84f,
+            fitTop - fitHeight,
+            fitHeight,
+            viewport.worldWidth * 1.10f
+        )
+        return bundle
+    }
+
+    private fun setSkin(index: Int) {
+        if (!::spine.isInitialized || Gdx.app == null) return
+        if (::voice.isInitialized) {
+            voice.shutdown()
+            initVoice()
+        }
+        Gdx.app.postRunnable {
+            val old = spine
+            spine = buildSpine(index)
+            old.dispose()
+            currentMood = "IDLE"
+        }
+    }
+
+    private fun showSkinPicker() {
+        if (skinOverlay != null) return
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val overlay = FrameLayout(this).apply {
+            setBackgroundColor(0x66000000)
+            isClickable = true
+            setOnClickListener { dismissSkinPicker() }
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_dialog)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            isClickable = true
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(TextView(this@MainActivity).apply {
+                text = "閸掑洦宕茬憴鎺曞"
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                textSize = 17f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = "鐢苯鍔? 娑??閻栬精甯?鐢矂娉? 璺? 缁斿宓嗛悽鐔告櫏"
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+                textSize = 9f
+            })
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(TextView(this).apply {
+            text = "閸忔娊妫?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+            setBackgroundResource(R.drawable.bg_nav_item)
+            setPadding(dp(7), dp(4), dp(7), dp(4))
+            setOnClickListener { dismissSkinPicker() }
+        })
+        root.addView(header)
+        root.addView(View(this).apply {
+            setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.line))
+        }, LinearLayout.LayoutParams(-1, dp(1)).apply {
+            topMargin = dp(7)
+            bottomMargin = dp(5)
+        })
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val accents = intArrayOf(R.color.green, R.color.gold, R.color.rose, R.color.ice)
+        fun sectionHeader(text: String): TextView = TextView(this).apply {
+            this.text = text
+            textSize = 10f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.gold))
+            setPadding(dp(4), dp(7), 0, dp(1))
+        }
+        val rows = SpineSkins.all.chunked(2)
+        rows.forEachIndexed { rowIndex, pair ->
+            if (rowIndex == 0) grid.addView(sectionHeader("鐢苯鍔?"))
+            if (pair.first().index >= 4 && (rowIndex == 0 || rows[rowIndex - 1].first().index < 4)) {
+                grid.addView(sectionHeader("閻栬精甯?鐢矂娉?"))
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            pair.forEach { skin ->
+                val selected = prefs.skinIndex == skin.index
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(7), dp(6), dp(7), dp(5))
+                    setBackgroundResource(
+                        if (selected) R.drawable.bg_skin_card_selected else R.drawable.bg_skin_card
+                    )
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        if (prefs.skinIndex != skin.index) {
+                            prefs.skinIndex = skin.index
+                            setSkin(skin.index)
+                            Toast.makeText(this@MainActivity, "瀹告彃鍨忛幑銏犲煂 ${skin.name}", Toast.LENGTH_SHORT).show()
+                        }
+                        dismissSkinPicker()
+                    }
+                }
+                val badgeRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                badgeRow.addView(TextView(this).apply {
+                    text = String.format(java.util.Locale.US, "%02d", skin.index + 1)
+                    textSize = 7f
+                    setTextColor(ContextCompat.getColor(this@MainActivity, accents[skin.index % accents.size]))
+                    setBackgroundResource(R.drawable.bg_skin_meta)
+                    setPadding(dp(4), dp(1), dp(4), dp(1))
+                })
+                badgeRow.addView(TextView(this).apply {
+                    text = if (selected) "瑜版挸澧?" else ""
+                    textSize = 7f
+                    gravity = Gravity.END
+                    setTextColor(ContextCompat.getColor(this@MainActivity, accents[skin.index % accents.size]))
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+                card.addView(badgeRow)
+                card.addView(TextView(this).apply {
+                    text = skin.name
+                    textSize = 10f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(0, dp(3), 0, 0)
+                })
+                card.addView(TextView(this).apply {
+                    text = if (skin.index >= 4) "閻栬精甯?鐢矂娉? 璺? 缁澹婃俊鏍翱" else "鐢苯鍔? 璺? 閺堫剙婀寸紒鍫㈩伂"
+                    textSize = 7f
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+                })
+                row.addView(card, LinearLayout.LayoutParams(0, dp(66), 1f).apply {
+                    marginStart = dp(3)
+                    marginEnd = dp(3)
+                    topMargin = dp(3)
+                    bottomMargin = dp(3)
+                })
+            }
+            if (pair.size == 1) {
+                row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+            }
+            grid.addView(row)
+        }
+        scroll.addView(grid)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        overlay.addView(root, FrameLayout.LayoutParams(dp(340), dp(300), Gravity.CENTER))
+        (binding.root as ViewGroup).addView(overlay, ViewGroup.LayoutParams(-1, -1))
+        skinOverlay = overlay
+    }
+
+    private fun dismissSkinPicker() {
+        skinOverlay?.let { (binding.root as ViewGroup).removeView(it) }
+        skinOverlay = null
+    }
+
+    private fun setScreenBrightness(value: Float) {
+        window.attributes = window.attributes.apply {
+            screenBrightness = value.coerceIn(0.01f, 1f)
+        }
+    }
+
+    private fun enterStandby(reason: String) {
+        if (prefs.petMode) return
+        uiHandler.removeCallbacks(standbyAction)
+        uiState = "STANDBY"
+        setScreenBrightness(0.18f)
+        binding.tvMode?.text = "瀵板懏婧? 璺? 鏉炴槒袝閸炪倝鍟?"
+        binding.standbyTouchArea?.isClickable = true
+        if (::spine.isInitialized && Gdx.app != null) {
+            Gdx.app.postRunnable { spine.playIdle() }
+        }
+    }
+
+    private fun enterListening(trigger: String, announce: String? = null) {
+        if (prefs.petMode) {
+            petTap()
+            return
+        }
+        if (uiState == "LISTENING" && recording) return
+        uiHandler.removeCallbacks(standbyAction)
+        uiState = "LISTENING"
+        prefs.lastWakeAt = System.currentTimeMillis()
+        setScreenBrightness(1f)
+        binding.standbyTouchArea?.isClickable = false
+        binding.tvMode?.text = when (trigger) {
+            "event" -> "娴滃娆㈤崬銈夊晪 璺? 閼卞棗鎯夋稉顓涒偓?
+            "audio" -> "鐠囶參鐓堕崬銈夊晪 璺? 閼卞棗鎯夋稉顓涒偓?
+            "touch" -> "鐟欙箑鐫嗛崬銈夊晪 璺? 閼卞棗鎯夋稉顓涒偓?
+            else -> "閼卞棗鎯夋稉顓涒偓?
+        }
+        if (::spine.isInitialized && Gdx.app != null) {
+            Gdx.app.postRunnable { spine.playListening() }
+        }
+        if (announce != null) {
+            listenAfterSpeech = true
+            speak(announce)
+        } else {
+            listenAfterSpeech = false
+            startListening()
+        }
+        uiHandler.postDelayed(standbyAction, 30_000L)
+    }
+
+    private fun scheduleStandby(delayMs: Long) {
+        if (prefs.petMode) return
+        uiHandler.removeCallbacks(standbyAction)
+        uiHandler.postDelayed(standbyAction, delayMs)
+    }
+
+    private fun togglePetMode() {
+        prefs.petMode = !prefs.petMode
+        prefs.localTts = prefs.petMode
+        if (prefs.petMode) {
+            stopService(Intent(this, AssistantService::class.java))
+            if (WakeWordService.isRunning) stopWakeService()
+        } else {
+            startAssistant()
+            if (prefs.wakeEnabled) startWakeService()
+        }
+        voice.shutdown()
+        initVoice()
+        agent.shutdown()
+        initAgent()
+        updateStatus()
+        updatePetUi()
+        if (prefs.petMode) {
+            petTap()
+            setScreenBrightness(0.6f)
+            binding.tvMode?.text = "PET 璺? 鏉炴槒袝娴滄帒濮?"
+            Toast.makeText(this, "瀹歌尪绻橀崗銉ь瀲缁炬寧顢戠???, Toast.LENGTH_SHORT).show()
+        } else {
+            enterStandby("pet-off")
+            Toast.makeText(this, "瀹告彃娲栭崚鏉挎躬缁炬寧膩瀵??, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun updatePetUi() {
+        binding.petTouchArea?.isClickable = true
+        binding.root.isClickable = true
+        binding.standbyTouchArea?.isClickable = !prefs.petMode
+        if (prefs.petMode) {
+            binding.tvCount.text = "閺堫剙婀撮梽顏冨嵆"
+            binding.tvEmpty.text = "PET 濡?崇础閿涙艾绗囬崕鍨躬閺堫剙婀撮梽顏冪稑"
+            binding.tvEmpty.visibility = View.VISIBLE
+            adapter.submitList(emptyList())
+        } else {
+            val list = EventRepository.events.value
+            adapter.submitList(list)
+            binding.tvEmpty.text = "鏉╂ɑ鐥呴張澶夌皑娴犺翰鈧繐n閻愮懓涔忔稉濠咁潡娑撳铆閻??閳??濞村鐦禍瀣╂閿涘本鍨ㄩ崢?BetterGI 閻愯绁寸拠鏇⑩偓姘辩叀閵??
+            binding.tvCount.text = "${list.size} 閺夆?茬皑娴??
+            binding.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        }
+    }
+
+    private val petLines = listOf(
+        "閹存垵婀妴鍌欑矕婢垛晜鍏傞崗鍫濅粵閸濐亙娆㈡禍瀣剁吹" to "SPEAK",
+        "闁絽姘ㄦ导鎴炰紖娑撯偓娑撳鎯傞敍灞惧灉鐎瑰牏娼冩担鐘偓? to "HAPPY",
+        "閸忓牊瀵稉鈧禒鑸垫付閹啿浠涢惃鍕剁礉閹存垿娅旀担鐘偓? to "SPEAK",
+        "鐎瑰本鍨氭禍鍡礉鏉堟稖瀚ゆ禍鍡愨偓? to "HAPPY",
+        "濞屸?虫儔濞撳拑绱濋崘宥堫嚛娑撯偓濞嗏槄绱?" to "THINK",
+        "閹存垵婀潻娆撳櫡閿涘本鍙冮幈銏℃降閵?? to "SPEAK",
+        "娴犲﹤銇夋稊鐔活洣閻撗囥?愭總鍊熷殰瀹镐究鈧?? to "HAPPY",
+        "鐟曚椒绗夌憰浣稿帥娴兼垶浼呮稉鈧导姘姽閿?? to "SPEAK",
+        "閹存垳绱版稉鈧惄鎾珨閻偓娴ｇ姷娈戦妴? to "HAPPY",
+        "閸掝偅鈧洩绱濋張澶嬪灉閸︺劊鈧?? to "SPEAK",
+        "鏉堟稖瀚ゆ禍鍡礉閻喓娈戝鍫濆Й閸旀稐绨￠妴? to "HAPPY",
+        "閺勬瑨濮虫稉鈧悳甯礉濮濊崵鏁撻張澶婄碍閵?? to "THINK",
+        "鐢啯绀囨俊顔尖枍婵劕顫曢垾锔光偓锕?鏅╅敍灞剧梾娴犫偓娑斿牄鈧?? to "THINK",
+        "閸愬秷鐦稉鈧▎鈥虫儌閿涘本鍨滅粵澶夌稑閵?? to "SPEAK",
+        "閺冪姾顔戞径姘崇箼閿涘本鍨滈柈鎴掔窗閸ョ偞娼甸妴? to "HAPPY",
+        "瀵偓婵绨￠敍灞惧灉闂勵亙缍橀惇瀣絻閵?? to "SPEAK",
+        "閺堝鏌婇惃鍕З闂堟瑣鈧?? to "WAVE",
+        "閻鍩屾禍鍡愨偓? to "SPEAK",
+        "閸掝偅鍘￠敍灞惧灉閸︺劊鈧?? to "SPEAK"
+    )
+    private var petIndex = 0
+
+    private fun petTap() {
+        if (!prefs.petMode) return
+        val (line, mood) = petLines[petIndex % petLines.size]
+        petIndex++
+        binding.tvDialog.text = "鐢苯鍔归敍?line"
+        binding.tvDialog.visibility = View.VISIBLE
+        setMood(mood)
+        speak(line)
+        Log.d("SeeleAgest", "pet tap: $line")
+    }
+
+
+    private fun toggleWake() {
+        if (prefs.petMode) {
+            Toast.makeText(this, "PET 濡?崇础鐠囧嘲鍘涢崗鎶芥４缁傝崵鍤庡灞界枃", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val enable = !prefs.wakeEnabled
+        prefs.wakeEnabled = enable
+        prefs.wakeAutoDisabled = false
+        if (enable) {
+            startWakeService()
+            Toast.makeText(this, "閸炪倝鍟嬪鎻掔磻閿涙俺顕╅垾婊冪瑖閸庡簱鈧??, Toast.LENGTH_SHORT).show()
+        } else {
+            stopWakeService()
+            Toast.makeText(this, "閸炪倝鍟嬪鎻掑彠", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun applyImmersive() {
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            )
+    }
+
+    /** 閸欘亞绮板锔挎櫠閸愬懎顔愮拋鈺佸毉閸掓ɑ鎹ｉ敍宀冨剹閺咁垰鎷板Ο鈥崇?锋禒宥夋懙濠娾剝鏆ｇ仦蹇嬧偓?*/
+    private fun applyContentInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val cutout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                insets.displayCutout
+            } else {
+                null
+            }
+            val density = resources.displayMetrics.density
+            val left = maxOf(cutout?.safeInsetLeft ?: 0, insets.systemWindowInsetLeft) +
+                (6 * density).toInt()
+            binding.contentPanel?.setPaddingRelative(
+                left,
+                (4 * density).toInt(),
+                0,
+                (14 * density).toInt()
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyImmersive()
+    }
+
+    private fun toggleTopMenu() {
+        if (menuOverlay != null) {
+            dismissMenu()
+        } else {
+            showTopMenu()
+        }
+    }
+
+    private fun initWatch() {
+        watch = WatchBleClient(
+            this,
+            onState = { state -> watchState = state },
+            onWake = { runOnUiThread { enterListening("audio") } }
+        )
+        if (Build.VERSION.SDK_INT >= 31 &&
+            (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)
+        ) {
+            requestPermissions(
+                arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT),
+                1003
+            )
+        } else {
+            watch?.start()
+        }
+    }
+
+    private fun showTopMenu() {
+        if (isFinishing || isDestroyed) return
+        val b = PopupMenuBinding.inflate(layoutInflater)
+        val density = resources.displayMetrics.density
+        val width = (200 * density).toInt()
+        val height = minOf(
+            (260 * density).toInt(),
+            (resources.displayMetrics.heightPixels * 0.72f).toInt()
+        )
+
+        b.tvMenuName.text = prefs.displayName
+        applyAvatar(b.ivMenuAvatar)
+        b.tvMenuSubtitle.text = "${AppInfo.APP_NAME} 閺堫剙婀寸紒鍫㈩伂"
+        b.rowSkin.text = "瑜版挸澧犻惃顔垮亞 璺? ${SpineSkins.byIndex(prefs.skinIndex).name}"
+        b.rowScene.text = "閸︾儤娅? 璺? ${SceneMode.byId(prefs.sceneMode).label}"
+        b.rowScene.setOnClickListener {
+            dismissMenuThen { showSceneDialog() }
+        }
+        b.rowFocus.text = focusLabel()
+        b.rowFocus.setOnClickListener {
+            dismissMenuThen { showFocusDialog() }
+        }
+        b.rowLocalMemory.text = if (LocalMemory.prompt(this).isBlank()) {
+            "閺堫剙婀寸拋鏉跨箓 璺? 閺屻儳婀?"
+        } else {
+            "閺堫剙婀寸拋鏉跨箓 璺? 瀹歌弓绻氱???
+        }
+        b.rowLocalMemory.setOnClickListener {
+            dismissMenuThen { showLocalMemoryDialog() }
+        }
+        b.rowWake.text = "閸炪倝鍟? 璺? ${if (prefs.wakeEnabled) "瀵偓" else "閸??}"
+        b.rowWake.setTextColor(
+            ContextCompat.getColor(this, if (prefs.wakeEnabled) R.color.green else R.color.muted)
+        )
+        b.rowPet.text = "缁傝崵鍤庡灞界枃 璺? ${if (prefs.petMode) "瀵偓" else "閸??}"
+        b.rowPet.setTextColor(
+            ContextCompat.getColor(this, if (prefs.petMode) R.color.ice else R.color.muted)
+        )
+        b.rowWatch.text = "閹靛銆? 璺? $watchState"
+        b.rowWatch.setTextColor(
+            ContextCompat.getColor(this, if (watchState == "瀹歌尪绻涢幒?) R.color.green else R.color.muted)
+        )
+        b.rowWatch.setOnClickListener {
+            dismissMenuThen {
+                if (watch?.hasPermission() == false && Build.VERSION.SDK_INT >= 31) {
+                    requestPermissions(
+                        arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT),
+                        1003
+                    )
+                } else if (watchState == "瀹歌尪绻涢幒?) {
+                    watch?.stop()
+                } else {
+                    watch?.start()
+                }
+            }
+        }
+        b.tvPopupVersion.text = "${AppInfo.shortVersion} 閺屻儳婀呴弴瀛樻煀"
+
+        b.tvHomepage.setOnClickListener {
+            dismissMenuThen { showProfile() }
+        }
+        b.rowListen.setOnClickListener {
+            dismissMenuThen { enterListening("menu") }
+        }
+        b.rowTest.setOnClickListener {
+            dismissMenuThen { sendTest() }
+        }
+        b.rowConnect.setOnClickListener {
+            dismissMenuThen { showSettings() }
+        }
+        b.rowSkin.setOnClickListener {
+            dismissMenuThen { showSkinPicker() }
+        }
+        b.rowWake.setOnClickListener {
+            dismissMenuThen { toggleWake() }
+        }
+        b.rowPet.setOnClickListener {
+            dismissMenuThen { togglePetMode() }
+        }
+        b.rowMemory.setOnClickListener {
+            dismissMenuThen {
+                memory.clear()
+                binding.tvDialog.visibility = View.GONE
+                Toast.makeText(this, "鐎电鐦界拋鏉跨箓瀹稿弶绔荤粚?, Toast.LENGTH_SHORT).show()
+            }
+        }
+        b.rowHelp.setOnClickListener {
+            dismissMenuThen { showDoc("娴ｈ法鏁ょ拠瀛樻", "HELP.md") }
+        }
+        b.rowLegal.setOnClickListener {
+            dismissMenuThen { showDoc("濞夋洖绶ユ稉搴ｅ閺??, "LEGAL.md") }
+        }
+        b.rowPrivacy.setOnClickListener {
+            dismissMenuThen { showDoc("闂呮劗顫嗙拠瀛樻", "PRIVACY.md") }
+        }
+        b.rowChangelog.setOnClickListener {
+            dismissMenuThen { showDoc("閺囧瓨鏌婇弮銉ョ箶", "CHANGELOG.md") }
+        }
+        b.rowLock.setOnClickListener {
+            dismissMenuThen { enterKiosk() }
+        }
+        b.tvPopupVersion.setOnClickListener {
+            dismissMenuThen { showDoc("閺囧瓨鏌婇弮銉ョ箶", "CHANGELOG.md") }
+        }
+
+        // 閻??Activity 閸愬懐娈? overlay閿涘奔绗夐崘宥呯磻 PopupWindow閵??
+        // PopupWindow 閺勵垳瀚粩瀣崶閸欙綇绱濋幍鎾崇磻閺冩湹绱扮拋鈺佸磿娑撹櫣娈? display cutout 闁插秵鏌婇崣姗?绮﹂妴?
+        val card = b.root
+        card.isClickable = true
+        card.elevation = 10f * density
+
+        val overlay = FrameLayout(this).apply {
+            isClickable = true
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            setOnClickListener { dismissMenu() }
+        }
+
+        val buttonLoc = IntArray(2)
+        val rootLoc = IntArray(2)
+        binding.btnMenu.getLocationOnScreen(buttonLoc)
+        binding.root.getLocationOnScreen(rootLoc)
+        val x = (buttonLoc[0] - rootLoc[0]).coerceAtLeast(0)
+        val y = buttonLoc[1] - rootLoc[1] + binding.btnMenu.height + (4 * density).toInt()
+        val maxX = (binding.root.width - width).coerceAtLeast(0)
+        val maxY = (binding.root.height - height).coerceAtLeast(0)
+        val params = FrameLayout.LayoutParams(width, height).apply {
+            leftMargin = x.coerceAtMost(maxX)
+            topMargin = y.coerceAtMost(maxY)
+        }
+        overlay.addView(card, params)
+        (binding.root as ViewGroup).addView(
+            overlay,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        menuOverlay = overlay
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (skinOverlay != null) {
+            dismissSkinPicker()
+        } else if (menuOverlay != null) {
+            dismissMenu()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    private fun dismissMenu() {
+        menuOverlay?.let { (binding.root as ViewGroup).removeView(it) }
+        menuOverlay = null
+    }
+
+    private inline fun dismissMenuThen(action: () -> Unit) {
+        dismissMenu()
+        action()
+    }
+
+    private var profileAvatar: android.widget.ImageView? = null
+    private var profileName: android.widget.TextView? = null
+    private var profileSignature: android.widget.TextView? = null
+
+    private fun showProfile() {
+        val pad = (18 * resources.displayMetrics.density).toInt()
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+            setPadding(pad, (pad * 0.25f).toInt(), pad, pad)
+        }
+        val avatar = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.avatar_profile)
+            contentDescription = "婢舵潙鍎氶敍宀?鍋ｉ崙缁樻纯閹??
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            setOnClickListener { showAvatarPicker() }
+        }
+        applyAvatar(avatar)
+        profileAvatar = avatar
+        box.addView(avatar, LinearLayout.LayoutParams((76 * resources.displayMetrics.density).toInt(), (76 * resources.displayMetrics.density).toInt()))
+
+        val info = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((14 * resources.displayMetrics.density).toInt(), 0, 0, 0)
+        }
+        val name = TextView(this).apply {
+            text = prefs.displayName
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            textSize = 20f
+            setOnClickListener { editProfile() }
+        }
+        profileName = name
+        info.addView(name)
+        val signature = TextView(this).apply {
+            text = "缁涙儳鎮曢敍? + prefs.signature
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 11f
+            setPadding(0, (5 * resources.displayMetrics.density).toInt(), 0, 0)
+            setOnClickListener { editProfile() }
+        }
+        profileSignature = signature
+        info.addView(signature)
+        info.addView(TextView(this).apply {
+            text = AppInfo.versionLabel
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+            setPadding(0, (3 * resources.displayMetrics.density).toInt(), 0, 0)
+        })
+        box.addView(info)
+
+        AlertDialog.Builder(this)
+            .setTitle("娑撳銆?")
+            .setView(box)
+            .setPositiveButton("鏉╂柨娲栫紒鍫㈩伂", null)
+            .setNeutralButton("娴ｈ法鏁ょ拠瀛樻") { _, _ -> showDoc("娴ｈ法鏁ょ拠瀛樻", "HELP.md") }
+            .create()
+            .also { d ->
+                d.setOnShowListener {
+                    d.window?.setBackgroundDrawableResource(R.drawable.bg_dialog)
+                    val w = (resources.displayMetrics.widthPixels * 0.75f).toInt()
+                    d.window?.setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+                }
+                d.show()
+            }
+    }
+
+    private fun applyAvatar(view: android.widget.ImageView) {
+        val key = prefs.avatarPath
+        val bmp = try {
+            if (key.startsWith("asset:")) {
+                assets.open(key.removePrefix("asset:")).use { input ->
+                    android.graphics.BitmapFactory.decodeStream(input)
+                }
+            } else if (key.isNotBlank()) {
+                android.graphics.BitmapFactory.decodeFile(key)
+            } else null
+        } catch (_: Throwable) {
+            null
+        }
+        if (bmp != null) view.setImageBitmap(bmp) else view.setImageResource(R.drawable.avatar_profile)
+    }
+
+    private fun showAvatarPicker() {
+        val presets = listOf(
+            "avatars/avatar_01.png", "avatars/avatar_02.jpg", "avatars/avatar_03.jpg",
+            "avatars/avatar_04.jpg", "avatars/avatar_05.png", "avatars/avatar_06.png",
+            "avatars/avatar_07.jpg", "avatars/avatar_08.png", "avatars/avatar_09.jpg",
+            "avatars/avatar_10.png", "avatars/avatar_11.webp", "avatars/avatar_12.webp",
+            "avatars/avatar_13.png", "avatars/avatar_14.jpg", "avatars/avatar_15.png"
+        )
+        val roots = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(10, 10, 10, 10)
+        }
+        var row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        var count = 0
+        for (asset in presets) {
+            val iv = android.widget.ImageView(this).apply {
+                scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                adjustViewBounds = false
+                setPadding(4, 4, 4, 4)
+                setBackgroundResource(R.drawable.bg_skin_card)
+                setOnClickListener {
+                    prefs.avatarPath = "asset:$asset"
+                    profileAvatar?.let { applyAvatar(it) }
+                    dismissAvatarDialog?.dismiss()
+                }
+            }
+            val bmp = try {
+                assets.open(asset).use { android.graphics.BitmapFactory.decodeStream(it) }
+            } catch (_: Throwable) { null }
+            if (bmp != null) iv.setImageBitmap(bmp)
+            val size = (78 * resources.displayMetrics.density).toInt()
+            row.addView(iv, LinearLayout.LayoutParams(size, size))
+            count++
+            if (count % 5 == 0) {
+                roots.addView(row)
+                row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                }
+            }
+        }
+        if (row.childCount > 0) roots.addView(row)
+        val scroll = ScrollView(this).apply { addView(roots) }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("闁瀚ㄦ径鏉戝剼")
+            .setView(scroll)
+            .setNeutralButton("娴犲海娴夐崘宀勨偓澶嬪") { _, _ -> pickAvatar() }
+            .setNegativeButton("閸欐牗绉?", null)
+            .create()
+        dismissAvatarDialog = dialog
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog)
+            val w = (430 * resources.displayMetrics.density).toInt()
+            dialog.window?.setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private var dismissAvatarDialog: AlertDialog? = null
+
+    private fun pickAvatar() {
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        startActivityForResult(Intent.createChooser(intent, "闁瀚ㄦ径鏉戝剼"), 2002)
+    }
+
+    private fun editProfile() {
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+        }
+        root.addView(TextView(this).apply {
+            text = "娣囶喗鏁肩挧鍕灐"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            textSize = 18f
+            setPadding(0, 0, 0, dp(8))
+        })
+        root.addView(TextView(this).apply {
+            text = "閸氬秴鐡?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+        })
+        val nameInput = EditText(this).apply {
+            setText(prefs.displayName)
+            setSingleLine()
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            hint = "鐢苯鍔?"
+            setBackgroundResource(R.drawable.bg_row)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            setSelection(text.length)
+        }
+        root.addView(nameInput, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(4) })
+        root.addView(TextView(this).apply {
+            text = "缁涙儳鎮?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+            setPadding(0, dp(10), 0, 0)
+        })
+        val signatureInput = EditText(this).apply {
+            setText(prefs.signature)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            hint = "閸愭瑤绔撮崣銉ь劮閸??
+            gravity = Gravity.TOP or Gravity.START
+            minLines = 3
+            setBackgroundResource(R.drawable.bg_row)
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+        }
+        root.addView(signatureInput, LinearLayout.LayoutParams(-1, dp(92)).apply { topMargin = dp(4) })
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, dp(12), 0, 0)
+        }
+        val cancel = Button(this).apply {
+            text = "閸欐牗绉?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            setBackgroundResource(R.drawable.bg_button)
+        }
+        val save = Button(this).apply {
+            text = "娣囨繂鐡?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.gold))
+            setBackgroundResource(R.drawable.bg_button)
+        }
+        actions.addView(cancel, LinearLayout.LayoutParams(dp(88), dp(40)).apply { marginEnd = dp(8) })
+        actions.addView(save, LinearLayout.LayoutParams(dp(88), dp(40)))
+        root.addView(actions)
+
+        val dialog = Dialog(this)
+        dialog.setContentView(root)
+        cancel.setOnClickListener { dialog.dismiss() }
+        save.setOnClickListener {
+            prefs.displayName = nameInput.text.toString()
+            prefs.signature = signatureInput.text.toString()
+            profileName?.text = prefs.displayName
+            profileSignature?.text = "缁涙儳鎮曢敍? + prefs.signature
+            dialog.dismiss()
+        }
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog)
+            dialog.window?.setLayout(dp(460), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 2002 && resultCode == RESULT_OK) {
+            val uri = data?.data ?: return
+            try {
+                val file = File(filesDir, "custom_avatar")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    file.outputStream().use { output -> input.copyTo(output) }
+                }
+                prefs.avatarPath = file.absolutePath
+                val bmp = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
+                if (bmp != null) profileAvatar?.setImageBitmap(bmp)
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun startWakeService() {
+        if (prefs.petMode) return
+        if (WakeWordService.isRunning) return
+        ContextCompat.startForegroundService(this, Intent(this, WakeWordService::class.java))
+    }
+
+    private fun stopWakeService() {
+        stopService(Intent(this, WakeWordService::class.java))
+    }
+
+    private fun restartWakeIfNeeded() {
+        if (prefs.wakeEnabled && !recording) startWakeService()
+    }
+
+    override fun render() {
+        Gdx.gl.glClearColor(0.047f, 0.071f, 0.125f, 1f)
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
+        val delta = Gdx.graphics.deltaTime.coerceAtMost(1f / 20f)
+        spine.advance(delta)
+
+        viewport.apply()
+        val g = gradient ?: ShapeRenderer().also { gradient = it }
+        val gc = gradientCamera ?: OrthographicCamera().also { gradientCamera = it }
+        val surfaceW = Gdx.graphics.width.toFloat()
+        val surfaceH = Gdx.graphics.height.toFloat()
+        gc.setToOrtho(false, surfaceW, surfaceH)
+        gc.update()
+        // 鐟曞棛娲婇弫缈犻嚋 GLSurfaceView閿涘苯瀵橀幏?FitViewport 閻ㄥ嫬涔忛崣?letterbox閿??
+        // 鏉╂瑦鐗辩憴鎺曞閼冲本娅欓崪灞戒箯娓氀傜皑娴犺泛灏稊瀣？娑撳秳绱伴崙铏瑰箛閼规彃鐢?/閻ｆ瑧娅ч妴?
+        Gdx.gl.glViewport(0, 0, Gdx.graphics.width, Gdx.graphics.height)
+        val bg = uiBg
+        if (bg != null) {
+            batch.projectionMatrix = gc.combined
+            batch.begin()
+            batch.draw(bg, 0f, 0f, surfaceW, surfaceH)
+            batch.end()
+        }
+        g.projectionMatrix = gc.combined
+        Gdx.gl.glEnable(GL20.GL_BLEND)
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
+        g.begin(ShapeRenderer.ShapeType.Filled)
+        if (bg != null) {
+            g.setColor(0.018f, 0.028f, 0.055f, 0.46f)
+            g.rect(0f, 0f, surfaceW, surfaceH)
+        } else {
+            g.rect(
+                0f, 0f, surfaceW, surfaceH,
+                gradientBottom, gradientBottom, gradientTop, gradientTop
+            )
+        }
+        g.end()
+
+        // ShapeRenderer.end() 娴兼艾鍙ч幒?blend閿涙奔pine 閻ㄥ嫰鈧繑妲戦崠鍝勭厵娴兼艾褰夐幋鎰叐瑜般垼澹婇崸妞尖偓?
+        // 閸??PolygonSpriteBatch 娑斿澧犻幁銏狀槻濞ｅ嘲鎮庨悩鑸碘偓浣碘偓?
+        Gdx.gl.glEnable(GL20.GL_BLEND)
+        // SeeleSpine04.atlas 閺??pma:true閿涘苯绻?妞よ崵鏁ゆ０鍕 alpha 閻ㄥ嫭璐╅崥鍫濆毐閺佽埇鈧??
+        Gdx.gl.glBlendFunc(GL20.GL_ONE, GL20.GL_ONE_MINUS_SRC_ALPHA)
+
+        viewport.apply()
+        batch.projectionMatrix = camera.combined
+        batch.begin()
+        spine.renderer.draw(batch, spine.skeleton)
+        batch.end()
+    }
+
+    override fun resize(width: Int, height: Int) {
+        viewport.update(width, height, true)
+        if (::spine.isInitialized) {
+            val skin = SpineSkins.byIndex(prefs.skinIndex)
+            val fitTop = VIEW_H * 0.965f
+            val fitHeight = VIEW_H * 0.84f * skin.fitFactor
+            spine.fitTo(
+                viewport.worldWidth * 0.84f,
+                fitTop - fitHeight,
+                fitHeight,
+                viewport.worldWidth * 1.10f
+            )
+        }
+    }
+
+    override fun pause() = Unit
+    override fun resume() = Unit
+
+    override fun dispose() {
+        gradient?.dispose()
+        if (::batch.isInitialized) batch.dispose()
+        if (::spine.isInitialized) spine.dispose()
+    }
+
+    /** 娴滃娆㈤悩鑸碘偓浣规簚閸忋儱褰涢敍姘閺??Spine 鐠嬪啰鏁ら柈钘夊瀼閸??GL 缁捐法鈻奸妴?*/
+    fun setMood(mood: String) {
+        if (!::spine.isInitialized || Gdx.app == null) return
+        currentMood = mood
+        // 閺囨挳鐝导妯哄帥缁狙呮畱閸斻劋缍?/閺傛媽顕㈤棅鍐插帥閹垫挻鏌囬弮褑顕㈤棅绛圭礉闁灝鍘ゆ稉銈呭綖鐠囨繂褰旈崷銊ょ鐠ф灚鈧??
+        if (::voice.isInitialized && mood != "SPEAK" && mood != "IDLE") {
+            voice.stop()
+        }
+        Gdx.app.postRunnable {
+            currentMood = mood
+            when (mood) {
+                "SPEAK" -> {
+                    spine.playIdle()
+                    spine.setSpeaking(true)
+                }
+                "HAPPY" -> {
+                    spine.setSpeaking(false)
+                    spine.cheer()
+                }
+                "THINK" -> {
+                    spine.setSpeaking(false)
+                    spine.think()
+                }
+                "ANNOYED" -> {
+                    spine.setSpeaking(false)
+                    spine.crossArms()
+                }
+                "WAVE", "NOTIFY" -> {
+                    spine.setSpeaking(false)
+                    spine.wave()
+                }
+                else -> {
+                    spine.setSpeaking(false)
+                    spine.playIdle()
+                }
+            }
+        }
+    }
+
+    // ---------------- UI / service ----------------
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            val density = resources.displayMetrics.density
+            if (ev.x < 80 * density && ev.y < 42 * density) {
+                toggleTopMenu()
+                return true
+            }
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppState.foreground = true
+        VolumeKeeper.enforce(this)
+        if (!prefs.petMode) startAssistant()
+        updateStatus()
+        if (watchState == "閺堫亣绻涢幒?) watch?.start()
+        statusHandler.removeCallbacks(statusTick)
+        statusHandler.postDelayed(statusTick, 15_000L)
+    }
+
+    override fun onPause() {
+        AppState.foreground = false
+        statusHandler.removeCallbacks(statusTick)
+        watch?.stop()
+        super.onPause()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleWakeIntent(intent)
+    }
+
+    private fun handleWakeIntent(intent: Intent?) {
+        if (intent == null) return
+        if (intent.getBooleanExtra("listen", false)) {
+            binding.root.postDelayed({
+                enterListening("notification")
+                Toast.makeText(this, "鐢苯鍔归崷銊ユ儔", Toast.LENGTH_SHORT).show()
+            }, 400)
+            return
+        }
+        if (intent.getBooleanExtra("status", false)) {
+            binding.root.postDelayed({
+                val text = DeviceStatus.speakable(this)
+                binding.tvDialog.text = "${assistantName()}閿??text"
+                binding.tvDialog.visibility = View.VISIBLE
+                setMood("SPEAK")
+                speak(text)
+            }, 400)
+            return
+        }
+        if (!intent.getBooleanExtra("wake", false)) return
+        binding.root.postDelayed({
+            enterListening("audio")
+            Toast.makeText(this, "鐢苯鍔归崷銊ユ儔", Toast.LENGTH_SHORT).show()
+        }, 400)
+    }
+
+    override fun onDestroy() {
+        // 闁偓閸戦缚鐭惧鍕瑐娴犺缍嶆稉鈧径鍕磽鐢悂鍏樻稉宥呯安鐠佲晜鏆ｆ稉顏勭安閻€劌绌块幒澶堚偓?
+        runCatching { scope.cancel() }
+        runCatching { focusHandler.removeCallbacksAndMessages(null) }
+        runCatching { client.close() }
+        runCatching { voice.shutdown() }
+        runCatching { agent.shutdown() }
+        runCatching { audioExecutor.shutdownNow() }
+        super.onDestroy()
+    }
+
+    private fun startAssistant() {
+        if (prefs.petMode) return
+        ContextCompat.startForegroundService(
+            this,
+            Intent(this, AssistantService::class.java)
+        )
+    }
+
+    private fun restartAssistant() {
+        stopService(Intent(this, AssistantService::class.java))
+        startAssistant()
+    }
+
+    private var discoveryTried = false
+    private var lastBridgeTryAt = 0L
+    private val statusHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val statusTick = object : Runnable {
+        override fun run() {
+            if (!prefs.petMode) {
+                updateStatus()
+                val snap = DeviceStatus.snapshot(this@MainActivity)
+                autoSceneTick()
+                autoPowerTick(snap)
+                // 闂婃娊鍣洪幁鎺戠暰 50%閿涙艾澧犻崣鐗堢槨 15 缁夋帗鐗庡锝勭濞??
+                VolumeKeeper.enforce(this@MainActivity)
+                if (uiState == "STANDBY" && !recording) {
+                    val alerts = DeviceStatus.check(this@MainActivity, prefs)
+                    if (alerts.isNotEmpty()) DeviceStatus.publish(this@MainActivity, alerts)
+                }
+                runCatching { showBriefingIfNeeded() }
+            }
+            statusHandler.postDelayed(this, 15_000L)
+        }
+    }
+
+    private fun updateStatus() {
+        runCatching {
+            val snap = DeviceStatus.snapshot(this)
+            val speed = DeviceStatus.speed()
+            binding.tvTempStatus?.text = if (snap.tempC > 0f) {
+                String.format(java.util.Locale.US, "%.0f鎺矯", snap.tempC)
+            } else "--"
+            binding.tvBatteryStatus?.text = if (snap.battery >= 0) "${snap.battery}%" else "--"
+            binding.tvNetStatus?.text = "閳??{speed.down}"
+            binding.tvWeatherStatus?.text = prefs.weatherSummary.ifBlank { prefs.weatherCity }
+            val next = ReminderCenter.next(this)
+            binding.tvReminderStatus?.text = if (next != null) ReminderCenter.format(next.at) else "閺嗗倹妫?"
+            binding.weatherCell?.setOnClickListener { showWeatherDialog() }
+            binding.reminderCell?.setOnClickListener { showReminderDialog() }
+        }
+        if (prefs.petMode) {
+            binding.tvStatus.text = "PET 璺? 缁傝崵鍤?"
+            binding.tvStatus.setTextColor(ContextCompat.getColor(this, R.color.ice))
+            binding.tvBase.text = "閺堫剙婀寸紓鎾崇摠 璺? 閺傤厾缍夊Ο鈥崇础"
+            return
+        }
+        binding.tvStatus.text = "濡??璺? 濡偓濞村鑵?"
+        binding.tvStatus.setTextColor(ContextCompat.getColor(this, R.color.muted))
+        binding.tvBase.text = bridgeLabel()
+        binding.tvStatus.setOnClickListener { showSettings() }
+        binding.tvBase.setOnClickListener { showSettings() }
+        scope.launch {
+            val ok = runCatching { kotlinx.coroutines.withTimeoutOrNull(2500) { client.health() } ?: false }.getOrDefault(false)
+            binding.tvStatus.text = if (ok) "濡??璺? 瀹歌尪绻涢幒? else "濡??璺? 閺堫亣绻涢幒?
+            binding.tvStatus.setTextColor(
+                ContextCompat.getColor(this@MainActivity, if (ok) R.color.green else R.color.rose)
+            )
+            binding.tvBase.text = bridgeLabel()
+            val snap = DeviceStatus.snapshot(this@MainActivity)
+            val now = System.currentTimeMillis()
+            val retryOnWifi = snap.online && snap.network == "Wi-Fi" &&
+                WifiInfo.isHome(this@MainActivity, prefs) && now - lastBridgeTryAt > 60_000L
+            if (!ok && (!discoveryTried || retryOnWifi)) {
+                discoveryTried = true
+                lastBridgeTryAt = now
+                scope.launch {
+                    val found = BridgeDiscovery.discover()
+                    if (found != null && found != prefs.baseUrl) {
+                        prefs.baseUrl = found
+                        client.close()
+                        client = BridgeClient(prefs.baseUrl, prefs.token)
+                        restartAssistant()
+                    }
+                    updateStatus()
+                }
+            }
+        }
+    }
+
+    private fun bridgeLabel(): String {
+        val raw = prefs.baseUrl
+        return runCatching {
+            val u = android.net.Uri.parse(raw)
+            val host = u.host ?: raw.removePrefix("http://").removePrefix("https://")
+            val port = if (u.port > 0) ":" + u.port else ""
+            "$host$port"
+        }.getOrDefault(raw)
+    }
+
+    private fun sendTest() {
+        if (prefs.petMode) {
+            Toast.makeText(this, "PET 濡?崇础娑撳绗夐崣鎴︹偓浣风皑娴??, Toast.LENGTH_SHORT).show()
+            return
+        }
+        scope.launch {
+            val ok = runCatching {
+                client.mock("dragon.end", "娑撯偓閺夛繝绶崇?瑰本鍨氶敍鍦搉droid 濞村鐦敍?)
+            }.getOrDefault(false)
+            Toast.makeText(
+                this@MainActivity,
+                if (ok) "濞村鐦禍瀣╂瀹告彃褰傞柅? else "閸欐垿鈧礁銇戠拹銉窗濡偓閺屻儲藟閸︽澘娼?/Token",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun initVoice() {
+        val skin = SpineSkins.byIndex(prefs.skinIndex)
+        val base = GptSoVitsEngine(
+            this,
+            prefs.baseUrl,
+            prefs.token,
+            SystemTtsEngine(this, skin.voicePitch, skin.voiceSpeed),
+            offline = prefs.petMode,
+            pitch = skin.voicePitch,
+            speed = skin.voiceSpeed
+        )
+        voice = base
+    }
+
+    private fun initAgent() {
+        agent = if (prefs.petMode) {
+            MockAgentEngine()
+        } else {
+            DeepSeekAgentEngine(
+                apiKey = prefs.deepseekKey,
+                model = prefs.agentModel,
+                baseUrl = Prefs.DEFAULT_AGENT_BASE,
+                fallback = MockAgentEngine()
+            )
+        }
+    }
+
+    private fun setSpeakingOnly(on: Boolean) {
+        if (::spine.isInitialized && Gdx.app != null) {
+            Gdx.app.postRunnable { spine.setSpeaking(on) }
+        }
+    }
+
+    private fun sayLine() {
+        setMood("SPEAK")
+        speak("閹存垵婀妴鍌欑矕婢垛晜鍏傞崗鍫濅粵閸濐亙娆㈡禍瀣剁吹")
+    }
+
+    private fun startListening() {
+        if (prefs.petMode) {
+            Toast.makeText(this, "PET 濡?崇础娑撳秵鏁幐浣戒粓缂冩垼顕㈤棅?, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (recording) return
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.RECORD_AUDIO
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1001)
+            return
+        }
+        recording = true
+        WakeBus.muted = true
+        if (WakeWordService.isRunning) stopWakeService()
+        WavRecorder.reset()
+        binding.tvDialog.visibility = View.GONE
+        Toast.makeText(this, "瑜版洟鐓? 5 缁夋帪绱濈拠鐤嚛鐠??, Toast.LENGTH_SHORT).show()
+        audioExecutor.execute {
+            val deadline = System.currentTimeMillis() + 1500
+            while ((WakeWordService.isRunning || !WakeWordService.micReleased) && System.currentTimeMillis() < deadline) {
+                Thread.sleep(20)
+            }
+            val wav = WavRecorder.record(5)
+            runOnUiThread { handleWav(wav) }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 1003) {
+            if (grantResults.all { it == PackageManager.PERMISSION_GRANTED }) watch?.start()
+            return
+        }
+        if (requestCode == 1001) {
+            recording = false
+            val ok = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+            Toast.makeText(
+                this,
+                if (ok) "妤癸箑鍘犳搴㈡綀闂勬劕鍑″鈧敍灞藉晙閻愬厜鈧粌鎯夐幋鎴ｎ嚛閳?? else "闂団偓鐟曚線瀹抽崗瀣棑閺夊啴妾洪幍宥堝厴閸氼兛缍樼拠纾嬬樈",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun handleWav(wav: ByteArray?) {
+        if (wav == null) {
+            recording = false
+            WakeBus.muted = false
+            Toast.makeText(this, "濞屸?崇秿閸掓澘锛愰棅?, Toast.LENGTH_SHORT).show()
+            restartWakeIfNeeded()
+            scheduleStandby(2000L)
+            return
+        }
+        scope.launch {
+            // 鐠囧棗鍩嗛崷?:asr 閻欘剛鐝涙潻娑氣柤閹笛嗩攽閿涙矂osk 閸樼喓鏁撳畷鈺傜皾閸欘亙绱扮紒鎾存将鐠囥儴绻樼粙瀣剁礉娑撳秳绱伴柅鈧崙鍝勭安閻€劊鈧??
+            val text = AsrIpc.transcribe(this@MainActivity, wav)
+            if (text == null) {
+                binding.tvDialog.text = "濞屸?虫儔濞撳拑绱濋崘宥堫嚛娑撯偓濞嗏槄绱?"
+                binding.tvDialog.visibility = View.VISIBLE
+                setMood("SPEAK")
+                speak("濞屸?虫儔濞撳拑绱濋崘宥堫嚛娑撯偓濞嗏槄绱?")
+            } else {
+                val remembered = LocalMemory.capture(this@MainActivity, text)
+                if (remembered) Toast.makeText(this@MainActivity, "鐠侀缍囨禍?, Toast.LENGTH_SHORT).show()
+                val local = runCatching { handleLocalIntent(text) }.getOrNull()
+                if (local != null) {
+                    binding.tvDialog.text = "娴ｇ媴绱?$text\n${assistantName()}閿??local"
+                    binding.tvDialog.visibility = View.VISIBLE
+                    setMood("SPEAK")
+                    speak(local)
+                } else {
+                    val ctx = AgentContext(
+                        recentEvents = EventRepository.events.value.take(5).map {
+                            "${it.event}: ${it.message}"
+                        } + listOfNotNull(
+                            DeviceStatus.summary(this@MainActivity),
+                            prefs.mihoyoRoster.ifBlank { null }
+                        ),
+                        history = memory.snapshot(),
+                        memory = LocalMemory.prompt(this@MainActivity),
+                        character = SpineSkins.currentCharacter(prefs)
+                    )
+                    val reply = runCatching {
+                        val deep = agent as? DeepSeekAgentEngine
+                        if (deep != null && deep.isConfigured) {
+                            val prefix = "娴ｇ媴绱?$text\n${assistantName()}閿??
+                            binding.tvDialog.text = prefix
+                            binding.tvDialog.visibility = View.VISIBLE
+                            deep.replyStream(text, ctx) { delta ->
+                                runOnUiThread {
+                                    if (!isFinishing && !isDestroyed) {
+                                        val current = binding.tvDialog.text.toString()
+                                            .removePrefix(prefix)
+                                        binding.tvDialog.text = prefix + current + delta
+                                    }
+                                }
+                            }
+                        } else {
+                            agent.reply(text, ctx)
+                        }
+                    }.getOrElse {
+                        AgentReply(LocalAgent.reply(text))
+                    }
+                    memory.addUser(text)
+                    memory.addAssistant(reply.text)
+                    Log.d(
+                        "SeeleAgest",
+                        "agent source=${reply.source} history=${ctx.history.size} len=${reply.text.length}"
+                    )
+                    binding.tvDialog.text = "娴ｇ媴绱?$text\n${assistantName()}閿??{reply.text}"
+                    binding.tvDialog.visibility = View.VISIBLE
+                    setMood(reply.mood)
+                    speak(reply.text)
+                }
+            }
+            recording = false
+        }
+    }
+
+    /**
+     * 瀵板懏婧?鐠囶參鐓堕惃鍕拱閸︾増瀵氭禒銈忕窗婢垛晜鐨甸妴浣瑰絹闁辨帇鈧胶鏁搁柌?濞撯晛瀹?/缂冩垹绮堕妴浣规闂傛番鈧線鐓堕柌蹇嬧偓?
+     * 閸涙垝鑵戞潻鏂挎礀鐟曚浇顕╅惃鍕礀婢跺稄绱濋張顏勬嚒娑擃叀绻戦崶?null 娴溿倗绮? DeepSeek閵??
+     */
+    private suspend fun handleLocalIntent(text: String): String? {
+        val t = text.trim()
+        if (t.isBlank()) return null
+
+        if (t.contains("闂婃娊鍣?")) {
+            VolumeKeeper.enforce(this)
+            return "缁崵绮洪棅鎶藉櫤瀹歌尙绮￠崶鍝勭暰閸??${VolumeKeeper.LABEL} 娴滃棎鈧??
+        }
+        if (t.contains("閻㈢敻鍣?") || t.contains("缂冩垹绮?") || t.contains("閻樿埖鈧??) ||
+            t.contains("閺堥缚闊╁〒鈺佸") || t.contains("閻㈠灚鐫滃〒鈺佸")
+        ) {
+            return DeviceStatus.speakable(this)
+        }
+        if (t.contains("婢垛晜鐨?") || t.contains("濮樻梹淇?") || t.contains("娑撳娲?") ||
+            t.contains("婢舵艾鐨惔?)
+        ) {
+            val city = extractCity(t)
+            val result = Weather.fetch(city)
+            return result.fold(
+                onSuccess = {
+                    prefs.weatherCity = city
+                    prefs.weatherSummary = "${it.city} ${it.temp}鎺矯"
+                    Weather.speech(it)
+                },
+                onFailure = { "婢垛晜鐨靛▽鈩冪叀閸掑府绱濋崣顖濆厴缂冩垹绮舵稉宥夆偓姘モ偓? }
+            )
+        }
+        if (t.contains("閹绘劙鍟嬮幋?) || t.contains("閸欘偅鍨?") || t.contains("閹绘劙鍟?")) {
+            val parsed = parseReminder(t)
+                ?: return "鐟曚椒绮堟稊鍫熸閸婃瑦褰侀柋鎺嶇稑閿涚喎褰叉禒銉嚛閳??0 閸掑棝鎸撻崥搴㈠絹闁辨帗鍨滈崰婵囨寜閳ユ縿鈧??
+            ReminderCenter.add(this, parsed.first, parsed.second)
+            return "婵傛枻绱?${ReminderCenter.format(parsed.first)} 閹绘劙鍟嬫担?{parsed.second}閵??
+        }
+        if (t.contains("閸戠姷鍋?") || t.contains("閻滄澘婀惃鍕闂??) || t.contains("閻滄澘婀弮鍫曟？")) {
+            return "閻滄澘婀弰?" + java.text.SimpleDateFormat(
+                "HH:mm",
+                java.util.Locale.getDefault()
+            ).format(java.util.Date()) + "閵??
+        }
+        return null
+    }
+
+    private fun extractCity(text: String): String {
+        val m = Regex("([\\u4e00-\\u9fa5]{2,4})閻??婢垛晜鐨?").find(text)
+        val stop = setOf("娴犲﹤銇?", "閺勫骸銇?", "閻滄澘婀?", "鏉╂瑩鍣?", "婢舵牠娼?", "閺堚偓鏉??, "閺屻儰绔存稉?, "閻婀?", "婢垛晜鐨?")
+        val city = m?.groupValues?.get(1)?.trim().orEmpty()
+        if (city.length in 2..4 && city !in stop) return city
+        val m2 = Regex("(?:閺岊殏閻婀厊闂傤喕绔存稉?\\s*([\\u4e00-\\u9fa5]{2,4})\\s*(?:閻???婢垛晜鐨?").find(text)
+        val city2 = m2?.groupValues?.get(1)?.trim().orEmpty()
+        if (city2.length in 2..4 && city2 !in stop) return city2
+        return prefs.weatherCity
+    }
+
+    private fun parseReminder(text: String): Pair<Long, String>? {
+        val now = System.currentTimeMillis()
+        val num = "(\\d{1,3}|[娑撯偓娴滃奔琚辨稉澶婃磽娴滄柨鍙氭稉鍐ㄥ彄娑旀繂宕刔{1,3})"
+        Regex("閹绘劙鍟嬮幋鎱璡s*$num\\s*閸掑棝鎸?(?:閸氬藩娑斿鎮梶娴犮儱鎮?)?\\s*(.*)").find(text)?.let { m ->
+            val n = parseCnInt(m.groupValues[1]) ?: return@let
+            val what = m.groupValues[2].trim().ifBlank { "娴兼垶浼呮稉鈧稉? }
+            return (now + n * 60_000L) to what
+        }
+        Regex("$num\\s*閸掑棝鎸?(?:閸氬藩娑斿鎮梶娴犮儱鎮?)?\\s*(?:閹绘劙鍟嬮幋鎲掗幓鎰板晪|閸欘偅鍨?)\\s*(.*)").find(text)?.let { m ->
+            val n = parseCnInt(m.groupValues[1]) ?: return@let
+            val what = m.groupValues[2].trim().ifBlank { "娴兼垶浼呮稉鈧稉? }
+            return (now + n * 60_000L) to what
+        }
+        Regex("閹绘劙鍟嬮幋鎱璡s*$num\\s*(?:娑???鐏忓繑妞?(?:閸氬藩娑斿鎮梶娴犮儱鎮?)?\\s*(.*)").find(text)?.let { m ->
+            val n = parseCnInt(m.groupValues[1]) ?: return@let
+            val what = m.groupValues[2].trim().ifBlank { "娴兼垶浼呮稉鈧稉? }
+            return (now + n * 3_600_000L) to what
+        }
+        Regex("(閺勫骸銇墊娴犲﹤銇?)?\\s*(\\d{1,2})\\s*[閻??閿涙瓥\\s*(\\d{1,2})?\\s*閸??\\s*(?:閹绘劙鍟嬮幋鎲掗幓鎰板晪|閸欘偅鍨?)\\s*(.*)").find(text)?.let { m ->
+            val day = m.groupValues[1]
+            val hour = m.groupValues[2].toIntOrNull() ?: return@let
+            val minute = m.groupValues[3].toIntOrNull() ?: 0
+            if (hour > 23 || minute > 59) return@let
+            val cal = java.util.Calendar.getInstance()
+            cal.set(java.util.Calendar.HOUR_OF_DAY, hour)
+            cal.set(java.util.Calendar.MINUTE, minute)
+            cal.set(java.util.Calendar.SECOND, 0)
+            cal.set(java.util.Calendar.MILLISECOND, 0)
+            if (day == "閺勫骸銇?") cal.add(java.util.Calendar.DAY_OF_MONTH, 1)
+            if (cal.timeInMillis <= now) cal.add(java.util.Calendar.DAY_OF_MONTH, 1)
+            val what = m.groupValues[4].trim().ifBlank { "娴兼垶浼呮稉鈧稉? }
+            return cal.timeInMillis to what
+        }
+        return null
+    }
+
+    private fun parseCnInt(raw: String): Int? {
+        raw.toIntOrNull()?.let { return it }
+        val map = mapOf('娑撯偓' to 1, '娴?? to 2, '娑?? to 2, '娑?? to 3, '閸?? to 4, '娴?? to 5,
+            '閸?? to 6, '娑?? to 7, '閸?? to 8, '娑?? to 9)
+        if (raw == "閸??) return 10
+        if (raw.startsWith("閸??)) {
+            val ones = raw.getOrNull(1)?.let { map[it] } ?: 0
+            return 10 + ones
+        }
+        if (raw.endsWith("閸??)) return (map[raw.first()] ?: return null) * 10
+        val idx = raw.indexOf('閸??)
+        if (idx > 0) {
+            val tens = map[raw[idx - 1]] ?: return null
+            val ones = raw.getOrNull(idx + 1)?.let { map[it] } ?: 0
+            return tens * 10 + ones
+        }
+        return map[raw.firstOrNull() ?: return null]
+    }
+
+    private fun assistantName(): String = SpineSkins.characterName(prefs)
+
+    private fun showBriefingIfNeeded() {
+        val period = Briefing.due(this) ?: return
+        Briefing.mark(prefs, period)
+        val text = Briefing.build(this, prefs, period)
+        binding.tvDialog.text = "${assistantName()}閿??text"
+        binding.tvDialog.visibility = View.VISIBLE
+        setMood("SPEAK")
+        speak(text)
+    }
+
+    private fun showSceneDialog() {
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+        }
+        root.addView(TextView(this).apply {
+            text = "閸︾儤娅欏Ο鈥崇础"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            textSize = 18f
+        })
+        root.addView(TextView(this).apply {
+            text = "閸欘亝鏁奸崣妯瑰瘨鎼达箑鎷伴幓鎰仛閿涘奔绗夐幙宥勭稊濞撳憡鍨?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+            setPadding(0, dp(3), 0, dp(8))
+        })
+        val dialog = Dialog(this)
+        for (mode in SceneMode.values()) {
+            val b = Button(this).apply {
+                text = "${mode.label} 璺? ${mode.hint}"
+                isAllCaps = false
+                textSize = 11f
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setPadding(dp(12), 0, dp(12), 0)
+                setTextColor(
+                    ContextCompat.getColor(
+                        this@MainActivity,
+                        if (prefs.sceneMode == mode.id) R.color.gold else R.color.ink
+                    )
+                )
+                setBackgroundResource(R.drawable.bg_button)
+                setOnClickListener {
+                    applyScene(mode)
+                    dialog.dismiss()
+                }
+            }
+            root.addView(b, LinearLayout.LayoutParams(-1, dp(40)).apply { topMargin = dp(6) })
+        }
+        dialog.setContentView(root)
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog)
+            dialog.window?.setLayout(dp(460), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun applyScene(mode: SceneMode, auto: Boolean = false) {
+        prefs.sceneMode = mode.id
+        prefs.sceneAutoApplied = auto
+        when (mode) {
+            SceneMode.SLEEP -> setScreenBrightness(0.12f)
+            SceneMode.DAILY -> setScreenBrightness(0.55f)
+            SceneMode.WORK -> setScreenBrightness(0.45f)
+            SceneMode.GAME -> setScreenBrightness(0.55f)
+        }
+        Toast.makeText(this, "閸︾儤娅欓敍?{mode.label}", Toast.LENGTH_SHORT).show()
+        if (uiState == "STANDBY") binding.tvMode?.text = "瀵板懏婧? 璺? 鏉炴槒袝閸炪倝鍟?"
+    }
+
+    private fun autoSceneTick() {
+        if (prefs.petMode) return
+        val cal = java.util.Calendar.getInstance()
+        val minutes = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        val sleepTime = minutes >= 23 * 60 + 30 || minutes < 7 * 60
+        val mode = SceneMode.byId(prefs.sceneMode)
+        if (sleepTime && mode == SceneMode.DAILY) {
+            applyScene(SceneMode.SLEEP, auto = true)
+        } else if (!sleepTime && mode == SceneMode.SLEEP && prefs.sceneAutoApplied) {
+            applyScene(SceneMode.DAILY, auto = true)
+        }
+    }
+
+    private fun autoPowerTick(snap: DeviceStatus.Snapshot) {
+        if (prefs.petMode) return
+        if (snap.battery in 0..20 && !snap.charging && prefs.wakeEnabled) {
+            prefs.wakeEnabled = false
+            prefs.wakeAutoDisabled = true
+            stopWakeService()
+            Toast.makeText(this, "閻㈢敻鍣烘担搴礉瀹歌尪鍤滈崝銊ュ彠闂傤厼鏁滈柋鎺曠槤", Toast.LENGTH_SHORT).show()
+        } else if (prefs.wakeAutoDisabled && (snap.charging || snap.battery >= 25)) {
+            prefs.wakeAutoDisabled = false
+            prefs.wakeEnabled = true
+            startWakeService()
+            Toast.makeText(this, "閻㈢敻鍣洪幁銏狀槻閿涘苯鏁滈柋鎺曠槤瀹告煡鍣搁弬鏉跨磻閸??, Toast.LENGTH_SHORT).show()
+        }
+        val hot = snap.tempC >= 45f
+        if (hot && !prefs.thermalThrottled) {
+            prefs.thermalThrottled = true
+            Gdx.app?.postRunnable { Gdx.graphics.setForegroundFPS(30) }
+        } else if (!hot && prefs.thermalThrottled) {
+            prefs.thermalThrottled = false
+            Gdx.app?.postRunnable { Gdx.graphics.setForegroundFPS(60) }
+        }
+    }
+
+    private fun focusLabel(): String {
+        val left = focusEndAt - System.currentTimeMillis()
+        if (left <= 0L) return "娑撴挻鏁? 璺? 閺堫亜绱戞慨?
+        val sec = left / 1000L
+        return String.format(java.util.Locale.US, "娑撴挻鏁? 璺? %02d:%02d", sec / 60, sec % 60)
+    }
+
+    private fun showFocusDialog() {
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+        }
+        root.addView(TextView(this).apply {
+            text = "娑撴挻鏁炵拋鈩冩"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            textSize = 18f
+        })
+        root.addView(TextView(this).apply {
+            text = if (focusEndAt > System.currentTimeMillis()) {
+                "鏉╂稖顢戞稉?璺? ${focusLabel().removePrefix("娑撴挻鏁? 璺? ")}"
+            } else {
+                "闁瀚ㄩ弮鍫曟毐閿涘瞼绮ㄩ弶鐔锋倵閹绘劙鍟嬫导鎴炰紖"
+            }
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+            setPadding(0, dp(3), 0, dp(8))
+        })
+        val dialog = Dialog(this)
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        for (minutes in listOf(15, 25, 45, 60)) {
+            val b = Button(this).apply {
+                text = "${minutes}閸??
+                isAllCaps = false
+                textSize = 11f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                setBackgroundResource(R.drawable.bg_button)
+                setOnClickListener {
+                    startFocus(minutes)
+                    dialog.dismiss()
+                }
+            }
+            row.addView(b, LinearLayout.LayoutParams(0, dp(38), 1f).apply {
+                marginEnd = dp(5)
+            })
+        }
+        root.addView(row)
+        if (focusEndAt > System.currentTimeMillis()) {
+            val stop = Button(this).apply {
+                text = "閸嬫粍顒涙稉鎾存暈"
+                isAllCaps = false
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rose))
+                setBackgroundResource(R.drawable.bg_button)
+                setOnClickListener {
+                    stopFocus()
+                    dialog.dismiss()
+                }
+            }
+            root.addView(stop, LinearLayout.LayoutParams(-1, dp(38)).apply { topMargin = dp(8) })
+        }
+        dialog.setContentView(root)
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog)
+            dialog.window?.setLayout(dp(460), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun startFocus(minutes: Int) {
+        focusEndAt = System.currentTimeMillis() + minutes.coerceIn(1, 180) * 60_000L
+        prefs.focusEndAt = focusEndAt
+        scheduleFocusFinish()
+        Toast.makeText(this, "瀵偓婵??${minutes} 閸掑棝鎸撴稉鎾存暈", Toast.LENGTH_SHORT).show()
+        speak("婵傛枻绱?${minutes}閸掑棝鎸撴稉鎾存暈瀵偓婵鈧??)
+    }
+
+    private fun stopFocus() {
+        focusHandler.removeCallbacksAndMessages(null)
+        focusEndAt = 0L
+        prefs.focusEndAt = 0L
+        Toast.makeText(this, "娑撴挻鏁炲鎻掍粻濮??, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun scheduleFocusFinish() {
+        focusHandler.removeCallbacksAndMessages(null)
+        val delay = (focusEndAt - System.currentTimeMillis()).coerceAtLeast(0L)
+        focusHandler.postDelayed({ finishFocus() }, delay)
+    }
+
+    private fun finishFocus() {
+        if (focusEndAt == 0L) return
+        focusEndAt = 0L
+        prefs.focusEndAt = 0L
+        val text = "娑撴挻鏁炵紒鎾存将閿涘矁鎹ｉ弶銉︽た閸斻劋绔存稉瀣剁礉閸犳繂褰涘鏉戞儌閵??
+        val event = SeeleEvent(
+            id = -(System.currentTimeMillis() / 1000).toInt() - 50,
+            event = "focus",
+            message = text,
+            receivedAt = java.text.SimpleDateFormat(
+                "yyyy-MM-dd HH:mm:ss",
+                java.util.Locale.getDefault()
+            ).format(java.util.Date()),
+            screenshotUrl = null,
+            screenshotQuality = null,
+            priority = "normal"
+        )
+        runCatching { EventRepository.add(listOf(event)) }
+        runCatching { NotificationHelper.showEvent(this, event) }
+        binding.tvDialog.text = "${assistantName()}閿??text"
+        binding.tvDialog.visibility = View.VISIBLE
+        setMood("SPEAK")
+        speak(text)
+    }
+
+    private fun showLocalMemoryDialog() {
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+        }
+        root.addView(TextView(this).apply {
+            text = "閺堫剙婀寸拋鏉跨箓"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            textSize = 18f
+        })
+        root.addView(TextView(this).apply {
+            text = "閸欘亙绻氱?涙ê婀張顒佹簚閿涘瞼鏁ゆ禍搴に夐崗鍛嚠鐠囨繀绗傛稉瀣瀮"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+            setPadding(0, dp(2), 0, dp(6))
+        })
+        fun field(label: String, value: String): EditText {
+            root.addView(TextView(this).apply {
+                text = label
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+                textSize = 10f
+                setPadding(0, dp(5), 0, 0)
+            })
+            val input = EditText(this).apply {
+                setText(value)
+                setSingleLine()
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+                setBackgroundResource(R.drawable.bg_row)
+                setPadding(dp(8), dp(2), dp(8), dp(2))
+            }
+            root.addView(input, LinearLayout.LayoutParams(-1, dp(36)).apply { topMargin = dp(2) })
+            return input
+        }
+        val city = field("鐢悂鈹楅崺搴＄", prefs.memoryCity)
+        val drink = field("閸犳粍顐介惃鍕偖閺??, prefs.memoryDrink)
+        val sleep = field("娴ｆ粍浼?", prefs.memorySleep)
+        val focus = field("娑撴挻鏁為惄顔界垼", prefs.memoryFocus)
+        val note = field("婢跺洦鏁?", prefs.memoryNote)
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, dp(8), 0, 0)
+        }
+        val clear = Button(this).apply {
+            text = "濞撳懐鈹?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rose))
+            setBackgroundResource(R.drawable.bg_button)
+        }
+        val save = Button(this).apply {
+            text = "娣囨繂鐡?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.gold))
+            setBackgroundResource(R.drawable.bg_button)
+        }
+        actions.addView(clear, LinearLayout.LayoutParams(dp(82), dp(36)).apply { marginEnd = dp(6) })
+        actions.addView(save, LinearLayout.LayoutParams(dp(82), dp(36)))
+        root.addView(actions)
+        val dialog = Dialog(this)
+        dialog.setContentView(root)
+        clear.setOnClickListener {
+            city.setText("")
+            drink.setText("")
+            sleep.setText("")
+            focus.setText("")
+            note.setText("")
+        }
+        save.setOnClickListener {
+            prefs.memoryCity = city.text.toString()
+            prefs.memoryDrink = drink.text.toString()
+            prefs.memorySleep = sleep.text.toString()
+            prefs.memoryFocus = focus.text.toString()
+            prefs.memoryNote = note.text.toString()
+            dialog.dismiss()
+            Toast.makeText(this, "閺堫剙婀寸拋鏉跨箓瀹歌弓绻氱???, Toast.LENGTH_SHORT).show()
+        }
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog)
+            dialog.window?.setLayout(dp(500), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun showWeatherDialog() {
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+        }
+        root.addView(TextView(this).apply {
+            text = "婢垛晜鐨电?规矮缍?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            textSize = 18f
+        })
+        root.addView(TextView(this).apply {
+            text = "閹靛濮╂繅顐㈠晸閸╁骸绔堕敍灞肩瑝閻㈠疇顕化鑽ょ埠鐎规矮缍呴弶鍐"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+            setPadding(0, dp(3), 0, dp(8))
+        })
+        val cityInput = EditText(this).apply {
+            setText(prefs.weatherCity)
+            setSingleLine()
+            hint = "娓氬顩ч敍姘瑐濞??
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            setBackgroundResource(R.drawable.bg_row)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            setSelection(text.length)
+        }
+        root.addView(cityInput, LinearLayout.LayoutParams(-1, dp(44)))
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, dp(12), 0, 0)
+        }
+        val cancel = Button(this).apply {
+            text = "閸欐牗绉?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            setBackgroundResource(R.drawable.bg_button)
+        }
+        val query = Button(this).apply {
+            text = "閺屻儴顕?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.gold))
+            setBackgroundResource(R.drawable.bg_button)
+        }
+        actions.addView(cancel, LinearLayout.LayoutParams(dp(88), dp(40)).apply { marginEnd = dp(8) })
+        actions.addView(query, LinearLayout.LayoutParams(dp(88), dp(40)))
+        root.addView(actions)
+
+        val dialog = Dialog(this)
+        dialog.setContentView(root)
+        cancel.setOnClickListener { dialog.dismiss() }
+        query.setOnClickListener {
+            val city = cityInput.text.toString().trim()
+            if (city.isBlank()) {
+                Toast.makeText(this, "閸忓牆锝為崘娆忕厔鐢??, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            prefs.weatherCity = city
+            dialog.dismiss()
+            fetchWeatherAndSpeak(city)
+        }
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog)
+            dialog.window?.setLayout(dp(460), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun fetchWeatherAndSpeak(city: String) {
+        scope.launch {
+            val result = Weather.fetch(city)
+            val text = result.fold(
+                onSuccess = { report ->
+                    prefs.weatherCity = city.trim().ifBlank { prefs.weatherCity }
+                    prefs.weatherSummary = "${report.city} ${report.temp}鎺矯"
+                    Weather.speech(report)
+                },
+                onFailure = { "婢垛晜鐨靛▽鈩冪叀閸掑府绱濋崣顖濆厴缂冩垹绮舵稉宥夆偓姘モ偓? }
+            )
+            binding.tvDialog.text = "${assistantName()}閿??text"
+            binding.tvDialog.visibility = View.VISIBLE
+            setMood("SPEAK")
+            speak(text)
+        }
+    }
+
+    private fun showReminderDialog() {
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+        }
+        root.addView(TextView(this).apply {
+            text = "鐎规碍妞傞幓鎰板晪"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            textSize = 18f
+        })
+        root.addView(TextView(this).apply {
+            text = "閸掓壆鍋ｉ崥搴ㄢ偓姘辩叀閵嗕椒绨ㄦ禒璺哄幢閸滃苯绗囬崕鎸庢尡閹??
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+            setPadding(0, dp(3), 0, dp(8))
+        })
+        root.addView(TextView(this).apply {
+            text = "閸戠姴鍨庨柦鐔锋倵"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+        })
+        val minuteInput = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText("10")
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            setBackgroundResource(R.drawable.bg_row)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            setSelection(text.length)
+        }
+        root.addView(minuteInput, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(4) })
+        root.addView(TextView(this).apply {
+            text = "閹绘劙鍟嬮崘鍛啇"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 10f
+            setPadding(0, dp(10), 0, 0)
+        })
+        val textInput = EditText(this).apply {
+            hint = "娓氬顩ч敍姘灛濮樻番鈧椒绱ら幁顖欑娑??
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            setBackgroundResource(R.drawable.bg_row)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+        }
+        root.addView(textInput, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(4) })
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, dp(12), 0, 0)
+        }
+        val cancel = Button(this).apply {
+            text = "閸欐牗绉?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            setBackgroundResource(R.drawable.bg_button)
+        }
+        val create = Button(this).apply {
+            text = "閸掓稑缂?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.gold))
+            setBackgroundResource(R.drawable.bg_button)
+        }
+        actions.addView(cancel, LinearLayout.LayoutParams(dp(88), dp(40)).apply { marginEnd = dp(8) })
+        actions.addView(create, LinearLayout.LayoutParams(dp(88), dp(40)))
+        root.addView(actions)
+
+        val dialog = Dialog(this)
+        dialog.setContentView(root)
+        cancel.setOnClickListener { dialog.dismiss() }
+        create.setOnClickListener {
+            val minutes = minuteInput.text.toString().toIntOrNull()?.coerceIn(1, 24 * 60) ?: 10
+            val what = textInput.text.toString().trim().ifBlank { "娴兼垶浼呮稉鈧稉? }
+            val at = System.currentTimeMillis() + minutes * 60_000L
+            ReminderCenter.add(this, at, what)
+            val reply = "婵傛枻绱?${ReminderCenter.format(at)} 閹绘劙鍟嬫担?what閵??
+            binding.tvDialog.text = "${assistantName()}閿??reply"
+            binding.tvDialog.visibility = View.VISIBLE
+            setMood("SPEAK")
+            speak(reply)
+            dialog.dismiss()
+        }
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog)
+            dialog.window?.setLayout(dp(460), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun eventAnnouncement(event: SeeleEvent): String {
+        val s = "${event.event} ${event.message}".lowercase()
+        return when {
+            event.event.startsWith("device.") -> event.message
+            event.event == "reminder" -> event.message
+            (s.contains("缁櫕鐖剁粈?) || s.contains("mihoyo")) &&
+                (s.contains("婢惰鲸鏅?") || s.contains("閻ц缍?")) ->
+                "缁櫕鐖剁粈鍓ф瑜版洖銇戦弫鍫滅啊閿涘矂娓剁憰渚?鍣搁弬鐗堝閻降鈧??
+            (s.contains("閺嶆垼鍓?") || s.contains("resin")) &&
+                (s.contains("濠??) || s.contains("160") || s.contains("濠с垹鍤?")) ->
+                "閺嶆垼鍓涘⿰鈥茬啊閿涘矁顩﹂悳鏉挎躬閸樼粯绔婚崥妤嬬吹"
+            s.contains("婵梹澧?") && (s.contains("鐎瑰本鍨?") || s.contains("done")) ->
+                "婵梹澧?瑰本鍨氭禍鍡礉鐠佹澘绶遍崢濠氼暙婵傛牕濮抽妴?
+            s.contains("濞查箖浠?") || s.contains("expedition") ->
+                "閹恒垻鍌ㄥú楣冧化鐎瑰本鍨氭禍鍡愨偓?
+            event.priority == "high" ->
+                "閸戞椽鏁婃禍鍡礉鐟曚胶婀呴惇瀣偋閿??
+            s.contains("reward") || s.contains("end") ->
+                "鐎瑰本鍨氭禍鍡礉鏉堟稖瀚ゆ禍鍡愨偓?
+            else ->
+                "閺堝鏌婇惃鍕З闂堟瑣鈧??
+        }
+    }
+
+    private fun speak(text: String) {
+        WakeBus.muted = true
+        // 闂婃娊鍣洪幁鎺戠暰 50%閿涙岸浼╅崗宥呭磿娑撶儤濡告刊鎺嶇秼濞翠浇鐭鹃悽鍗炲煂 0 闂婃娊鍣虹拋鎯ь槵閿涘奔绡冩稉宥呭晙閹峰寮ч妴?
+        VolumeKeeper.enforce(this)
+        runCatching {
+            val am = getSystemService(AUDIO_SERVICE) as AudioManager
+            am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+        }
+        voice.speak(
+            text,
+            onStart = {
+                binding.tvMode?.text = "${assistantName()}鐠囩鐦芥稉顓涒偓?
+                setSpeakingOnly(true)
+            },
+            onDone = {
+                setSpeakingOnly(false)
+                if (currentMood == "SPEAK") setMood("IDLE")
+                WakeBus.muted = false
+                restartWakeIfNeeded()
+                if (uiState == "LISTENING" && listenAfterSpeech) {
+                    listenAfterSpeech = false
+                    binding.tvMode?.text = "娴滃娆㈤崬銈夊晪 璺? 閼卞棗鎯夋稉顓涒偓?
+                    startListening()
+                } else if (uiState == "LISTENING") {
+                    scheduleStandby(3500L)
+                }
+            }
+        )
+    }
+
+    private fun showSettings() {
+        val dialog = Dialog(this)
+        val b = DialogSettingsBinding.inflate(layoutInflater)
+        dialog.setContentView(b.root)
+
+        b.tvSettingsVersion.text = AppInfo.shortVersion
+        b.tvVersion.text = "閻楀牊婀? ${AppInfo.versionLabel}"
+        b.etBase.setText(prefs.baseUrl)
+        b.etToken.setText(prefs.token)
+        b.etHomeSsid.setText(prefs.homeSsid)
+        b.btnUseCurrentSsid.setOnClickListener {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 1004)
+                Toast.makeText(this, "閹哄牊娼堥崥搴″晙閻愰?涚濞??, Toast.LENGTH_SHORT).show()
+            } else {
+                val ssid = WifiInfo.currentSsid(this)
+                if (ssid == null) {
+                    Toast.makeText(this, "鐠囪绗夐崚鏉跨秼閸??SSID閿涘矁顕涵顔款吇 Wi-Fi 閸滃苯鐣炬担宥呭嚒瀵偓閸??, Toast.LENGTH_SHORT).show()
+                } else {
+                    b.etHomeSsid.setText(ssid)
+                    Toast.makeText(this, "瑜版挸澧? Wi-Fi閿??ssid", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        b.btnAutoBridge.setOnClickListener {
+            b.btnAutoBridge.isEnabled = false
+            b.btnAutoBridge.text = "閺屻儲澹樻稉顓涒偓?
+            scope.launch {
+                val found = BridgeDiscovery.discover()
+                b.btnAutoBridge.isEnabled = true
+                b.btnAutoBridge.text = "閼奉亜濮╅弻銉﹀閻絻鍓?"
+                if (found != null) {
+                    b.etBase.setText(found)
+                    Toast.makeText(this@MainActivity, "瀹稿弶澹橀崚甯窗$found", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this@MainActivity, "濞屸剝澹橀崚甯礉绾喛顓婚悽浣冨壋濡椼儱鍑￠崥顖氬З娑撴柨婀崥灞肩 Wi-Fi", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        b.tvMihoyoAccount.text = when {
+            prefs.mihoyoCookie.isBlank() -> "鐠愶箑褰块敍姘弓閻ц缍?"
+            prefs.mihoyoCookieExpired -> "鐠愶箑褰块敍姘辨瑜版洖鍑℃径杈ㄦ櫏閿涘矁顕柌宥嗘煀閹殿偆鐖?"
+            else -> "鐠愶箑褰块敍姘嚒閻ц缍?"
+        }
+        b.etMihoyoUid.setText(prefs.mihoyoUid)
+        b.etMihoyoServer.setText(MihoyoClient.normalizeServer(prefs.mihoyoServer, prefs.mihoyoUid))
+        b.tvMihoyoStatus.text = buildString {
+            append(prefs.mihoyoNote.ifBlank { "閺堫亞绮︾?规哎鈧倸鐣奸張?cn_gf01閿涘瓓 閺??cn_qd01閵?? })
+            if (prefs.mihoyoRoster.isNotBlank()) {
+                append("\n")
+                append(prefs.mihoyoRoster)
+            }
+        }
+        b.etKey.setText("")
+        b.etKey.hint = if (prefs.deepseekKey.isNotBlank()) {
+            "瀹歌弓绻氱?涙﹫绱遍悾娆戔敄娣囨繃瀵旀稉宥呭綁"
+        } else {
+            "sk-...閿涘牏鏆?缁??= Mock 閸ョ偛顦查敍?
+        }
+
+        b.btnCancelSettings.setOnClickListener { dialog.dismiss() }
+        b.btnSaveSettings.setOnClickListener {
+            saveSettings(b)
+            dialog.dismiss()
+        }
+        b.btnClearMemory.setOnClickListener {
+            memory.clear()
+            binding.tvDialog.visibility = View.GONE
+            Toast.makeText(this, "鐎电鐦界拋鏉跨箓瀹稿弶绔荤粚?, Toast.LENGTH_SHORT).show()
+        }
+        b.btnLocalTts.visibility = View.GONE
+        b.btnLocalTts.setOnClickListener {
+            prefs.localTts = !prefs.localTts
+            b.btnLocalTts.visibility = View.GONE
+            if (::voice.isInitialized) {
+                voice.shutdown()
+                initVoice()
+            }
+            Toast.makeText(this, if (prefs.localTts) "閺堫剙婀寸?涙顑佺拠顓㈢叾瀹告彃绱戦敍宀勵浕濞嗏?冲鏉炲?熺窛閹?? else "瀹告彃鍨忛崶鐐叉躬缁捐儻顕㈤棅?, Toast.LENGTH_SHORT).show()
+        }
+        b.btnMihoyoQr.setOnClickListener {
+            showMihoyoQr(b)
+        }
+        b.btnMihoyoVerify.setOnClickListener {
+            openMihoyoApp()
+        }
+        b.btnMihoyoFetch.setOnClickListener {
+            val cookie = prefs.mihoyoCookie.trim()
+            val uid = b.etMihoyoUid.text.toString().trim()
+            val server = MihoyoClient.normalizeServer(
+                b.etMihoyoServer.text.toString(),
+                uid
+            )
+            b.etMihoyoServer.setText(server)
+            prefs.mihoyoUid = uid
+            prefs.mihoyoServer = server
+            if (cookie.isBlank()) {
+                b.tvMihoyoStatus.text = "鐠囧嘲鍘涢幍顐ょ垳閻ц缍嶇猾铏埗缁??
+                return@setOnClickListener
+            }
+            b.tvMihoyoStatus.text = "鐠囪褰囨稉顓涒偓?
+            scope.launch {
+                val result = mihoyo.fetchDailyNote(
+                    cookie,
+                    uid,
+                    server,
+                    prefs.mihoyoDeviceId
+                )
+                result.fold(
+                    onSuccess = { note ->
+                        prefs.mihoyoCookieExpired = false
+                        val text = "閺嶆垼鍓? ${note.resin}/${note.maxResin} 璺? 婵梹澧? " +
+                            "${note.taskDone}/${note.taskTotal} 璺? 濞查箖浠? " +
+                            "${note.expeditionDone}/${note.expeditionTotal}"
+                        prefs.mihoyoNote = text
+                        b.tvMihoyoStatus.text = text
+                    },
+                    onFailure = { e ->
+                        if (e is MihoyoAuthExpired) {
+                            prefs.mihoyoCookieExpired = true
+                            b.tvMihoyoAccount.text = "鐠愶箑褰块敍姘辨瑜版洖鍑℃径杈ㄦ櫏閿涘矁顕柌宥嗘煀閹殿偆鐖?"
+                            b.tvMihoyoStatus.text = "閻ц缍嶅鎻掋亼閺佸牞绱濈拠鐑藉櫢閺傜増澹傞惍?
+                            NotificationHelper.showMihoyoExpired(this@MainActivity)
+                        } else if (e is MihoyoRiskControl) {
+                            prefs.mihoyoRiskBlockedUntil =
+                                System.currentTimeMillis() + 6 * 60 * 60 * 1000L
+                            b.tvMihoyoStatus.text = e.message +
+                                "\n瀹稿弶娈忛崑婊嗗殰閸斻劏顕伴崣?6 鐏忓繑妞傞敍灞炬埂闂傛潙褰ч崗浣筋啅閹靛濮╅崚閿嬫煀閵??
+                        } else {
+                            b.tvMihoyoStatus.text = "鐠囪褰囨径杈Е閿??{e.message ?: "閺堫亞鐓￠柨娆掝嚖"}"
+                        }
+                    }
+                )
+            }
+        }
+        b.tvHelp.setOnClickListener { showDoc("娴ｈ法鏁ょ拠瀛樻", "HELP.md") }
+        b.tvLegal.setOnClickListener { showDoc("濞夋洖绶ユ稉搴ｅ閺??, "LEGAL.md") }
+        b.tvPrivacy.setOnClickListener { showDoc("闂呮劗顫嗙拠瀛樻", "PRIVACY.md") }
+        b.tvChangelog.setOnClickListener { showDoc("閺囧瓨鏌婇弮銉ョ箶", "CHANGELOG.md") }
+
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.60f).toInt(),
+                (resources.displayMetrics.heightPixels * 0.90f).toInt()
+            )
+        }
+        dialog.show()
+    }
+
+    private fun openMihoyoApp() {
+        val app = packageManager.getLaunchIntentForPackage("com.mihoyo.hyperion")
+        if (app != null) {
+            startActivity(app)
+        } else {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.miyoushe.com/")))
+        }
+    }
+
+    private fun showMihoyoQr(b: DialogSettingsBinding) {
+        val pad = (18 * resources.displayMetrics.density).toInt()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_dialog)
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        val title = TextView(this).apply {
+            text = "閹殿偆鐖滈惂璇茬秿缁櫕鐖剁粈?
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            textSize = 18f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        val image = ImageView(this).apply {
+            val size = (180 * resources.displayMetrics.density).toInt()
+            layoutParams = LinearLayout.LayoutParams(size, size).apply { topMargin = pad / 2 }
+        }
+        val status = TextView(this).apply {
+            text = "濮濓絽婀悽鐔稿灇娴滃瞼娣惍浣测偓?
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice))
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setPadding(0, pad / 2, 0, pad / 2)
+        }
+        val cancel = TextView(this).apply {
+            text = "閸欐牗绉?"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setPadding(pad, pad / 2, pad, pad / 2)
+            setBackgroundResource(R.drawable.bg_button)
+        }
+        root.addView(title)
+        root.addView(image)
+        root.addView(status)
+        root.addView(cancel)
+
+        val dialog = Dialog(this)
+        dialog.setContentView(root)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setOnShowListener {
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.62f).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        var cancelled = false
+        dialog.setOnDismissListener { cancelled = true }
+        cancel.setOnClickListener { dialog.dismiss() }
+        dialog.show()
+
+        scope.launch {
+            val deviceId = prefs.mihoyoDeviceId.ifBlank {
+                java.util.UUID.randomUUID().toString().also { prefs.mihoyoDeviceId = it }
+            }
+            val created = mihoyo.createQr(deviceId)
+            val session = created.getOrElse { e ->
+                status.text = "娴滃瞼娣惍浣烘晸閹存劕銇戠拹銉窗${e.message ?: "閺堫亞鐓￠柨娆掝嚖"}"
+                return@launch
+            }
+            image.setImageBitmap(qrBitmap(session.url, (180 * resources.displayMetrics.density).toInt()))
+            status.text = "鐠囬鏁ょ猾铏埗缁??App 閹殿偆鐖?"
+            repeat(80) {
+                if (cancelled || !dialog.isShowing) return@launch
+                delay(1500)
+                val state = mihoyo.queryQr(session.ticket, deviceId).getOrElse { e ->
+                    status.text = "閺屻儴顕楁径杈Е閿??{e.message ?: "閺堫亞鐓￠柨娆掝嚖"}"
+                    return@launch
+                }
+                when {
+                    state.status.equals("Confirmed", true) -> {
+                        val cookie = state.cookie
+                        if (cookie == null) {
+                            status.text = "閻ц缍嶅鑼?樼拋銈忕礉娴??Cookie 娑撹櫣鈹?"
+                            return@launch
+                        }
+                        prefs.mihoyoCookie = cookie
+                        prefs.mihoyoCookieExpired = false
+                        prefs.mihoyoResinFullNotified = false
+                        b.tvMihoyoAccount.text = "鐠愶箑褰块敍姘嚒閻ц缍?"
+                        val role = mihoyo.fetchRoles(cookie)
+                        role.onSuccess { r ->
+                            prefs.mihoyoUid = r.uid
+                            prefs.mihoyoServer = r.region
+                            b.etMihoyoUid.setText(r.uid)
+                            b.etMihoyoServer.setText(r.region)
+                            b.tvMihoyoStatus.text = "閻ц缍嶉幋鎰閿??{r.nickname}閿??{r.uid}閿??
+                        }.onFailure {
+                            b.tvMihoyoStatus.text = "閻ц缍嶉幋鎰閿涙稖顫楅懝鑼额嚢閸欐牕銇戠拹銉礉鐠囬攱澧滈崝銊ワ綖 UID/閸栫儤婀?"
+                        }
+                        Toast.makeText(this@MainActivity, "缁櫕鐖剁粈鍓ф瑜版洘鍨氶崝?, Toast.LENGTH_SHORT).show()
+                        dialog.dismiss()
+                        return@launch
+                    }
+                    state.status.equals("Scanned", true) -> {
+                        status.text = "瀹稿弶澹傞惍渚婄礉鐠囧嘲婀幍瀣簚娑撳﹦鈥樼拋?
+                    }
+                    else -> {
+                        status.text = "缁涘绶熼幍顐ょ垳閳??
+                    }
+                }
+            }
+            status.text = "娴滃瞼娣惍浣稿嚒鏉╁洦婀￠敍宀冾嚞闁插秵鏌婇幍鎾崇磻"
+        }
+    }
+
+    private fun qrBitmap(text: String, size: Int): Bitmap {
+        val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        for (x in 0 until size) {
+            for (y in 0 until size) {
+                bitmap.setPixel(x, y, if (matrix[x, y]) Color.BLACK else Color.WHITE)
+            }
+        }
+        return bitmap
+    }
+
+    private fun saveSettings(b: DialogSettingsBinding) {
+        var base = b.etBase.text.toString().trim()
+        if (base.isNotBlank() && !base.startsWith("http://") && !base.startsWith("https://")) {
+            base = "http://$base"
+        }
+        prefs.baseUrl = base.ifBlank { Prefs.DEFAULT_BASE }
+        prefs.token = b.etToken.text.toString().ifBlank { Prefs.DEFAULT_TOKEN }
+        prefs.homeSsid = b.etHomeSsid.text.toString()
+        val newKey = b.etKey.text.toString()
+        if (newKey.isNotBlank()) prefs.deepseekKey = newKey
+        prefs.mihoyoUid = b.etMihoyoUid.text.toString().trim()
+        prefs.mihoyoServer = MihoyoClient.normalizeServer(
+            b.etMihoyoServer.text.toString(),
+            prefs.mihoyoUid
+        )
+        prefs.lastEventId = 0
+
+        client.close()
+        client = BridgeClient(prefs.baseUrl, prefs.token)
+        voice.shutdown()
+        initVoice()
+        agent.shutdown()
+        initAgent()
+        EventRepository.clear()
+        restartAssistant()
+        updateStatus()
+        Toast.makeText(this, "鐠佸墽鐤嗗韫箽鐎涙﹫绱濆鏌ュ櫢鏉??, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun cleanDoc(raw: String): String {
+        val out = ArrayList<String>()
+        var inCode = false
+        for (line in raw.lines()) {
+            val l = line.trimEnd()
+            if (l.trimStart().startsWith("```")) {
+                inCode = !inCode
+                continue
+            }
+            if (inCode) {
+                if (l.isNotBlank()) out.add(l.trim())
+                continue
+            }
+            if (l.matches(Regex("^\\s*\\|?\\s*:?-{3,}.*$"))) continue
+            if (l.startsWith("|") && l.endsWith("|")) {
+                val cells = l.trim('|').split('|').map { it.trim() }.filter { it.isNotEmpty() }
+                if (cells.isNotEmpty()) out.add(cells.joinToString(" 璺? "))
+                continue
+            }
+            var s = l.replace(Regex("^#{1,6}\\s*"), "")
+            s = s.replace(Regex("^\\s*[-*+]\\s+"), "璺? ")
+            s = s.replace("**", "").replace("`", "")
+            s = s.replace("閳??, "").replace("閳??, "")
+            s = s.trim()
+            if (s.isNotEmpty()) out.add(s)
+        }
+        return out.joinToString("\n")
+    }
+
+    private fun showDoc(title: String, asset: String) {
+        val raw = runCatching {
+            assets.open("docs/$asset").bufferedReader().use { it.readText() }
+        }.getOrElse { "閺傚洦銆傜紓鍝勩亼閿??asset" }
+        val text = cleanDoc(raw)
+        val pad = (18 * resources.displayMetrics.density).toInt()
+        val tv = TextView(this).apply {
+            this.text = text
+            setTextSize(13f)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setLineSpacing(4f, 1f)
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
+        val scroll = ScrollView(this).apply { addView(tv) }
+        val d = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(scroll)
+            .setPositiveButton("閻儵浜炬禍?, null)
+            .create()
+        d.setOnShowListener {
+            d.window?.setBackgroundDrawableResource(R.drawable.bg_dialog)
+            d.window?.setLayout(
+                (resources.displayMetrics.widthPixels * 0.72f).toInt(),
+                (resources.displayMetrics.heightPixels * 0.84f).toInt()
+            )
+        }
+        d.show()
+    }
+
+    private fun enterKiosk() {
+        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        if (dpm.isDeviceOwnerApp(packageName)) {
+            startLockTask()
+            Toast.makeText(this, "瀹歌尪绻橀崗銉х矒缁旑垶鏀ｇ?规熬绱遍柅鈧崙娲付鐠佹儳顦粻锛勬倞閸??, Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(
+                this,
+                "閸忓牊澧界悰宀嬬窗adb shell dpm set-device-owner com.seele.agest/.SeeleDeviceAdminReceiver",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    companion object {
+        private const val VIEW_W = 600f
+        private const val VIEW_H = 820f
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+

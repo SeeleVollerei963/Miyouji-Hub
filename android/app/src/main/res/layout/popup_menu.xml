@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/popupRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_popup"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="9dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="9dp"
+        android:paddingBottom="6dp">
+
+        <ImageView
+            android:id="@+id/ivMenuAvatar"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_avatar_ring"
+            android:contentDescription="希儿头像"
+            android:scaleType="centerCrop"
+            android:src="@drawable/avatar_seele" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvMenuName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="希儿"
+                android:textColor="@color/ink"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvMenuSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="希儿 本地终端"
+                android:textColor="@color/muted"
+                android:textSize="8sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvHomepage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_nav_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="4dp"
+            android:text="主页 ›"
+            android:textColor="@color/ice"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/line" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="5dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="5dp"
+            android:paddingBottom="5dp">
+
+            <TextView android:id="@+id/headerCommon" android:clickable="true" android:focusable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingTop="4dp" android:paddingBottom="2dp" android:drawableStart="@drawable/bg_section_tick" android:drawablePadding="8dp" android:text="常用" android:textColor="@color/muted" android:textSize="8sp" android:letterSpacing="0.12" />
+
+            <LinearLayout
+                android:id="@+id/groupCommon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_menu_group"
+                android:orientation="vertical"
+                android:padding="3dp">
+
+                <TextView
+                    android:id="@+id/rowTools"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_toolbox"
+                    android:text="工具箱" />
+                <TextView
+                    android:id="@+id/rowListen"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_mic"
+                    android:text="听我说 · 5 秒" />
+                <TextView
+                    android:id="@+id/rowScene"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_scene"
+                    android:text="场景 · 日常" />
+                <TextView
+                    android:id="@+id/rowFocus"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_focus"
+                    android:text="专注 · 未开始" />
+                <TextView
+                    android:id="@+id/rowLocalMemory"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_memory"
+                    android:text="本地记忆 · 查看" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/headerAppearance" android:clickable="true" android:focusable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingTop="6dp" android:paddingBottom="2dp" android:drawableStart="@drawable/bg_section_tick" android:drawablePadding="8dp" android:text="角色与外观" android:textColor="@color/muted" android:textSize="8sp" android:letterSpacing="0.12" />
+
+            <LinearLayout
+                android:id="@+id/groupAppearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_menu_group"
+                android:orientation="vertical"
+                android:padding="3dp">
+
+                <TextView
+                    android:id="@+id/rowSkin"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_skin"
+                    android:background="@drawable/bg_menu_item_active"
+                    android:textColor="@color/gold"
+                    android:text="当前皮肤 · 愈生佑翎" />
+                <TextView
+                    android:id="@+id/rowBg"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_scene"
+                    android:text="动态背景 · 樱色庭园" />
+                <TextView
+                    android:id="@+id/rowStandby"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_standby"
+                    android:text="待机动作 · 开" />
+                <TextView
+                    android:id="@+id/rowStandbyVoice"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_mic"
+                    android:text="待机语音 · 开" />
+                <TextView
+                    android:id="@+id/rowPet"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_standby"
+                    android:text="陪伴模式 · 关" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/headerControl" android:clickable="true" android:focusable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingTop="6dp" android:paddingBottom="2dp" android:drawableStart="@drawable/bg_section_tick" android:drawablePadding="8dp" android:text="终端控制" android:textColor="@color/muted" android:textSize="8sp" android:letterSpacing="0.12" />
+
+            <LinearLayout
+                android:id="@+id/groupControl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_menu_group"
+                android:orientation="vertical"
+                android:padding="3dp">
+
+                <TextView
+                    android:id="@+id/rowWake"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_wake"
+                    android:text="唤醒 · 关" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/headerConnect" android:clickable="true" android:focusable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingTop="6dp" android:paddingBottom="2dp" android:drawableStart="@drawable/bg_section_tick" android:drawablePadding="8dp" android:text="连接与数据" android:textColor="@color/muted" android:textSize="8sp" android:letterSpacing="0.12" />
+
+            <LinearLayout
+                android:id="@+id/groupConnect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_menu_group"
+                android:orientation="vertical"
+                android:padding="3dp">
+
+                <TextView
+                    android:id="@+id/rowConnect"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_settings"
+                    android:text="连接设置" />
+                <TextView
+                    android:id="@+id/rowTest"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_settings"
+                    android:text="测试事件" />
+                <TextView
+                    android:id="@+id/rowMemory"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_settings"
+                    android:text="清空对话记忆" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/headerSafety" android:clickable="true" android:focusable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingTop="6dp" android:paddingBottom="2dp" android:drawableStart="@drawable/bg_section_tick" android:drawablePadding="8dp" android:text="关于与安全" android:textColor="@color/muted" android:textSize="8sp" android:letterSpacing="0.12" />
+
+            <LinearLayout
+                android:id="@+id/groupSafety"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_menu_group"
+                android:orientation="vertical"
+                android:padding="3dp">
+
+                <TextView
+                    android:id="@+id/rowHelp"
+                    style="@style/MenuRow"
+                    android:text="使用说明  ›" />
+                <TextView
+                    android:id="@+id/rowLegal"
+                    style="@style/MenuRow"
+                    android:text="法律与版权  ›" />
+                <TextView
+                    android:id="@+id/rowPrivacy"
+                    style="@style/MenuRow"
+                    android:text="隐私说明  ›" />
+                <TextView
+                    android:id="@+id/rowChangelog"
+                    style="@style/MenuRow"
+                    android:text="更新日志  ›" />
+                <TextView
+                    android:id="@+id/rowLock"
+                    style="@style/MenuRow"
+                    android:drawableStart="@drawable/ic_menu_lock"
+                    android:textColor="@color/rose"
+                    android:text="锁定终端" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/line" />
+
+    <TextView
+        android:id="@+id/tvPopupVersion"
+        android:layout_width="wrap_content"
+        android:layout_height="24dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_version_chip"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:minWidth="112dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="v1.00 · 查看更新"
+        android:textColor="@color/ice"
+        android:textSize="9sp" />
+</LinearLayout>
