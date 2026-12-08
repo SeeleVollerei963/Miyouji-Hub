@@ -574,19 +574,26 @@ class LineIconButton(QToolButton):
 
 
 class FilterCombo(QComboBox):
-    """无原生箭头/分割线的深色下拉：自绘极细白色折角。"""
+    """深色下拉：原生箭头已在 QSS 中彻底隐藏，箭头由旁边的文字 ▾ 承担。"""
+
+
+
+class Chevron(QWidget):
+    """纯代码绘制的细线折角，避免字体缺字与原生控件底色。"""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setFixedSize(12, 26)
 
     def paintEvent(self, e) -> None:  # noqa: N802
-        super().paintEvent(e)
         pr = QPainter(self)
         pr.setRenderHint(QPainter.Antialiasing, True)
         pen = QPen(QColor(220, 232, 246, 220), 1.3)
         pen.setCapStyle(Qt.RoundCap)
         pr.setPen(pen)
-        cx = self.width() - 13
-        cy = self.height() / 2 - 1
-        pr.drawLine(QPointF(cx - 4, cy - 2), QPointF(cx, cy + 2))
-        pr.drawLine(QPointF(cx, cy + 2), QPointF(cx + 4, cy - 2))
+        cx, cy = self.width() / 2, self.height() / 2 - 1
+        pr.drawLine(QPointF(cx - 3.5, cy - 2), QPointF(cx, cy + 1.6))
+        pr.drawLine(QPointF(cx, cy + 1.6), QPointF(cx + 3.5, cy - 2))
         pr.end()
 
 
@@ -971,7 +978,7 @@ class HubWindow(QMainWindow):
         rl.addLayout(head)
 
         self.stack = QStackedWidget()
-        self.stack.addWidget(self._scroll(self._page_overview(), bar=False))
+        self.stack.addWidget(self._page_overview())
         self.stack.addWidget(self._page_pairing())
         self.stack.addWidget(self._page_account())
         self.stack.addWidget(self._page_settings())
@@ -1255,10 +1262,12 @@ class HubWindow(QMainWindow):
 
         self.log_filter = FilterCombo()
         self.log_filter.addItems(LogView.LEVELS)
-        self.log_filter.setFixedWidth(96)
+        self.log_filter.setFixedWidth(78)
         self.log_filter.setFixedHeight(26)
         self.log_filter.currentTextChanged.connect(lambda t: self.log.set_filter(t))
         lh.addWidget(self.log_filter)
+        arrow = Chevron()
+        lh.addWidget(arrow)
         lv.addLayout(lh)
         self.log = LogView()
         self.log.setMinimumHeight(72)
