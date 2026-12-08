@@ -455,22 +455,27 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
                         child.unlink(missing_ok=True)
                 except Exception:  # noqa: BLE001
                     pass
-        # 5) 退出后再删被占用的 exe/_internal（界面此刻仍需要它们）
+        # 5) 退出后再删被占用的 exe/_internal：后台循环重试，直到清空或超时
         try:
+            t = str(target)
             if purge:
-                ps = (
-                    f"Start-Sleep -Seconds 2; "
-                    f"Remove-Item -LiteralPath '{target}' -Recurse -Force -ErrorAction SilentlyContinue"
+                body = (
+                    "for($i=0;$i -lt 30;$i++){ "
+                    "Remove-Item -LiteralPath '" + t + "' -Recurse -Force -ErrorAction SilentlyContinue; "
+                    "if(-not (Test-Path -LiteralPath '" + t + "')){break}; "
+                    "Start-Sleep -Seconds 1 }"
                 )
             else:
-                ps = (
-                    f"Start-Sleep -Seconds 2; "
-                    f"Get-ChildItem -LiteralPath '{target}' -Force -ErrorAction SilentlyContinue "
-                    f"-Exclude 'config.json','miyoushe_cookie.enc','logs' | "
-                    f"Remove-Item -Recurse -Force -ErrorAction SilentlyContinue"
+                body = (
+                    "for($i=0;$i -lt 30;$i++){ "
+                    "Get-ChildItem -LiteralPath '" + t + "' -Force -ErrorAction SilentlyContinue | "
+                    "Where-Object { $_.Name -notin @('config.json','miyoushe_cookie.enc','logs') } | "
+                    "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue; "
+                    "if(-not (Test-Path -LiteralPath '" + t + "\\MiyoujiHub.exe'))){break}; "
+                    "Start-Sleep -Seconds 1 }"
                 )
             subprocess.Popen(
-                ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+                ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", body],
                 close_fds=True,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
