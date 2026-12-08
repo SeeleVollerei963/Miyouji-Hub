@@ -159,3 +159,11 @@
 - GitHub: https://github.com/SeeleVollerei963/Miyouji-Hub
 - 初始提交 c822569：6,691 文件 / 391 MB（已忽略 dist/、vendor/、android build/、voice 模型、screenshots/、一次性脚本与会话导出）。
 - GitHub 建仓时自动生成的 LICENSE（MIT）已并入同一历史。
+
+## 4.37 卸载体验（2026-12-08）
+- 新增 `app/uninstall_ui.py`：`MiyoujiHub.exe --uninstall-ui` 打开自绘卸载框（保留配置 / 彻底删除）。
+- `uninstall.ps1` 重写：`-Mode keep|purge`；循环杀进程、删 Run/GPU/快捷方式/卸载项、尝试删防火墙规则、keep 只保留 `config.json`/`miyoushe_cookie.enc`/`logs`，purge 延迟删整目录。
+- 沙箱验证：keep 后仅剩 config/cookie/logs；purge 后目录消失（`.tools/untest`）。
+- 安装器 `UninstallString` = `"<exe>" --uninstall-ui`，`QuietUninstallString` = `powershell -File uninstall.ps1 -Mode purge`。
+- 4.37 sha256 `9BF376255B43F0F244715EEC600A5B7B980A177D10DB7EC1CACEEFCA8405453D`，121,083,392 B；归档 4.34–4.37；`D:\MiYouJi\MiyoujiHub.Install.4.37.exe`。
+- 修复：`build.ps1`/`build_installer.ps1` 因无 BOM + LF 导致 PowerShell 5.1 解析失败，改为 UTF-8 BOM + CRLF。
