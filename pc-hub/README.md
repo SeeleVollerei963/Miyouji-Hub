@@ -80,18 +80,21 @@ PC 端「局域网数据路由器」：接收 BetterGI Webhook，去重后经 We
 - 手动双击或快捷方式启动永远显示主界面，不受 `silent_start` 影响。
 - 自启失败排查：`logs/hub.log` 里搜 `--autostart`、`静默启动`；`MiyoujiHub.exe --self-check` 可确认包完整。
 
-## 卸载会清掉什么（4.35）
+## 卸载（4.37）
 
-控制面板 →「应用」→ 米游姬中枢 → 卸载（会先弹中文确认框）：
+控制面板 →「应用」→ 米游姬中枢 → 卸载，会打开自绘的卸载界面，先问数据怎么处理：
 
-- 结束正在运行的 `MiyoujiHub.exe`；
-- 删除桌面与开始菜单快捷方式；
+- **保留配置**：只删程序，保留 `config.json`、`miyoushe_cookie.enc`、`logs/`，重装后不用重新扫码；
+- **彻底删除**：令牌、米游社绑定、日志、WebDAV 配置一起清掉。
+
+两种模式都会：
+
+- 结束正在运行的 `MiyoujiHub.exe`（循环重试，避免「文件被占用」）；
+- 删除桌面 / 开始菜单快捷方式；
 - 删除 `HKCU\...\Uninstall\MiyoujiHub` 卸载表项；
 - 删除 `HKCU\...\Run\MiyoujiHub` 开机自启值；
-- 删除 `HKCU\...\DirectX\UserGpuPreferences` 里的核显偏好；
-- 删除整个安装目录（含 `_internal`、`logs`、`config.json`、`uninstall.ps1`）。
-
-注意：`config.json` 里的令牌与米游社 Cookie 密文会**随目录一起删除**；重装会生成新令牌，手机需重新配对。需要保留配置请卸载前手动备份。桌面快捷方式若被用户改名则不会被识别。
+- 删除 `HKCU\...\DirectX\UserGpuPreferences` 核显偏好；
+- 尝试删除防火墙规则 `MiyoujiHub-Webhook` / `MiyoujiHub-UDP`（需要管理员权限时静默跳过）。
 
 ## 构建（一条命令）
 
