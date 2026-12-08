@@ -1,4 +1,5 @@
 # 米游姬 · 双端助手
+> 最新安装包（PC + Android）：[GitHub Releases](https://github.com/SeeleVollerei963/Miyouji-Hub/releases/latest)
 
 > 中枢只做路由，终端只做呈现：电脑上 BetterGI 与米游社的数据，加密、无感地送到手机上。
 
