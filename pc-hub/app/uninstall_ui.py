@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import os
+import time
 import subprocess
 import sys
 from pathlib import Path
@@ -138,9 +139,10 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
         self.setFixedSize(self.W, self.H)
 
         self._drag = None
-        self.target = app_dir()
+        self.target = Path(os.environ.get("MIYOUJI_UNINSTALL_TARGET", str(app_dir())))
         self.mode = "keep"
         self._done = False
+        self._t0 = 0.0
 
         self._build_shell()
         self._build_titlebar()
@@ -371,6 +373,8 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
         self._pct = 0
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._tick)
+        if os.environ.get("MIYOUJI_UNINSTALL_AUTO"):
+            QTimer.singleShot(700, self._confirm_and_run)
         self._timer.start(110)
 
         self._poll = QTimer(self)
@@ -393,6 +397,13 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
             self.p_stage.setText("正在清理防火墙规则…")
 
     def _check_done(self) -> None:
+        # 兜底：脚本超过 15 秒仍未删掉自己，也直接进完成页，绝不让界面卡在进度条
+        if self._t0 and time.time() - self._t0 > 15 and not self._done:
+            self._done = True
+            self.p_stage.setText("注册表与快捷方式已处理，部分文件可能需手动删除")
+            self.p_bar.setValue(100)
+            QTimer.singleShot(320, self._show_done)
+            return
         script = self.target / "uninstall.ps1"
         if self.mode == "purge":
             finished = not self.target.exists()
@@ -400,6 +411,9 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
             finished = not script.exists() or not self.target.exists()
         if finished and not self._done:
             self._done = True
+        shot = os.environ.get("MIYOUJI_UNINSTALL_SHOT")
+        if shot:
+            QTimer.singleShot(250, lambda: (self.grab().save(shot), self.close()))
             self._timer.stop()
             self._poll.stop()
             self.p_bar.setValue(100)

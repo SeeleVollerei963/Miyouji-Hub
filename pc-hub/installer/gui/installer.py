@@ -44,7 +44,7 @@ from PySide6.QtWidgets import (
 
 APP_NAME = "米游姬中枢"
 APP_SUB = "局域网数据路由器 · 让手机与电脑始终保持连接"
-APP_VER = "4.47"
+APP_VER = "4.48"
 EXE_NAME = "MiyoujiHub.exe"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiyoujiHub"
 
@@ -190,28 +190,31 @@ if ($Mode -eq 'keep') {{
     Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
 }}
 
-# 6) 防火墙规则：按固定规则名删除（无需 WMI，不会卡住）
+# 6) 防火墙规则（无需 WMI，不会卡住）
 netsh advfirewall firewall delete rule name="MiyoujiHub-Webhook" >nul 2>nul
 netsh advfirewall firewall delete rule name="MiyoujiHub-UDP" >nul 2>nul
 
-# 7) 立即尝试删除；被占用的（运行中的 exe/_internal）交给退出后的清理进程重试
-$keepList = @('config.json','miyoushe_cookie.enc','logs','uninstall.ps1')
-$clean = @"
-for (`$i = 0; `$i -lt 30; `$i++) {{
-    Get-ChildItem -LiteralPath '$target' -Force -ErrorAction SilentlyContinue |
-        Where-Object {{ `$keepList -notcontains `$_.Name }} |
-        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-    if ('$Mode' -eq 'purge') {{ Remove-Item -LiteralPath '$target' -Recurse -Force -ErrorAction SilentlyContinue }}
-    if (-not (Test-Path (Join-Path '$target' (Split-Path '$exe' -Leaf)))) {{ break }}
-    Start-Sleep -Seconds 2
-}}
-"@
-$cleanFile = Join-Path $env:TEMP 'miyouji-uninstall-clean.ps1'
-Set-Content -LiteralPath $cleanFile -Value $clean -Encoding UTF8
-Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-WindowStyle','Hidden','-ExecutionPolicy','Bypass','-File',$cleanFile) -WindowStyle Hidden
+# 7) 先删脚本：界面以此判定进入「完成页」，绝不让用户卡在进度条
 if ($Mode -eq 'keep') {{
     Remove-Item -LiteralPath (Join-Path $target 'uninstall.ps1') -Force -ErrorAction SilentlyContinue
 }}
+if ($Mode -eq 'purge') {{
+    Remove-Item -LiteralPath (Join-Path $target 'uninstall.ps1') -Force -ErrorAction SilentlyContinue
+}}
+
+# 8) 尽力清理被占用的 exe/_internal（最多 5 秒），完成后退出
+$keepNames = @('config.json','miyoushe_cookie.enc','logs')
+for ($i = 0; $i -lt 5; $i++) {{
+    Get-ChildItem -LiteralPath $target -Force -ErrorAction SilentlyContinue |
+        Where-Object {{ $keepNames -notcontains $_.Name }} |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+    if ($Mode -eq 'purge') {{
+        Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+    }}
+    if (-not (Test-Path (Join-Path $target (Split-Path $exe -Leaf)))) {{ break }}
+    Start-Sleep -Seconds 1
+}}
+exit 0
 """
     un.write_text(script, encoding="utf-8-sig")
     return un
