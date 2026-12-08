@@ -15,6 +15,7 @@ from PySide6.QtGui import (
     QColor,
     QFont,
     QFontDatabase,
+    QPolygon,
     QIcon,
     QLinearGradient,
     QPainter,
@@ -129,8 +130,13 @@ QLineEdit {{
 QLineEdit:focus {{ border: 1px solid {ACCENT}; }}
 QComboBox {{
     background: #2c2c33; border: 1px solid rgba(255,255,255,0.10); border-radius: 8px;
-    padding: 5px 10px; color: {SUB};
+    padding: 5px 22px 5px 10px; color: {SUB};
 }}
+QComboBox::drop-down {{
+    subcontrol-origin: padding; subcontrol-position: center right;
+    width: 16px; border: none; background: transparent;
+}}
+QComboBox::down-arrow {{ image: none; width: 0px; height: 0px; }}
 QComboBox QAbstractItemView {{ background: #26262b; selection-background-color: #33333b; border: 1px solid {LINE}; }}
 QTextEdit#log {{
     padding: 12px 16px;
@@ -573,7 +579,23 @@ class LineIconButton(QToolButton):
         super().leaveEvent(e)
 
 
-class FilterCombo(QComboBox):
+
+
+class CustomComboBox(QComboBox):
+    """原生下拉箭头全部关掉，由 paintEvent 在右侧画一个 8x5 的半透明白三角。"""
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        super().paintEvent(event)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(255, 255, 255, 160))
+        w, h = self.width(), self.height()
+        cx, cy = w - 12, h // 2
+        p.drawPolygon(QPolygon([QPoint(cx - 4, cy - 2), QPoint(cx + 4, cy - 2), QPoint(cx, cy + 3)]))
+
+
+class FilterCombo(CustomComboBox):
     """深色下拉：原生箭头已在 QSS 中彻底隐藏，箭头由旁边的文字 ▾ 承担。"""
 
 
@@ -960,8 +982,8 @@ class HubWindow(QMainWindow):
 
         right = QWidget()
         rl = QVBoxLayout(right)
-        rl.setContentsMargins(22, 12, 22, 8)
-        rl.setSpacing(12)
+        rl.setContentsMargins(22, 12, 22, 2)
+        rl.setSpacing(0)
 
         head = QHBoxLayout()
         head.setSpacing(8)
@@ -976,6 +998,7 @@ class HubWindow(QMainWindow):
         head.addLayout(titles)
         head.addStretch(1)
         rl.addLayout(head)
+        rl.addSpacing(8)
 
         self.stack = QStackedWidget()
         self.stack.addWidget(self._page_overview())
@@ -983,11 +1006,12 @@ class HubWindow(QMainWindow):
         self.stack.addWidget(self._page_account())
         self.stack.addWidget(self._page_settings())
         rl.addWidget(self.stack, 1)
+        rl.addSpacing(6)
 
         self.foot_dot = QLabel("●")
         self.foot_dot.setStyleSheet(f"color: {AMBER}; font-size: 12px;")
         frow = QHBoxLayout()
-        frow.setContentsMargins(2, 0, 2, 4)
+        frow.setContentsMargins(2, 0, 2, 2)
         frow.addWidget(self.foot_dot)
         self.foot_text = QLabel("正在启动…")
         self.foot_text.setObjectName("key")
@@ -1266,8 +1290,6 @@ class HubWindow(QMainWindow):
         self.log_filter.setFixedHeight(26)
         self.log_filter.currentTextChanged.connect(lambda t: self.log.set_filter(t))
         lh.addWidget(self.log_filter)
-        arrow = Chevron()
-        lh.addWidget(arrow)
         lv.addLayout(lh)
         self.log = LogView()
         self.log.setMinimumHeight(72)
