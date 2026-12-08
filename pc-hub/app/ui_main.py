@@ -1087,7 +1087,7 @@ class HubWindow(QMainWindow):
         self.foot_stat = QLabel("")
         self.foot_stat.setObjectName("key")
         frow.addWidget(self.foot_stat)
-        rl.addLayout(frow)
+        self.log_card.layout().addLayout(frow)
 
         body.addWidget(right, 1)
         outer.addLayout(body, 1)
@@ -1357,6 +1357,7 @@ class HubWindow(QMainWindow):
         self.log_filter.setFixedHeight(26)
         self.log_filter.currentTextChanged.connect(lambda t: self.log.set_filter(t))
         lh.addWidget(self.log_filter)
+        self.log_card = log_card
         lv.addLayout(lh)
         self.log = LogView()
         self.log.setMinimumHeight(72)
