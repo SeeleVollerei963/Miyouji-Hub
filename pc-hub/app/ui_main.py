@@ -123,8 +123,8 @@ QPushButton#danger {{ background: transparent; color: {RED}; border: 1px solid r
 QPushButton#link {{ background: transparent; color: {ACCENT}; border: none; padding: 2px; }}
 QPushButton#link:hover {{ text-decoration: underline; }}
 QLineEdit {{
-    background: {SUNKEN}; border: 1px solid transparent; border-radius: 8px;
-    padding: 8px 12px; color: {TEXT}; selection-background-color: {ACCENT};
+    background: {SUNKEN}; border: 1px solid rgba(255,255,255,0.14); border-radius: 7px;
+    padding: 3px 9px; color: {TEXT}; selection-background-color: {ACCENT};
 }}
 QLineEdit:focus {{ border: 1px solid {ACCENT}; }}
 QComboBox {{
@@ -509,6 +509,85 @@ def _media_icon(paused: bool) -> QIcon:
         p.drawPath(path)
     p.end()
     return QIcon(pm)
+
+
+
+def _glyph_icon(kind: str, color: str) -> QIcon:
+    """细线框图标：pause / play / trash，全部 1.4px 描边，无填充。"""
+    pm = QPixmap(18, 18)
+    pm.fill(Qt.transparent)
+    pr = QPainter(pm)
+    pr.setRenderHint(QPainter.Antialiasing, True)
+    pen = QPen(QColor(color), 1.4)
+    pen.setCapStyle(Qt.RoundCap)
+    pen.setJoinStyle(Qt.RoundJoin)
+    pr.setPen(pen)
+    pr.setBrush(Qt.NoBrush)
+    if kind == "pause":
+        pr.drawLine(QPointF(6, 4), QPointF(6, 14))
+        pr.drawLine(QPointF(12, 4), QPointF(12, 14))
+    elif kind == "play":
+        path = QPainterPath()
+        path.moveTo(6, 4)
+        path.lineTo(14, 9)
+        path.lineTo(6, 14)
+        path.closeSubpath()
+        pr.drawPath(path)
+    else:  # trash
+        pr.drawLine(QPointF(4, 6), QPointF(14, 6))
+        pr.drawLine(QPointF(7.2, 4), QPointF(10.8, 4))
+        pr.drawRoundedRect(QRectF(5, 6, 8, 9), 1.6, 1.6)
+        pr.drawLine(QPointF(7.6, 8.6), QPointF(7.6, 12.6))
+        pr.drawLine(QPointF(10.4, 8.6), QPointF(10.4, 12.6))
+    pr.end()
+    return QIcon(pm)
+
+
+class LineIconButton(QToolButton):
+    """悬停变色的细线图标按钮。"""
+
+    def __init__(self, kind: str, base: str, hover: str, tip: str = "", parent=None) -> None:
+        super().__init__(parent)
+        self._kind = kind
+        self._base = base
+        self._hover = hover
+        self._paused = False
+        self.setIcon(_glyph_icon(kind, base))
+        self.setFixedSize(28, 26)
+        self.setCursor(Qt.PointingHandCursor)
+        if tip:
+            self.setToolTip(tip)
+
+    def set_paused_state(self, paused: bool) -> None:
+        self._paused = paused
+        kind = "play" if paused else "pause"
+        color = self._hover if paused else self._base
+        self.setIcon(_glyph_icon(kind, color))
+
+    def enterEvent(self, e) -> None:  # noqa: N802
+        self.setIcon(_glyph_icon("play" if self._paused else self._kind, self._hover))
+        super().enterEvent(e)
+
+    def leaveEvent(self, e) -> None:  # noqa: N802
+        self.setIcon(_glyph_icon("play" if self._paused else self._kind, self._base))
+        super().leaveEvent(e)
+
+
+class FilterCombo(QComboBox):
+    """无原生箭头/分割线的深色下拉：自绘极细白色折角。"""
+
+    def paintEvent(self, e) -> None:  # noqa: N802
+        super().paintEvent(e)
+        pr = QPainter(self)
+        pr.setRenderHint(QPainter.Antialiasing, True)
+        pen = QPen(QColor(220, 232, 246, 220), 1.3)
+        pen.setCapStyle(Qt.RoundCap)
+        pr.setPen(pen)
+        cx = self.width() - 13
+        cy = self.height() / 2 - 1
+        pr.drawLine(QPointF(cx - 4, cy - 2), QPointF(cx, cy + 2))
+        pr.drawLine(QPointF(cx, cy + 2), QPointF(cx + 4, cy - 2))
+        pr.end()
 
 
 class LogView(QTextEdit):
@@ -1152,6 +1231,7 @@ class HubWindow(QMainWindow):
         lv.setContentsMargins(16, 12, 14, 12)
         lv.setSpacing(6)
         lh = QHBoxLayout()
+        lh.setSpacing(8)
         lt = QLabel("最近动态")
         lt.setObjectName("cardhead")
         lh.addWidget(lt)
@@ -1160,29 +1240,23 @@ class HubWindow(QMainWindow):
         self.log_search.setPlaceholderText("搜索日志关键字…")
         self.log_search.setFixedWidth(220)
         self.log_search.setClearButtonEnabled(True)
+        self.log_search.setFixedHeight(26)
         self.log_search.textChanged.connect(lambda t: self.log.set_search(t))
         lh.addWidget(self.log_search)
 
-        self.btn_pause = QToolButton()
-        self.btn_pause.setIcon(_media_icon(False))
+        self.btn_pause = LineIconButton("pause", "#dbe7f5", "#5db8ff", "暂停自动滚动")
         self.btn_pause.setCheckable(True)
-        self.btn_pause.setFixedSize(28, 26)
-        self.btn_pause.setCursor(Qt.PointingHandCursor)
-        self.btn_pause.setToolTip("暂停 / 继续自动滚动")
         self.btn_pause.toggled.connect(self._toggle_log_pause)
         lh.addWidget(self.btn_pause)
 
-        self.btn_clear_log = QToolButton()
-        self.btn_clear_log.setIcon(self.style().standardIcon(QStyle.SP_TrashIcon))
-        self.btn_clear_log.setFixedSize(28, 26)
-        self.btn_clear_log.setCursor(Qt.PointingHandCursor)
-        self.btn_clear_log.setToolTip("清空日志（连同中枢历史）")
+        self.btn_clear_log = LineIconButton("trash", "#dbe7f5", "#ffb6c1", "清空日志（连同中枢历史）")
         self.btn_clear_log.clicked.connect(self._clear_log)
         lh.addWidget(self.btn_clear_log)
 
-        self.log_filter = QComboBox()
+        self.log_filter = FilterCombo()
         self.log_filter.addItems(LogView.LEVELS)
-        self.log_filter.setFixedWidth(92)
+        self.log_filter.setFixedWidth(96)
+        self.log_filter.setFixedHeight(26)
         self.log_filter.currentTextChanged.connect(lambda t: self.log.set_filter(t))
         lh.addWidget(self.log_filter)
         lv.addLayout(lh)
@@ -1540,7 +1614,7 @@ class HubWindow(QMainWindow):
 
     def _toggle_log_pause(self, on: bool) -> None:
         self.log.set_paused(bool(on))
-        self.btn_pause.setIcon(_media_icon(on))
+        self.btn_pause.set_paused_state(on)
         self.btn_pause.setToolTip("继续自动滚动" if on else "暂停自动滚动")
         if on:
             self.hub.log("日志已暂停滚动（缓存继续）", "info")
