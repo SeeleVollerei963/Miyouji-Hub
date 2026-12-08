@@ -1254,19 +1254,6 @@ class HubWindow(QMainWindow):
         self.stack.addWidget(self._page_settings())
         rl.addWidget(self.stack, 1)
 
-        self.foot_dot = QLabel("●")
-        self.foot_dot.setStyleSheet(f"color: {AMBER}; font-size: 12px;")
-        frow = QHBoxLayout()
-        frow.setContentsMargins(2, 0, 2, 0)
-        frow.addWidget(self.foot_dot)
-        self.foot_text = QLabel("正在启动…")
-        self.foot_text.setObjectName("key")
-        self.foot_text.setStyleSheet("font-size: 10px;")
-        frow.addWidget(self.foot_text, 1)
-        self.foot_stat = QLabel("")
-        self.foot_stat.setObjectName("key")
-        frow.addWidget(self.foot_stat)
-        self.log_card.layout().addLayout(frow)
 
         body.addWidget(right, 1)
         outer.addLayout(body, 1)
@@ -1296,7 +1283,7 @@ class HubWindow(QMainWindow):
 
         self.dev = dev = QFrame()
         dev.setObjectName("card")
-        dev.setFixedHeight(262)
+        dev.setFixedHeight(236)
         dv = QVBoxLayout(dev)
         dv.setContentsMargins(14, 10, 14, 10)
         dv.setSpacing(8)
@@ -1343,7 +1330,7 @@ class HubWindow(QMainWindow):
         qb.setContentsMargins(3, 3, 3, 3)
         self.mini_qr = QLabel("等待 WebSocket…")
         self.mini_qr.setAlignment(Qt.AlignCenter)
-        self.mini_qr.setMinimumSize(144, 144)
+        self.mini_qr.setMinimumSize(128, 128)
         self.mini_qr.setStyleSheet("background: transparent; color: #6b7280; border: none; font-size: 10px;")
         qb.addWidget(self.mini_qr)
         qp.addWidget(self.qr_box, 0, Qt.AlignCenter)
@@ -1420,7 +1407,7 @@ class HubWindow(QMainWindow):
         self._vals["resin_time"] = QLabel("--")
         self._vals["resin_time"].setStyleSheet(f"color: {MUTED}; font-size: 11px;")
         gv.addWidget(self._vals["resin_time"])
-        gen.setFixedHeight(230)
+        gen.setFixedHeight(236)
         bento.addWidget(gen, 1)
         pv.addLayout(bento)
 
@@ -1543,6 +1530,20 @@ class HubWindow(QMainWindow):
         lv.addWidget(self.log, 1)
         log_card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         pv.addWidget(log_card, 1)
+        pv.addSpacing(10)
+        self.foot_dot = QLabel("●")
+        self.foot_dot.setStyleSheet(f"color: {AMBER}; font-size: 12px;")
+        frow = QHBoxLayout()
+        frow.setContentsMargins(2, 0, 2, 0)
+        frow.addWidget(self.foot_dot)
+        self.foot_text = QLabel("正在启动…")
+        self.foot_text.setObjectName("key")
+        self.foot_text.setStyleSheet("font-size: 10px;")
+        frow.addWidget(self.foot_text, 1)
+        self.foot_stat = QLabel("")
+        self.foot_stat.setObjectName("key")
+        frow.addWidget(self.foot_stat)
+        pv.addLayout(frow)
         return page
 
     # ---------- 配对 ----------
@@ -2404,8 +2405,8 @@ class HubWindow(QMainWindow):
         ok_at = st.get("miyoushe_ok_at")
         err = st.get("miyoushe_error")
         if err:
-            self._vals["resin_time"].setText("--")
-            self._vals["resin_time"].setStyleSheet(f"color: {RED}; font-size: 11px;")
+            self._vals["resin_time"].setText("")
+            self._vals["resin_time"].setStyleSheet(f"color: {MUTED}; font-size: 11px;")
         elif ok_at:
             self._vals["resin_time"].setText(time.strftime('%H:%M 更新', time.localtime(ok_at)))
         else:
@@ -2424,7 +2425,7 @@ class HubWindow(QMainWindow):
                 if pix.loadFromData(qr_png(text, box_size=8)):
                     if hasattr(self, "qr"):
                         self.qr.setPixmap(pix.scaled(300, 300, Qt.KeepAspectRatio, Qt.FastTransformation))
-                    self.mini_qr.setPixmap(pix.scaled(144, 144, Qt.KeepAspectRatio, Qt.FastTransformation))
+                    self.mini_qr.setPixmap(pix.scaled(128, 128, Qt.KeepAspectRatio, Qt.FastTransformation))
                     self.mini_qr.setText("")
 
         raw = list(self.hub.logs)
