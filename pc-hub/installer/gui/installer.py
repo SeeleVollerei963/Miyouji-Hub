@@ -44,7 +44,7 @@ from PySide6.QtWidgets import (
 
 APP_NAME = "米游姬中枢"
 APP_SUB = "局域网数据路由器 · 让手机与电脑始终保持连接"
-APP_VER = "4.42"
+APP_VER = "4.43"
 EXE_NAME = "MiyoujiHub.exe"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiyoujiHub"
 
@@ -175,10 +175,14 @@ Remove-Item $unKey -Recurse -Force -ErrorAction SilentlyContinue
 Remove-ItemProperty -Path $runKey -Name 'MiyoujiHub' -ErrorAction SilentlyContinue
 Remove-ItemProperty -Path $gpuKey -Name $exe -ErrorAction SilentlyContinue
 
-# 3) 防火墙规则（存在则尝试删除；无管理员权限时静默跳过）
-$rules = @('MiyoujiHub-Webhook','MiyoujiHub-UDP')
-foreach ($r in $rules) {{
-    netsh advfirewall firewall delete rule name="$r" | Out-Null
+# 3) 防火墙规则：普通权限先试；残留则请求一次 UAC 提权清理（用户拒绝不报错）
+Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object {{ $_.DisplayName -like 'miyouji*' }} | Remove-NetFirewallRule -ErrorAction SilentlyContinue
+$left = @(Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object {{ $_.DisplayName -like 'miyouji*' }})
+if ($left.Count -gt 0) {{
+    $inner = "Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object {{ `$_.DisplayName -like 'miyouji*' }} | Remove-NetFirewallRule -ErrorAction SilentlyContinue"
+    try {{
+        Start-Process -FilePath powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList '-NoProfile', '-Command', $inner -ErrorAction SilentlyContinue
+    }} catch {{}}
 }}
 
 # 4) 快捷方式
