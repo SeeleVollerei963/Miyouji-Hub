@@ -1,0 +1,11 @@
+{
+    "pid":  "17829",
+    "battery":  "100",
+    "power":  "USB 连接 PC；启动基线后切墙充",
+    "baseline":  "2026-11-30 22:58:49",
+    "source":  "m15935 用户确认华为墙充跑 24h；飞行模式离线",
+    "versionCode":  1000,
+    "version":  "1.00",
+    "expectedEnd":  "2026-12-01 22:58:49",
+    "mode":  "offline-wall"
+}

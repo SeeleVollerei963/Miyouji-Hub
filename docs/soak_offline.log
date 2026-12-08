@@ -1,0 +1,7 @@
+2026-11-20 01:17:41.918 app onCreate version=v0.5.34
+2026-11-20 01:17:42.842 service create version=v0.5.34
+2026-11-20 01:17:43.055 bridge online
+2026-11-20 01:17:43.474 tts http failed fallback: IllegalStateException
+2026-11-20 01:17:57.386 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 33628) after 3000ms
+2026-11-20 01:17:57.392 poll fetch failed: SocketTimeoutException
+2026-11-20 01:18:08.922 poll bridge offline retryIn=60000ms

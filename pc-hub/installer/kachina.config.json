@@ -1,0 +1,25 @@
+{
+  "appName": "米游姬中枢",
+  "publisher": "SeeleAgest",
+  "regName": "MiyoujiHub",
+  "exeName": "MiyoujiHub.exe",
+  "uninstallName": "MiyoujiHub.uninst.exe",
+  "updaterName": "MiyoujiHub.update.exe",
+  "programFilesPath": "MiYouJi",
+  "title": "米游姬中枢",
+  "description": "局域网数据路由器",
+  "windowTitle": "米游姬中枢 安装程序",
+  "userDataPath": [
+    "${INSTALL_PATH}/config.json"
+  ],
+  "extraUninstallPath": [],
+  "ignoreFolderPath": [],
+  "uacStrategy": "no-admin",
+  "runtimes": [],
+  "source": [
+    {
+      "id": "local",
+      "uri": "https://example.com/MiyoujiHub.Install.exe"
+    }
+  ]
+}

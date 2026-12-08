@@ -1,0 +1,544 @@
+"""米游姬中枢入口：启动自检 → Webhook / WebSocket / UDP → 托盘 + 主界面。
+
+用法：
+    python main.py                # 正常启动（窗口 + 托盘）
+    python main.py --headless     # 命令行验证模式（无窗口）
+    python main.py --self-check   # 环境自检
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import socket
+import sys
+import threading
+import time
+from pathlib import Path
+
+HUB_DIR = Path(__file__).resolve().parent
+for stream in (sys.stdout, sys.stderr):
+    try:
+        stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+sys.path.insert(0, str(HUB_DIR / "vendor"))
+sys.path.insert(0, str(HUB_DIR))
+
+import app as app_pkg  # noqa: E402
+from app import config as config_mod  # noqa: E402
+from app.hub import Hub
+
+if os.environ.get("MIYOUJI_SELF_CHECK_UI") == "1":
+    import app.ui_main  # noqa: F401  自检时校验 UI 模块可导入  # noqa: E402
+from app.server_webhook import create_app  # noqa: E402
+from app.server_ws import WSServer  # noqa: E402
+from app.modules.genshin import GenshinPoller  # noqa: E402
+from app.udp_broadcast import Broadcaster, primary_ipv4  # noqa: E402
+
+
+_LOG_DIR = None
+
+
+def _emit(text: str) -> None:
+    """windowed 打包后 sys.stdout 可能为 None，安全输出到可用流。"""
+    for st in (sys.stdout, sys.stderr):
+        if st is None:
+            continue
+        try:
+            st.write(text + "\n")
+            st.flush()
+            return
+        except Exception:  # noqa: BLE001
+            continue
+
+
+
+def _boot_log_dir():
+    global _LOG_DIR
+    if _LOG_DIR:
+        return _LOG_DIR
+    try:
+        import os
+
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home())
+        d = Path(base) / "MiYoujiHub" / "logs"
+        d.mkdir(parents=True, exist_ok=True)
+        _LOG_DIR = d
+    except Exception:  # noqa: BLE001
+        _LOG_DIR = Path(".")
+    return _LOG_DIR
+
+
+def _enable_fault_log() -> None:
+    """冻结包无控制台时，把崩溃/挂起栈写到 logs/fault.log，便于定位。"""
+    try:
+        import faulthandler
+
+        fh = open(_boot_log_dir() / "fault.log", "a", encoding="utf-8", buffering=1)
+        faulthandler.enable(file=fh, all_threads=True)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def apply_priority() -> str:
+    """进程降权到 IDLE：psutil 失败时用 Win32 API 兜底。"""
+    try:
+        import psutil
+
+        psutil.Process(os.getpid()).nice(psutil.IDLE_PRIORITY_CLASS)
+        return "IDLE(最低)"
+    except Exception:
+        pass
+    try:
+        import ctypes
+
+        k32 = ctypes.windll.kernel32
+        if k32.SetPriorityClass(k32.GetCurrentProcess(), 0x00000040):
+            return "IDLE(最低)"
+        return "设置失败(权限不足)"
+    except Exception as exc:
+        return f"设置失败({exc})"
+
+
+def apply_gpu_preference() -> str:
+    """EXE 级显卡偏好：GpuPreference=1（节能 / 核显）。打包后才生效。"""
+    if not getattr(sys, "frozen", False):
+        return "跳过(开发模式)"
+    try:
+        import winreg
+
+        exe = str(Path(sys.executable).resolve())
+        key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\DirectX\UserGpuPreferences")
+        winreg.SetValueEx(key, exe, 0, winreg.REG_SZ, "GpuPreference=1;")
+        winreg.CloseKey(key)
+        return "已设为核显优先"
+    except Exception as exc:
+        return f"设置失败({exc})"
+
+
+def port_in_use(host: str, port: int) -> bool:
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.settimeout(0.4)
+    try:
+        return s.connect_ex((host, port)) == 0
+    finally:
+        s.close()
+
+
+def self_check() -> int:
+    from app.icon import ensure_icon
+
+    info = {"version": app_pkg.__version__, "python": sys.version.split()[0], "ok": True}
+    for mod in ("flask", "websockets", "psutil", "pystray", "qrcode", "PySide6"):
+        try:
+            __import__(mod)
+            info[mod] = "ok"
+        except Exception as exc:
+            info[mod] = f"FAIL: {exc}"
+            info["ok"] = False
+    info["webhook_port_8088_free"] = not port_in_use("127.0.0.1", 8088)
+    info["icon"] = str(ensure_icon() or "缺失")
+    _emit(json.dumps(info, ensure_ascii=False))
+    return 0 if info["ok"] else 1
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="MiyoujiHub")
+    ap.add_argument("--headless", action="store_true", help="无界面（命令行验证）")
+    ap.add_argument("--webhook-port", type=int)
+    ap.add_argument("--ws-port", type=int)
+    ap.add_argument("--udp-port", type=int)
+    ap.add_argument("--no-udp", action="store_true")
+    ap.add_argument("--no-tray", action="store_true")
+    ap.add_argument("--autostart", action="store_true", help="由开机自启拉起（配合 silent_start 决定是否显示主窗）")
+    ap.add_argument("--silent", action="store_true", help="静默启动：不显示窗口，仅驻留托盘")
+    ap.add_argument("--self-check", action="store_true")
+    ap.add_argument("--quit", action="store_true", help="让已在运行的实例退出")
+    args = ap.parse_args(argv)
+
+    if args.self_check:
+        return self_check()
+
+    # 单实例探测必须早于任何服务启动：重复启动 / --quit 要秒回。
+    # 否则端口冲突对话框会先弹出来，把第二个进程卡在对话框里。
+    _qt_app = None
+    if not args.headless:
+        from PySide6.QtWidgets import QApplication as _QApp
+        from PySide6.QtNetwork import QLocalSocket as _QLS
+
+        _qt_app = _QApp.instance() or _QApp(sys.argv[:1])
+        _srv_early = f"MiyoujiHub-{os.environ.get('USERNAME', 'user')}"
+        _probe_early = _QLS()
+        _probe_early.connectToServer(_srv_early)
+        if _probe_early.waitForConnected(150):
+            _probe_early.write(b"quit" if args.quit else b"show")
+            _probe_early.flush()
+            _probe_early.waitForBytesWritten(300)
+            _acked = _probe_early.waitForReadyRead(800) and b"ok" in bytes(_probe_early.readAll())
+            _probe_early.disconnectFromServer()
+            if _acked:
+                os._exit(0)
+            # 有残留进程但不响应（旧版僵尸）：清掉它，继续正常启动
+            try:
+                import psutil as _ps
+
+                _me = os.getpid()
+                for _p in _ps.process_iter(["pid", "name"]):
+                    if str(_p.info.get("name", "")).lower() == "miyoujihub.exe" and _p.info["pid"] != _me:
+                        _p.kill()
+            except Exception:  # noqa: BLE001
+                pass
+    if args.quit:
+        os._exit(0)
+
+    cfg = config_mod.load()
+    if args.webhook_port is not None:
+        cfg["webhook_port"] = args.webhook_port
+    if args.ws_port is not None:
+        cfg["ws_port"] = args.ws_port
+    if args.udp_port is not None:
+        cfg["udp_port"] = args.udp_port
+
+    # 成为唯一实例后，清掉旧路径残留的同名进程（更新后常见的「僵尸托盘」）
+    if not args.headless:
+        try:
+            import psutil
+
+            me = os.getpid()
+            for _p in psutil.process_iter(["pid", "name"]):
+                if str(_p.info.get("name", "")).lower() == "miyoujihub.exe" and _p.info["pid"] != me:
+                    _p.kill()
+        except Exception:  # noqa: BLE001
+            pass
+
+    hub = Hub(cfg)
+    ico = None
+    if not args.headless:
+        from app.icon import ensure_icon
+
+        ico = ensure_icon()
+
+    boot_note = "（开机自启）" if "--autostart" in sys.argv else ""
+    hub.log(f"米游姬中枢 v{app_pkg.__version__} 启动（Python {sys.version.split()[0]}）{boot_note}")
+    hub.log(f"进程优先级：{apply_priority()} · GPU 调度：{apply_gpu_preference()}")
+    hub.local_ip = primary_ipv4()
+    hub.log(f"局域网地址：{hub.local_ip or '未获取'}")
+
+    web_port = int(cfg.get("webhook_port", 8088))
+    host = cfg.get("webhook_host", "127.0.0.1")
+    if port_in_use(host, web_port):
+        # 更新/重启时旧实例可能还没释放端口，先等最多 6 秒
+        for _ in range(12):
+            time.sleep(0.5)
+            if not port_in_use(host, web_port):
+                break
+    if port_in_use(host, web_port):
+        hub.fatal = f"Webhook 端口 {web_port} 已被占用（可能已有中枢在运行）"
+        hub.log(hub.fatal, "error")
+        # 半残实例会让手机连上一个没有 Webhook 的僵尸端，直接退出
+        if not args.headless:
+            try:
+                import ctypes
+
+                # 15 秒自动关闭：无人值守时不能把进程永久卡在对话框上
+                ctypes.windll.user32.MessageBoxTimeoutW(0, hub.fatal, "米游姬中枢", 0x10, 0, 15000)
+            except Exception:  # noqa: BLE001
+                pass
+        return 1
+    else:
+        flask_app = create_app(hub, cfg)
+
+        def run_flask():
+            try:
+                flask_app.run(host=host, port=web_port, threaded=True, use_reloader=False)
+            except Exception as exc:
+                hub.fatal = f"Webhook 启动失败：{exc}"
+                hub.log(hub.fatal, "error")
+
+        threading.Thread(target=run_flask, name="hub-webhook", daemon=True).start()
+        hub.log(f"Webhook 已启动：http://127.0.0.1:{web_port}/bettergi")
+
+    ws = WSServer(hub, cfg)
+    if not ws.start(8.0):
+        hub.fatal = hub.fatal or "WebSocket 端口绑定失败，请查看日志"
+        hub.log("WebSocket 未能就绪", "error")
+
+    bcast = None
+    if not args.no_udp and hub.ws_port:
+        bcast = Broadcaster(hub, cfg)
+        bcast.start()
+    elif not hub.ws_port:
+        hub.log("WebSocket 未就绪，UDP 广播跳过", "warn")
+
+    poller = GenshinPoller(hub, cfg)
+    poller.start()
+    hub.poller = poller
+
+    # 系统级：把本程序登记为「节能（核显）」，避免占用独显
+    try:
+        from app import system as _sys
+
+        ok_gpu, msg_gpu = _sys.set_gpu_low_power(True)
+        hub.log("已注册 GPU 偏好：节能核显" if ok_gpu else f"GPU 偏好未设置：{msg_gpu}", "info" if ok_gpu else "warn")
+    except Exception as exc:  # noqa: BLE001
+        hub.log(f"GPU 偏好设置异常：{exc}", "warn")
+
+    def monitor_network() -> None:
+        from app.udp_broadcast import primary_ipv4
+
+        while True:
+            time.sleep(20)
+            try:
+                ip = primary_ipv4()
+            except Exception:  # noqa: BLE001
+                continue
+            if ip and ip != hub.local_ip:
+                old, hub.local_ip = hub.local_ip, ip
+                hub.log(f"网络变化：局域网地址 {old or '—'} → {ip}，广播与配对码已刷新", "warn")
+
+    threading.Thread(target=monitor_network, name="hub-netmon", daemon=True).start()
+
+    if args.headless:
+        def stdout_listener(kind, payload):
+            if kind == "log":
+                print(f"[{time.strftime('%H:%M:%S')}] {payload['msg']}", flush=True)
+
+        hub.subscribe(stdout_listener)
+        for ln in list(hub.logs):
+            stdout_listener("log", ln)
+        print(f"[hub] READY webhook={web_port} ws={hub.ws_port} ip={hub.local_ip}", flush=True)
+        try:
+            while True:
+                time.sleep(0.5)
+        except KeyboardInterrupt:
+            pass
+        return 0
+
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtCore import QLibraryInfo, QLocale, QRect, QTranslator
+
+    app = _qt_app if _qt_app is not None else QApplication(sys.argv[:1])
+    # 中文：加载 Qt 自带 qtbase_zh_CN，右键菜单/对话框全部汉化
+    try:
+        QLocale.setDefault(QLocale(QLocale.Chinese, QLocale.China))
+        _tr = QTranslator(app)
+        _tdir = QLibraryInfo.path(QLibraryInfo.TranslationsPath)
+        if _tr.load("qtbase_zh_CN", _tdir) or _tr.load("qt_zh_CN", _tdir):
+            app.installTranslator(_tr)
+        _tr2 = QTranslator(app)
+        if _tr2.load("qt_zh_CN", _tdir):
+            app.installTranslator(_tr2)
+    except Exception:  # noqa: BLE001
+        pass
+    from PySide6.QtGui import QIcon
+
+    app.setWindowIcon(QIcon(str(ico)) if ico else QIcon())
+    # 任务栏图标：不显式设 AppUserModelID。
+    # 自定义 AUMID 若没有同名快捷方式注册，Windows 会回退成通用图标；
+    # 保持默认（= exe 路径）时任务栏直接取 exe 内嵌图标（已确认为米游姬）。
+    splash = None
+    try:
+        from PySide6.QtWidgets import QSplashScreen
+        from PySide6.QtGui import QPixmap
+
+        _sp = Path(__file__).resolve().parent / "assets" / "splash.png"
+        if _sp.exists():
+            splash = QSplashScreen(QPixmap(str(_sp)))
+            splash.show()
+            app.processEvents()
+    except Exception:  # noqa: BLE001
+        splash = None
+
+    from PySide6.QtNetwork import QLocalServer
+
+    _srv_name = f"MiyoujiHub-{os.environ.get('USERNAME', 'user')}"
+
+    from app.tray import Tray
+    from app.ui_main import HubWindow
+    from app import system as sysmod
+    from PySide6.QtWidgets import QMessageBox
+    from PySide6.QtCore import QTimer as _QTimer
+
+    win = HubWindow(hub, cfg, ico)
+    app.aboutToQuit.connect(win.save_geometry)
+    win.setWindowIcon(app.windowIcon())
+    # 任务栏图标兜底：直接把 exe 内嵌图标 SetIcon 到窗口
+    try:
+        from app.system import force_window_icon
+
+        from PySide6.QtCore import QTimer
+
+        _hwnd = int(win.winId())
+        for _delay in (0, 400, 1500, 4000):
+            QTimer.singleShot(_delay, lambda: force_window_icon(_hwnd))
+    except Exception:  # noqa: BLE001
+        pass
+    # 只有「开机自启」才受 silent_start 影响；手动双击/快捷方式永远显示主界面
+    autostart_run = bool(getattr(args, "autostart", False) or "--autostart" in sys.argv)
+    silent = bool(args.silent or (autostart_run and cfg.get("silent_start")))
+    if not silent:
+        win.show()
+        app.processEvents()
+    if splash is not None:
+        splash.finish(win if not silent else None)
+    sysmod.close_pyi_splash()
+    tray = None
+
+    _quitting = {"done": False}
+
+    def request_quit() -> None:
+        """只允许在 GUI 线程执行：关窗口 → 退事件循环 → 强制兜底。"""
+        if _quitting["done"]:
+            return
+        _quitting["done"] = True
+        # 双保险：线程定时器不依赖 Qt 事件循环，4s 后无条件结束进程
+        threading.Timer(4.0, lambda: os._exit(0)).start()
+        # 先排兜底计时器：后面任何一步卡住，5s 后也必须结束进程
+        _QTimer.singleShot(5000, lambda: os._exit(0))
+        try:
+            if hotkey is not None:
+                hotkey.unregister()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            if tray is not None:
+                # QSystemTrayIcon 必须在 GUI 线程操作；hide() 很轻，不会阻塞
+                tray.stop()
+        except Exception:  # noqa: BLE001
+            pass
+        hub.log("正在退出…", "info")
+        try:
+            win.allow_close()
+        except Exception:  # noqa: BLE001
+            pass
+        app.quit()
+        # 再补一层：事件循环退出后 2s 仍未结束就硬退
+        _QTimer.singleShot(2000, lambda: os._exit(0))
+
+    win.on_quit_cb = request_quit
+
+    def on_kind(kind, payload):
+        if kind == "quit":
+            # notify 可能来自托盘线程，必须切回 GUI 线程再碰 Qt 对象
+            _QTimer.singleShot(0, request_quit)
+
+    hub.subscribe(on_kind)
+    if not args.no_tray:
+        tray = Tray(hub, cfg, ico, win.show_front, win=win, on_quit=request_quit)
+        win.tray = tray
+        tray.start()
+        app._tray = tray
+    hotkey = None
+    try:
+        from app.hotkey import GlobalHotkey
+
+        hotkey = GlobalHotkey(win.toggle_front, app, hwnd_provider=lambda: int(win.winId()))
+        win.hotkey_ctl = hotkey
+        if bool(cfg.get("hotkey_enabled", True)):
+            ok, msg = hotkey.register(cfg.get("hotkey", "Ctrl+Alt+M"))
+            hub.log(("全局热键：" + msg) if ok else ("全局热键不可用：" + msg), "info" if ok else "error")
+        else:
+            hub.log("全局热键已关闭（设置里可开启）", "info")
+    except Exception as exc:  # noqa: BLE001
+        hub.log(f"热键注册失败：{exc}", "error")
+
+    try:
+        from PySide6.QtNetwork import QLocalServer
+
+        app._local_srv = QLocalServer()
+        QLocalServer.removeServer(_srv_name)
+        if app._local_srv.listen(_srv_name):
+            def _on_new_conn():
+                while app._local_srv.hasPendingConnections():
+                    c = app._local_srv.nextPendingConnection()
+                    if c is not None:
+                        def _activate(_c=c):
+                            payload = bytes(_c.readAll())
+                            if b"quit" in payload:
+                                _QTimer.singleShot(0, request_quit)
+                                _c.write(b"ok")
+                                _c.flush()
+                                return
+                            win.show_front()
+                            _c.write(b"ok")
+                            _c.flush()
+                            try:
+                                if getattr(app, "_tray", None) is not None:
+                                    app._tray.notify("米游姬中枢", "已在运行，已为你唤出窗口")
+                            except Exception:  # noqa: BLE001
+                                pass
+
+                        c.readyRead.connect(_activate)
+                        c.disconnected.connect(c.deleteLater)
+
+            app._local_srv.newConnection.connect(_on_new_conn)
+    except Exception:  # noqa: BLE001
+        pass
+
+    hub.log("静默启动：已驻留托盘，Ctrl+Alt+M 或托盘菜单可唤出窗口" if silent else "主界面已启动；关闭窗口将收起到系统托盘")
+
+    # 防火墙不再在启动时弹 UAC（会阻塞主线程、让 Windows 判定“未响应”），
+    # 改为提示 + 设置页手动放行。
+    if not cfg.get("firewall_prompted"):
+        cfg["firewall_prompted"] = True
+        config_mod.save(cfg)
+        hub.log("提示：若手机发现不了中枢，请到 设置 → Windows 防火墙放行 点一次放行", "warn")
+
+    # 主线程心跳 + 看门狗：真的卡住时把线程栈写进 logs/hang-*.log
+    pulse = [time.time()]
+
+    def _pulse() -> None:
+        pulse[0] = time.time()
+
+    hb = _QTimer()
+    hb.setInterval(500)
+    hb.timeout.connect(_pulse)
+    hb.start()
+    win._heartbeat = pulse  # 便于其他模块感知
+
+    def _watchdog() -> None:
+        dumped = 0.0
+        while True:
+            time.sleep(2.0)
+            if time.time() - pulse[0] <= 3.0:
+                continue
+            time.sleep(1.0)
+            if time.time() - pulse[0] <= 3.0:
+                continue
+            if time.time() - dumped < 20:
+                continue
+            dumped = time.time()
+            try:
+                import traceback
+
+                base = (
+                    Path(sys.executable).parent if getattr(sys, "frozen", False)
+                    else Path(__file__).resolve().parent
+                )
+                logs = base / "logs"
+                logs.mkdir(parents=True, exist_ok=True)
+                stamp = time.strftime("%Y%m%d-%H%M%S")
+                frames = sys._current_frames()
+                names = {t.ident: t.name for t in threading.enumerate()}
+                with open(logs / f"hang-{stamp}.log", "w", encoding="utf-8") as f:
+                    f.write(f"# 主线程无响应 >3s @ {time.strftime('%F %T')}\n")
+                    for ident, frame in frames.items():
+                        f.write(f"\n===== thread {names.get(ident, ident)} =====\n")
+                        f.write("".join(traceback.format_stack(frame)))
+                hub.log(f"检测到界面卡顿，已记录 logs/hang-{stamp}.log", "error")
+            except Exception:  # noqa: BLE001
+                pass
+
+    threading.Thread(target=_watchdog, daemon=True, name="hub-watchdog").start()
+
+    code = app.exec()
+    if tray is not None:
+        tray.stop()
+    if bcast is not None:
+        bcast.stop_now()
+    return int(code)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,4 @@
+﻿time,pid,battery,temp_c,charging,crash,mem_pss_kb,bridge_ok
+2026-11-19 11:15:33,5858,88,180,yes,,56233,yes
+2026-11-19 11:16:34,6336,88,180,yes,,72324,yes
+2026-11-19 11:17:34,7116,88,180,yes,,,yes

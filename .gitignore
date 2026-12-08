@@ -1,0 +1,82 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+vendor/
+.tools/
+dist/
+build/
+*.spec
+.pytest_cache/
+.mypy_cache/
+
+# 打包产物 / 大体积载荷
+pc-hub/dist/
+pc-hub/dist-*/
+pc-hub/out/
+pc-hub/*.7z
+pc-hub/installer/**/payload.zip
+pc-hub/installer/**/out*/
+pc-hub/installer/**/*.exe
+pc-hub/payload*.zip
+pc-hub/releases/
+
+# 运行时数据
+pc-hub/config.json
+pc-hub/logs/
+pc-hub/**/logs/
+pc-hub/**/*.log
+pc-hub/**/fault.log
+pc-hub/**/crash-*.dmp
+pc-hub/**/hang-*.log
+
+# ---- Android / Gradle ----
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+android/captures/
+android/.cxx/
+android/.externalNativeBuild/
+android/**/*.apk
+android/**/*.aab
+android/**/*.jks
+android/**/*.keystore
+.gradle-home/
+
+# ---- 媒体 / 模型 / 临时产物 ----
+voice/
+soak/**/*.wav
+tmp_tts/
+tmp_tts_v2/
+.tmp/
+screenshots/
+visuals/*.psd
+thumbs.db
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# ---- 本地实验与工具缓存 ----
+.tools/
+.tmp/
+esp_test/**/build/
+watch/**/build/
+watch/**/.pio/
+*.zip
+*.7z
+*.mp4
+*.onnx
+*.pth
+*.pt
+*.bin
+
+# 一次性脚本 / 会话导出 / 构建缓存，不进仓库
+_*.py
+_*.ps1
+tmp*
+docs/session*.jsonl
+pc-hub/installer/hashed/
+android/tools/sherpa_aar/

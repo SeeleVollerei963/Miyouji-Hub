@@ -1,0 +1,2 @@
+﻿time,pid,battery,temp_c,charging,crash,mem_pss_kb,bridge_ok
+2026-11-19 10:54:37,30722,86,150,yes,,Dirty    Clean    Dirty     Size    Alloc     Free,yes

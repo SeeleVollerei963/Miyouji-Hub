@@ -1,0 +1,1961 @@
+2026-11-20 01:24:07.426 app onCreate version=v0.5.36
+2026-11-20 01:24:07.631 service create version=v0.5.36
+2026-11-20 01:24:07.696 bridge online
+2026-11-20 01:26:15.976 app onCreate version=v0.5.37
+2026-11-20 01:26:16.436 service create version=v0.5.37
+2026-11-20 01:26:16.520 bridge online
+2026-11-20 01:26:36.740 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 34890) after 3000ms
+2026-11-20 01:26:36.743 poll fetch failed: SocketTimeoutException
+2026-11-20 01:26:48.259 poll bridge offline retryIn=20000ms
+2026-11-20 01:27:09.777 poll bridge offline retryIn=40000ms
+2026-11-20 01:27:46.233 bridge online
+2026-11-20 01:31:16.470 snapshot battery=100 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-20 01:31:26.477 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 35702) after 3000ms
+2026-11-20 01:31:26.479 poll fetch failed: SocketTimeoutException
+2026-11-20 01:31:31.406 bridge online
+2026-11-20 01:31:56.651 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 35738) after 3000ms
+2026-11-20 01:31:56.653 poll fetch failed: SocketTimeoutException
+2026-11-20 01:32:08.166 poll bridge offline retryIn=20000ms
+2026-11-20 01:32:29.261 bridge online
+2026-11-20 01:33:47.989 bridge offline failures=1 error=ui health failed
+2026-11-20 01:33:48.204 poll fetch failed: SocketTimeoutException
+2026-11-20 01:34:09.719 poll bridge offline retryIn=40000ms
+2026-11-20 01:34:51.229 poll bridge offline retryIn=60000ms
+2026-11-20 01:35:52.740 poll bridge offline retryIn=60000ms
+2026-11-20 01:36:16.478 snapshot battery=100 charging=true heapUsedMb=9 bridge=offline known=true failures=5 heartbeat
+2026-11-20 01:36:54.252 poll bridge offline retryIn=60000ms
+2026-11-20 01:37:55.765 poll bridge offline retryIn=60000ms
+2026-11-20 01:38:57.280 poll bridge offline retryIn=60000ms
+2026-11-20 01:39:16.751 bridge online
+2026-11-20 01:41:16.486 snapshot battery=100 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 01:48:57.313 app onCreate version=v0.5.37
+2026-11-20 01:48:57.738 service create version=v0.5.37
+2026-11-20 01:48:57.829 bridge online
+2026-11-20 01:53:57.766 snapshot battery=100 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 01:55:44.339 bridge offline failures=1 error=ui health failed
+2026-11-20 01:55:46.549 poll fetch failed: SocketTimeoutException
+2026-11-20 01:56:08.063 poll bridge offline retryIn=40000ms
+2026-11-20 01:56:49.576 poll bridge offline retryIn=60000ms
+2026-11-20 01:57:51.088 poll bridge offline retryIn=60000ms
+2026-11-20 01:58:51.641 poll bridge offline retryIn=60000ms
+2026-11-20 01:58:57.774 snapshot battery=100 charging=false heapUsedMb=5 bridge=offline known=true failures=6 heartbeat
+2026-11-20 01:59:51.721 poll bridge offline retryIn=60000ms
+2026-11-20 02:00:53.234 poll bridge offline retryIn=60000ms
+2026-11-20 02:01:54.746 poll bridge offline retryIn=60000ms
+2026-11-20 02:02:56.259 poll bridge offline retryIn=60000ms
+2026-11-20 02:03:57.775 poll bridge offline retryIn=60000ms
+2026-11-20 02:03:57.779 snapshot battery=99 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:04:59.289 poll bridge offline retryIn=60000ms
+2026-11-20 02:06:00.802 poll bridge offline retryIn=60000ms
+2026-11-20 02:07:01.481 poll bridge offline retryIn=60000ms
+2026-11-20 02:08:02.993 poll bridge offline retryIn=60000ms
+2026-11-20 02:08:57.786 snapshot battery=99 charging=false heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:09:04.505 poll bridge offline retryIn=60000ms
+2026-11-20 02:10:06.019 poll bridge offline retryIn=60000ms
+2026-11-20 02:11:07.533 poll bridge offline retryIn=60000ms
+2026-11-20 02:12:09.045 poll bridge offline retryIn=60000ms
+2026-11-20 02:13:10.560 poll bridge offline retryIn=60000ms
+2026-11-20 02:13:57.794 snapshot battery=97 charging=false heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:14:12.075 poll bridge offline retryIn=60000ms
+2026-11-20 02:15:13.585 poll bridge offline retryIn=60000ms
+2026-11-20 02:16:15.099 poll bridge offline retryIn=60000ms
+2026-11-20 02:17:16.612 poll bridge offline retryIn=60000ms
+2026-11-20 02:18:16.932 poll bridge offline retryIn=60000ms
+2026-11-20 02:18:57.803 snapshot battery=96 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:19:18.445 poll bridge offline retryIn=60000ms
+2026-11-20 02:20:19.957 poll bridge offline retryIn=60000ms
+2026-11-20 02:21:21.470 poll bridge offline retryIn=60000ms
+2026-11-20 02:22:22.983 poll bridge offline retryIn=60000ms
+2026-11-20 02:23:24.491 poll bridge offline retryIn=60000ms
+2026-11-20 02:23:57.811 snapshot battery=95 charging=false heapUsedMb=11 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:24:26.005 poll bridge offline retryIn=60000ms
+2026-11-20 02:25:27.517 poll bridge offline retryIn=60000ms
+2026-11-20 02:26:29.029 poll bridge offline retryIn=60000ms
+2026-11-20 02:27:30.539 poll bridge offline retryIn=60000ms
+2026-11-20 02:28:32.050 poll bridge offline retryIn=60000ms
+2026-11-20 02:28:57.818 snapshot battery=94 charging=false heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:29:32.361 poll bridge offline retryIn=60000ms
+2026-11-20 02:30:32.441 poll bridge offline retryIn=60000ms
+2026-11-20 02:31:33.952 poll bridge offline retryIn=60000ms
+2026-11-20 02:32:35.465 poll bridge offline retryIn=60000ms
+2026-11-20 02:33:36.978 poll bridge offline retryIn=60000ms
+2026-11-20 02:33:57.826 snapshot battery=93 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:34:38.491 poll bridge offline retryIn=60000ms
+2026-11-20 02:35:40.003 poll bridge offline retryIn=60000ms
+2026-11-20 02:36:41.514 poll bridge offline retryIn=60000ms
+2026-11-20 02:37:43.028 poll bridge offline retryIn=60000ms
+2026-11-20 02:38:44.540 poll bridge offline retryIn=60000ms
+2026-11-20 02:38:57.834 snapshot battery=92 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:39:46.051 poll bridge offline retryIn=60000ms
+2026-11-20 02:40:47.563 poll bridge offline retryIn=60000ms
+2026-11-20 02:41:47.880 poll bridge offline retryIn=60000ms
+2026-11-20 02:42:49.392 poll bridge offline retryIn=60000ms
+2026-11-20 02:43:50.903 poll bridge offline retryIn=60000ms
+2026-11-20 02:43:57.841 snapshot battery=90 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:44:14.900 tts fallback offline=false bridgeKnown=true
+2026-11-20 02:44:50.918 poll bridge offline retryIn=60000ms
+2026-11-20 02:45:29.944 tts fallback offline=false bridgeKnown=true
+2026-11-20 02:45:52.429 poll bridge offline retryIn=60000ms
+2026-11-20 02:46:53.941 poll bridge offline retryIn=60000ms
+2026-11-20 02:47:55.453 poll bridge offline retryIn=60000ms
+2026-11-20 02:48:56.964 poll bridge offline retryIn=60000ms
+2026-11-20 02:48:57.849 snapshot battery=89 charging=false heapUsedMb=14 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:49:58.475 poll bridge offline retryIn=60000ms
+2026-11-20 02:50:59.987 poll bridge offline retryIn=60000ms
+2026-11-20 02:52:01.497 poll bridge offline retryIn=60000ms
+2026-11-20 02:53:03.010 poll bridge offline retryIn=60000ms
+2026-11-20 02:53:57.857 snapshot battery=88 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:54:03.401 poll bridge offline retryIn=60000ms
+2026-11-20 02:55:03.481 poll bridge offline retryIn=60000ms
+2026-11-20 02:56:04.992 poll bridge offline retryIn=60000ms
+2026-11-20 02:57:06.505 poll bridge offline retryIn=60000ms
+2026-11-20 02:58:08.018 poll bridge offline retryIn=60000ms
+2026-11-20 02:58:57.865 snapshot battery=87 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-20 02:59:09.531 poll bridge offline retryIn=60000ms
+2026-11-20 03:00:11.045 poll bridge offline retryIn=60000ms
+2026-11-20 03:01:12.558 poll bridge offline retryIn=60000ms
+2026-11-20 03:02:14.071 poll bridge offline retryIn=60000ms
+2026-11-20 03:03:15.583 poll bridge offline retryIn=60000ms
+2026-11-20 03:03:57.873 snapshot battery=86 charging=false heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-20 03:04:17.096 poll bridge offline retryIn=60000ms
+2026-11-20 03:05:18.607 poll bridge offline retryIn=60000ms
+2026-11-20 13:18:36.081 poll bridge offline retryIn=60000ms
+2026-11-20 13:18:36.173 snapshot battery=60 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-20 13:19:37.253 service destroy
+2026-11-20 13:19:37.294 service create version=v0.5.37
+2026-11-20 13:19:37.612 poll bridge offline retryIn=60000ms
+2026-11-20 13:19:38.804 poll bridge offline retryIn=60000ms
+2026-11-20 13:19:51.410 bridge online
+2026-11-20 13:20:39.011 tts http failed fallback: IllegalStateException
+2026-11-20 13:24:37.307 snapshot battery=61 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 13:25:10.263 app onCreate version=v0.5.38
+2026-11-20 13:25:11.034 service create version=v0.5.38
+2026-11-20 13:25:11.038 service batteryOptIgnored=false
+2026-11-20 13:25:11.110 bridge online
+2026-11-20 13:25:34.709 app onCreate version=v0.5.38
+2026-11-20 13:25:34.896 service create version=v0.5.38
+2026-11-20 13:25:34.900 service batteryOptIgnored=true
+2026-11-20 13:25:34.961 bridge online
+2026-11-20 13:30:34.927 snapshot battery=61 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 13:35:34.934 snapshot battery=62 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 13:40:34.913 alarm wake
+2026-11-20 13:40:34.940 snapshot battery=62 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 13:45:34.951 snapshot battery=62 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 13:50:34.968 snapshot battery=63 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 13:55:34.933 alarm wake
+2026-11-20 13:55:34.989 snapshot battery=66 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:00:35.001 snapshot battery=66 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:05:35.020 snapshot battery=66 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:10:34.958 alarm wake
+2026-11-20 14:10:35.030 snapshot battery=69 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:15:35.034 snapshot battery=70 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:20:35.045 snapshot battery=71 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:25:34.982 alarm wake
+2026-11-20 14:25:35.056 snapshot battery=73 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:30:35.067 snapshot battery=74 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:35:35.081 snapshot battery=75 charging=true heapUsedMb=2 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:40:34.991 alarm wake
+2026-11-20 14:40:35.086 snapshot battery=75 charging=true heapUsedMb=2 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:44:49.002 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 51284) after 3000ms
+2026-11-20 14:44:49.006 poll fetch failed: SocketTimeoutException
+2026-11-20 14:44:56.416 bridge online
+2026-11-20 14:45:35.093 snapshot battery=75 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:50:35.100 snapshot battery=75 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 14:55:35.000 alarm wake
+2026-11-20 14:55:35.106 snapshot battery=75 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 15:00:07.712 app onCreate version=v0.5.38
+2026-11-20 15:00:08.010 service create version=v0.5.38
+2026-11-20 15:00:08.015 service batteryOptIgnored=true
+2026-11-20 15:00:08.113 bridge online
+2026-11-20 15:04:15.808 tts http failed fallback: IllegalStateException
+2026-11-20 15:05:08.051 snapshot battery=76 charging=true heapUsedMb=3 bridge=online known=true failures=0 heartbeat
+2026-11-20 15:10:08.057 snapshot battery=76 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 15:15:08.025 alarm wake
+2026-11-20 15:15:08.065 snapshot battery=77 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 15:16:03.062 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:03.092 service destroy
+2026-11-20 15:16:08.612 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:11.641 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:14.530 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:15.353 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:15.898 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:16.442 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:16.979 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:22.668 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:22.833 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:16:23.414 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:18:02.851 app onCreate version=v0.5.38
+2026-11-20 15:18:07.820 service create version=v0.5.38
+2026-11-20 15:18:07.824 service batteryOptIgnored=true
+2026-11-20 15:18:07.866 bridge online
+2026-11-20 15:23:07.838 snapshot battery=77 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-20 15:28:07.846 snapshot battery=78 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 15:28:43.212 app onCreate version=v0.5.39
+2026-11-20 15:28:43.795 service create version=v0.5.39
+2026-11-20 15:28:43.799 service batteryOptIgnored=true
+2026-11-20 15:28:43.867 bridge online
+2026-11-20 15:33:43.815 snapshot battery=78 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 15:36:52.564 app onCreate version=v0.5.39
+2026-11-20 15:36:53.080 service create version=v0.5.39
+2026-11-20 15:36:53.085 service batteryOptIgnored=true
+2026-11-20 15:36:53.224 bridge online
+2026-11-20 15:38:07.012 app onCreate version=v0.5.39
+2026-11-20 15:38:33.428 app onCreate version=v0.5.39
+2026-11-20 15:39:38.726 app onCreate version=v0.5.39
+2026-11-20 15:39:39.342 service create version=v0.5.39
+2026-11-20 15:39:39.347 service batteryOptIgnored=true
+2026-11-20 15:39:39.444 bridge online
+2026-11-20 15:41:22.590 app onCreate version=v0.5.39
+2026-11-20 15:41:22.973 service create version=v0.5.39
+2026-11-20 15:41:22.977 service batteryOptIgnored=true
+2026-11-20 15:41:23.046 bridge online
+2026-11-20 15:41:35.179 tts fallback offline=true bridgeKnown=true
+2026-11-20 15:41:35.212 service destroy
+2026-11-20 15:45:34.329 app onCreate version=v0.5.39
+2026-11-20 15:47:40.488 app onCreate version=v0.5.40
+2026-11-20 15:48:20.166 service create version=v0.5.40
+2026-11-20 15:48:20.172 service batteryOptIgnored=true
+2026-11-20 15:48:20.238 bridge online
+2026-11-20 15:48:45.150 tts http failed fallback: IllegalStateException
+2026-11-20 15:51:30.484 app onCreate version=v0.5.40
+2026-11-20 15:51:30.728 service create version=v0.5.40
+2026-11-20 15:51:30.732 service batteryOptIgnored=true
+2026-11-20 15:51:30.801 bridge online
+2026-11-20 15:54:12.145 app onCreate version=v0.5.40
+2026-11-20 15:54:12.671 service create version=v0.5.40
+2026-11-20 15:54:12.675 service batteryOptIgnored=true
+2026-11-20 15:54:12.762 bridge online
+2026-11-20 15:55:49.564 app onCreate version=v0.5.40
+2026-11-20 15:55:50.086 service create version=v0.5.40
+2026-11-20 15:55:50.090 service batteryOptIgnored=true
+2026-11-20 15:55:50.173 bridge online
+2026-11-20 15:57:20.362 app onCreate version=v0.5.40
+2026-11-20 15:57:20.841 service create version=v0.5.40
+2026-11-20 15:57:20.845 service batteryOptIgnored=true
+2026-11-20 15:57:20.920 bridge online
+2026-11-20 15:58:13.635 tts http failed fallback: IllegalStateException
+2026-11-20 15:59:03.201 app onCreate version=v0.5.40
+2026-11-20 15:59:03.489 service create version=v0.5.40
+2026-11-20 15:59:03.496 service batteryOptIgnored=true
+2026-11-20 15:59:03.622 bridge online
+2026-11-20 15:59:28.417 tts http failed fallback: IllegalStateException
+2026-11-20 16:03:49.713 tts http failed fallback: IllegalStateException
+2026-11-20 16:04:03.541 snapshot battery=80 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 16:06:48.930 app onCreate version=v0.5.41
+2026-11-20 16:06:50.069 app onCreate version=v0.5.41
+2026-11-20 16:06:50.503 service create version=v0.5.41
+2026-11-20 16:06:50.507 service batteryOptIgnored=true
+2026-11-20 16:06:50.587 bridge online
+2026-11-20 16:07:15.230 tts http failed fallback: IllegalStateException
+2026-11-20 16:09:28.605 app onCreate version=v0.5.41
+2026-11-20 16:09:29.135 service create version=v0.5.41
+2026-11-20 16:09:29.144 service batteryOptIgnored=true
+2026-11-20 16:09:29.255 bridge online
+2026-11-20 16:09:53.798 tts http failed fallback: IllegalStateException
+2026-11-20 16:10:09.301 app onCreate version=v0.5.41
+2026-11-20 16:10:09.785 service create version=v0.5.41
+2026-11-20 16:10:09.790 service batteryOptIgnored=true
+2026-11-20 16:10:09.878 bridge online
+2026-11-20 16:10:34.474 tts http failed fallback: IllegalStateException
+2026-11-20 16:12:58.367 tts http failed fallback: IllegalStateException
+2026-11-20 16:15:09.811 snapshot battery=81 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 16:20:09.820 snapshot battery=81 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 16:25:09.799 alarm wake
+2026-11-20 16:25:09.826 snapshot battery=81 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 16:30:09.833 snapshot battery=82 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 16:30:11.644 tts http failed fallback: IllegalStateException
+2026-11-20 16:33:17.679 tts http failed fallback: IllegalStateException
+2026-11-20 16:35:09.840 snapshot battery=82 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 16:36:55.276 tts http failed fallback: IllegalStateException
+2026-11-20 16:40:09.812 alarm wake
+2026-11-20 16:40:09.845 snapshot battery=83 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 16:40:43.017 tts http failed fallback: IllegalStateException
+2026-11-20 16:43:54.492 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 35126) after 3000ms
+2026-11-20 16:43:54.496 poll fetch failed: SocketTimeoutException
+2026-11-20 16:44:06.007 poll bridge offline retryIn=20000ms
+2026-11-20 16:44:27.518 poll bridge offline retryIn=40000ms
+2026-11-20 16:45:09.030 poll bridge offline retryIn=60000ms
+2026-11-20 16:45:09.851 snapshot battery=83 charging=true heapUsedMb=12 bridge=offline known=true failures=4 heartbeat
+2026-11-20 16:45:16.556 tts fallback offline=false bridgeKnown=true
+2026-11-20 16:45:25.978 bridge online
+2026-11-20 16:49:22.985 tts http failed fallback: IllegalStateException
+2026-11-20 16:50:09.858 snapshot battery=84 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 16:53:38.004 tts http failed fallback: IllegalStateException
+2026-11-20 16:55:09.827 alarm wake
+2026-11-20 16:55:09.865 snapshot battery=84 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 16:57:47.362 tts http failed fallback: IllegalStateException
+2026-11-20 17:00:09.871 snapshot battery=84 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:01:21.034 tts http failed fallback: IllegalStateException
+2026-11-20 17:04:03.201 tts http failed fallback: IllegalStateException
+2026-11-20 17:05:09.876 snapshot battery=85 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:07:24.372 tts http failed fallback: IllegalStateException
+2026-11-20 17:10:09.836 alarm wake
+2026-11-20 17:10:09.880 snapshot battery=85 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:11:42.073 tts http failed fallback: IllegalStateException
+2026-11-20 17:15:09.890 snapshot battery=86 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:16:11.377 tts http failed fallback: IllegalStateException
+2026-11-20 17:20:09.898 snapshot battery=86 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:20:39.765 tts http failed fallback: IllegalStateException
+2026-11-20 17:24:40.977 tts http failed fallback: IllegalStateException
+2026-11-20 17:25:09.843 alarm wake
+2026-11-20 17:25:09.903 snapshot battery=87 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:27:38.423 tts http failed fallback: IllegalStateException
+2026-11-20 17:30:09.909 snapshot battery=87 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:31:59.048 tts http failed fallback: IllegalStateException
+2026-11-20 17:35:09.916 snapshot battery=87 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:35:45.699 tts http failed fallback: IllegalStateException
+2026-11-20 17:39:18.686 tts http failed fallback: IllegalStateException
+2026-11-20 17:40:09.853 alarm wake
+2026-11-20 17:40:09.921 snapshot battery=88 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:40:57.300 bridge offline failures=1 error=SocketTimeoutException: timeout
+2026-11-20 17:40:57.303 poll fetch failed: SocketTimeoutException
+2026-11-20 17:41:09.060 poll bridge offline retryIn=20000ms
+2026-11-20 17:41:30.570 poll bridge offline retryIn=40000ms
+2026-11-20 17:42:12.083 poll bridge offline retryIn=60000ms
+2026-11-20 17:43:13.597 poll bridge offline retryIn=60000ms
+2026-11-20 17:43:28.721 tts fallback offline=false bridgeKnown=true
+2026-11-20 17:44:15.108 poll bridge offline retryIn=60000ms
+2026-11-20 17:44:43.325 bridge online
+2026-11-20 17:45:09.927 snapshot battery=88 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:47:07.972 tts http failed fallback: IllegalStateException
+2026-11-20 17:50:09.934 snapshot battery=89 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:51:27.905 tts http failed fallback: IllegalStateException
+2026-11-20 17:54:49.727 tts http failed fallback: IllegalStateException
+2026-11-20 17:55:09.860 alarm wake
+2026-11-20 17:55:09.942 snapshot battery=89 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 17:57:34.011 tts http failed fallback: IllegalStateException
+2026-11-20 18:00:09.946 snapshot battery=90 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 18:01:17.770 tts http failed fallback: IllegalStateException
+2026-11-20 18:02:41.418 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 45452) after 3000ms
+2026-11-20 18:02:41.422 poll fetch failed: SocketTimeoutException
+2026-11-20 18:02:52.931 poll bridge offline retryIn=20000ms
+2026-11-20 18:03:14.443 poll bridge offline retryIn=40000ms
+2026-11-20 18:03:55.953 poll bridge offline retryIn=60000ms
+2026-11-20 18:04:57.466 poll bridge offline retryIn=60000ms
+2026-11-20 18:05:01.506 tts fallback offline=false bridgeKnown=true
+2026-11-20 18:05:09.953 snapshot battery=90 charging=true heapUsedMb=13 bridge=offline known=true failures=5 heartbeat
+2026-11-20 18:05:58.977 poll bridge offline retryIn=60000ms
+2026-11-20 18:07:00.488 poll bridge offline retryIn=60000ms
+2026-11-20 18:08:01.997 poll bridge offline retryIn=60000ms
+2026-11-20 18:08:44.089 tts fallback offline=false bridgeKnown=true
+2026-11-20 18:09:02.281 poll bridge offline retryIn=60000ms
+2026-11-20 18:10:02.362 poll bridge offline retryIn=60000ms
+2026-11-20 18:10:09.871 alarm wake
+2026-11-20 18:10:09.960 snapshot battery=89 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-20 18:11:03.873 poll bridge offline retryIn=60000ms
+2026-11-20 18:11:39.044 tts fallback offline=false bridgeKnown=true
+2026-11-20 18:12:05.386 poll bridge offline retryIn=60000ms
+2026-11-20 18:13:06.898 poll bridge offline retryIn=60000ms
+2026-11-20 18:14:08.408 poll bridge offline retryIn=60000ms
+2026-11-20 18:14:27.440 tts fallback offline=false bridgeKnown=true
+2026-11-20 18:15:09.919 poll bridge offline retryIn=60000ms
+2026-11-20 18:15:09.967 snapshot battery=88 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-20 18:16:11.433 poll bridge offline retryIn=60000ms
+2026-11-20 18:17:12.944 poll bridge offline retryIn=60000ms
+2026-11-20 18:18:14.454 poll bridge offline retryIn=60000ms
+2026-11-20 18:19:15.966 poll bridge offline retryIn=60000ms
+2026-11-20 18:19:46.374 tts fallback offline=false bridgeKnown=true
+2026-11-20 18:20:09.975 snapshot battery=87 charging=true heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-20 18:20:14.657 bridge online
+2026-11-20 18:22:39.670 tts http failed fallback: IllegalStateException
+2026-11-20 18:25:09.883 alarm wake
+2026-11-20 18:25:09.983 snapshot battery=89 charging=true heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-20 18:25:58.042 tts http failed fallback: IllegalStateException
+2026-11-20 18:29:01.005 tts http failed fallback: IllegalStateException
+2026-11-20 18:30:09.989 snapshot battery=89 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 18:32:28.063 tts http failed fallback: IllegalStateException
+2026-11-20 18:35:09.996 snapshot battery=89 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-20 18:36:49.231 tts http failed fallback: IllegalStateException
+2026-11-20 18:40:09.895 alarm wake
+2026-11-20 18:40:10.004 snapshot battery=87 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 18:41:18.282 tts http failed fallback: IllegalStateException
+2026-11-20 18:44:48.238 tts http failed fallback: IllegalStateException
+2026-11-20 18:45:10.010 snapshot battery=86 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-20 18:47:48.199 tts http failed fallback: IllegalStateException
+2026-11-20 18:50:10.019 snapshot battery=85 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 18:51:44.760 tts http failed fallback: IllegalStateException
+2026-11-20 18:55:09.904 alarm wake
+2026-11-20 18:55:10.028 snapshot battery=84 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 18:55:44.365 tts http failed fallback: IllegalStateException
+2026-11-20 18:59:17.559 tts http failed fallback: IllegalStateException
+2026-11-20 19:00:10.035 snapshot battery=83 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:02:14.799 tts http failed fallback: IllegalStateException
+2026-11-20 19:05:10.041 snapshot battery=82 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:06:21.365 tts http failed fallback: IllegalStateException
+2026-11-20 19:09:16.775 tts http failed fallback: IllegalStateException
+2026-11-20 19:10:09.917 alarm wake
+2026-11-20 19:10:10.047 snapshot battery=81 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:13:30.905 tts http failed fallback: IllegalStateException
+2026-11-20 19:15:10.053 snapshot battery=80 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:17:19.637 tts http failed fallback: IllegalStateException
+2026-11-20 19:20:10.060 snapshot battery=78 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:20:48.627 tts http failed fallback: IllegalStateException
+2026-11-20 19:25:03.223 tts http failed fallback: IllegalStateException
+2026-11-20 19:25:09.935 alarm wake
+2026-11-20 19:25:10.068 snapshot battery=77 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:29:18.192 tts http failed fallback: IllegalStateException
+2026-11-20 19:30:10.074 snapshot battery=76 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:32:46.072 tts http failed fallback: IllegalStateException
+2026-11-20 19:35:10.080 snapshot battery=75 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:36:50.946 tts http failed fallback: IllegalStateException
+2026-11-20 19:40:09.946 alarm wake
+2026-11-20 19:40:10.086 snapshot battery=74 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:41:12.790 tts http failed fallback: IllegalStateException
+2026-11-20 19:43:45.513 tts http failed fallback: IllegalStateException
+2026-11-20 19:45:10.091 snapshot battery=73 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:45:13.642 asr source=local heardLen=0 fixedLen=0
+2026-11-20 19:45:48.585 tts http failed fallback: IllegalStateException
+2026-11-20 19:46:09.737 asr source=local heardLen=0 fixedLen=0
+2026-11-20 19:46:44.655 tts http failed fallback: IllegalStateException
+2026-11-20 19:49:19.865 tts http failed fallback: IllegalStateException
+2026-11-20 19:50:10.097 snapshot battery=73 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:52:36.615 tts http failed fallback: IllegalStateException
+2026-11-20 19:55:09.959 alarm wake
+2026-11-20 19:55:10.104 snapshot battery=72 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-20 19:55:41.417 tts http failed fallback: IllegalStateException
+2026-11-20 19:59:07.758 tts http failed fallback: IllegalStateException
+2026-11-20 20:00:10.110 snapshot battery=71 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:01:57.671 tts http failed fallback: IllegalStateException
+2026-11-20 20:04:53.185 tts http failed fallback: IllegalStateException
+2026-11-20 20:05:10.116 snapshot battery=70 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:07:35.967 tts http failed fallback: IllegalStateException
+2026-11-20 20:10:09.970 alarm wake
+2026-11-20 20:10:10.124 snapshot battery=68 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:10:16.149 tts http failed fallback: IllegalStateException
+2026-11-20 20:13:19.534 tts http failed fallback: IllegalStateException
+2026-11-20 20:13:52.578 asr source=local heardLen=0 fixedLen=0
+2026-11-20 20:14:06.316 asr source=local heardLen=1 fixedLen=1
+2026-11-20 20:14:06.397 tts http failed fallback: IllegalStateException
+2026-11-20 20:14:32.757 tts http failed fallback: IllegalStateException
+2026-11-20 20:15:10.132 snapshot battery=67 charging=false heapUsedMb=18 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:17:50.551 tts http failed fallback: IllegalStateException
+2026-11-20 20:20:10.139 snapshot battery=66 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:20:45.060 tts http failed fallback: IllegalStateException
+2026-11-20 20:24:34.084 tts http failed fallback: IllegalStateException
+2026-11-20 20:25:09.980 alarm wake
+2026-11-20 20:25:10.146 snapshot battery=65 charging=false heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:27:12.561 tts http failed fallback: IllegalStateException
+2026-11-20 20:30:02.519 tts http failed fallback: IllegalStateException
+2026-11-20 20:30:10.154 snapshot battery=64 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:34:24.401 tts http failed fallback: IllegalStateException
+2026-11-20 20:35:10.160 snapshot battery=62 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:36:56.747 tts http failed fallback: IllegalStateException
+2026-11-20 20:40:09.992 alarm wake
+2026-11-20 20:40:10.170 snapshot battery=61 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:40:22.455 tts http failed fallback: IllegalStateException
+2026-11-20 20:43:11.917 asr source=local heardLen=0 fixedLen=0
+2026-11-20 20:43:25.157 asr source=local heardLen=0 fixedLen=0
+2026-11-20 20:43:51.399 tts http failed fallback: IllegalStateException
+2026-11-20 20:45:10.177 snapshot battery=59 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:47:39.732 tts http failed fallback: IllegalStateException
+2026-11-20 20:50:10.185 snapshot battery=59 charging=false heapUsedMb=17 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:51:43.177 tts http failed fallback: IllegalStateException
+2026-11-20 20:55:10.002 alarm wake
+2026-11-20 20:55:10.192 snapshot battery=57 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-20 20:55:37.328 tts http failed fallback: IllegalStateException
+2026-11-20 20:59:19.115 tts http failed fallback: IllegalStateException
+2026-11-20 21:00:06.009 tts http failed fallback: IllegalStateException
+2026-11-20 21:00:10.198 snapshot battery=56 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:02:27.895 tts http failed fallback: IllegalStateException
+2026-11-20 21:05:10.206 snapshot battery=55 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:06:03.719 tts http failed fallback: IllegalStateException
+2026-11-20 21:09:28.931 tts http failed fallback: IllegalStateException
+2026-11-20 21:10:10.012 alarm wake
+2026-11-20 21:10:10.212 snapshot battery=53 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:13:11.226 tts http failed fallback: IllegalStateException
+2026-11-20 21:15:10.220 snapshot battery=52 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:17:23.480 tts http failed fallback: IllegalStateException
+2026-11-20 21:20:10.224 snapshot battery=51 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:21:46.816 tts http failed fallback: IllegalStateException
+2026-11-20 21:24:35.079 tts http failed fallback: IllegalStateException
+2026-11-20 21:25:10.024 alarm wake
+2026-11-20 21:25:10.231 snapshot battery=50 charging=false heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:27:08.534 asr source=local heardLen=0 fixedLen=0
+2026-11-20 21:27:22.856 asr source=local heardLen=0 fixedLen=0
+2026-11-20 21:27:49.096 tts http failed fallback: IllegalStateException
+2026-11-20 21:30:10.237 snapshot battery=48 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:30:36.232 tts http failed fallback: IllegalStateException
+2026-11-20 21:34:59.077 tts http failed fallback: IllegalStateException
+2026-11-20 21:35:10.244 snapshot battery=47 charging=false heapUsedMb=19 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:37:50.247 tts http failed fallback: IllegalStateException
+2026-11-20 21:40:10.036 alarm wake
+2026-11-20 21:40:10.251 snapshot battery=46 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:41:38.459 tts http failed fallback: IllegalStateException
+2026-11-20 21:45:10.258 snapshot battery=44 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:45:37.390 tts http failed fallback: IllegalStateException
+2026-11-20 21:49:58.051 tts http failed fallback: IllegalStateException
+2026-11-20 21:50:10.266 snapshot battery=43 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:54:07.417 tts http failed fallback: IllegalStateException
+2026-11-20 21:55:10.050 alarm wake
+2026-11-20 21:55:10.272 snapshot battery=42 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 21:58:29.646 tts http failed fallback: IllegalStateException
+2026-11-20 22:00:10.279 snapshot battery=41 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:01:30.220 tts http failed fallback: IllegalStateException
+2026-11-20 22:04:36.793 tts http failed fallback: IllegalStateException
+2026-11-20 22:05:10.284 snapshot battery=39 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:08:42.252 tts http failed fallback: IllegalStateException
+2026-11-20 22:10:10.058 alarm wake
+2026-11-20 22:10:10.290 snapshot battery=38 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:12:21.891 tts http failed fallback: IllegalStateException
+2026-11-20 22:15:10.296 snapshot battery=37 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:20:10.303 snapshot battery=36 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:25:10.071 alarm wake
+2026-11-20 22:25:10.310 snapshot battery=35 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:30:10.317 snapshot battery=33 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:32:49.402 asr source=local heardLen=0 fixedLen=0
+2026-11-20 22:33:00.668 asr source=local heardLen=1 fixedLen=1
+2026-11-20 22:33:00.705 tts http failed fallback: IllegalStateException
+2026-11-20 22:33:15.680 asr source=local heardLen=1 fixedLen=1
+2026-11-20 22:33:15.712 tts http failed fallback: IllegalStateException
+2026-11-20 22:33:29.153 tts http failed fallback: IllegalStateException
+2026-11-20 22:35:10.324 snapshot battery=31 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:37:09.775 tts http failed fallback: IllegalStateException
+2026-11-20 22:40:10.081 alarm wake
+2026-11-20 22:40:10.331 snapshot battery=31 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:40:19.589 tts http failed fallback: IllegalStateException
+2026-11-20 22:43:47.456 tts http failed fallback: IllegalStateException
+2026-11-20 22:45:10.338 snapshot battery=24 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:46:25.335 tts http failed fallback: IllegalStateException
+2026-11-20 22:46:50.583 asr source=local heardLen=0 fixedLen=0
+2026-11-20 22:47:44.679 asr source=local heardLen=0 fixedLen=0
+2026-11-20 22:48:56.447 tts http failed fallback: IllegalStateException
+2026-11-20 22:50:10.345 snapshot battery=14 charging=true heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:52:48.670 tts http failed fallback: IllegalStateException
+2026-11-20 22:55:10.092 alarm wake
+2026-11-20 22:55:10.353 snapshot battery=27 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-20 22:56:55.766 tts http failed fallback: IllegalStateException
+2026-11-20 23:00:10.358 snapshot battery=27 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:01:17.075 tts http failed fallback: IllegalStateException
+2026-11-20 23:03:57.942 tts http failed fallback: IllegalStateException
+2026-11-20 23:05:10.364 snapshot battery=18 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:06:41.622 tts http failed fallback: IllegalStateException
+2026-11-20 23:10:10.101 alarm wake
+2026-11-20 23:10:10.371 snapshot battery=11 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:10:12.280 tts http failed fallback: IllegalStateException
+2026-11-20 23:13:17.324 tts http failed fallback: IllegalStateException
+2026-11-20 23:15:10.378 snapshot battery=5 charging=false heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:16:32.759 tts http failed fallback: IllegalStateException
+2026-11-20 23:17:20.598 tts http failed fallback: IllegalStateException
+2026-11-20 23:20:10.385 snapshot battery=17 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:21:27.954 tts http failed fallback: IllegalStateException
+2026-11-20 23:25:10.110 alarm wake
+2026-11-20 23:25:10.392 snapshot battery=31 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:25:21.727 tts http failed fallback: IllegalStateException
+2026-11-20 23:25:29.656 tts http failed fallback: IllegalStateException
+2026-11-20 23:25:43.072 tts http failed fallback: IllegalStateException
+2026-11-20 23:26:19.799 tts http failed fallback: IllegalStateException
+2026-11-20 23:26:44.309 tts http failed fallback: IllegalStateException
+2026-11-20 23:27:21.034 tts http failed fallback: IllegalStateException
+2026-11-20 23:27:52.127 tts http failed fallback: IllegalStateException
+2026-11-20 23:28:28.909 tts http failed fallback: IllegalStateException
+2026-11-20 23:30:10.400 snapshot battery=37 charging=true heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:31:34.697 tts http failed fallback: IllegalStateException
+2026-11-20 23:35:10.406 snapshot battery=42 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:35:23.925 tts http failed fallback: IllegalStateException
+2026-11-20 23:36:00.702 tts http failed fallback: IllegalStateException
+2026-11-20 23:36:01.951 tts http failed fallback: IllegalStateException
+2026-11-20 23:36:31.482 tts http failed fallback: IllegalStateException
+2026-11-20 23:40:10.124 alarm wake
+2026-11-20 23:40:10.414 snapshot battery=47 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:45:10.421 snapshot battery=52 charging=true heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:50:10.425 snapshot battery=57 charging=true heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:55:10.136 alarm wake
+2026-11-20 23:55:10.431 snapshot battery=62 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-20 23:56:04.492 tts http failed fallback: IllegalStateException
+2026-11-20 23:56:21.770 tts http failed fallback: IllegalStateException
+2026-11-20 23:56:42.677 tts http failed fallback: IllegalStateException
+2026-11-20 23:57:19.389 tts http failed fallback: IllegalStateException
+2026-11-21 00:00:10.438 snapshot battery=67 charging=true heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:01:47.417 tts http failed fallback: IllegalStateException
+2026-11-21 00:04:07.703 tts http failed fallback: IllegalStateException
+2026-11-21 00:04:44.720 tts http failed fallback: IllegalStateException
+2026-11-21 00:05:10.445 snapshot battery=71 charging=true heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:08:28.351 tts http failed fallback: IllegalStateException
+2026-11-21 00:10:10.146 alarm wake
+2026-11-21 00:10:10.450 snapshot battery=75 charging=true heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:12:02.163 tts http failed fallback: IllegalStateException
+2026-11-21 00:15:10.455 snapshot battery=78 charging=true heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:15:27.157 tts http failed fallback: IllegalStateException
+2026-11-21 00:19:06.437 tts http failed fallback: IllegalStateException
+2026-11-21 00:20:10.461 snapshot battery=80 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:22:35.428 tts http failed fallback: IllegalStateException
+2026-11-21 00:25:10.162 alarm wake
+2026-11-21 00:25:10.467 snapshot battery=81 charging=true heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:25:45.516 tts http failed fallback: IllegalStateException
+2026-11-21 00:29:44.077 tts http failed fallback: IllegalStateException
+2026-11-21 00:30:10.473 snapshot battery=83 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:34:00.492 tts http failed fallback: IllegalStateException
+2026-11-21 00:35:10.480 snapshot battery=85 charging=true heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:37:08.557 tts http failed fallback: IllegalStateException
+2026-11-21 00:40:08.885 tts http failed fallback: IllegalStateException
+2026-11-21 00:40:10.173 alarm wake
+2026-11-21 00:40:10.487 snapshot battery=87 charging=true heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:42:53.463 tts http failed fallback: IllegalStateException
+2026-11-21 00:43:30.178 tts http failed fallback: IllegalStateException
+2026-11-21 00:44:59.992 tts http failed fallback: IllegalStateException
+2026-11-21 00:45:10.493 snapshot battery=88 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:45:14.666 tts http failed fallback: IllegalStateException
+2026-11-21 00:45:51.413 tts http failed fallback: IllegalStateException
+2026-11-21 00:49:30.995 tts http failed fallback: IllegalStateException
+2026-11-21 00:50:10.499 snapshot battery=90 charging=true heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:53:37.921 tts http failed fallback: IllegalStateException
+2026-11-21 00:55:10.185 alarm wake
+2026-11-21 00:55:10.507 snapshot battery=90 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 00:56:22.940 tts http failed fallback: IllegalStateException
+2026-11-21 01:00:10.514 snapshot battery=91 charging=true heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-21 01:00:43.916 tts http failed fallback: IllegalStateException
+2026-11-21 01:04:22.384 tts http failed fallback: IllegalStateException
+2026-11-21 01:05:10.522 snapshot battery=92 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 01:06:37.340 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 40824) after 3000ms
+2026-11-21 01:06:37.344 poll fetch failed: SocketTimeoutException
+2026-11-21 01:06:47.351 poll bridge offline retryIn=20000ms
+2026-11-21 01:06:52.199 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:06:55.101 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:07:07.360 poll bridge offline retryIn=40000ms
+2026-11-21 01:07:21.208 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:07:47.374 poll bridge offline retryIn=60000ms
+2026-11-21 01:08:47.390 poll bridge offline retryIn=60000ms
+2026-11-21 01:09:47.402 poll bridge offline retryIn=60000ms
+2026-11-21 01:10:10.194 alarm wake
+2026-11-21 01:10:10.528 snapshot battery=93 charging=true heapUsedMb=5 bridge=offline known=true failures=6 heartbeat
+2026-11-21 01:10:47.413 poll bridge offline retryIn=60000ms
+2026-11-21 01:11:05.125 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:11:47.426 poll bridge offline retryIn=60000ms
+2026-11-21 01:12:47.442 poll bridge offline retryIn=60000ms
+2026-11-21 01:13:47.459 poll bridge offline retryIn=60000ms
+2026-11-21 01:14:47.471 poll bridge offline retryIn=60000ms
+2026-11-21 01:15:07.085 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:15:10.535 snapshot battery=94 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 01:15:47.486 poll bridge offline retryIn=60000ms
+2026-11-21 01:16:47.497 poll bridge offline retryIn=60000ms
+2026-11-21 01:17:47.510 poll bridge offline retryIn=60000ms
+2026-11-21 01:18:47.523 poll bridge offline retryIn=60000ms
+2026-11-21 01:19:33.908 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:19:47.535 poll bridge offline retryIn=60000ms
+2026-11-21 01:20:10.542 snapshot battery=94 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 01:20:47.550 poll bridge offline retryIn=60000ms
+2026-11-21 01:21:47.562 poll bridge offline retryIn=60000ms
+2026-11-21 01:22:47.574 poll bridge offline retryIn=60000ms
+2026-11-21 01:23:04.652 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:23:47.587 poll bridge offline retryIn=60000ms
+2026-11-21 01:24:47.604 poll bridge offline retryIn=60000ms
+2026-11-21 01:25:10.204 alarm wake
+2026-11-21 01:25:10.546 snapshot battery=93 charging=false heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-21 01:25:47.617 poll bridge offline retryIn=60000ms
+2026-11-21 01:26:01.145 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:26:47.630 poll bridge offline retryIn=60000ms
+2026-11-21 01:27:47.645 poll bridge offline retryIn=60000ms
+2026-11-21 01:28:47.656 poll bridge offline retryIn=60000ms
+2026-11-21 01:29:11.593 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:29:47.666 poll bridge offline retryIn=60000ms
+2026-11-21 01:30:10.552 snapshot battery=92 charging=false heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-21 01:30:47.678 poll bridge offline retryIn=60000ms
+2026-11-21 01:31:47.690 poll bridge offline retryIn=60000ms
+2026-11-21 01:32:18.624 tts fallback offline=false bridgeKnown=true
+2026-11-21 01:32:47.706 poll bridge offline retryIn=60000ms
+2026-11-21 01:33:47.719 poll bridge offline retryIn=60000ms
+2026-11-21 01:34:47.729 poll bridge offline retryIn=60000ms
+2026-11-21 01:35:10.559 snapshot battery=91 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-21 01:35:47.743 poll bridge offline retryIn=60000ms
+2026-11-21 01:36:02.689 tts fallback offline=false bridgeKnown=true
+2026-11-21 02:08:14.085 poll bridge offline retryIn=60000ms
+2026-11-21 02:08:14.215 alarm wake
+2026-11-21 02:08:29.141 tts fallback offline=true bridgeKnown=true
+2026-11-21 02:08:29.171 service destroy
+2026-11-21 02:08:45.332 tts fallback offline=true bridgeKnown=true
+2026-11-21 02:08:47.727 tts fallback offline=true bridgeKnown=true
+2026-11-21 02:08:58.694 tts fallback offline=true bridgeKnown=true
+2026-11-21 02:10:20.955 tts fallback offline=true bridgeKnown=true
+2026-11-21 02:10:21.099 tts fallback offline=true bridgeKnown=true
+2026-11-21 02:10:21.201 tts fallback offline=true bridgeKnown=true
+2026-11-21 02:10:28.443 tts fallback offline=true bridgeKnown=true
+2026-11-21 02:23:14.269 alarm wake
+2026-11-21 02:23:14.383 service create version=v0.5.41
+2026-11-21 02:23:14.390 service batteryOptIgnored=true
+2026-11-21 02:28:14.427 snapshot battery=91 charging=true heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-21 02:33:14.439 snapshot battery=92 charging=true heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-21 02:38:14.400 alarm wake
+2026-11-21 02:38:14.444 snapshot battery=92 charging=true heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-21 02:43:14.450 snapshot battery=93 charging=true heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-21 02:48:14.466 snapshot battery=94 charging=true heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-21 02:53:14.433 alarm wake
+2026-11-21 02:53:14.484 snapshot battery=94 charging=true heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-21 02:58:14.499 snapshot battery=95 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:03:14.515 snapshot battery=95 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:08:14.469 alarm wake
+2026-11-21 03:08:14.528 snapshot battery=96 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:13:14.540 snapshot battery=96 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:18:14.557 snapshot battery=96 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:23:14.504 alarm wake
+2026-11-21 03:23:14.573 snapshot battery=98 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:28:14.579 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:33:14.586 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:38:14.541 alarm wake
+2026-11-21 03:38:14.596 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:43:14.606 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:48:14.625 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:53:14.585 alarm wake
+2026-11-21 03:53:14.636 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 03:58:14.650 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:03:14.666 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:08:14.603 alarm wake
+2026-11-21 04:08:14.676 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:13:14.686 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:18:14.705 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:23:14.636 alarm wake
+2026-11-21 04:23:14.717 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:28:14.722 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:33:14.734 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:38:14.656 alarm wake
+2026-11-21 04:38:14.746 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:43:14.752 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:48:14.758 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:53:14.679 alarm wake
+2026-11-21 04:53:14.764 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 04:58:14.769 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:03:14.775 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:08:14.691 alarm wake
+2026-11-21 05:08:14.778 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:13:14.789 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:18:14.805 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:23:14.710 alarm wake
+2026-11-21 05:23:14.818 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:28:14.827 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:33:14.839 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:38:14.735 alarm wake
+2026-11-21 05:38:14.849 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:43:14.860 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:48:14.872 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:53:14.759 alarm wake
+2026-11-21 05:53:14.882 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 05:58:14.891 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:03:14.903 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:08:14.785 alarm wake
+2026-11-21 06:08:14.914 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:13:14.925 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:18:14.938 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:23:14.824 alarm wake
+2026-11-21 06:23:14.949 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:28:14.959 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:33:14.974 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:38:14.857 alarm wake
+2026-11-21 06:38:14.986 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:43:14.996 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:48:15.014 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:53:14.892 alarm wake
+2026-11-21 06:53:15.028 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 06:58:15.033 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:03:15.044 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:08:14.915 alarm wake
+2026-11-21 07:08:15.055 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:13:15.066 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:18:15.082 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:23:14.941 alarm wake
+2026-11-21 07:23:15.096 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:28:15.107 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:33:15.118 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:38:14.978 alarm wake
+2026-11-21 07:38:15.145 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:43:15.156 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:48:15.173 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:53:15.012 alarm wake
+2026-11-21 07:53:15.182 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 07:58:15.186 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:03:15.196 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:08:15.042 alarm wake
+2026-11-21 08:08:15.207 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:13:15.217 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:18:15.230 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:23:15.076 alarm wake
+2026-11-21 08:23:15.234 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:28:15.239 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:33:15.251 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:38:15.134 alarm wake
+2026-11-21 08:38:15.261 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:43:15.272 snapshot battery=100 charging=true heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:48:15.289 snapshot battery=100 charging=true heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:53:15.154 alarm wake
+2026-11-21 08:53:15.299 snapshot battery=100 charging=true heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-21 08:58:15.310 snapshot battery=100 charging=true heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:03:15.326 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:08:15.172 alarm wake
+2026-11-21 09:08:15.338 snapshot battery=100 charging=false heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:13:15.346 snapshot battery=99 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:18:15.354 snapshot battery=98 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:23:15.184 alarm wake
+2026-11-21 09:23:15.359 snapshot battery=97 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:28:15.367 snapshot battery=95 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:33:15.374 snapshot battery=94 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:38:15.195 alarm wake
+2026-11-21 09:38:15.380 snapshot battery=92 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:43:15.387 snapshot battery=91 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:48:15.395 snapshot battery=89 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:53:15.206 alarm wake
+2026-11-21 09:53:15.400 snapshot battery=88 charging=false heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-21 09:58:15.405 snapshot battery=86 charging=false heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-21 10:03:15.413 snapshot battery=85 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-21 10:08:15.216 alarm wake
+2026-11-21 10:08:15.419 snapshot battery=83 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-21 10:13:15.426 snapshot battery=82 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-21 10:18:15.432 snapshot battery=80 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-21 10:23:15.229 alarm wake
+2026-11-21 10:23:15.438 snapshot battery=79 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-21 10:28:15.445 snapshot battery=77 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-21 10:30:57.620 tts fallback offline=true bridgeKnown=true
+2026-11-21 10:33:15.452 snapshot battery=76 charging=false heapUsedMb=11 bridge=offline known=true failures=8 heartbeat
+2026-11-21 10:33:27.860 tts fallback offline=true bridgeKnown=true
+2026-11-21 10:34:07.770 poll bridge offline retryIn=60000ms
+2026-11-21 10:34:12.041 tts fallback offline=false bridgeKnown=true
+2026-11-21 10:35:09.283 poll bridge offline retryIn=60000ms
+2026-11-21 10:35:14.177 service destroy
+2026-11-21 10:35:14.220 service create version=v0.5.41
+2026-11-21 10:35:14.224 service batteryOptIgnored=true
+2026-11-21 10:35:14.251 bridge online
+2026-11-21 10:40:14.237 snapshot battery=73 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 10:45:14.244 snapshot battery=71 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 10:50:14.238 alarm wake
+2026-11-21 10:50:14.249 snapshot battery=69 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 10:55:14.255 snapshot battery=67 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:00:14.261 snapshot battery=63 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:05:14.254 alarm wake
+2026-11-21 11:05:14.267 snapshot battery=61 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:10:14.274 snapshot battery=59 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:15:14.280 snapshot battery=57 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:20:14.264 alarm wake
+2026-11-21 11:20:14.285 snapshot battery=55 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:22:38.149 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.10 (port 8088) from /192.168.1.5 (port 48350) after 3000ms
+2026-11-21 11:22:38.152 poll fetch failed: SocketTimeoutException
+2026-11-21 11:22:49.658 poll bridge offline retryIn=20000ms
+2026-11-21 11:23:11.168 poll bridge offline retryIn=40000ms
+2026-11-21 11:23:52.679 poll bridge offline retryIn=60000ms
+2026-11-21 11:24:14.133 bridge online
+2026-11-21 11:25:14.292 snapshot battery=52 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:30:14.299 snapshot battery=51 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:35:14.273 alarm wake
+2026-11-21 11:35:14.305 snapshot battery=49 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:40:14.312 snapshot battery=46 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:45:14.317 snapshot battery=44 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:50:14.283 alarm wake
+2026-11-21 11:50:14.323 snapshot battery=43 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 11:55:14.328 snapshot battery=40 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:00:14.334 snapshot battery=38 charging=false heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:05:14.290 alarm wake
+2026-11-21 12:05:14.339 snapshot battery=36 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:10:14.346 snapshot battery=34 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:15:14.354 snapshot battery=24 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:20:14.302 alarm wake
+2026-11-21 12:20:14.360 snapshot battery=22 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:22:31.537 tts http failed fallback: ConnectException
+2026-11-21 12:25:14.364 snapshot battery=20 charging=true heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:25:17.743 asr source=local heardLen=0 fixedLen=0
+2026-11-21 12:30:14.372 snapshot battery=35 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:35:14.316 alarm wake
+2026-11-21 12:35:14.380 snapshot battery=49 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:40:14.387 snapshot battery=54 charging=true heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:45:14.394 snapshot battery=59 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:50:14.325 alarm wake
+2026-11-21 12:50:14.400 snapshot battery=64 charging=true heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 12:55:14.406 snapshot battery=68 charging=true heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:00:14.412 snapshot battery=72 charging=true heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:05:14.336 alarm wake
+2026-11-21 13:05:14.418 snapshot battery=75 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:10:14.423 snapshot battery=78 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:15:14.430 snapshot battery=81 charging=true heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:20:14.346 alarm wake
+2026-11-21 13:20:14.436 snapshot battery=83 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:25:14.442 snapshot battery=86 charging=true heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:30:14.450 snapshot battery=87 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:35:14.358 alarm wake
+2026-11-21 13:35:14.456 snapshot battery=89 charging=true heapUsedMb=17 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:40:14.462 snapshot battery=90 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:45:14.468 snapshot battery=91 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:50:14.373 alarm wake
+2026-11-21 13:50:14.475 snapshot battery=92 charging=true heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 13:55:14.483 snapshot battery=93 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:00:14.490 snapshot battery=94 charging=true heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:05:14.389 alarm wake
+2026-11-21 14:05:14.497 snapshot battery=95 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:10:14.504 snapshot battery=96 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:15:14.510 snapshot battery=97 charging=true heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:20:14.399 alarm wake
+2026-11-21 14:20:14.518 snapshot battery=98 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:25:14.524 snapshot battery=98 charging=true heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:30:14.530 snapshot battery=99 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:35:14.405 alarm wake
+2026-11-21 14:35:14.536 snapshot battery=99 charging=true heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:40:14.544 snapshot battery=99 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:45:14.552 snapshot battery=99 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:50:14.419 alarm wake
+2026-11-21 14:50:14.558 snapshot battery=98 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-21 14:55:14.564 snapshot battery=97 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:00:14.571 snapshot battery=95 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:05:14.439 alarm wake
+2026-11-21 15:05:14.578 snapshot battery=94 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:10:14.584 snapshot battery=93 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:15:14.591 snapshot battery=91 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:20:14.450 alarm wake
+2026-11-21 15:20:14.598 snapshot battery=90 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:25:14.605 snapshot battery=88 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:30:14.612 snapshot battery=87 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:35:14.462 alarm wake
+2026-11-21 15:35:14.619 snapshot battery=86 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:40:14.627 snapshot battery=85 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:45:14.635 snapshot battery=83 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:50:14.470 alarm wake
+2026-11-21 15:50:14.642 snapshot battery=82 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 15:55:14.649 snapshot battery=81 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:00:14.653 snapshot battery=79 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:05:14.482 alarm wake
+2026-11-21 16:05:14.660 snapshot battery=78 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:10:14.666 snapshot battery=77 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:15:14.674 snapshot battery=75 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:20:14.494 alarm wake
+2026-11-21 16:20:14.680 snapshot battery=74 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:25:14.684 snapshot battery=72 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:30:14.691 snapshot battery=71 charging=false heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:35:14.505 alarm wake
+2026-11-21 16:35:14.698 snapshot battery=70 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:40:14.704 snapshot battery=68 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:45:14.712 snapshot battery=67 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:50:14.515 alarm wake
+2026-11-21 16:50:14.719 snapshot battery=65 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 16:55:14.726 snapshot battery=64 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:00:14.734 snapshot battery=63 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:05:14.527 alarm wake
+2026-11-21 17:05:14.741 snapshot battery=61 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:10:14.748 snapshot battery=60 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:15:14.754 snapshot battery=58 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:20:14.538 alarm wake
+2026-11-21 17:20:14.758 snapshot battery=60 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:22:18.699 app onCreate version=v0.5.46
+2026-11-21 17:22:19.059 service create version=v0.5.46
+2026-11-21 17:22:19.064 service batteryOptIgnored=true
+2026-11-21 17:22:19.365 bridge online
+2026-11-21 17:27:19.102 snapshot battery=60 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:30:45.106 asr source=bridge heardLen=3 fixedLen=3
+2026-11-21 17:30:45.310 tts http failed fallback: IllegalStateException
+2026-11-21 17:32:19.110 snapshot battery=60 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:37:19.080 alarm wake
+2026-11-21 17:37:19.116 snapshot battery=61 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:42:19.121 snapshot battery=61 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 17:43:40.550 app onCreate version=v0.5.47
+2026-11-21 17:43:41.108 service create version=v0.5.47
+2026-11-21 17:43:41.113 service batteryOptIgnored=true
+2026-11-21 17:43:41.228 bridge online
+2026-11-21 17:45:47.689 tts fallback offline=true bridgeKnown=true
+2026-11-21 17:45:47.710 service destroy
+2026-11-21 17:58:41.122 alarm wake
+2026-11-21 17:58:41.164 service create version=v0.5.47
+2026-11-21 17:58:41.173 service batteryOptIgnored=true
+2026-11-21 18:03:41.193 snapshot battery=63 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:08:41.202 snapshot battery=63 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:13:41.206 alarm wake
+2026-11-21 18:13:41.239 snapshot battery=63 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:18:41.246 snapshot battery=64 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:23:41.254 snapshot battery=64 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:28:41.223 alarm wake
+2026-11-21 18:28:41.259 snapshot battery=64 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:32:42.504 tts fallback offline=true bridgeKnown=true
+2026-11-21 18:32:42.768 tts fallback offline=true bridgeKnown=true
+2026-11-21 18:33:41.265 snapshot battery=65 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:38:41.273 snapshot battery=65 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:42:16.096 tts fallback offline=true bridgeKnown=true
+2026-11-21 18:43:32.673 app onCreate version=v0.5.48
+2026-11-21 18:43:33.383 service create version=v0.5.48
+2026-11-21 18:43:33.391 service batteryOptIgnored=true
+2026-11-21 18:43:33.692 bridge online
+2026-11-21 18:48:33.498 snapshot battery=66 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:53:33.504 snapshot battery=66 charging=true heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 18:57:31.265 app onCreate version=v0.5.49
+2026-11-21 18:57:31.751 service create version=v0.5.49
+2026-11-21 18:57:31.755 service batteryOptIgnored=true
+2026-11-21 18:57:31.813 bridge online
+2026-11-21 19:02:31.774 snapshot battery=67 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 19:04:55.383 asr source=local heardLen=0 fixedLen=0
+2026-11-21 19:05:15.785 app onCreate version=v0.5.50
+2026-11-21 19:05:16.364 service create version=v0.5.50
+2026-11-21 19:05:16.372 service batteryOptIgnored=true
+2026-11-21 19:05:16.469 bridge online
+2026-11-21 19:10:16.405 snapshot battery=68 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 19:11:59.321 app onCreate version=v0.5.51
+2026-11-21 19:11:59.527 service create version=v0.5.51
+2026-11-21 19:11:59.531 service batteryOptIgnored=true
+2026-11-21 19:11:59.649 bridge online
+2026-11-21 19:16:59.555 snapshot battery=69 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 19:21:59.562 snapshot battery=69 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 19:23:12.361 app onCreate version=v0.5.52
+2026-11-21 19:23:12.684 service create version=v0.5.52
+2026-11-21 19:23:12.689 service batteryOptIgnored=true
+2026-11-21 19:23:12.773 bridge online
+2026-11-21 19:28:12.715 snapshot battery=70 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-21 19:32:21.400 app onCreate version=v0.5.53
+2026-11-21 19:32:22.019 service create version=v0.5.53
+2026-11-21 19:32:22.024 service batteryOptIgnored=true
+2026-11-21 19:32:22.143 bridge online
+2026-11-21 19:37:22.050 snapshot battery=70 charging=true heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-21 19:41:10.846 app onCreate version=v0.5.54
+2026-11-21 19:41:11.178 service create version=v0.5.54
+2026-11-21 19:41:11.186 service batteryOptIgnored=true
+2026-11-21 19:41:11.525 bridge online
+2026-11-21 19:42:01.496 asr source=local heardLen=0 fixedLen=0
+2026-11-21 19:42:31.914 asr source=local heardLen=0 fixedLen=0
+2026-11-21 19:45:00.827 asr source=local heardLen=0 fixedLen=0
+2026-11-21 19:46:11.215 snapshot battery=71 charging=true heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 19:51:11.222 snapshot battery=74 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 19:56:11.212 alarm wake
+2026-11-21 19:56:11.227 snapshot battery=78 charging=true heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:01:11.233 snapshot battery=82 charging=true heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:06:11.238 snapshot battery=85 charging=true heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:11:11.229 alarm wake
+2026-11-21 20:11:11.244 snapshot battery=87 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:16:11.250 snapshot battery=88 charging=true heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:21:11.255 snapshot battery=90 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:26:11.240 alarm wake
+2026-11-21 20:26:11.261 snapshot battery=91 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:31:11.265 snapshot battery=92 charging=true heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:36:11.270 snapshot battery=92 charging=true heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:41:11.248 alarm wake
+2026-11-21 20:41:11.277 snapshot battery=94 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:46:11.281 snapshot battery=95 charging=true heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:51:11.286 snapshot battery=97 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 20:56:11.257 alarm wake
+2026-11-21 20:56:11.292 snapshot battery=98 charging=true heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:00:01.790 tts http failed fallback: IllegalStateException
+2026-11-21 21:01:11.298 snapshot battery=99 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:06:11.304 snapshot battery=100 charging=true heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:11:11.267 alarm wake
+2026-11-21 21:11:11.310 snapshot battery=100 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:16:11.316 snapshot battery=100 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:21:11.321 snapshot battery=100 charging=true heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:26:11.275 alarm wake
+2026-11-21 21:26:11.326 snapshot battery=100 charging=true heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:31:11.332 snapshot battery=100 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:36:11.338 snapshot battery=100 charging=true heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:41:11.285 alarm wake
+2026-11-21 21:41:11.344 snapshot battery=100 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:46:11.349 snapshot battery=100 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:51:11.353 snapshot battery=100 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 21:56:11.296 alarm wake
+2026-11-21 21:56:11.358 snapshot battery=100 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:01:11.364 snapshot battery=99 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:06:11.369 snapshot battery=99 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:11:11.306 alarm wake
+2026-11-21 22:11:11.374 snapshot battery=97 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:16:11.378 snapshot battery=96 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:21:11.384 snapshot battery=95 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:26:11.316 alarm wake
+2026-11-21 22:26:11.389 snapshot battery=94 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:31:11.393 snapshot battery=93 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:36:11.398 snapshot battery=92 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:41:11.325 alarm wake
+2026-11-21 22:41:11.403 snapshot battery=90 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:46:11.407 snapshot battery=89 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:51:11.414 snapshot battery=88 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-21 22:56:11.335 alarm wake
+2026-11-21 22:56:11.419 snapshot battery=87 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 23:01:11.424 snapshot battery=86 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-21 23:06:11.429 snapshot battery=84 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-21 23:11:11.345 alarm wake
+2026-11-21 23:11:11.434 snapshot battery=83 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-21 23:16:11.440 snapshot battery=82 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-21 23:21:11.444 snapshot battery=81 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-21 23:26:11.355 alarm wake
+2026-11-21 23:26:11.449 snapshot battery=80 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-21 23:31:11.454 snapshot battery=78 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-21 23:34:06.948 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.10 (port 8088) from /192.168.1.5 (port 37196) after 3000ms
+2026-11-21 23:34:06.951 poll fetch failed: SocketTimeoutException
+2026-11-21 23:34:18.459 poll bridge offline retryIn=20000ms
+2026-11-21 23:34:39.969 poll bridge offline retryIn=40000ms
+2026-11-21 23:35:21.481 poll bridge offline retryIn=60000ms
+2026-11-21 23:36:11.458 snapshot battery=77 charging=false heapUsedMb=13 bridge=offline known=true failures=4 heartbeat
+2026-11-21 23:36:22.993 poll bridge offline retryIn=60000ms
+2026-11-21 23:37:24.502 poll bridge offline retryIn=60000ms
+2026-11-21 23:38:25.201 poll bridge offline retryIn=60000ms
+2026-11-21 23:39:26.710 poll bridge offline retryIn=60000ms
+2026-11-21 23:40:28.218 poll bridge offline retryIn=60000ms
+2026-11-21 23:41:11.368 alarm wake
+2026-11-21 23:41:11.464 snapshot battery=76 charging=false heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-21 23:41:29.730 poll bridge offline retryIn=60000ms
+2026-11-21 23:42:31.240 poll bridge offline retryIn=60000ms
+2026-11-21 23:43:32.750 poll bridge offline retryIn=60000ms
+2026-11-21 23:44:34.261 poll bridge offline retryIn=60000ms
+2026-11-21 23:45:35.774 poll bridge offline retryIn=60000ms
+2026-11-21 23:46:11.468 snapshot battery=75 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-21 23:46:37.285 poll bridge offline retryIn=60000ms
+2026-11-21 23:47:38.794 poll bridge offline retryIn=60000ms
+2026-11-21 23:48:40.305 poll bridge offline retryIn=60000ms
+2026-11-21 23:49:40.570 poll bridge offline retryIn=60000ms
+2026-11-21 23:50:40.640 poll bridge offline retryIn=60000ms
+2026-11-21 23:51:11.473 snapshot battery=74 charging=false heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-21 23:51:42.150 poll bridge offline retryIn=60000ms
+2026-11-21 23:52:43.659 poll bridge offline retryIn=60000ms
+2026-11-21 23:53:45.169 poll bridge offline retryIn=60000ms
+2026-11-21 23:54:46.677 poll bridge offline retryIn=60000ms
+2026-11-21 23:55:48.189 poll bridge offline retryIn=60000ms
+2026-11-21 23:56:11.374 alarm wake
+2026-11-21 23:56:11.478 snapshot battery=73 charging=false heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-21 23:56:49.700 poll bridge offline retryIn=60000ms
+2026-11-21 23:57:51.211 poll bridge offline retryIn=60000ms
+2026-11-21 23:58:52.720 poll bridge offline retryIn=60000ms
+2026-11-21 23:59:54.229 poll bridge offline retryIn=60000ms
+2026-11-22 00:00:55.739 poll bridge offline retryIn=60000ms
+2026-11-22 00:01:11.482 snapshot battery=72 charging=false heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:01:56.081 poll bridge offline retryIn=60000ms
+2026-11-22 00:02:57.590 poll bridge offline retryIn=60000ms
+2026-11-22 00:03:59.099 poll bridge offline retryIn=60000ms
+2026-11-22 00:05:00.613 poll bridge offline retryIn=60000ms
+2026-11-22 00:06:02.123 poll bridge offline retryIn=60000ms
+2026-11-22 00:06:11.486 snapshot battery=71 charging=false heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:07:03.634 poll bridge offline retryIn=60000ms
+2026-11-22 00:08:05.144 poll bridge offline retryIn=60000ms
+2026-11-22 00:09:06.653 poll bridge offline retryIn=60000ms
+2026-11-22 00:10:08.162 poll bridge offline retryIn=60000ms
+2026-11-22 00:11:09.670 poll bridge offline retryIn=60000ms
+2026-11-22 00:11:11.384 alarm wake
+2026-11-22 00:11:11.491 snapshot battery=70 charging=false heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:12:11.178 poll bridge offline retryIn=60000ms
+2026-11-22 00:13:11.440 poll bridge offline retryIn=60000ms
+2026-11-22 00:14:11.520 poll bridge offline retryIn=60000ms
+2026-11-22 00:15:13.028 poll bridge offline retryIn=60000ms
+2026-11-22 00:16:11.495 snapshot battery=69 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:16:14.536 poll bridge offline retryIn=60000ms
+2026-11-22 00:17:16.047 poll bridge offline retryIn=60000ms
+2026-11-22 00:18:17.557 poll bridge offline retryIn=60000ms
+2026-11-22 00:19:19.067 poll bridge offline retryIn=60000ms
+2026-11-22 00:20:20.576 poll bridge offline retryIn=60000ms
+2026-11-22 00:21:11.502 snapshot battery=68 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:21:22.086 poll bridge offline retryIn=60000ms
+2026-11-22 00:22:23.595 poll bridge offline retryIn=60000ms
+2026-11-22 00:23:25.104 poll bridge offline retryIn=60000ms
+2026-11-22 00:24:26.612 poll bridge offline retryIn=60000ms
+2026-11-22 00:25:26.880 poll bridge offline retryIn=60000ms
+2026-11-22 00:26:11.392 alarm wake
+2026-11-22 00:26:11.508 snapshot battery=67 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:26:26.970 poll bridge offline retryIn=60000ms
+2026-11-22 00:27:28.478 poll bridge offline retryIn=60000ms
+2026-11-22 00:28:29.989 poll bridge offline retryIn=60000ms
+2026-11-22 00:29:31.501 poll bridge offline retryIn=60000ms
+2026-11-22 00:30:33.012 poll bridge offline retryIn=60000ms
+2026-11-22 00:31:11.513 snapshot battery=66 charging=false heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:31:34.520 poll bridge offline retryIn=60000ms
+2026-11-22 00:32:36.029 poll bridge offline retryIn=60000ms
+2026-11-22 00:33:37.540 poll bridge offline retryIn=60000ms
+2026-11-22 00:34:39.051 poll bridge offline retryIn=60000ms
+2026-11-22 00:35:40.562 poll bridge offline retryIn=60000ms
+2026-11-22 00:36:11.519 snapshot battery=64 charging=false heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:36:42.072 poll bridge offline retryIn=60000ms
+2026-11-22 00:37:42.320 poll bridge offline retryIn=60000ms
+2026-11-22 00:38:42.400 poll bridge offline retryIn=60000ms
+2026-11-22 00:39:43.914 poll bridge offline retryIn=60000ms
+2026-11-22 00:40:45.424 poll bridge offline retryIn=60000ms
+2026-11-22 00:41:11.401 alarm wake
+2026-11-22 00:41:11.524 snapshot battery=63 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:41:46.936 poll bridge offline retryIn=60000ms
+2026-11-22 00:42:48.445 poll bridge offline retryIn=60000ms
+2026-11-22 00:43:49.956 poll bridge offline retryIn=60000ms
+2026-11-22 00:44:51.467 poll bridge offline retryIn=60000ms
+2026-11-22 00:45:52.979 poll bridge offline retryIn=60000ms
+2026-11-22 00:46:11.529 snapshot battery=62 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:46:54.490 poll bridge offline retryIn=60000ms
+2026-11-22 00:47:56.000 poll bridge offline retryIn=60000ms
+2026-11-22 00:48:57.508 poll bridge offline retryIn=60000ms
+2026-11-22 00:49:57.761 poll bridge offline retryIn=60000ms
+2026-11-22 00:50:57.840 poll bridge offline retryIn=60000ms
+2026-11-22 00:51:11.537 snapshot battery=61 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:51:59.346 poll bridge offline retryIn=60000ms
+2026-11-22 00:53:00.857 poll bridge offline retryIn=60000ms
+2026-11-22 00:54:02.367 poll bridge offline retryIn=60000ms
+2026-11-22 00:55:03.877 poll bridge offline retryIn=60000ms
+2026-11-22 00:56:05.385 poll bridge offline retryIn=60000ms
+2026-11-22 00:56:11.419 alarm wake
+2026-11-22 00:56:11.543 snapshot battery=60 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 00:57:06.894 poll bridge offline retryIn=60000ms
+2026-11-22 00:58:08.406 poll bridge offline retryIn=60000ms
+2026-11-22 00:59:09.917 poll bridge offline retryIn=60000ms
+2026-11-22 01:00:11.426 poll bridge offline retryIn=60000ms
+2026-11-22 01:01:11.548 snapshot battery=59 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:01:12.933 poll bridge offline retryIn=60000ms
+2026-11-22 01:02:13.291 poll bridge offline retryIn=60000ms
+2026-11-22 01:03:14.801 poll bridge offline retryIn=60000ms
+2026-11-22 01:04:16.311 poll bridge offline retryIn=60000ms
+2026-11-22 01:05:17.820 poll bridge offline retryIn=60000ms
+2026-11-22 01:06:11.555 snapshot battery=58 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:06:19.332 poll bridge offline retryIn=60000ms
+2026-11-22 01:07:20.844 poll bridge offline retryIn=60000ms
+2026-11-22 01:08:22.355 poll bridge offline retryIn=60000ms
+2026-11-22 01:09:23.863 poll bridge offline retryIn=60000ms
+2026-11-22 01:10:25.373 poll bridge offline retryIn=60000ms
+2026-11-22 01:11:11.429 alarm wake
+2026-11-22 01:11:11.559 snapshot battery=56 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:11:26.884 poll bridge offline retryIn=60000ms
+2026-11-22 01:12:28.394 poll bridge offline retryIn=60000ms
+2026-11-22 01:13:28.641 poll bridge offline retryIn=60000ms
+2026-11-22 01:14:28.723 poll bridge offline retryIn=60000ms
+2026-11-22 01:15:30.236 poll bridge offline retryIn=60000ms
+2026-11-22 01:16:11.565 snapshot battery=55 charging=false heapUsedMb=14 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:16:31.746 poll bridge offline retryIn=60000ms
+2026-11-22 01:17:33.257 poll bridge offline retryIn=60000ms
+2026-11-22 01:18:34.769 poll bridge offline retryIn=60000ms
+2026-11-22 01:19:36.280 poll bridge offline retryIn=60000ms
+2026-11-22 01:20:37.791 poll bridge offline retryIn=60000ms
+2026-11-22 01:21:11.572 snapshot battery=54 charging=false heapUsedMb=11 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:21:39.300 poll bridge offline retryIn=60000ms
+2026-11-22 01:22:40.811 poll bridge offline retryIn=60000ms
+2026-11-22 01:23:42.322 poll bridge offline retryIn=60000ms
+2026-11-22 01:24:43.832 poll bridge offline retryIn=60000ms
+2026-11-22 01:25:44.083 poll bridge offline retryIn=60000ms
+2026-11-22 01:26:11.437 alarm wake
+2026-11-22 01:26:11.581 snapshot battery=53 charging=false heapUsedMb=13 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:26:44.160 poll bridge offline retryIn=60000ms
+2026-11-22 01:27:45.670 poll bridge offline retryIn=60000ms
+2026-11-22 01:28:47.182 poll bridge offline retryIn=60000ms
+2026-11-22 01:29:48.694 poll bridge offline retryIn=60000ms
+2026-11-22 01:30:50.206 poll bridge offline retryIn=60000ms
+2026-11-22 01:31:11.589 snapshot battery=52 charging=false heapUsedMb=13 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:31:51.716 poll bridge offline retryIn=60000ms
+2026-11-22 01:32:53.225 poll bridge offline retryIn=60000ms
+2026-11-22 01:33:54.734 poll bridge offline retryIn=60000ms
+2026-11-22 01:34:56.243 poll bridge offline retryIn=60000ms
+2026-11-22 01:35:57.753 poll bridge offline retryIn=60000ms
+2026-11-22 01:36:11.595 snapshot battery=51 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:36:59.261 poll bridge offline retryIn=60000ms
+2026-11-22 01:37:59.603 poll bridge offline retryIn=60000ms
+2026-11-22 01:39:01.115 poll bridge offline retryIn=60000ms
+2026-11-22 01:40:02.625 poll bridge offline retryIn=60000ms
+2026-11-22 01:41:04.135 poll bridge offline retryIn=60000ms
+2026-11-22 01:41:11.446 alarm wake
+2026-11-22 01:41:11.600 snapshot battery=50 charging=false heapUsedMb=11 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:42:05.644 poll bridge offline retryIn=60000ms
+2026-11-22 01:43:07.157 poll bridge offline retryIn=60000ms
+2026-11-22 01:44:08.667 poll bridge offline retryIn=60000ms
+2026-11-22 01:45:10.179 poll bridge offline retryIn=60000ms
+2026-11-22 01:46:11.606 snapshot battery=48 charging=false heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:46:11.692 poll bridge offline retryIn=60000ms
+2026-11-22 01:47:13.204 poll bridge offline retryIn=60000ms
+2026-11-22 01:48:14.715 poll bridge offline retryIn=60000ms
+2026-11-22 01:49:14.960 poll bridge offline retryIn=60000ms
+2026-11-22 01:50:15.041 poll bridge offline retryIn=60000ms
+2026-11-22 01:51:11.612 snapshot battery=47 charging=false heapUsedMb=13 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:51:16.549 poll bridge offline retryIn=60000ms
+2026-11-22 01:52:18.061 poll bridge offline retryIn=60000ms
+2026-11-22 01:53:19.573 poll bridge offline retryIn=60000ms
+2026-11-22 01:54:21.082 poll bridge offline retryIn=60000ms
+2026-11-22 01:55:22.590 poll bridge offline retryIn=60000ms
+2026-11-22 01:56:11.453 alarm wake
+2026-11-22 01:56:11.616 snapshot battery=46 charging=false heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-22 01:56:24.099 poll bridge offline retryIn=60000ms
+2026-11-22 01:57:25.610 poll bridge offline retryIn=60000ms
+2026-11-22 01:58:27.122 poll bridge offline retryIn=60000ms
+2026-11-22 01:59:28.629 poll bridge offline retryIn=60000ms
+2026-11-22 02:00:30.141 poll bridge offline retryIn=60000ms
+2026-11-22 02:01:11.621 snapshot battery=45 charging=false heapUsedMb=11 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:01:30.480 poll bridge offline retryIn=60000ms
+2026-11-22 02:02:31.987 poll bridge offline retryIn=60000ms
+2026-11-22 02:03:33.497 poll bridge offline retryIn=60000ms
+2026-11-22 02:04:35.007 poll bridge offline retryIn=60000ms
+2026-11-22 02:05:36.519 poll bridge offline retryIn=60000ms
+2026-11-22 02:06:11.626 snapshot battery=44 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:06:38.029 poll bridge offline retryIn=60000ms
+2026-11-22 02:07:39.538 poll bridge offline retryIn=60000ms
+2026-11-22 02:08:41.047 poll bridge offline retryIn=60000ms
+2026-11-22 02:09:42.557 poll bridge offline retryIn=60000ms
+2026-11-22 02:10:44.065 poll bridge offline retryIn=60000ms
+2026-11-22 02:11:11.463 alarm wake
+2026-11-22 02:11:11.632 snapshot battery=43 charging=false heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:11:45.575 poll bridge offline retryIn=60000ms
+2026-11-22 02:12:45.849 poll bridge offline retryIn=60000ms
+2026-11-22 02:13:45.931 poll bridge offline retryIn=60000ms
+2026-11-22 02:14:47.440 poll bridge offline retryIn=60000ms
+2026-11-22 02:15:48.949 poll bridge offline retryIn=60000ms
+2026-11-22 02:16:11.637 snapshot battery=41 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:16:50.459 poll bridge offline retryIn=60000ms
+2026-11-22 02:17:51.969 poll bridge offline retryIn=60000ms
+2026-11-22 02:18:53.481 poll bridge offline retryIn=60000ms
+2026-11-22 02:19:54.992 poll bridge offline retryIn=60000ms
+2026-11-22 02:20:56.504 poll bridge offline retryIn=60000ms
+2026-11-22 02:21:11.642 snapshot battery=40 charging=false heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:21:58.015 poll bridge offline retryIn=60000ms
+2026-11-22 02:22:59.523 poll bridge offline retryIn=60000ms
+2026-11-22 02:24:01.033 poll bridge offline retryIn=60000ms
+2026-11-22 02:25:01.360 poll bridge offline retryIn=60000ms
+2026-11-22 02:26:02.871 poll bridge offline retryIn=60000ms
+2026-11-22 02:26:11.471 alarm wake
+2026-11-22 02:26:11.646 snapshot battery=39 charging=false heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:27:04.383 poll bridge offline retryIn=60000ms
+2026-11-22 02:28:05.894 poll bridge offline retryIn=60000ms
+2026-11-22 02:29:07.404 poll bridge offline retryIn=60000ms
+2026-11-22 02:30:08.914 poll bridge offline retryIn=60000ms
+2026-11-22 02:31:10.426 poll bridge offline retryIn=60000ms
+2026-11-22 02:31:11.652 snapshot battery=38 charging=false heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:32:11.940 poll bridge offline retryIn=60000ms
+2026-11-22 02:33:13.451 poll bridge offline retryIn=60000ms
+2026-11-22 02:34:14.962 poll bridge offline retryIn=60000ms
+2026-11-22 02:35:16.472 poll bridge offline retryIn=60000ms
+2026-11-22 02:36:11.656 snapshot battery=37 charging=false heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:36:16.721 poll bridge offline retryIn=60000ms
+2026-11-22 02:37:16.800 poll bridge offline retryIn=60000ms
+2026-11-22 02:38:18.309 poll bridge offline retryIn=60000ms
+2026-11-22 02:39:19.820 poll bridge offline retryIn=60000ms
+2026-11-22 02:40:21.331 poll bridge offline retryIn=60000ms
+2026-11-22 02:41:11.479 alarm wake
+2026-11-22 02:41:11.661 snapshot battery=36 charging=false heapUsedMb=13 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:41:22.841 poll bridge offline retryIn=60000ms
+2026-11-22 02:42:24.352 poll bridge offline retryIn=60000ms
+2026-11-22 02:43:25.864 poll bridge offline retryIn=60000ms
+2026-11-22 02:44:27.376 poll bridge offline retryIn=60000ms
+2026-11-22 02:45:28.888 poll bridge offline retryIn=60000ms
+2026-11-22 02:46:11.666 snapshot battery=34 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:46:30.397 poll bridge offline retryIn=60000ms
+2026-11-22 02:47:31.906 poll bridge offline retryIn=60000ms
+2026-11-22 02:48:32.162 poll bridge offline retryIn=60000ms
+2026-11-22 02:49:33.670 poll bridge offline retryIn=60000ms
+2026-11-22 02:50:35.178 poll bridge offline retryIn=60000ms
+2026-11-22 02:51:11.672 snapshot battery=33 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:51:36.688 poll bridge offline retryIn=60000ms
+2026-11-22 02:52:38.198 poll bridge offline retryIn=60000ms
+2026-11-22 02:53:39.707 poll bridge offline retryIn=60000ms
+2026-11-22 02:54:41.218 poll bridge offline retryIn=60000ms
+2026-11-22 02:55:42.729 poll bridge offline retryIn=60000ms
+2026-11-22 02:56:11.492 alarm wake
+2026-11-22 02:56:11.679 snapshot battery=32 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-22 02:56:44.238 poll bridge offline retryIn=60000ms
+2026-11-22 02:57:45.749 poll bridge offline retryIn=60000ms
+2026-11-22 02:58:47.259 poll bridge offline retryIn=60000ms
+2026-11-22 02:59:47.601 poll bridge offline retryIn=60000ms
+2026-11-22 03:00:49.109 poll bridge offline retryIn=60000ms
+2026-11-22 03:01:11.683 snapshot battery=30 charging=false heapUsedMb=11 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:01:50.619 poll bridge offline retryIn=60000ms
+2026-11-22 03:02:52.129 poll bridge offline retryIn=60000ms
+2026-11-22 03:03:53.641 poll bridge offline retryIn=60000ms
+2026-11-22 03:04:55.152 poll bridge offline retryIn=60000ms
+2026-11-22 03:05:56.662 poll bridge offline retryIn=60000ms
+2026-11-22 03:06:11.690 snapshot battery=29 charging=false heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:06:58.169 poll bridge offline retryIn=60000ms
+2026-11-22 03:07:59.680 poll bridge offline retryIn=60000ms
+2026-11-22 03:09:01.191 poll bridge offline retryIn=60000ms
+2026-11-22 03:10:02.700 poll bridge offline retryIn=60000ms
+2026-11-22 03:11:03.041 poll bridge offline retryIn=60000ms
+2026-11-22 03:11:11.504 alarm wake
+2026-11-22 03:11:11.694 snapshot battery=28 charging=false heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:12:04.549 poll bridge offline retryIn=60000ms
+2026-11-22 03:13:06.058 poll bridge offline retryIn=60000ms
+2026-11-22 03:14:07.569 poll bridge offline retryIn=60000ms
+2026-11-22 03:15:09.079 poll bridge offline retryIn=60000ms
+2026-11-22 03:16:10.589 poll bridge offline retryIn=60000ms
+2026-11-22 03:16:11.701 snapshot battery=26 charging=false heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:17:12.100 poll bridge offline retryIn=60000ms
+2026-11-22 03:18:13.611 poll bridge offline retryIn=60000ms
+2026-11-22 03:19:15.119 poll bridge offline retryIn=60000ms
+2026-11-22 03:20:16.631 poll bridge offline retryIn=60000ms
+2026-11-22 03:21:11.707 snapshot battery=25 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:21:18.139 poll bridge offline retryIn=60000ms
+2026-11-22 03:22:18.401 poll bridge offline retryIn=60000ms
+2026-11-22 03:23:18.479 poll bridge offline retryIn=60000ms
+2026-11-22 03:24:18.491 poll bridge offline retryIn=60000ms
+2026-11-22 03:24:30.422 tts fallback offline=false bridgeKnown=true
+2026-11-22 03:25:18.562 poll bridge offline retryIn=60000ms
+2026-11-22 03:26:11.515 alarm wake
+2026-11-22 03:26:11.714 snapshot battery=16 charging=false heapUsedMb=14 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:26:18.639 poll bridge offline retryIn=60000ms
+2026-11-22 03:27:18.650 poll bridge offline retryIn=60000ms
+2026-11-22 03:28:20.158 poll bridge offline retryIn=60000ms
+2026-11-22 03:29:21.666 poll bridge offline retryIn=60000ms
+2026-11-22 03:30:23.176 poll bridge offline retryIn=60000ms
+2026-11-22 03:31:11.718 snapshot battery=16 charging=false heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:31:24.686 poll bridge offline retryIn=60000ms
+2026-11-22 03:32:26.199 poll bridge offline retryIn=60000ms
+2026-11-22 03:33:27.709 poll bridge offline retryIn=60000ms
+2026-11-22 03:34:29.220 poll bridge offline retryIn=60000ms
+2026-11-22 03:35:30.731 poll bridge offline retryIn=60000ms
+2026-11-22 03:36:11.722 snapshot battery=15 charging=false heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:36:32.242 poll bridge offline retryIn=60000ms
+2026-11-22 03:37:33.751 poll bridge offline retryIn=60000ms
+2026-11-22 03:38:34.081 poll bridge offline retryIn=60000ms
+2026-11-22 03:39:35.589 poll bridge offline retryIn=60000ms
+2026-11-22 03:40:37.099 poll bridge offline retryIn=60000ms
+2026-11-22 03:41:11.524 alarm wake
+2026-11-22 03:41:11.727 snapshot battery=13 charging=false heapUsedMb=13 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:41:38.609 poll bridge offline retryIn=60000ms
+2026-11-22 03:42:40.121 poll bridge offline retryIn=60000ms
+2026-11-22 03:43:41.630 poll bridge offline retryIn=60000ms
+2026-11-22 03:44:43.139 poll bridge offline retryIn=60000ms
+2026-11-22 03:45:44.649 poll bridge offline retryIn=60000ms
+2026-11-22 03:46:11.731 snapshot battery=7 charging=false heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:46:46.158 poll bridge offline retryIn=60000ms
+2026-11-22 03:47:47.667 poll bridge offline retryIn=60000ms
+2026-11-22 03:48:49.177 poll bridge offline retryIn=60000ms
+2026-11-22 03:49:49.441 poll bridge offline retryIn=60000ms
+2026-11-22 03:50:49.521 poll bridge offline retryIn=60000ms
+2026-11-22 03:51:11.736 snapshot battery=6 charging=false heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:51:51.032 poll bridge offline retryIn=60000ms
+2026-11-22 03:52:52.541 poll bridge offline retryIn=60000ms
+2026-11-22 03:53:54.055 poll bridge offline retryIn=60000ms
+2026-11-22 03:54:31.553 tts fallback offline=false bridgeKnown=true
+2026-11-22 03:54:55.565 poll bridge offline retryIn=60000ms
+2026-11-22 03:55:57.078 poll bridge offline retryIn=60000ms
+2026-11-22 03:56:11.536 alarm wake
+2026-11-22 03:56:11.742 snapshot battery=6 charging=false heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-22 03:56:58.587 poll bridge offline retryIn=60000ms
+2026-11-22 03:58:00.098 poll bridge offline retryIn=60000ms
+2026-11-22 03:59:01.607 poll bridge offline retryIn=60000ms
+2026-11-22 04:00:03.117 poll bridge offline retryIn=60000ms
+2026-11-22 04:01:04.628 poll bridge offline retryIn=60000ms
+2026-11-22 04:01:11.746 snapshot battery=5 charging=false heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-22 04:02:04.960 poll bridge offline retryIn=60000ms
+2026-11-22 12:14:40.781 app onCreate version=v0.5.54
+2026-11-22 12:14:41.858 service create version=v0.5.54
+2026-11-22 12:14:41.864 service batteryOptIgnored=true
+2026-11-22 12:14:42.037 bridge offline failures=1 error=health failed
+2026-11-22 12:14:42.040 poll bridge offline retryIn=10000ms
+2026-11-22 12:14:52.090 poll bridge offline retryIn=20000ms
+2026-11-22 12:14:56.337 tts fallback offline=false bridgeKnown=true
+2026-11-22 12:15:13.619 poll bridge offline retryIn=40000ms
+2026-11-22 12:15:55.150 poll bridge offline retryIn=60000ms
+2026-11-22 12:16:56.675 poll bridge offline retryIn=60000ms
+2026-11-22 12:17:58.192 poll bridge offline retryIn=60000ms
+2026-11-22 12:18:59.699 poll bridge offline retryIn=60000ms
+2026-11-22 12:19:41.922 snapshot battery=87 charging=true heapUsedMb=14 bridge=offline known=true failures=7 heartbeat
+2026-11-22 12:20:01.214 poll bridge offline retryIn=60000ms
+2026-11-22 12:21:02.728 poll bridge offline retryIn=60000ms
+2026-11-22 12:22:04.243 poll bridge offline retryIn=60000ms
+2026-11-22 12:23:05.757 poll bridge offline retryIn=60000ms
+2026-11-22 12:24:07.269 poll bridge offline retryIn=60000ms
+2026-11-22 12:24:41.929 snapshot battery=87 charging=true heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-22 12:25:08.782 poll bridge offline retryIn=60000ms
+2026-11-22 12:26:10.296 poll bridge offline retryIn=60000ms
+2026-11-22 12:27:11.809 poll bridge offline retryIn=60000ms
+2026-11-22 12:28:13.324 poll bridge offline retryIn=60000ms
+2026-11-22 12:29:14.834 poll bridge offline retryIn=60000ms
+2026-11-22 12:29:41.880 alarm wake
+2026-11-22 12:29:41.934 snapshot battery=88 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-22 12:30:15.229 poll bridge offline retryIn=60000ms
+2026-11-22 12:31:16.742 poll bridge offline retryIn=60000ms
+2026-11-22 12:32:18.253 poll bridge offline retryIn=60000ms
+2026-11-22 12:33:19.763 poll bridge offline retryIn=60000ms
+2026-11-22 12:34:21.274 poll bridge offline retryIn=60000ms
+2026-11-22 12:34:41.940 snapshot battery=88 charging=true heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-22 12:35:22.784 poll bridge offline retryIn=60000ms
+2026-11-22 12:36:24.295 poll bridge offline retryIn=60000ms
+2026-11-22 12:37:25.806 poll bridge offline retryIn=60000ms
+2026-11-22 12:38:27.319 poll bridge offline retryIn=60000ms
+2026-11-22 12:39:28.831 poll bridge offline retryIn=60000ms
+2026-11-22 12:39:41.946 snapshot battery=89 charging=true heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 12:40:30.343 poll bridge offline retryIn=60000ms
+2026-11-22 12:41:30.672 poll bridge offline retryIn=60000ms
+2026-11-22 12:42:32.182 poll bridge offline retryIn=60000ms
+2026-11-22 12:43:33.694 poll bridge offline retryIn=60000ms
+2026-11-22 12:44:35.206 poll bridge offline retryIn=60000ms
+2026-11-22 12:44:41.894 alarm wake
+2026-11-22 12:44:41.951 snapshot battery=89 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-22 12:45:36.717 poll bridge offline retryIn=60000ms
+2026-11-22 12:46:38.229 poll bridge offline retryIn=60000ms
+2026-11-22 12:47:39.741 poll bridge offline retryIn=60000ms
+2026-11-22 12:48:41.254 poll bridge offline retryIn=60000ms
+2026-11-22 12:49:41.959 snapshot battery=90 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-22 12:49:42.767 poll bridge offline retryIn=60000ms
+2026-11-22 12:50:44.277 poll bridge offline retryIn=60000ms
+2026-11-22 12:51:45.786 poll bridge offline retryIn=60000ms
+2026-11-22 12:52:46.100 poll bridge offline retryIn=60000ms
+2026-11-22 12:53:47.611 poll bridge offline retryIn=60000ms
+2026-11-22 12:54:41.968 snapshot battery=90 charging=true heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-22 12:54:49.117 poll bridge offline retryIn=60000ms
+2026-11-22 12:55:50.631 poll bridge offline retryIn=60000ms
+2026-11-22 12:56:52.143 poll bridge offline retryIn=60000ms
+2026-11-22 12:57:53.655 poll bridge offline retryIn=60000ms
+2026-11-22 12:58:55.166 poll bridge offline retryIn=60000ms
+2026-11-22 12:59:41.911 alarm wake
+2026-11-22 12:59:41.974 snapshot battery=90 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-22 12:59:56.675 poll bridge offline retryIn=60000ms
+2026-11-22 13:00:58.187 poll bridge offline retryIn=60000ms
+2026-11-22 13:01:59.699 poll bridge offline retryIn=60000ms
+2026-11-22 13:03:01.207 poll bridge offline retryIn=60000ms
+2026-11-22 13:04:01.548 poll bridge offline retryIn=60000ms
+2026-11-22 13:04:41.981 snapshot battery=90 charging=true heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:05:03.057 poll bridge offline retryIn=60000ms
+2026-11-22 13:06:04.568 poll bridge offline retryIn=60000ms
+2026-11-22 13:07:06.080 poll bridge offline retryIn=60000ms
+2026-11-22 13:08:07.592 poll bridge offline retryIn=60000ms
+2026-11-22 13:09:09.103 poll bridge offline retryIn=60000ms
+2026-11-22 13:09:41.988 snapshot battery=92 charging=true heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:10:10.615 poll bridge offline retryIn=60000ms
+2026-11-22 13:11:12.126 poll bridge offline retryIn=60000ms
+2026-11-22 13:12:13.637 poll bridge offline retryIn=60000ms
+2026-11-22 13:13:15.147 poll bridge offline retryIn=60000ms
+2026-11-22 13:14:16.657 poll bridge offline retryIn=60000ms
+2026-11-22 13:14:41.927 alarm wake
+2026-11-22 13:14:41.993 snapshot battery=96 charging=true heapUsedMb=14 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:15:16.898 poll bridge offline retryIn=60000ms
+2026-11-22 13:16:16.989 poll bridge offline retryIn=60000ms
+2026-11-22 13:17:18.502 poll bridge offline retryIn=60000ms
+2026-11-22 13:18:20.012 poll bridge offline retryIn=60000ms
+2026-11-22 13:19:21.522 poll bridge offline retryIn=60000ms
+2026-11-22 13:19:42.000 snapshot battery=100 charging=true heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:20:23.033 poll bridge offline retryIn=60000ms
+2026-11-22 13:21:24.548 poll bridge offline retryIn=60000ms
+2026-11-22 13:22:26.057 poll bridge offline retryIn=60000ms
+2026-11-22 13:23:27.569 poll bridge offline retryIn=60000ms
+2026-11-22 13:24:29.079 poll bridge offline retryIn=60000ms
+2026-11-22 13:24:42.006 snapshot battery=100 charging=true heapUsedMb=10 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:25:30.590 poll bridge offline retryIn=60000ms
+2026-11-22 13:26:32.100 poll bridge offline retryIn=60000ms
+2026-11-22 13:27:32.337 poll bridge offline retryIn=60000ms
+2026-11-22 13:28:32.420 poll bridge offline retryIn=60000ms
+2026-11-22 13:29:33.930 poll bridge offline retryIn=60000ms
+2026-11-22 13:29:41.941 alarm wake
+2026-11-22 13:29:42.013 snapshot battery=100 charging=true heapUsedMb=14 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:30:35.441 poll bridge offline retryIn=60000ms
+2026-11-22 13:31:36.949 poll bridge offline retryIn=60000ms
+2026-11-22 13:32:38.457 poll bridge offline retryIn=60000ms
+2026-11-22 13:33:39.967 poll bridge offline retryIn=60000ms
+2026-11-22 13:34:41.479 poll bridge offline retryIn=60000ms
+2026-11-22 13:34:42.018 snapshot battery=100 charging=true heapUsedMb=7 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:35:42.991 poll bridge offline retryIn=60000ms
+2026-11-22 13:36:44.500 poll bridge offline retryIn=60000ms
+2026-11-22 13:37:46.009 poll bridge offline retryIn=60000ms
+2026-11-22 13:38:47.520 poll bridge offline retryIn=60000ms
+2026-11-22 13:39:42.025 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:39:47.857 poll bridge offline retryIn=60000ms
+2026-11-22 13:40:49.368 poll bridge offline retryIn=60000ms
+2026-11-22 13:41:50.879 poll bridge offline retryIn=60000ms
+2026-11-22 13:42:52.390 poll bridge offline retryIn=60000ms
+2026-11-22 13:43:53.901 poll bridge offline retryIn=60000ms
+2026-11-22 13:44:41.955 alarm wake
+2026-11-22 13:44:42.031 snapshot battery=100 charging=true heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:44:55.412 poll bridge offline retryIn=60000ms
+2026-11-22 13:45:56.923 poll bridge offline retryIn=60000ms
+2026-11-22 13:46:58.433 poll bridge offline retryIn=60000ms
+2026-11-22 13:47:28.150 tts fallback offline=false bridgeKnown=true
+2026-11-22 13:47:59.943 poll bridge offline retryIn=60000ms
+2026-11-22 13:49:01.456 poll bridge offline retryIn=60000ms
+2026-11-22 13:49:42.037 snapshot battery=100 charging=true heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:50:02.965 poll bridge offline retryIn=60000ms
+2026-11-22 13:51:03.218 poll bridge offline retryIn=60000ms
+2026-11-22 13:51:39.808 tts fallback offline=false bridgeKnown=true
+2026-11-22 13:52:03.308 poll bridge offline retryIn=60000ms
+2026-11-22 13:53:04.817 poll bridge offline retryIn=60000ms
+2026-11-22 13:54:06.327 poll bridge offline retryIn=60000ms
+2026-11-22 13:54:31.907 tts fallback offline=false bridgeKnown=true
+2026-11-22 13:54:42.044 snapshot battery=100 charging=true heapUsedMb=14 bridge=offline known=true failures=8 heartbeat
+2026-11-22 13:55:07.840 poll bridge offline retryIn=60000ms
+2026-11-22 13:56:09.351 poll bridge offline retryIn=60000ms
+2026-11-22 13:57:10.860 poll bridge offline retryIn=60000ms
+2026-11-22 13:58:12.370 poll bridge offline retryIn=60000ms
+2026-11-22 13:58:15.553 tts fallback offline=false bridgeKnown=true
+2026-11-22 13:59:13.883 poll bridge offline retryIn=60000ms
+2026-11-22 13:59:41.973 alarm wake
+2026-11-22 13:59:42.052 snapshot battery=100 charging=true heapUsedMb=5 bridge=offline known=true failures=8 heartbeat
+2026-11-22 14:00:15.393 poll bridge offline retryIn=60000ms
+2026-11-22 14:01:16.904 poll bridge offline retryIn=60000ms
+2026-11-22 14:02:18.413 poll bridge offline retryIn=60000ms
+2026-11-22 14:02:24.008 tts fallback offline=false bridgeKnown=true
+2026-11-22 14:03:18.658 poll bridge offline retryIn=60000ms
+2026-11-22 14:04:18.739 poll bridge offline retryIn=60000ms
+2026-11-22 14:04:42.057 snapshot battery=100 charging=true heapUsedMb=14 bridge=offline known=true failures=8 heartbeat
+2026-11-22 14:05:20.250 poll bridge offline retryIn=60000ms
+2026-11-22 14:06:20.624 tts fallback offline=false bridgeKnown=true
+2026-11-22 14:06:21.762 poll bridge offline retryIn=60000ms
+2026-11-22 14:07:23.273 poll bridge offline retryIn=60000ms
+2026-11-22 14:08:24.784 poll bridge offline retryIn=60000ms
+2026-11-22 14:09:26.296 poll bridge offline retryIn=60000ms
+2026-11-22 14:09:42.064 snapshot battery=100 charging=true heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-22 14:10:00.756 tts fallback offline=false bridgeKnown=true
+2026-11-22 14:10:27.807 poll bridge offline retryIn=60000ms
+2026-11-22 14:11:29.319 poll bridge offline retryIn=60000ms
+2026-11-22 14:12:30.830 poll bridge offline retryIn=60000ms
+2026-11-22 14:13:32.342 poll bridge offline retryIn=60000ms
+2026-11-22 14:13:34.033 tts fallback offline=false bridgeKnown=true
+2026-11-22 14:14:33.852 poll bridge offline retryIn=60000ms
+2026-11-22 14:14:41.990 alarm wake
+2026-11-22 14:14:42.070 snapshot battery=100 charging=true heapUsedMb=13 bridge=offline known=true failures=8 heartbeat
+2026-11-22 14:15:34.098 poll bridge offline retryIn=60000ms
+2026-11-22 14:16:34.178 poll bridge offline retryIn=60000ms
+2026-11-22 14:17:34.258 poll bridge offline retryIn=60000ms
+2026-11-22 14:17:57.687 tts fallback offline=false bridgeKnown=true
+2026-11-22 14:18:35.770 poll bridge offline retryIn=60000ms
+2026-11-22 14:19:37.279 poll bridge offline retryIn=60000ms
+2026-11-22 14:19:42.076 snapshot battery=100 charging=true heapUsedMb=6 bridge=offline known=true failures=8 heartbeat
+2026-11-22 14:20:38.787 poll bridge offline retryIn=60000ms
+2026-11-22 14:21:21.617 tts fallback offline=false bridgeKnown=true
+2026-11-22 14:21:40.299 poll bridge offline retryIn=60000ms
+2026-11-22 14:22:41.809 poll bridge offline retryIn=60000ms
+2026-11-22 14:23:43.320 poll bridge offline retryIn=60000ms
+2026-11-22 14:24:42.083 snapshot battery=100 charging=false heapUsedMb=9 bridge=offline known=true failures=8 heartbeat
+2026-11-22 14:24:44.831 poll bridge offline retryIn=60000ms
+2026-11-22 14:25:42.165 tts fallback offline=false bridgeKnown=true
+2026-11-22 14:25:46.340 poll bridge offline retryIn=60000ms
+2026-11-22 14:25:52.012 bridge online
+2026-11-22 14:29:42.006 alarm wake
+2026-11-22 14:29:42.089 snapshot battery=99 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-22 14:29:49.649 tts http failed fallback: IllegalStateException
+2026-11-22 14:33:40.152 tts cooldown fallback
+2026-11-22 14:34:42.094 snapshot battery=98 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-22 14:36:17.597 tts http failed fallback: IllegalStateException
+2026-11-22 14:39:42.101 snapshot battery=97 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-22 14:39:44.919 tts cooldown fallback
+2026-11-22 14:43:04.731 tts http failed fallback: IllegalStateException
+2026-11-22 14:44:42.019 alarm wake
+2026-11-22 14:44:42.109 snapshot battery=96 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-22 14:46:20.193 tts cooldown fallback
+2026-11-22 14:49:42.116 snapshot battery=95 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 14:49:51.417 tts http failed fallback: IllegalStateException
+2026-11-22 14:53:51.232 tts cooldown fallback
+2026-11-22 14:54:42.123 snapshot battery=94 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 14:57:23.198 tts http failed fallback: IllegalStateException
+2026-11-22 14:59:42.034 alarm wake
+2026-11-22 14:59:42.128 snapshot battery=92 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:00:54.944 tts cooldown fallback
+2026-11-22 15:03:29.667 tts http failed fallback: IllegalStateException
+2026-11-22 15:04:42.134 snapshot battery=91 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:07:26.220 tts cooldown fallback
+2026-11-22 15:09:42.141 snapshot battery=90 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:11:48.149 tts http failed fallback: IllegalStateException
+2026-11-22 15:14:42.050 alarm wake
+2026-11-22 15:14:42.148 snapshot battery=88 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:14:53.898 tts cooldown fallback
+2026-11-22 15:18:57.432 tts http failed fallback: IllegalStateException
+2026-11-22 15:19:42.154 snapshot battery=87 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:22:56.561 tts cooldown fallback
+2026-11-22 15:24:42.158 snapshot battery=86 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:27:16.390 tts http failed fallback: IllegalStateException
+2026-11-22 15:29:42.073 alarm wake
+2026-11-22 15:29:42.163 snapshot battery=85 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:31:03.590 tts cooldown fallback
+2026-11-22 15:34:42.169 snapshot battery=84 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:35:06.623 tts http failed fallback: IllegalStateException
+2026-11-22 15:38:44.379 tts cooldown fallback
+2026-11-22 15:39:42.177 snapshot battery=82 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:41:59.834 tts http failed fallback: IllegalStateException
+2026-11-22 15:44:42.086 alarm wake
+2026-11-22 15:44:42.182 snapshot battery=81 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:45:37.417 tts cooldown fallback
+2026-11-22 15:49:11.313 tts http failed fallback: IllegalStateException
+2026-11-22 15:49:42.188 snapshot battery=80 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:51:43.514 tts cooldown fallback
+2026-11-22 15:54:15.219 tts http failed fallback: IllegalStateException
+2026-11-22 15:54:42.195 snapshot battery=79 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-22 15:56:14.292 tts cooldown fallback
+2026-11-22 15:59:23.798 tts http failed fallback: IllegalStateException
+2026-11-22 15:59:36.934 service destroy
+2026-11-22 15:59:36.965 service create version=v0.5.54
+2026-11-22 15:59:36.972 service batteryOptIgnored=true
+2026-11-22 15:59:37.360 tts http failed fallback: IllegalStateException
+2026-11-22 16:00:14.934 tts cooldown fallback
+2026-11-22 16:01:58.297 tts cooldown fallback
+2026-11-22 16:02:36.358 tts cooldown fallback
+2026-11-22 16:04:36.991 snapshot battery=74 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:06:31.646 tts http failed fallback: IllegalStateException
+2026-11-22 16:07:50.150 tts cooldown fallback
+2026-11-22 16:08:26.821 tts cooldown fallback
+2026-11-22 16:09:36.994 snapshot battery=74 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:12:36.809 tts http failed fallback: IllegalStateException
+2026-11-22 16:14:36.985 alarm wake
+2026-11-22 16:14:36.999 snapshot battery=73 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:15:07.726 tts cooldown fallback
+2026-11-22 16:18:34.307 tts http failed fallback: IllegalStateException
+2026-11-22 16:19:37.007 snapshot battery=71 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:23:01.098 tts cooldown fallback
+2026-11-22 16:24:37.011 snapshot battery=70 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:26:04.821 tts http failed fallback: IllegalStateException
+2026-11-22 16:29:36.998 alarm wake
+2026-11-22 16:29:37.016 snapshot battery=69 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:30:21.956 tts cooldown fallback
+2026-11-22 16:34:14.466 tts http failed fallback: IllegalStateException
+2026-11-22 16:34:37.021 snapshot battery=68 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:37:32.607 tts cooldown fallback
+2026-11-22 16:39:37.031 snapshot battery=66 charging=false heapUsedMb=16 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:40:39.915 tts http failed fallback: IllegalStateException
+2026-11-22 16:44:12.354 tts cooldown fallback
+2026-11-22 16:44:15.468 tts cooldown fallback
+2026-11-22 16:44:26.481 tts cooldown fallback
+2026-11-22 16:44:37.012 alarm wake
+2026-11-22 16:44:37.041 snapshot battery=65 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:44:52.137 tts cooldown fallback
+2026-11-22 16:49:11.715 tts http failed fallback: IllegalStateException
+2026-11-22 16:49:37.047 snapshot battery=64 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:52:14.620 tts cooldown fallback
+2026-11-22 16:54:37.053 snapshot battery=63 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 16:56:34.324 tts http failed fallback: IllegalStateException
+2026-11-22 16:59:37.030 alarm wake
+2026-11-22 16:59:37.058 snapshot battery=62 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:00:40.864 tts cooldown fallback
+2026-11-22 17:04:19.644 tts http failed fallback: IllegalStateException
+2026-11-22 17:04:37.064 snapshot battery=61 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:07:51.429 tts cooldown fallback
+2026-11-22 17:09:37.070 snapshot battery=59 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:11:14.928 tts http failed fallback: IllegalStateException
+2026-11-22 17:14:35.126 tts cooldown fallback
+2026-11-22 17:14:37.039 alarm wake
+2026-11-22 17:14:37.076 snapshot battery=58 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:18:10.808 tts http failed fallback: IllegalStateException
+2026-11-22 17:19:37.082 snapshot battery=57 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:21:53.691 tts cooldown fallback
+2026-11-22 17:24:37.089 snapshot battery=56 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:26:16.515 tts http failed fallback: IllegalStateException
+2026-11-22 17:26:56.977 tts cooldown fallback
+2026-11-22 17:27:17.912 tts cooldown fallback
+2026-11-22 17:27:54.563 tts cooldown fallback
+2026-11-22 17:29:37.055 alarm wake
+2026-11-22 17:29:37.094 snapshot battery=54 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:32:17.485 tts http failed fallback: IllegalStateException
+2026-11-22 17:34:37.099 snapshot battery=53 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:35:53.535 tts cooldown fallback
+2026-11-22 17:39:37.103 snapshot battery=52 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:39:45.744 tts http failed fallback: IllegalStateException
+2026-11-22 17:42:50.563 tts cooldown fallback
+2026-11-22 17:44:37.073 alarm wake
+2026-11-22 17:44:37.108 snapshot battery=51 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:46:04.343 tts http failed fallback: IllegalStateException
+2026-11-22 17:48:59.032 tts cooldown fallback
+2026-11-22 17:49:37.114 snapshot battery=49 charging=false heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:52:19.765 tts http failed fallback: IllegalStateException
+2026-11-22 17:54:37.121 snapshot battery=48 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-22 17:55:21.070 tts cooldown fallback
+2026-11-22 17:58:21.999 tts http failed fallback: IllegalStateException
+2026-11-22 17:59:37.093 alarm wake
+2026-11-22 17:59:37.126 snapshot battery=47 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-22 18:01:25.011 tts cooldown fallback
+2026-11-22 18:04:37.132 snapshot battery=46 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-22 18:04:59.417 tts http failed fallback: IllegalStateException
+2026-11-22 18:07:47.828 tts cooldown fallback
+2026-11-22 18:09:37.139 snapshot battery=44 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-22 18:11:08.329 tts http failed fallback: IllegalStateException
+2026-11-22 18:14:37.106 alarm wake
+2026-11-22 18:14:37.143 snapshot battery=43 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-22 18:15:14.914 tts cooldown fallback
+2026-11-22 18:19:06.287 tts http failed fallback: IllegalStateException
+2026-11-22 18:19:37.149 snapshot battery=42 charging=false heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-22 18:23:10.548 bridge offline failures=1 error=ui health failed
+2026-11-22 18:23:15.852 poll fetch failed: SocketTimeoutException
+2026-11-22 18:23:24.215 tts fallback offline=false bridgeKnown=true
+2026-11-22 18:23:37.730 poll bridge offline retryIn=40000ms
+2026-11-22 18:24:19.238 poll bridge offline retryIn=60000ms
+2026-11-22 18:24:37.156 snapshot battery=40 charging=false heapUsedMb=5 bridge=offline known=true failures=4 heartbeat
+2026-11-22 18:25:20.750 poll bridge offline retryIn=60000ms
+2026-11-22 18:26:22.260 poll bridge offline retryIn=60000ms
+2026-11-22 18:26:25.578 tts fallback offline=false bridgeKnown=true
+2026-11-22 18:27:23.770 poll bridge offline retryIn=60000ms
+2026-11-22 18:28:25.279 poll bridge offline retryIn=60000ms
+2026-11-22 18:29:08.082 tts fallback offline=false bridgeKnown=true
+2026-11-22 18:29:26.789 poll bridge offline retryIn=60000ms
+2026-11-22 18:29:37.117 alarm wake
+2026-11-22 18:29:37.162 snapshot battery=39 charging=false heapUsedMb=4 bridge=offline known=true failures=8 heartbeat
+2026-11-22 18:30:28.297 poll bridge offline retryIn=60000ms
+2026-11-22 18:31:29.805 poll bridge offline retryIn=60000ms
+2026-11-22 18:32:31.316 poll bridge offline retryIn=60000ms
+2026-11-22 18:33:17.149 tts fallback offline=false bridgeKnown=true
+2026-11-22 18:33:32.827 poll bridge offline retryIn=60000ms
+2026-11-22 18:34:34.337 poll bridge offline retryIn=60000ms
+2026-11-22 18:34:37.167 snapshot battery=38 charging=false heapUsedMb=16 bridge=offline known=true failures=8 heartbeat
+2026-11-22 18:35:35.846 poll bridge offline retryIn=60000ms
+2026-11-22 18:36:14.260 tts fallback offline=false bridgeKnown=true
+2026-11-22 18:36:37.356 poll bridge offline retryIn=60000ms
+2026-11-22 18:37:38.864 poll bridge offline retryIn=60000ms
+2026-11-22 18:38:40.374 poll bridge offline retryIn=60000ms
+2026-11-22 18:39:37.176 snapshot battery=36 charging=false heapUsedMb=15 bridge=offline known=true failures=8 heartbeat
+2026-11-22 18:39:41.885 poll bridge offline retryIn=60000ms
+2026-11-22 18:40:26.808 tts fallback offline=false bridgeKnown=true
+2026-11-22 18:40:43.393 poll bridge offline retryIn=60000ms
+2026-11-22 18:41:44.903 poll bridge offline retryIn=60000ms
+2026-11-22 18:42:46.413 poll bridge offline retryIn=60000ms
+2026-11-22 18:43:47.921 poll bridge offline retryIn=60000ms
+2026-11-22 18:44:37.129 alarm wake
+2026-11-22 18:44:37.181 snapshot battery=35 charging=false heapUsedMb=12 bridge=offline known=true failures=8 heartbeat
+2026-11-22 18:44:49.431 poll bridge offline retryIn=60000ms
+2026-11-22 18:44:53.275 tts fallback offline=false bridgeKnown=true
+2026-11-22 18:45:50.940 poll bridge offline retryIn=60000ms
+2026-11-22 18:46:52.450 poll bridge offline retryIn=60000ms
+2026-11-22 18:47:23.990 tts fallback offline=false bridgeKnown=true
+2026-11-22 18:47:53.960 poll bridge offline retryIn=60000ms
+2026-11-22 18:48:55.471 poll bridge offline retryIn=60000ms
+2026-11-22 18:49:37.189 snapshot battery=34 charging=false heapUsedMb=11 bridge=offline known=true failures=8 heartbeat
+2026-11-22 18:49:56.977 poll bridge offline retryIn=60000ms
+2026-11-22 18:50:54.135 tts fallback offline=false bridgeKnown=true
+2026-11-22 18:50:58.485 poll bridge offline retryIn=60000ms
+2026-11-22 18:51:59.995 poll bridge offline retryIn=60000ms
+2026-11-22 18:53:01.505 poll bridge offline retryIn=60000ms
+2026-11-22 18:54:03.014 poll bridge offline retryIn=60000ms
+2026-11-22 18:54:37.195 snapshot battery=32 charging=false heapUsedMb=8 bridge=offline known=true failures=8 heartbeat
+2026-11-22 18:54:55.215 bridge online
+2026-11-22 18:55:11.851 tts http failed fallback: IllegalStateException
+2026-11-22 18:58:23.810 tts cooldown fallback
+2026-11-22 18:59:37.143 alarm wake
+2026-11-22 18:59:37.201 snapshot battery=31 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:01:30.041 tts http failed fallback: IllegalStateException
+2026-11-22 19:04:37.208 snapshot battery=30 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:04:44.743 tts cooldown fallback
+2026-11-22 19:07:45.410 tts http failed fallback: IllegalStateException
+2026-11-22 19:07:55.722 tts cooldown fallback
+2026-11-22 19:08:24.730 tts cooldown fallback
+2026-11-22 19:09:37.212 snapshot battery=20 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:12:39.374 tts cooldown fallback
+2026-11-22 19:14:37.154 alarm wake
+2026-11-22 19:14:37.216 snapshot battery=19 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:15:29.008 tts http failed fallback: IllegalStateException
+2026-11-22 19:19:37.222 snapshot battery=18 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:19:51.802 tts cooldown fallback
+2026-11-22 19:23:49.459 tts http failed fallback: IllegalStateException
+2026-11-22 19:24:37.227 snapshot battery=16 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:28:18.774 tts cooldown fallback
+2026-11-22 19:29:37.170 alarm wake
+2026-11-22 19:29:37.232 snapshot battery=8 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:31:45.466 tts http failed fallback: IllegalStateException
+2026-11-22 19:34:32.599 tts cooldown fallback
+2026-11-22 19:34:37.237 snapshot battery=8 charging=false heapUsedMb=14 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:37:41.056 tts http failed fallback: IllegalStateException
+2026-11-22 19:37:56.818 tts cooldown fallback
+2026-11-22 19:38:25.828 tts cooldown fallback
+2026-11-22 19:39:37.243 snapshot battery=8 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:42:17.869 tts cooldown fallback
+2026-11-22 19:44:37.187 alarm wake
+2026-11-22 19:44:37.248 snapshot battery=7 charging=false heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:44:53.099 tts http failed fallback: IllegalStateException
+2026-11-22 19:48:21.265 tts cooldown fallback
+2026-11-22 19:49:37.252 snapshot battery=7 charging=false heapUsedMb=6 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:51:55.332 tts http failed fallback: IllegalStateException
+2026-11-22 19:54:37.258 snapshot battery=6 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-22 19:55:52.113 tts cooldown fallback
+2026-11-22 19:59:37.202 alarm wake
+2026-11-22 19:59:37.263 snapshot battery=6 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-22 20:00:06.954 tts http failed fallback: IllegalStateException
+2026-11-22 20:22:53.773 app onCreate version=v0.5.54
+2026-11-22 20:22:54.112 service create version=v0.5.54
+2026-11-22 20:22:54.117 service batteryOptIgnored=true
+2026-11-22 20:22:54.256 bridge online
+2026-11-22 20:23:19.070 tts http failed fallback: IllegalStateException
+2026-11-22 20:27:36.993 tts cooldown fallback
+2026-11-22 20:27:54.149 snapshot battery=9 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-22 20:30:56.946 tts http failed fallback: IllegalStateException
+2026-11-22 20:32:54.155 snapshot battery=14 charging=true heapUsedMb=13 bridge=online known=true failures=0 heartbeat
+2026-11-22 20:33:53.996 tts cooldown fallback
+2026-11-22 20:37:54.130 alarm wake
+2026-11-22 20:37:54.162 snapshot battery=18 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-22 20:38:10.327 tts http failed fallback: IllegalStateException
+2026-11-22 20:40:54.886 tts cooldown fallback
+2026-11-22 20:42:54.169 snapshot battery=22 charging=true heapUsedMb=8 bridge=online known=true failures=0 heartbeat
+2026-11-22 20:43:34.559 tts http failed fallback: IllegalStateException
+2026-11-22 20:46:58.719 tts cooldown fallback
+2026-11-22 20:47:54.176 snapshot battery=27 charging=true heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-22 20:49:58.740 tts http failed fallback: IllegalStateException
+2026-11-22 20:52:52.181 tts cooldown fallback
+2026-11-22 20:52:54.146 alarm wake
+2026-11-22 20:52:54.182 snapshot battery=30 charging=true heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-22 20:56:43.970 tts http failed fallback: IllegalStateException
+2026-11-22 20:57:54.186 snapshot battery=31 charging=false heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:00:10.515 tts cooldown fallback
+2026-11-22 21:00:13.176 tts cooldown fallback
+2026-11-22 21:02:54.191 snapshot battery=29 charging=false heapUsedMb=15 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:04:28.596 tts http failed fallback: IllegalStateException
+2026-11-22 21:07:54.159 alarm wake
+2026-11-22 21:07:54.198 snapshot battery=28 charging=false heapUsedMb=10 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:08:02.397 tts cooldown fallback
+2026-11-22 21:12:12.211 tts http failed fallback: IllegalStateException
+2026-11-22 21:12:54.205 snapshot battery=27 charging=false heapUsedMb=9 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:16:17.033 tts cooldown fallback
+2026-11-22 21:17:54.212 snapshot battery=25 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:20:39.008 tts http failed fallback: IllegalStateException
+2026-11-22 21:22:54.171 alarm wake
+2026-11-22 21:22:54.217 snapshot battery=24 charging=false heapUsedMb=12 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:23:33.553 tts cooldown fallback
+2026-11-22 21:26:56.925 tts http failed fallback: IllegalStateException
+2026-11-22 21:27:54.222 snapshot battery=22 charging=false heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:30:49.241 tts cooldown fallback
+2026-11-22 21:32:54.229 snapshot battery=21 charging=false heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:33:26.881 tts http failed fallback: IllegalStateException
+2026-11-22 21:33:55.836 tts cooldown fallback
+2026-11-22 21:37:54.185 alarm wake
+2026-11-22 21:37:54.236 snapshot battery=23 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:38:25.783 tts cooldown fallback
+2026-11-22 21:42:06.115 tts http failed fallback: IllegalStateException
+2026-11-22 21:42:54.245 snapshot battery=28 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:43:57.155 tts cooldown fallback
+2026-11-22 21:44:33.816 tts cooldown fallback
+2026-11-22 21:45:57.953 tts cooldown fallback
+2026-11-22 21:47:54.250 snapshot battery=32 charging=true heapUsedMb=11 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:49:59.651 tts http failed fallback: IllegalStateException
+2026-11-22 21:52:54.203 alarm wake
+2026-11-22 21:52:54.256 snapshot battery=32 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 21:53:39.837 tts cooldown fallback
+2026-11-22 21:56:12.782 tts http failed fallback: IllegalStateException
+2026-11-22 21:57:54.261 snapshot battery=32 charging=true heapUsedMb=5 bridge=online known=true failures=0 heartbeat
+2026-11-22 22:00:33.876 tts cooldown fallback
+2026-11-22 22:01:50.761 tts http failed fallback: IllegalStateException
+2026-11-22 22:02:54.265 snapshot battery=32 charging=true heapUsedMb=7 bridge=online known=true failures=0 heartbeat
+2026-11-22 22:04:46.678 tts cooldown fallback
+2026-11-22 22:05:54.647 app onCreate version=v0.5.55
+2026-11-22 22:05:55.300 service create version=v0.5.55
+2026-11-22 22:05:55.314 service batteryOptIgnored=true
+2026-11-22 22:05:55.582 bridge online
+2026-11-22 22:06:19.857 tts http failed fallback: IllegalStateException
+2026-11-22 22:09:33.353 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:33.378 service destroy
+2026-11-22 22:09:44.054 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:45.433 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:47.628 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:49.314 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:50.448 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:51.628 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:52.389 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:53.155 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:53.814 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:54.215 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:54.427 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:54.628 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:54.819 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:54.990 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:55.167 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:55.359 tts fallback offline=true bridgeKnown=true
+2026-11-22 22:09:57.883 service create version=v0.5.55
+2026-11-22 22:09:57.887 service batteryOptIgnored=true
+2026-11-22 22:10:22.885 tts http failed fallback: IllegalStateException
+2026-11-22 22:13:38.733 tts cooldown fallback
+2026-11-22 22:14:10.183 app onCreate version=v0.5.56
+2026-11-22 22:14:10.801 service create version=v0.5.56
+2026-11-22 22:14:10.808 service batteryOptIgnored=true
+2026-11-22 22:14:10.986 bridge online
+2026-11-22 22:14:14.876 charge power disconnected
+2026-11-22 22:14:17.073 charge power connected isElysia=true
+2026-11-22 22:14:17.074 charge chime isElysia=true
+2026-11-22 22:14:17.850 charge prompt=电量接上啦，我也跟着精神起来了～
+2026-11-22 22:14:17.914 tts http failed fallback: IllegalStateException
+2026-11-22 22:14:35.347 tts cooldown fallback
+2026-11-22 22:15:06.905 tts cooldown fallback
+2026-11-22 22:15:43.623 tts cooldown fallback
+2026-11-22 22:17:58.489 app onCreate version=v0.5.57
+2026-11-22 22:17:58.846 service create version=v0.5.57
+2026-11-22 22:17:58.857 service batteryOptIgnored=true
+2026-11-22 22:17:58.997 bridge online
+2026-11-22 22:18:23.706 tts http failed fallback: IllegalStateException
+2026-11-22 22:21:05.458 tts cooldown fallback
+2026-11-22 22:21:16.608 app onCreate version=v0.5.58
+2026-11-22 22:21:16.727 charge receiver registered=true
+2026-11-22 22:21:16.863 service create version=v0.5.58
+2026-11-22 22:21:16.868 service batteryOptIgnored=true
+2026-11-22 22:21:16.969 bridge online
+2026-11-22 22:21:41.782 tts http failed fallback: IllegalStateException
+2026-11-22 22:21:49.356 tts cooldown fallback
+2026-11-22 22:22:05.676 tts cooldown fallback
+2026-11-22 22:22:42.424 tts cooldown fallback
+2026-11-22 22:23:40.815 tts cooldown fallback
+2026-11-22 22:26:14.011 app onCreate version=v0.5.59
+2026-11-22 22:26:14.112 charge receiver registered=true
+2026-11-22 22:26:14.463 service create version=v0.5.59
+2026-11-22 22:26:14.467 service batteryOptIgnored=true
+2026-11-22 22:26:14.536 bridge online
+2026-11-22 22:26:39.192 tts http failed fallback: IllegalStateException
+2026-11-22 22:27:41.616 tts cooldown fallback
+2026-11-22 22:28:18.353 tts cooldown fallback
+2026-11-22 22:29:38.701 tts cooldown fallback
+2026-11-22 22:30:15.400 tts cooldown fallback
+2026-11-22 22:31:20.947 app onCreate version=v0.5.60
+2026-11-22 22:31:21.047 charge receiver registered=true
+2026-11-22 22:31:21.166 service create version=v0.5.60
+2026-11-22 22:31:21.170 service batteryOptIgnored=true
+2026-11-22 22:31:21.269 bridge online
+2026-11-22 22:31:46.126 tts http failed fallback: IllegalStateException
+2026-11-22 22:32:48.806 tts cooldown fallback
+2026-11-22 22:36:28.170 app onCreate version=v0.5.61
+2026-11-22 22:36:28.270 charge receiver registered=true
+2026-11-22 22:36:28.613 service create version=v0.5.61
+2026-11-22 22:36:28.618 service batteryOptIgnored=true
+2026-11-22 22:36:28.694 bridge online
+2026-11-22 22:36:53.343 tts http failed fallback: IllegalStateException

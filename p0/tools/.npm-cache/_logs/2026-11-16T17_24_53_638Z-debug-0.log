@@ -1,0 +1,230 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.20.0
+2 info using node@v26.13.1
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\y2463\Documents\deepseek-harness\default-workspace\seele-agest\p0\tools\.npmrc
+5 silly config load:file:C:\Users\y2463\.npmrc
+6 silly config load:file:C:\Users\y2463\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install localtunnel
+8 verbose argv "install" "localtunnel" "--cache" "C:\\Users\\y2463\\Documents\\deepseek-harness\\default-workspace\\seele-agest\\p0\\tools\\.npm-cache" "--no-audit" "--no-fund"
+9 verbose logfile logs-max:10 dir:C:\Users\y2463\Documents\deepseek-harness\default-workspace\seele-agest\p0\tools\.npm-cache\_logs\2026-11-16T17_24_53_638Z-
+10 verbose logfile C:\Users\y2463\Documents\deepseek-harness\default-workspace\seele-agest\p0\tools\.npm-cache\_logs\2026-11-16T17_24_53_638Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly install-scripts no package.json at prefix Could not read package.json: Error: ENOENT: no such file or directory, open 'C:\Users\y2463\Documents\deepseek-harness\default-workspace\seele-agest\p0\tools\package.json'
+13 silly packumentCache heap:4395630592 maxSize:1098907648 maxEntrySize:549453824
+14 silly idealTree buildDeps
+15 silly fetch manifest localtunnel@*
+16 silly packumentCache full:https://registry.npmjs.org/localtunnel cache-miss
+17 http fetch GET 200 https://registry.npmjs.org/localtunnel 1678ms (cache miss)
+18 silly packumentCache full:https://registry.npmjs.org/localtunnel set size:undefined disposed:false
+19 silly placeDep ROOT localtunnel@2.0.2 OK for:  want: *
+20 silly fetch manifest axios@0.21.4
+21 silly packumentCache full:https://registry.npmjs.org/axios cache-miss
+22 silly fetch manifest debug@4.3.2
+23 silly packumentCache full:https://registry.npmjs.org/debug cache-miss
+24 silly fetch manifest openurl@1.1.1
+25 silly packumentCache full:https://registry.npmjs.org/openurl cache-miss
+26 silly fetch manifest yargs@17.1.1
+27 silly packumentCache full:https://registry.npmjs.org/yargs cache-miss
+28 http fetch GET 200 https://registry.npmjs.org/axios 1055ms (cache miss)
+29 silly packumentCache full:https://registry.npmjs.org/axios set size:undefined disposed:false
+30 http fetch GET 200 https://registry.npmjs.org/yargs 1279ms (cache miss)
+31 silly packumentCache full:https://registry.npmjs.org/yargs set size:undefined disposed:false
+32 http fetch GET 200 https://registry.npmjs.org/npm 3146ms
+33 http fetch GET 200 https://registry.npmjs.org/debug 1476ms (cache miss)
+34 silly packumentCache full:https://registry.npmjs.org/debug set size:undefined disposed:false
+35 http fetch GET 200 https://registry.npmjs.org/openurl 1816ms (cache miss)
+36 silly packumentCache full:https://registry.npmjs.org/openurl set size:undefined disposed:false
+37 silly placeDep ROOT axios@0.21.4 OK for: localtunnel@2.0.2 want: 0.21.4
+38 silly placeDep ROOT debug@4.3.2 OK for: localtunnel@2.0.2 want: 4.3.2
+39 silly placeDep ROOT openurl@1.1.1 OK for: localtunnel@2.0.2 want: 1.1.1
+40 silly placeDep ROOT yargs@17.1.1 OK for: localtunnel@2.0.2 want: 17.1.1
+41 silly fetch manifest follow-redirects@^1.14.0
+42 silly packumentCache full:https://registry.npmjs.org/follow-redirects cache-miss
+43 silly fetch manifest ms@2.1.2
+44 silly packumentCache full:https://registry.npmjs.org/ms cache-miss
+45 silly fetch manifest y18n@^5.0.5
+46 silly packumentCache full:https://registry.npmjs.org/y18n cache-miss
+47 silly fetch manifest cliui@^7.0.2
+48 silly packumentCache full:https://registry.npmjs.org/cliui cache-miss
+49 silly fetch manifest escalade@^3.1.1
+50 silly packumentCache full:https://registry.npmjs.org/escalade cache-miss
+51 silly fetch manifest string-width@^4.2.0
+52 silly packumentCache full:https://registry.npmjs.org/string-width cache-miss
+53 silly fetch manifest yargs-parser@^20.2.2
+54 silly packumentCache full:https://registry.npmjs.org/yargs-parser cache-miss
+55 silly fetch manifest get-caller-file@^2.0.5
+56 silly packumentCache full:https://registry.npmjs.org/get-caller-file cache-miss
+57 silly fetch manifest require-directory@^2.1.1
+58 silly packumentCache full:https://registry.npmjs.org/require-directory cache-miss
+59 http fetch GET 200 https://registry.npmjs.org/escalade 272ms (cache miss)
+60 silly packumentCache full:https://registry.npmjs.org/escalade set size:undefined disposed:false
+61 http fetch GET 200 https://registry.npmjs.org/ms 280ms (cache miss)
+62 silly packumentCache full:https://registry.npmjs.org/ms set size:undefined disposed:false
+63 http fetch GET 200 https://registry.npmjs.org/cliui 374ms (cache miss)
+64 silly packumentCache full:https://registry.npmjs.org/cliui set size:undefined disposed:false
+65 http fetch GET 200 https://registry.npmjs.org/y18n 585ms (cache miss)
+66 silly packumentCache full:https://registry.npmjs.org/y18n set size:undefined disposed:false
+67 http fetch GET 200 https://registry.npmjs.org/follow-redirects 616ms (cache miss)
+68 silly packumentCache full:https://registry.npmjs.org/follow-redirects set size:undefined disposed:false
+69 http fetch GET 200 https://registry.npmjs.org/yargs-parser 1642ms (cache miss)
+70 silly packumentCache full:https://registry.npmjs.org/yargs-parser set size:undefined disposed:false
+71 http fetch GET 200 https://registry.npmjs.org/get-caller-file 1806ms (cache miss)
+72 silly packumentCache full:https://registry.npmjs.org/get-caller-file set size:undefined disposed:false
+73 http fetch GET 200 https://registry.npmjs.org/require-directory 1924ms (cache miss)
+74 silly packumentCache full:https://registry.npmjs.org/require-directory set size:undefined disposed:false
+75 http fetch GET 200 https://registry.npmjs.org/string-width 2422ms (cache miss)
+76 silly packumentCache full:https://registry.npmjs.org/string-width set size:undefined disposed:false
+77 silly placeDep ROOT follow-redirects@1.16.3 OK for: axios@0.21.4 want: ^1.14.0
+78 silly placeDep ROOT ms@2.1.2 OK for: debug@4.3.2 want: 2.1.2
+79 silly placeDep ROOT cliui@7.0.4 OK for: yargs@17.1.1 want: ^7.0.2
+80 silly placeDep ROOT escalade@3.2.0 OK for: yargs@17.1.1 want: ^3.1.1
+81 silly placeDep ROOT get-caller-file@2.0.5 OK for: yargs@17.1.1 want: ^2.0.5
+82 silly placeDep ROOT require-directory@2.1.1 OK for: yargs@17.1.1 want: ^2.1.1
+83 silly placeDep ROOT string-width@4.2.3 OK for: yargs@17.1.1 want: ^4.2.0
+84 silly placeDep ROOT y18n@5.0.8 OK for: yargs@17.1.1 want: ^5.0.5
+85 silly placeDep ROOT yargs-parser@20.2.9 OK for: yargs@17.1.1 want: ^20.2.2
+86 silly fetch manifest wrap-ansi@^7.0.0
+87 silly packumentCache full:https://registry.npmjs.org/wrap-ansi cache-miss
+88 silly fetch manifest strip-ansi@^6.0.0
+89 silly packumentCache full:https://registry.npmjs.org/strip-ansi cache-miss
+90 silly fetch manifest strip-ansi@^6.0.1
+91 silly packumentCache full:https://registry.npmjs.org/strip-ansi cache-miss
+92 silly fetch manifest emoji-regex@^8.0.0
+93 silly packumentCache full:https://registry.npmjs.org/emoji-regex cache-miss
+94 silly fetch manifest is-fullwidth-code-point@^3.0.0
+95 silly packumentCache full:https://registry.npmjs.org/is-fullwidth-code-point cache-miss
+96 http fetch GET 200 https://registry.npmjs.org/strip-ansi 255ms (cache miss)
+97 silly packumentCache full:https://registry.npmjs.org/strip-ansi set size:undefined disposed:false
+98 http fetch GET 200 https://registry.npmjs.org/wrap-ansi 271ms (cache miss)
+99 silly packumentCache full:https://registry.npmjs.org/wrap-ansi set size:undefined disposed:false
+100 http fetch GET 200 https://registry.npmjs.org/strip-ansi 498ms (cache miss)
+101 silly packumentCache full:https://registry.npmjs.org/strip-ansi set size:undefined disposed:false
+102 http fetch GET 200 https://registry.npmjs.org/is-fullwidth-code-point 565ms (cache miss)
+103 silly packumentCache full:https://registry.npmjs.org/is-fullwidth-code-point set size:undefined disposed:false
+104 http fetch GET 200 https://registry.npmjs.org/emoji-regex 633ms (cache miss)
+105 silly packumentCache full:https://registry.npmjs.org/emoji-regex set size:undefined disposed:false
+106 silly placeDep ROOT strip-ansi@6.0.1 OK for: cliui@7.0.4 want: ^6.0.0
+107 silly placeDep ROOT wrap-ansi@7.0.0 OK for: cliui@7.0.4 want: ^7.0.0
+108 silly fetch manifest ansi-regex@^5.0.1
+109 silly packumentCache full:https://registry.npmjs.org/ansi-regex cache-miss
+110 silly fetch manifest ansi-styles@^4.0.0
+111 silly packumentCache full:https://registry.npmjs.org/ansi-styles cache-miss
+112 http fetch GET 200 https://registry.npmjs.org/ansi-regex 586ms (cache miss)
+113 silly packumentCache full:https://registry.npmjs.org/ansi-regex set size:undefined disposed:false
+114 http fetch GET 200 https://registry.npmjs.org/ansi-styles 603ms (cache miss)
+115 silly packumentCache full:https://registry.npmjs.org/ansi-styles set size:undefined disposed:false
+116 silly placeDep ROOT emoji-regex@8.0.0 OK for: string-width@4.2.3 want: ^8.0.0
+117 silly placeDep ROOT is-fullwidth-code-point@3.0.0 OK for: string-width@4.2.3 want: ^3.0.0
+118 silly placeDep ROOT ansi-regex@5.0.1 OK for: strip-ansi@6.0.1 want: ^5.0.1
+119 silly placeDep ROOT ansi-styles@4.3.0 OK for: wrap-ansi@7.0.0 want: ^4.0.0
+120 silly fetch manifest color-convert@^2.0.1
+121 silly packumentCache full:https://registry.npmjs.org/color-convert cache-miss
+122 http fetch GET 200 https://registry.npmjs.org/color-convert 1100ms (cache miss)
+123 silly packumentCache full:https://registry.npmjs.org/color-convert set size:undefined disposed:false
+124 silly placeDep ROOT color-convert@2.0.1 OK for: ansi-styles@4.3.0 want: ^2.0.1
+125 silly fetch manifest color-name@~1.1.4
+126 silly packumentCache full:https://registry.npmjs.org/color-name cache-miss
+127 http fetch GET 200 https://registry.npmjs.org/color-name 260ms (cache miss)
+128 silly packumentCache full:https://registry.npmjs.org/color-name set size:undefined disposed:false
+129 silly placeDep ROOT color-name@1.1.4 OK for: color-convert@2.0.1 want: ~1.1.4
+130 silly reify moves {}
+131 http cache color-convert@https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz 0ms (cache hit)
+132 http cache ansi-styles@https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz 0ms (cache hit)
+133 http cache color-name@https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz 0ms (cache hit)
+134 http cache emoji-regex@https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz 0ms (cache hit)
+135 http cache is-fullwidth-code-point@https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz 0ms (cache hit)
+136 http cache wrap-ansi@https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz 0ms (cache hit)
+137 http cache y18n@https://registry.npmjs.org/y18n/-/y18n-5.0.8.tgz 0ms (cache hit)
+138 http cache string-width@https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz 0ms (cache hit)
+139 http cache ansi-regex@https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz 0ms (cache hit)
+140 http cache require-directory@https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz 0ms (cache hit)
+141 http cache get-caller-file@https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz 0ms (cache hit)
+142 http cache escalade@https://registry.npmjs.org/escalade/-/escalade-3.2.0.tgz 0ms (cache hit)
+143 http cache strip-ansi@https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz 0ms (cache hit)
+144 http cache yargs-parser@https://registry.npmjs.org/yargs-parser/-/yargs-parser-20.2.9.tgz 0ms (cache hit)
+145 http cache cliui@https://registry.npmjs.org/cliui/-/cliui-7.0.4.tgz 0ms (cache hit)
+146 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.2.tgz 0ms (cache hit)
+147 http cache axios@https://registry.npmjs.org/axios/-/axios-0.21.4.tgz 0ms (cache hit)
+148 http cache debug@https://registry.npmjs.org/debug/-/debug-4.3.2.tgz 0ms (cache hit)
+149 http cache follow-redirects@https://registry.npmjs.org/follow-redirects/-/follow-redirects-1.16.3.tgz 0ms (cache hit)
+150 http cache localtunnel@https://registry.npmjs.org/localtunnel/-/localtunnel-2.0.2.tgz 0ms (cache hit)
+151 silly tarball no local data for color-convert@https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz. Extracting by manifest.
+152 http cache yargs@https://registry.npmjs.org/yargs/-/yargs-17.1.1.tgz 0ms (cache hit)
+153 http cache openurl@https://registry.npmjs.org/openurl/-/openurl-1.1.1.tgz 0ms (cache hit)
+154 silly tarball no local data for ansi-styles@https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz. Extracting by manifest.
+155 silly tarball no local data for color-name@https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz. Extracting by manifest.
+156 silly tarball no local data for emoji-regex@https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz. Extracting by manifest.
+157 silly tarball no local data for is-fullwidth-code-point@https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz. Extracting by manifest.
+158 silly tarball no local data for wrap-ansi@https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz. Extracting by manifest.
+159 silly tarball no local data for y18n@https://registry.npmjs.org/y18n/-/y18n-5.0.8.tgz. Extracting by manifest.
+160 silly tarball no local data for string-width@https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz. Extracting by manifest.
+161 silly tarball no local data for ansi-regex@https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz. Extracting by manifest.
+162 silly tarball no local data for require-directory@https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz. Extracting by manifest.
+163 silly tarball no local data for get-caller-file@https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz. Extracting by manifest.
+164 silly tarball no local data for escalade@https://registry.npmjs.org/escalade/-/escalade-3.2.0.tgz. Extracting by manifest.
+165 silly tarball no local data for strip-ansi@https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz. Extracting by manifest.
+166 silly tarball no local data for yargs-parser@https://registry.npmjs.org/yargs-parser/-/yargs-parser-20.2.9.tgz. Extracting by manifest.
+167 silly tarball no local data for cliui@https://registry.npmjs.org/cliui/-/cliui-7.0.4.tgz. Extracting by manifest.
+168 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.2.tgz. Extracting by manifest.
+169 silly tarball no local data for axios@https://registry.npmjs.org/axios/-/axios-0.21.4.tgz. Extracting by manifest.
+170 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.3.2.tgz. Extracting by manifest.
+171 silly tarball no local data for follow-redirects@https://registry.npmjs.org/follow-redirects/-/follow-redirects-1.16.3.tgz. Extracting by manifest.
+172 silly tarball no local data for localtunnel@https://registry.npmjs.org/localtunnel/-/localtunnel-2.0.2.tgz. Extracting by manifest.
+173 silly tarball no local data for yargs@https://registry.npmjs.org/yargs/-/yargs-17.1.1.tgz. Extracting by manifest.
+174 silly tarball no local data for openurl@https://registry.npmjs.org/openurl/-/openurl-1.1.1.tgz. Extracting by manifest.
+175 http fetch GET 200 https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz 318ms (cache miss)
+176 http fetch GET 200 https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz 321ms (cache miss)
+177 http fetch GET 200 https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz 322ms (cache miss)
+178 http fetch GET 200 https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz 324ms (cache miss)
+179 http fetch GET 200 https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz 324ms (cache miss)
+180 http fetch GET 200 https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz 330ms (cache miss)
+181 http fetch GET 200 https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz 329ms (cache miss)
+182 http fetch GET 200 https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz 332ms (cache miss)
+183 http fetch GET 200 https://registry.npmjs.org/y18n/-/y18n-5.0.8.tgz 341ms (cache miss)
+184 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.2.tgz 510ms (cache miss)
+185 http fetch GET 200 https://registry.npmjs.org/follow-redirects/-/follow-redirects-1.16.3.tgz 609ms (cache miss)
+186 http fetch GET 200 https://registry.npmjs.org/yargs/-/yargs-17.1.1.tgz 666ms (cache miss)
+187 http fetch GET 200 https://registry.npmjs.org/debug/-/debug-4.3.2.tgz 800ms (cache miss)
+188 http fetch GET 200 https://registry.npmjs.org/localtunnel/-/localtunnel-2.0.2.tgz 805ms (cache miss)
+189 http fetch GET 200 https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz 992ms (cache miss)
+190 http fetch GET 200 https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz 1000ms (cache miss)
+191 http fetch GET 200 https://registry.npmjs.org/cliui/-/cliui-7.0.4.tgz 1057ms (cache miss)
+192 http fetch GET 200 https://registry.npmjs.org/openurl/-/openurl-1.1.1.tgz 1392ms (cache miss)
+193 http fetch GET 200 https://registry.npmjs.org/axios/-/axios-0.21.4.tgz 1610ms (cache miss)
+194 http fetch GET 200 https://registry.npmjs.org/yargs-parser/-/yargs-parser-20.2.9.tgz 1653ms (cache miss)
+195 http fetch GET 200 https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz 1865ms (cache miss)
+196 http fetch GET 200 https://registry.npmjs.org/escalade/-/escalade-3.2.0.tgz 1899ms (cache miss)
+197 silly ADD node_modules/color-name
+198 silly ADD node_modules/color-convert
+199 silly ADD node_modules/ansi-styles
+200 silly ADD node_modules/ansi-regex
+201 silly ADD node_modules/is-fullwidth-code-point
+202 silly ADD node_modules/emoji-regex
+203 silly ADD node_modules/wrap-ansi
+204 silly ADD node_modules/strip-ansi
+205 silly ADD node_modules/yargs-parser
+206 silly ADD node_modules/y18n
+207 silly ADD node_modules/string-width
+208 silly ADD node_modules/require-directory
+209 silly ADD node_modules/get-caller-file
+210 silly ADD node_modules/escalade
+211 silly ADD node_modules/cliui
+212 silly ADD node_modules/ms
+213 silly ADD node_modules/follow-redirects
+214 silly ADD node_modules/yargs
+215 silly ADD node_modules/openurl
+216 silly ADD node_modules/debug
+217 silly ADD node_modules/axios
+218 silly ADD node_modules/localtunnel
+219 verbose cwd C:\Users\y2463\Documents\deepseek-harness\default-workspace\seele-agest\p0\tools
+220 verbose os Windows_NT 10.0.26300
+221 verbose node v26.13.1
+222 verbose npm  v11.20.0
+223 notice
+223 notice New major version of npm available! 11.20.0 -> 12.2.2
+223 notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+223 notice To update run: npm install -g npm@12.2.2
+223 notice  { force: true, Symbol(proc-log.meta): true }
+224 verbose exit 0
+225 info ok

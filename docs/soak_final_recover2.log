@@ -1,0 +1,11 @@
+2026-11-20 01:24:07.426 app onCreate version=v0.5.36
+2026-11-20 01:24:07.631 service create version=v0.5.36
+2026-11-20 01:24:07.696 bridge online
+2026-11-20 01:26:15.976 app onCreate version=v0.5.37
+2026-11-20 01:26:16.436 service create version=v0.5.37
+2026-11-20 01:26:16.520 bridge online
+2026-11-20 01:26:36.740 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 34890) after 3000ms
+2026-11-20 01:26:36.743 poll fetch failed: SocketTimeoutException
+2026-11-20 01:26:48.259 poll bridge offline retryIn=20000ms
+2026-11-20 01:27:09.777 poll bridge offline retryIn=40000ms
+2026-11-20 01:27:46.233 bridge online
