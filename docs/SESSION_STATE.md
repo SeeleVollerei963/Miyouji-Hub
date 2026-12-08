@@ -168,3 +168,4 @@
 - 4.37 sha256 `9BF376255B43F0F244715EEC600A5B7B980A177D10DB7EC1CACEEFCA8405453D`，121,083,392 B；归档 4.34–4.37；`D:\MiYouJi\MiyoujiHub.Install.4.37.exe`。
 - 修复：`build.ps1`/`build_installer.ps1` 因无 BOM + LF 导致 PowerShell 5.1 解析失败，改为 UTF-8 BOM + CRLF。
 - 4.38：卸载界面文案统一为「米游姬」（用户要求，去「希儿」）；sha256 `242F554E0276BFCC6DB4D8E20745DA4A8678D170CD72E58064F168BC22394A45`，121,082,880 B，归档 4.35–4.38。
+- 4.39：修复卸载引导不出现——`main(argv=None)` 签名使 4.37/4.38 的 `--uninstall-ui` 钩子从未编入（4.37 编辑脚本的空替换假成功）；`main` 开头补钩子，dist 冻结包 `--uninstall-ui` 探针通过（rc=0、marker 写出）。安装器新增：安装前 `taskkill` 旧进程、解压后校验主程序 SHA-256，不符即报「主程序未能更新（可能仍被占用）」。sha256 `6515DD2AEF5A7A08852503B3CEC5AECC146AD57578A3A11E8B72C241E3B73B4C`，121,089,536 B，归档 4.36–4.39。

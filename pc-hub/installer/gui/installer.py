@@ -11,6 +11,7 @@ import subprocess
 import sys
 import winreg
 import hashlib
+import time
 import zipfile
 from pathlib import Path
 
@@ -43,7 +44,7 @@ from PySide6.QtWidgets import (
 
 APP_NAME = "米游姬中枢"
 APP_SUB = "局域网数据路由器 · 让手机与电脑始终保持连接"
-APP_VER = "4.38"
+APP_VER = "4.39"
 EXE_NAME = "MiyoujiHub.exe"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiyoujiHub"
 
@@ -317,7 +318,16 @@ class InstallWorker(QThread):
                         pass
             tip = f"{installed_ver} → {incoming_ver}" if installed_ver and incoming_ver else ""
             self.progress.emit(5, f"校对完成：{changed} 个待更新 / {same} 个一致 {tip}")
-            self.progress.emit(6, "准备安装目录")
+            self.progress.emit(6, "结束正在运行的实例")
+            for _ in range(6):
+                r = subprocess.run(
+                    ["taskkill", "/F", "/IM", EXE_NAME, "/T"],
+                    capture_output=True, text=True, errors="replace",
+                )
+                if r.returncode != 0:
+                    break
+                time.sleep(0.5)
+            self.progress.emit(7, "准备安装目录")
             self.target.mkdir(parents=True, exist_ok=True)
             self.progress.emit(12, "释放程序文件")
             with zipfile.ZipFile(self.payload) as z:
@@ -334,6 +344,17 @@ class InstallWorker(QThread):
             exe = self.target / EXE_NAME
             if not exe.exists():
                 raise RuntimeError("payload 缺少主程序")
+            # 校验主程序确实被替换（防止旧进程占用导致“安装成功但仍跑旧版”）
+            with zipfile.ZipFile(self.payload) as z:
+                name = next((n for n in z.namelist() if n.endswith(EXE_NAME)), None)
+                if name:
+                    digest = hashlib.sha256()
+                    digest.update(z.read(name))
+                    with open(exe, "rb") as f:
+                        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                            digest.update(chunk)
+                    if digest.digest() != hashlib.sha256(z.read(name)).digest():
+                        raise RuntimeError("主程序未能更新（可能仍被占用），请先退出托盘再重试")
             cfg = self.target / "config.json"
             if not cfg.exists():
                 default = resource("config.default.json")
