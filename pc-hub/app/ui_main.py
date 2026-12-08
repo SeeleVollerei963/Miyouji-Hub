@@ -10,7 +10,10 @@ import sys
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QPointF, QRectF, Qt, QTimer, QUrl, QVariantAnimation
+from PySide6.QtCore import (
+    QEasingCurve, QEvent, QPoint, QPointF, QPropertyAnimation, QRectF, Qt, QTimer, QUrl,
+    QVariantAnimation,
+)
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -26,6 +29,7 @@ from PySide6.QtGui import (
     QTextCharFormat,
 )
 from PySide6.QtWidgets import (
+    QGraphicsOpacityEffect,
     QApplication,
     QGridLayout,
     QGraphicsDropShadowEffect,
@@ -283,12 +287,21 @@ class MiyousheQRDialog(QDialog):
         self.cfg = cfg
         self.setWindowTitle("扫码登录米游社")
         self.setModal(True)
-        self.setFixedSize(360, 430)
+        self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setFixedSize(360, 452)
+        self._shell = QFrame(self)
+        self._shell.setObjectName("qr_shell")
+        self._shell.setGeometry(0, 0, 360, 452)
         self.setStyleSheet(
-            f"QDialog {{ background: {BG}; }}"
+            "QDialog { background: transparent; }"
+            f"QFrame#qr_shell {{ background: #0d1219; border: 1px solid rgba(255,255,255,0.12);"
+            f" border-radius: 16px; }}"
             f"QLabel {{ color: {TEXT}; }}"
             f"QLabel#key {{ color: {SUB}; }}"
-            f"QPushButton {{ min-width: 76px; }}"
+            "QPushButton { background: rgba(255,255,255,0.09); color: #d8e8f8;"
+            " border: 1px solid rgba(255,255,255,0.16); border-radius: 7px; padding: 5px 14px; }"
+            "QPushButton:hover { background: rgba(93,184,255,0.28); border-color: rgba(93,184,255,0.7); }"
         )
         self.result_cookie: str | None = None
         self.result_uid: str | None = None
@@ -296,25 +309,59 @@ class MiyousheQRDialog(QDialog):
         self._device = miyoushe_qr.ensure_device_id(str(cfg.get("miyoushe_qr_device_id") or ""))
         cfg["miyoushe_qr_device_id"] = self._device
 
-        v = QVBoxLayout(self)
-        v.setContentsMargins(20, 18, 20, 16)
+        v = QVBoxLayout(self._shell)
+        v.setContentsMargins(20, 14, 20, 16)
         v.setSpacing(10)
+
+        head = QHBoxLayout()
         title = QLabel("扫码登录米游社")
-        title.setStyleSheet(f"color:{TEXT};font-size:17px;font-weight:700;")
-        v.addWidget(title)
-        tip = QLabel("用米游社 App 右上角「扫一扫」扫描，手机上点确认。")
+        title.setStyleSheet(f"color:{TEXT};font-size:16px;font-weight:700;")
+        head.addWidget(title)
+        head.addStretch(1)
+        btn_x = QPushButton("×")
+        btn_x.setFixedSize(26, 26)
+        btn_x.setCursor(Qt.PointingHandCursor)
+        btn_x.setStyleSheet(
+            "QPushButton { background: transparent; border: none; color: #8b96a8; font-size: 13px; }"
+            "QPushButton:hover { color: #ffffff; }"
+        )
+        btn_x.clicked.connect(self.reject)
+        head.addWidget(btn_x)
+        v.addLayout(head)
+
+        tip = QLabel("用米游社 App 右上角「扫一扫」，确认后自动写入令牌。")
         tip.setObjectName("key")
         tip.setWordWrap(True)
         v.addWidget(tip)
+
         self.qr_lab = QLabel()
         self.qr_lab.setAlignment(Qt.AlignCenter)
         self.qr_lab.setFixedHeight(212)
         self.qr_lab.setStyleSheet("background: #ffffff; border-radius: 10px;")
         v.addWidget(self.qr_lab)
+
+        state_row = QHBoxLayout()
+        state_row.setSpacing(6)
+        self.state_dot = QLabel("●")
+        self.state_dot.setStyleSheet(f"color: {GREEN}; font-size: 12px;")
         self.state_lab = QLabel("正在生成二维码…")
-        self.state_lab.setAlignment(Qt.AlignCenter)
         self.state_lab.setObjectName("key")
-        v.addWidget(self.state_lab)
+        state_row.addStretch(1)
+        state_row.addWidget(self.state_dot)
+        state_row.addWidget(self.state_lab)
+        state_row.addStretch(1)
+        v.addLayout(state_row)
+
+        self._dot_fx = QGraphicsOpacityEffect(self.state_dot)
+        self.state_dot.setGraphicsEffect(self._dot_fx)
+        self._dot_anim = QPropertyAnimation(self._dot_fx, b"opacity", self)
+        self._dot_anim.setStartValue(0.25)
+        self._dot_anim.setKeyValueAt(0.5, 1.0)
+        self._dot_anim.setEndValue(0.25)
+        self._dot_anim.setDuration(1400)
+        self._dot_anim.setLoopCount(-1)
+        self._dot_anim.start()
+
         row = QHBoxLayout()
         self.btn_refresh = QPushButton("刷新二维码")
         self.btn_refresh.setObjectName("ghost")
@@ -539,6 +586,10 @@ def _glyph_icon(kind: str, color: str) -> QIcon:
         path.lineTo(6, 14)
         path.closeSubpath()
         pr.drawPath(path)
+    elif kind == "refresh":
+        pr.drawArc(QRectF(4.2, 4.2, 9.6, 9.6), 40 * 16, 280 * 16)
+        pr.drawLine(QPointF(12.6, 3.6), QPointF(13.6, 6.4))
+        pr.drawLine(QPointF(13.6, 6.4), QPointF(10.6, 6.6))
     else:  # trash
         pr.drawLine(QPointF(4, 6), QPointF(14, 6))
         pr.drawLine(QPointF(7.2, 4), QPointF(10.8, 4))
@@ -598,6 +649,24 @@ class CustomComboBox(QComboBox):
 class FilterCombo(CustomComboBox):
     """深色下拉：原生箭头已在 QSS 中彻底隐藏，箭头由旁边的文字 ▾ 承担。"""
 
+
+
+
+class QRBracket(QFrame):
+    """二维码外框：四角 18px 的极细 L 型角标（发光感），中间留空。"""
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        pen = QPen(QColor(93, 184, 255, 235))
+        pen.setWidthF(1.6)
+        pen.setCapStyle(Qt.RoundCap)
+        p.setPen(pen)
+        L, m = 16, 3
+        w, h = self.width() - m, self.height() - m
+        for (x, y, dx, dy) in ((m, m, 1, 1), (w, m, -1, 1), (m, h, 1, -1), (w, h, -1, -1)):
+            p.drawLine(QPointF(x, y), QPointF(x + dx * L, y))
+            p.drawLine(QPointF(x, y), QPointF(x, y + dy * L))
 
 
 class Chevron(QWidget):
@@ -959,7 +1028,7 @@ class HubWindow(QMainWindow):
         cap.setObjectName("navtitle")
         nv.addWidget(cap)
         self._nav_buttons: list[NavButton] = []
-        for i, label in enumerate(("原神控制台", "扫码配对", "账号绑定", "设置")):
+        for i, label in enumerate(("原神控制台", "账号绑定", "设置")):
             b = NavButton(label)
             b.clicked.connect(lambda _=False, idx=i: self._switch(idx))
             nv.addWidget(b)
@@ -1002,7 +1071,6 @@ class HubWindow(QMainWindow):
 
         self.stack = QStackedWidget()
         self.stack.addWidget(self._page_overview())
-        self.stack.addWidget(self._page_pairing())
         self.stack.addWidget(self._page_account())
         self.stack.addWidget(self._page_settings())
         rl.addWidget(self.stack, 1)
@@ -1049,7 +1117,7 @@ class HubWindow(QMainWindow):
 
         self.dev = dev = QFrame()
         dev.setObjectName("card")
-        dev.setFixedHeight(230)
+        dev.setFixedHeight(262)
         dv = QVBoxLayout(dev)
         dv.setContentsMargins(14, 10, 14, 10)
         dv.setSpacing(8)
@@ -1061,13 +1129,8 @@ class HubWindow(QMainWindow):
         self._vals["phone_state"] = pill("等待连接", AMBER)
         top.addWidget(self._vals["phone_state"], 0)
         top.addStretch(1)
-        self.mini_refresh = QToolButton()
-        self.mini_refresh.setText("刷新")
-        self.mini_refresh.setCursor(Qt.PointingHandCursor)
-        self.mini_refresh.setFixedSize(44, 22)
-        self.mini_refresh.setStyleSheet("font-size: 10px; padding: 0;")
-        self.mini_refresh.setToolTip("刷新配对码（轮换令牌）")
-        self.mini_refresh.setObjectName("ghost")
+        self.mini_refresh = LineIconButton("refresh", "#dbe7f5", ACCENT, "刷新配对码（轮换令牌）")
+        self.mini_refresh.setFixedSize(26, 26)
         self.mini_refresh.clicked.connect(self._rotate_token)
         top.addWidget(self.mini_refresh, 0)
         self.btn_disconnect = QPushButton("断开")
@@ -1085,7 +1148,7 @@ class HubWindow(QMainWindow):
         self.qr_base = QFrame()
         self.qr_base.setObjectName("qrbase")
         qp = QVBoxLayout(self.qr_base)
-        qp.setContentsMargins(8, 8, 8, 8)
+        qp.setContentsMargins(2, 2, 2, 2)
         self.qr_box = QFrame()
         self.qr_box.setObjectName("qrwhite")
         self.qr_box.setStyleSheet(
@@ -1098,15 +1161,19 @@ class HubWindow(QMainWindow):
         glow.setColor(QColor(93, 184, 255, 120))
         self.qr_box.setGraphicsEffect(glow)
         qb = QVBoxLayout(self.qr_box)
-        qb.setContentsMargins(4, 4, 4, 4)
+        qb.setContentsMargins(3, 3, 3, 3)
         self.mini_qr = QLabel("等待 WebSocket…")
         self.mini_qr.setAlignment(Qt.AlignCenter)
-        self.mini_qr.setMinimumSize(120, 120)
+        self.mini_qr.setMinimumSize(144, 144)
         self.mini_qr.setStyleSheet("background: transparent; color: #6b7280; border: none; font-size: 10px;")
         qb.addWidget(self.mini_qr)
         qp.addWidget(self.qr_box, 0, Qt.AlignCenter)
         self.qr_base.setToolTip("手机 App → 设置 → 中枢与网络；也可手动填写 IP:端口:令牌")
-        dv.addWidget(self.qr_base, 0, Qt.AlignCenter)
+        self.qr_frame = QRBracket()
+        qfl = QVBoxLayout(self.qr_frame)
+        qfl.setContentsMargins(2, 2, 2, 2)
+        qfl.addWidget(self.qr_base, 0, Qt.AlignCenter)
+        dv.addWidget(self.qr_frame, 0, Qt.AlignCenter)
         self.dev.installEventFilter(self)
 
 
@@ -1380,63 +1447,31 @@ class HubWindow(QMainWindow):
         page = QWidget()
         pv = QVBoxLayout(page)
         pv.setContentsMargins(0, 0, 0, 0)
-        pv.setSpacing(12)
+        pv.setSpacing(0)
         card = QFrame()
         card.setObjectName("card")
         cv = QVBoxLayout(card)
-        cv.setContentsMargins(20, 16, 20, 16)
-        cv.setSpacing(10)
-
-        scan_btn = QPushButton("扫码登录米游社")
-        scan_btn.setObjectName("primary")
-        scan_btn.setCursor(Qt.PointingHandCursor)
-        scan_btn.setMinimumHeight(44)
-        f = scan_btn.font()
-        f.setPointSizeF(11.5)
-        f.setWeight(QFont.DemiBold)
-        scan_btn.setFont(f)
-        scan_btn.clicked.connect(self._open_miyoushe_scan)
-        cv.addWidget(scan_btn)
-
-        sub = QLabel("推荐用手机米游社 App 右上角「扫一扫」登录，确认后自动写入令牌，不必手抄 Cookie。")
-        sub.setObjectName("key")
-        sub.setWordWrap(True)
-        cv.addWidget(sub)
-
-        hrow = QHBoxLayout()
-        hrow.setSpacing(8)
-        open_web = QPushButton("打开米游社网页")
-        open_web.setObjectName("ghost")
-        open_web.setCursor(Qt.PointingHandCursor)
-        open_web.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://www.miyoushe.com/")))
-        how = QPushButton("整串 Cookie 怎么取？")
-        how.setObjectName("ghost")
-        how.setCursor(Qt.PointingHandCursor)
-        how.clicked.connect(self._cookie_help)
-        hrow.addWidget(open_web)
-        hrow.addWidget(how)
-        hrow.addStretch(1)
-        cv.addLayout(hrow)
+        cv.setContentsMargins(22, 18, 22, 16)
+        cv.setSpacing(9)
 
         lab = QLabel("整串 Cookie")
         lab.setObjectName("key")
         cv.addWidget(lab)
         self.raw_in = QTextEdit()
-        self.raw_in.setFixedHeight(92)
+        self.raw_in.setFixedHeight(118)
         self.raw_in.setPlaceholderText(
-            "请在此粘贴完整的 Cookie 字符串，例如：\n"
-            "ltuid_v2=...; ltoken_v2=...; cookie_token_v2=...; ltmid_v2=..."
+            "请在此粘贴完整的 Cookie 字符串\n"
+            "例如：ltuid_v2=...; ltoken_v2=...; cookie_token_v2=...; ltmid_v2=..."
         )
         self.raw_in.setStyleSheet(
-            f"QTextEdit {{ background: #20273a; border: 1px solid {LINE}; border-radius: 8px;"
-            f" color: {TEXT}; padding: 8px 10px; }}"
+            f"QTextEdit {{ background: rgba(10,14,22,0.55); border: 1px solid rgba(255,255,255,0.10);"
+            f" border-radius: 10px; color: {TEXT}; padding: 10px 12px; font-size: 12px; }}"
+            f"QTextEdit:focus {{ border: 1px solid rgba(93,184,255,0.65); }}"
         )
-        cv.addWidget(self.raw_in)
         saved_raw = str(self.cfg.get("miyoushe_raw_cookie") or "")
         if saved_raw:
             self.raw_in.setPlainText(saved_raw)
         else:
-            # 老用户从已存字段回填，方便直接再保存
             parsed_old, extra_old = parse_cookie(str(self.cfg.get("miyoushe_cookie") or ""))
             self._cookie_extra = extra_old
             if parsed_old:
@@ -1444,48 +1479,105 @@ class HubWindow(QMainWindow):
                 if extra_old:
                     seg.append(extra_old)
                 self.raw_in.setPlainText("; ".join(seg))
+        self.raw_in.textChanged.connect(self._auto_uid)
+        cv.addWidget(self.raw_in)
 
         uid_row = QHBoxLayout()
-        uid_row.setSpacing(10)
+        uid_row.setSpacing(8)
         uid_lab = QLabel("米游社 UID")
         uid_lab.setObjectName("key")
-        uid_lab.setFixedWidth(96)
+        uid_lab.setFixedWidth(78)
         self.acct_uid = QLineEdit(str(self.cfg.get("miyoushe_uid") or ""))
-        self.acct_uid.setPlaceholderText("可选；留空则自动从 Cookie 解析")
-        self.acct_uid.setFixedWidth(260)
+        self.acct_uid.setPlaceholderText("留空将自动从 Cookie 解析")
+        self.acct_uid.setFixedWidth(210)
+        self.acct_uid.textEdited.connect(lambda _t: self._uid_edited())
+        self.uid_ok = QLabel("✓ 已识别")
+        self.uid_ok.setStyleSheet(f"color: {GREEN}; font-size: 11px;")
+        self.uid_ok.hide()
         uid_row.addWidget(uid_lab)
         uid_row.addWidget(self.acct_uid)
+        uid_row.addWidget(self.uid_ok)
         uid_row.addStretch(1)
         cv.addLayout(uid_row)
+        hint = QLabel("留空将自动从 Cookie 解析；手动填写会覆盖自动识别结果")
+        hint.setStyleSheet(f"color: {MUTED}; font-size: 10px;")
+        cv.addWidget(hint)
 
-        row_b = QHBoxLayout()
-        row_b.setSpacing(10)
+        brow = QHBoxLayout()
+        brow.setSpacing(10)
         self.btn_bind = QPushButton("保存并验证")
         self.btn_bind.setObjectName("primary")
+        self.btn_bind.setMinimumWidth(132)
+        self.btn_bind.setMinimumHeight(34)
         self.btn_bind.clicked.connect(self._save_account)
-        row_b.addWidget(self.btn_bind)
-        self.acct_status = QLabel("已加密保存" if self.cfg.get("miyoushe_cookie") else "未绑定")
+        self.btn_scan = QPushButton("扫码登录米游社")
+        self.btn_scan.setObjectName("ghost")
+        self.btn_scan.setMinimumHeight(34)
+        self.btn_scan.setCursor(Qt.PointingHandCursor)
+        self.btn_scan.clicked.connect(self._open_miyoushe_scan)
+        self.acct_status = QLabel("")
         self.acct_status.setObjectName("key")
-        row_b.addWidget(self.acct_status)
-        row_b.addStretch(1)
-        cv.addLayout(row_b)
+        brow.addWidget(self.btn_bind)
+        brow.addWidget(self.btn_scan)
+        brow.addWidget(self.acct_status, 1)
+        cv.addLayout(brow)
 
-        note = QLabel(
-            "安全：Cookie 仅保存在本机，使用 Windows DPAPI（当前用户）加密落盘，"
-            "不会写入日志、不会上传；config.json 里只有密文。\n"
-            "数据每 15 分钟自动拉取（带 ±1~3 分钟随机抖动，避免像脚本）。"
-        )
-        note.setObjectName("key")
+        line = QFrame()
+        line.setFixedHeight(1)
+        line.setStyleSheet("background: rgba(255,255,255,0.08); border: none;")
+        cv.addSpacing(2)
+        cv.addWidget(line)
+        cv.addSpacing(2)
+
+        links = QHBoxLayout()
+        links.setSpacing(14)
+        open_web = QPushButton("打开米游社网页")
+        open_web.setObjectName("link")
+        open_web.setCursor(Qt.PointingHandCursor)
+        open_web.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://www.miyoushe.com/")))
+        how = QPushButton("整串 Cookie 怎么取？")
+        how.setObjectName("link")
+        how.setCursor(Qt.PointingHandCursor)
+        how.clicked.connect(self._cookie_help)
+        links.addWidget(open_web)
+        links.addWidget(how)
+        links.addStretch(1)
+        cv.addLayout(links)
+
+        note = QLabel("Cookie 仅存本机，Windows DPAPI 加密落盘；不上传、不写日志，config.json 中只有密文。")
+        note.setStyleSheet(f"color: {MUTED}; font-size: 10px;")
         note.setWordWrap(True)
         cv.addWidget(note)
+
         pv.addWidget(card)
         pv.addStretch(1)
+        self._auto_uid()
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setWidget(page)
         return scroll
+
+    def _auto_uid(self) -> None:
+        """从整串 Cookie 里抓 ltuid / ltuid_v2，自动填 UID 并亮绿标。"""
+        if not hasattr(self, "raw_in"):
+            return
+        import re as _re
+
+        text = self.raw_in.toPlainText()
+        m = _re.search(r"ltuid(?:_v2)?\s*=\s*(\d{4,12})", text)
+        if m and not getattr(self, "_uid_manual", False):
+            self.acct_uid.setText(m.group(1))
+            self.acct_uid.setStyleSheet(f"color: {GREEN};")
+            self.uid_ok.show()
+        elif not text.strip():
+            self.uid_ok.hide()
+
+    def _uid_edited(self) -> None:
+        self._uid_manual = True
+        self.acct_uid.setStyleSheet("")
+        self.uid_ok.hide()
 
     # ---------- 设置 ----------
     def quit_app(self) -> None:
@@ -1632,12 +1724,11 @@ class HubWindow(QMainWindow):
         for i, b in enumerate(self._nav_buttons):
             b.setChecked(i == idx)
         self.stack.setCurrentIndex(idx)
-        if idx == 3:
+        if idx == 2:
             self._refresh_settings_qr()
         self._layout_qr()
         self._update_perf()
         titles = (("原神控制台", "树脂 · 委托 · 探索 · BetterGI 事件"),
-                  ("扫码配对", "一次扫码，手机自动发现中枢"),
                   ("账号绑定", "米游社 Cookie 与 UID"),
                   ("设置", "系统集成与维护"))
         self.page_title.setText(titles[idx][0])
@@ -2082,7 +2173,7 @@ class HubWindow(QMainWindow):
                 self._vals["phone_rtt"].setText(f"最近上报 {ago}s 前{hint}{suffix}")
             else:
                 self._vals["phone_rtt"].setText("等待手机首次上报…")
-            self.qr_base.hide()
+            self.qr_frame.hide()
             self.mini_refresh.hide()
             self.btn_disconnect.show()
             self.phone_info.show()
@@ -2093,7 +2184,7 @@ class HubWindow(QMainWindow):
                 f"background: rgba(251,191,36,0.14); color: {AMBER}; border-radius: 9px;"
                 " padding: 2px 10px; font-size: 12px;"
             )
-            self.qr_base.show()
+            self.qr_frame.show()
             self.mini_refresh.show()
             self.btn_disconnect.hide()
             self.phone_info.hide()
@@ -2147,11 +2238,13 @@ class HubWindow(QMainWindow):
         if text:
             if text != self._pairing:
                 self._pairing = text
-                self.pair_label.setText(text)
+                if hasattr(self, "pair_label"):
+                    self.pair_label.setText(text)
                 pix = QPixmap()
                 if pix.loadFromData(qr_png(text, box_size=8)):
-                    self.qr.setPixmap(pix.scaled(300, 300, Qt.KeepAspectRatio, Qt.FastTransformation))
-                    self.mini_qr.setPixmap(pix.scaled(120, 120, Qt.KeepAspectRatio, Qt.FastTransformation))
+                    if hasattr(self, "qr"):
+                        self.qr.setPixmap(pix.scaled(300, 300, Qt.KeepAspectRatio, Qt.FastTransformation))
+                    self.mini_qr.setPixmap(pix.scaled(144, 144, Qt.KeepAspectRatio, Qt.FastTransformation))
                     self.mini_qr.setText("")
 
         raw = list(self.hub.logs)
