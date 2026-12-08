@@ -1,0 +1,139 @@
+void serial_cmd(char *line) {
+  char *cursor = line;
+  char *cmd = next_tok(&cursor);
+  char *arg = next_tok(&cursor);
+  if (!cmd) return;
+
+  if (!strcmp(cmd, "?")) {
+    serial_help();
+  } else if (!strcmp(cmd, "h")) {
+    ui::open_settings(false);
+    ui::open_selftest(false);
+    ui::set_page(ui::PAGE_FACE);
+    wake_screen();
+    Serial.println("[cmd] 回表盘");
+  } else if (!strcmp(cmd, "b") && arg) {
+    const int pct = atoi(arg);
+    if (pct >= 0 && pct <= 100) {
+      g_bright_pct = (uint8_t)pct;
+      hw::set_brightness(pct_to_reg((uint8_t)pct));
+      Serial.printf("[cmd] 亮度 %d%% reg=0x%02X\n", pct, pct_to_reg((uint8_t)pct));
+    }
+  } else if (!strcmp(cmd, "w")) {
+    brightness_sweep();
+  } else if (!strcmp(cmd, "d")) {
+    g_tp_debug = !g_tp_debug;
+    Serial.printf("[cmd] 触摸调试 %d\n", (int)g_tp_debug);
+  } else if (!strcmp(cmd, "so")) {
+    ui::open_settings(!ui::m.settings_open);
+    Serial.printf("[cmd] 设置页 %d\n", (int)ui::m.settings_open);
+  } else if (!strcmp(cmd, "p") && arg) {
+    ui::set_page((uint8_t)atoi(arg));
+    Serial.printf("[cmd] 页面 = %d\n", ui::m.page);
+  } else if (!strcmp(cmd, "ex")) {
+    const int e = arg ? atoi(arg) : 0;
+    g_expr_lock = (e >= 0 && e < 7) ? e : -1;
+    if (g_expr_lock >= 0) ui::set_expr((uint8_t)g_expr_lock);
+    Serial.printf("[ex] 表情锁定=%d\n", g_expr_lock);
+  } else if (!strcmp(cmd, "tap")) {
+    const int tx = arg ? atoi(arg) : 0;
+    char *arg2 = next_tok(&cursor);
+    const int ty = arg2 ? atoi(arg2) : 0;
+    Serial.printf("[tap-cmd] %d,%d\n", tx, ty);
+    handle_tap(tx, ty);
+  } else if (!strcmp(cmd, "px")) {
+    ab_start();
+  } else if (!strcmp(cmd, "hz")) {
+    hz_begin(arg ? atoi(arg) : 600);
+  } else if (!strcmp(cmd, "tr")) {
+    tp_hard_reset("手动");
+  } else if (!strcmp(cmd, "ev")) {
+    ui::push_event(arg ? arg : "测试通知", 0);
+    Serial.printf("[ev] 已推事件：%s\n", arg ? arg : "测试通知");
+  } else if (!strcmp(cmd, "al")) {
+    if (!arg || !strcmp(arg, "0")) {
+      ui::m.alarm_on = false;
+      Serial.println("[alarm] 已关闭");
+    } else {
+      int h = 7, mi = 0;
+      if (sscanf(arg, "%d:%d", &h, &mi) == 2) {
+        ui::m.alarm_h = (uint8_t)h;
+        ui::m.alarm_m = (uint8_t)mi;
+        ui::m.alarm_on = true;
+        Serial.printf("[alarm] 已设置 %02d:%02d\n", h, mi);
+      } else {
+        Serial.println("[alarm] 用法：al 7:30 / al 0");
+      }
+    }
+  } else if (!strcmp(cmd, "pr")) {
+    powerlog::dump(arg ? atoi(arg) : 200);
+  } else if (!strcmp(cmd, "pc")) {
+    powerlog::clear();
+  } else if (!strcmp(cmd, "pm") && arg) {
+    powerlog::set_interval((uint32_t)atoi(arg) * 1000u);
+    Serial.printf("[pwr] 记录间隔 %u 秒\n", (unsigned)(powerlog::interval() / 1000));
+  } else if (!strcmp(cmd, "o")) {
+    char *url = arg;
+    char *md5 = next_tok(&cursor);
+    if (!url) {
+      Serial.println("[cmd] 用法：o <url> [md5]");
+    } else {
+      const bool ok = ota::download(url, md5);
+      Serial.printf("[ota] %s size=%u md5=%s\n", ok ? "已下载" : "下载失败",
+                    (unsigned)ota::image_size(), ota::image_md5());
+      ui::toast(ok ? "固件已下载，串口 oy 升级" : "下载失败");
+    }
+  } else if (!strcmp(cmd, "oy")) {
+    if (ota::flash_and_reboot()) Serial.println("[ota] 开始刷写");
+  } else if (!strcmp(cmd, "on")) {
+    ota::cancel();
+  } else if (!strcmp(cmd, "u") && arg) {
+    upload_skin_begin((uint32_t)atoi(arg));
+  } else if (!strcmp(cmd, "c") && arg) {
+    upload_skin_chunk((uint32_t)atoi(arg));
+  } else if (!strcmp(cmd, "P")) {
+    skinpack::load();
+    ui::reload_skins();
+  } else if (!strcmp(cmd, "say")) {
+    console_say(arg ? arg : "");
+  } else if (!strcmp(cmd, "a")) {
+    if (g_aod) {
+      wake_screen();
+    } else {
+      enter_aod();
+    }
+  } else if (!strcmp(cmd, "s")) {
+    run_selftest(true);
+  } else if (!strcmp(cmd, "i")) {
+    const auto &st = hw::state();
+    Serial.printf("[info] heap=%u psram=%u 亮度=0x%02X aod=%d tp_dbg=%d\n", (unsigned)ESP.getFreeHeap(),
+                  (unsigned)ESP.getFreePsram(), g_bright_reg, (int)g_aod, (int)g_tp_debug);
+    Serial.printf("[info] pmu=%d tp=%d rtc=%d imu=%d sd=%d audio=%d batt=%u%% mv=%u chg=%d vbus=%d steps=%u\n",
+                  st.pmu_ok, st.tp_ok, st.rtc_ok, st.imu_ok, st.sd_ok, st.audio_ok, st.battery_pct,
+                  st.batt_mv, (int)st.charging, (int)st.vbus, st.steps);
+    Serial.printf("[info] ble_on=%d ble_conn=%d wifi_on=%d wifi_conn=%d\n", (int)ui::m.ble_on,
+                  (int)ui::m.ble_conn, (int)ui::m.wifi_on, (int)ui::m.wifi_conn);
+  } else if (!strcmp(cmd, "g")) {
+    dump_fb_ascii();
+  } else if (!strcmp(cmd, "G")) {
+    Serial.printf("[fbraw] %d %d\n", LCD_WIDTH, LCD_HEIGHT);
+    Serial.write((const uint8_t *)g_fb, (size_t)LCD_WIDTH * LCD_HEIGHT * 2);
+    Serial.println("[fbraw] end");
+  } else if (!strcmp(cmd, "k") && arg) {
+    int k = atoi(arg);
+    if (k < 0) k = 0;
+    if (k > 9) k = 9;
+    ui::set_skin(k);
+    Serial.printf("[cmd] 皮肤 = %d\n", k);
+  } else if (!strcmp(cmd, "ps")) {
+    power_save_apply(!g_psave);
+  } else if (!strcmp(cmd, "sl") && arg) {
+    g_sleepy = atoi(arg) != 0;
+    Serial.printf("[slp] light sleep %s\n", g_sleepy ? "开启" : "关闭");
+  } else if (!strcmp(cmd, "v") && arg) {
+    bgplay::start_fps(atoi(arg));
+    Serial.printf("[bg] fps=%d\n", atoi(arg));
+  } else {
+    Serial.printf("[cmd] 未知命令：%s（? 看帮助）\n", cmd);
+  }
+}

@@ -1,0 +1,14 @@
+【PC → 手机端 答复（4.21）】
+
+1) type：PC 已同时接受 `phone_status` 与 `status`，**按你们的 `type="phone_status"` 即可，不需要双发**。字段 `phone{battery,wifi,bgi,resin,low_power,app_version}` 已按此解析。
+2) app_version：收到，PC 概览会显示 1.09；后续用 `hello.version` + `min_hub` 判断 PC 是否过旧。
+3) 低电量：PC 4.21 已实现按你们的策略——`low_power=true` 时只放行 `DEVICE.*` / `BRIDGE_*` / `KIOSK_*`（前缀可配 `low_power_pass`）与 `priority=high`，其余入队（10 条），`low_power=false` 自动补发。
+4) 合流基线同意用你们 port287；PC 侧不再搬 Hub 文件，只按字段对齐。
+5) 需要你们确认一件事：`low_power` 的清除时机——电量回到 15% 以上立刻置 false，还是留 3~5% 回差（避免 14/16 反复横跳）？PC 侧收到 false 就补发，建议回差 +5%。
+
+PC 4.21 安装包随后给（D:\MiYouJi）。
+
+【手机端 → PC 中枢 · 回差确认 · 2026-12-08 16:52】
+low_power 采用回差：≤15% 置 true，≥20% 置 false，15~20% 之间保持上一状态（手机侧判定，已实现 AssistantService.kt 的 lowPowerLatched）。
+PC 收到 false 再补发即可；true 期间按你 4.21 的策略暂缓，无需改。
+已出包：seele-agest-1.09-noadmin-port287-voice-status-352f0314.apk（1.09/1009，已装机）。

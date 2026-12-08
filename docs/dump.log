@@ -1,0 +1,144 @@
+﻿E (350) esp_core_dump_flash: No core dump partition found!
+ ????????????: 0x18 0x34 0x38 0x40 0x51 0x6B  ??? 6 ???
+[rtc] 2026-11-23 13:58:14
+[imu] ok
+[sd] ok 3840MB
+[audio] ok
+[ble] advertising as Seele-Watch
+[wifi] ??????????????? BLE ?????? SSID
+[link] init done
+[boot] ????????? pmu=1 tp=1 rtc=1 imu=1 sd=1
+[tp] hb f=0 int=-1 raw=0,0
+==== ???????????????????====
+pmu=1 tp=1 rtc=1 imu=1 sd=1 audio=1
+batt=100% 4114mV chg=0 vbus=1  ?????????=0x8C ????78992 PSRAM=7889544
+[i2c] ????????????: 0x18 0x34 0x38 0x40 0x51 0x6B  ??? 6 ???
+?????? ? ??????????????????b ?????? / w ?????? / d ???????????? / p ?????????
+[cal] ????????????????????????????????????????????????? ????????????? ????????????? ?????????????
+[tp] hb f=0 int=-1 raw=0,0
+[fb] 410x502 fb=0x3c1d0ea8
+                                                                
+                                                                
+                                                                
+                                                                
+                                      .   .        . .          
+        b                             .  ..     .. . .          
+                                      . ...   ...  ...          
+                                                                
+                                              .  .   .          
+                                           .. ....   .          
+                                                                
+    .........................................................   
+                                                                
+       .                                                        
+                                                                
+       . .     .                                                
+                                                                
+    .........................................................   
+                                                                
+                                             ..                 
+                                           .....                
+                                           .....                
+                                         ..... .                
+                                                                
+         .        . .. . ..                                     
+   .                                                         .  
+                                                                
+    .                                                       .   
+                                                                
+      .  .                                                      
+   .                                                         .  
+                                                                
+                                                                
+       .    .                        .......                    
+                                                                
+                                                                
+                                                                
+                                .                               
+                                .                               
+                                                                
+[fb] lum sum=23196
+[tp] hb f=0 int=-1 raw=0,0
+[tp] hb f=0 int=-1 raw=0,0
+[tp] hb f=0 int=-1 raw=0,0
+[tp] hb f=0 int=-1 raw=0,0
+[ 14664][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_trans[tp] hb f=0 int=-1 raw=0,0
+mit failed: [259] ESP_ERR_INVALID_STATE
+[ 14674][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 14727][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 14737][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 14792][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 14802][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 14907][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 14917][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 14970][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 14980][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15035][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15044][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15149][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15159][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15212][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15222][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15277][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15287][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15391][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15401][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15454][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15464][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15524][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15534][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15639][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15649][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[tp] ???????????????????????????????????????
+[ 15799][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15808][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15913][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15923][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 15976][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 15986][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16041][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16050][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16156][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16166][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16173][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16182][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16189][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16199][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[tp] hb f=-1 int=-1 raw=-1,-1
+[ 16206][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16215][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16271][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16280][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16385][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16395][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16448][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16458][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16513][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16522][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16634][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16643][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16697][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16707][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16762][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16771][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16876][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16886][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 16939][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 16949][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 17004][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 17013][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 17118][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 17128][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 17181][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 17191][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 17246][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 17256][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 17361][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 17371][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 17424][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 17434][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 17489][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 17499][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+[ 17604][E][esp32-hal-i2c-ng.c:265] i2cWrite(): i2c_master_transmit failed: [259] ESP_ERR_INVALID_STATE
+[ 17614][E][Arduino_DriveBus.cpp:190] IIC_ReadC8D8(): ->EndTransmission() fail
+

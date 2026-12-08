@@ -1,0 +1,1986 @@
+"""米游姬中枢 · 主界面（沉浸式背景 + Bento 卡片 + 玻璃质感）。
+
+布局：左侧 200px 导航 / 右侧页头（标题 + 全局状态）+ 单页内容。
+数据只读 hub.snapshot()，所有动作通过 hub / 系统接口完成，避免 UI 阻塞。
+"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QRectF, Qt, QTimer, QUrl, QVariantAnimation
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontDatabase,
+    QIcon,
+    QLinearGradient,
+    QPainter,
+    QDesktopServices,
+    QPainterPath,
+    QPen,
+    QPixmap,
+    QTextCharFormat,
+)
+from PySide6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QScrollArea,
+    QSpinBox,
+    QToolButton,
+    QCheckBox,
+    QComboBox,
+    QFileDialog,
+    QFrame,
+    QGraphicsDropShadowEffect,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QPlainTextEdit,
+    QPushButton,
+    QSizePolicy,
+    QStackedWidget,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+
+from app import __version__ as _version
+from app.hotkey import MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN
+from app.qr import pairing_text, qr_png
+from app.modules.cookie import split_cookie
+from app import system as sysmod
+
+# ---------- 主题 ----------
+BG = "#0a1019"
+CARD_RGBA = "rgba(24, 29, 43, 0.88)"
+CARD_SOLID = "#191e2d"
+CARD_2 = "#20273a"
+SUNKEN = "#17171b"
+LINE = "rgba(255, 255, 255, 0.20)"
+TEXT = "#ffffff"
+SUB = "#b0c4de"
+MUTED = "#727a88"
+ACCENT = "#5db8ff"
+ACCENT_DIM = "rgba(93, 184, 255, 0.16)"
+PINK = "#ffb6c1"
+GREEN = "#7ee2a8"
+RED = "#ff8f9a"
+AMBER = "#ffd08a"
+
+QSS = f"""
+* {{ font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI"; outline: none; }}
+QWidget {{ color: {TEXT}; background: transparent; }}
+QFrame#shell {{ background: transparent; border: 1px solid rgba(255,255,255,0.10); border-radius: 14px; }}
+QFrame#nav {{ background: rgba(12, 16, 24, 0.72); border: none; border-right: 1px solid rgba(255,255,255,0.06); }}
+QLabel#navtitle {{ color: #5f6877; font-size: 11px; letter-spacing: 2px; }}
+QPushButton#nav {{
+    background: transparent; color: #b9c1cd; border: none; border-radius: 9px;
+    padding: 10px 14px; text-align: left; font-size: 14px;
+}}
+QPushButton#nav:hover {{ background: rgba(255,255,255,0.06); color: {TEXT}; }}
+QPushButton#nav:checked {{
+    background: {ACCENT_DIM}; color: {ACCENT}; font-weight: 600;
+    border-left: 3px solid {ACCENT}; padding-left: 12px;
+}}
+QPushButton#nav:disabled {{ color: #566070; }}
+QFrame#qrbase {{ background: rgba(12, 16, 26, 0.55); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; }}
+QFrame#qrwhite {{ background: #ffffff; border-radius: 10px; }}
+QFrame#card {{
+    background: {CARD_RGBA}; border: 1px solid {LINE}; border-radius: 14px;
+}}
+QLabel#cardhead {{ color: #9aa4b2; font-size: 12px; letter-spacing: 1px; }}
+QLabel#key {{ color: {MUTED}; font-size: 12px; }}
+QLabel#pair {{ color: #c8d2de; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; }}
+QLabel#big {{ color: {TEXT}; font-size: 46px; font-weight: 800; }}
+QLabel#pagetitle {{ color: {TEXT}; font-size: 22px; font-weight: 700; }}
+QLabel#pagesub {{ color: {MUTED}; font-size: 12px; }}
+QPushButton {{
+    background: #2c2c33; color: {TEXT}; border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 8px; padding: 7px 14px; font-size: 13px;
+}}
+QPushButton:hover {{ background: #35353d; border-color: rgba(255,255,255,0.18); }}
+QPushButton#primary {{ background: rgba(93,184,255,0.24); color: #eaf6ff; border: 1px solid rgba(93,184,255,0.85); font-weight: 600; }}
+QPushButton#primary:hover {{ background: rgba(93,184,255,0.40); }}
+QPushButton#ghost {{ background: rgba(255,255,255,0.06); color: #cfe4f7; border: 1px solid rgba(255,255,255,0.20); }}
+QPushButton#ghost:hover {{ background: rgba(255,255,255,0.06); }}
+QPushButton#danger {{ background: transparent; color: {RED}; border: 1px solid rgba(248,113,113,0.45); }}
+QPushButton#link {{ background: transparent; color: {ACCENT}; border: none; padding: 2px; }}
+QPushButton#link:hover {{ text-decoration: underline; }}
+QLineEdit {{
+    background: {SUNKEN}; border: 1px solid transparent; border-radius: 8px;
+    padding: 8px 12px; color: {TEXT}; selection-background-color: {ACCENT};
+}}
+QLineEdit:focus {{ border: 1px solid {ACCENT}; }}
+QComboBox {{
+    background: #2c2c33; border: 1px solid rgba(255,255,255,0.10); border-radius: 8px;
+    padding: 5px 10px; color: {SUB};
+}}
+QComboBox QAbstractItemView {{ background: #26262b; selection-background-color: #33333b; border: 1px solid {LINE}; }}
+QTextEdit#log {{
+    background: transparent; border: none; color: #d7dce3;
+    font-family: Consolas, "Cascadia Mono", "Microsoft YaHei UI", monospace;
+    font-size: 12px; selection-background-color: #2f4a55;
+}}
+QTextEdit#log QScrollBar:vertical {{ background: transparent; width: 6px; margin: 2px; }}
+QTextEdit#log QScrollBar::handle:vertical {{ background: rgba(255,255,255,0.14); border-radius: 3px; min-height: 24px; }}
+QTextEdit#log QScrollBar::add-line:vertical, QTextEdit#log QScrollBar::sub-line:vertical {{ height: 0; }}
+QCheckBox {{ color: {SUB}; spacing: 8px; font-size: 13px; }}
+QCheckBox::indicator {{
+    width: 16px; height: 16px; border-radius: 5px;
+    border: 1px solid rgba(255,255,255,0.30); background: {SUNKEN};
+}}
+QCheckBox::indicator:checked {{ background: {ACCENT}; border-color: {ACCENT}; }}
+QToolTip {{ background: #26262b; color: {TEXT}; border: 1px solid {LINE}; }}
+"""
+
+
+def resource(name: str) -> Path:
+    """在源码/冻结目录中查找资源。"""
+    here = Path(__file__).resolve().parent
+    for base in (Path(getattr(sys, "_MEIPASS", here.parent)), here.parent, here.parent.parent, Path.cwd()):
+        p = base / "assets" / name
+        if p.exists():
+            return p
+    return here.parent / "assets" / name
+
+
+def _shadow(w: QWidget, blur: int = 26, dy: int = 6) -> None:
+    eff = QGraphicsDropShadowEffect(w)
+    eff.setBlurRadius(blur)
+    eff.setColor(QColor(0, 0, 0, 170))
+    eff.setOffset(0, dy)
+    w.setGraphicsEffect(eff)
+
+
+def pill(text: str, color: str, alpha: float = 0.14) -> QLabel:
+    lab = QLabel(text)
+    lab.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+    rgb = QColor(color)
+    lab.setStyleSheet(
+        f"background: rgba({rgb.red()},{rgb.green()},{rgb.blue()},{alpha});"
+        f"color: {color}; border-radius: 9px; padding: 2px 10px; font-size: 12px; font-weight: 600;"
+    )
+    return lab
+
+
+
+
+def parse_cookie(raw: str) -> tuple[dict, str]:
+    """兼容旧调用：返回 (已知字段, 其余串)。"""
+    return split_cookie(raw)
+
+
+class Toggle(QWidget):
+    """Win11 风格开关：46x24 圆角轨道 + 滑块，带 140ms 缓动滑动。"""
+
+    def __init__(self, checked: bool = False, parent=None, on_change=None) -> None:
+        super().__init__(parent)
+        self._checked = bool(checked)
+        self._on_change = on_change
+        self._pos = 1.0 if self._checked else 0.0
+        self.setFixedSize(46, 24)
+        self.setCursor(Qt.PointingHandCursor)
+        self._anim = QVariantAnimation(self)
+        self._anim.setDuration(150)
+        self._anim.setEasingCurve(QEasingCurve.OutCubic)
+        self._anim.valueChanged.connect(self._on_anim)
+
+    def _on_anim(self, value) -> None:
+        self._pos = float(value)
+        self.update()
+
+    def isChecked(self) -> bool:  # noqa: N802
+        return self._checked
+
+    def setChecked(self, value: bool) -> None:  # noqa: N802
+        self._checked = bool(value)
+        self._animate()
+
+    def _animate(self) -> None:
+        target = 1.0 if self._checked else 0.0
+        self._anim.stop()
+        self._anim.setStartValue(self._pos)
+        self._anim.setEndValue(target)
+        self._anim.start()
+
+    def mouseReleaseEvent(self, e) -> None:  # noqa: N802
+        if e.button() == Qt.LeftButton:
+            self._checked = not self._checked
+            self._animate()
+            if self._on_change:
+                self._on_change(self._checked)
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        r = QRectF(1, 1, self.width() - 2, self.height() - 2)
+        p.setPen(Qt.NoPen)
+        on = QColor(ACCENT)
+        off = QColor(255, 255, 255, 34)
+        k = self._pos
+        p.setBrush(QColor(
+            int(off.red() + (on.red() - off.red()) * k),
+            int(off.green() + (on.green() - off.green()) * k),
+            int(off.blue() + (on.blue() - off.blue()) * k),
+            int(off.alpha() + (255 - off.alpha()) * k),
+        ))
+        p.drawRoundedRect(r, 11, 11)
+        x = 4 + (self.width() - 26) * k
+        p.setBrush(QColor("#ffffff"))
+        p.drawEllipse(QRectF(x, 3, 18, 18))
+
+
+class PhoneIcon(QWidget):
+    """连接态的手机图标：圆角机身 + 渐变屏幕。"""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setFixedSize(54, 92)
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        body = QRectF(4, 2, 46, 88)
+        p.setPen(QPen(QColor(255, 255, 255, 40), 1))
+        p.setBrush(QColor(20, 26, 40))
+        p.drawRoundedRect(body, 10, 10)
+        scr = body.adjusted(4, 7, -4, -7)
+        g = QLinearGradient(scr.topLeft(), scr.bottomRight())
+        g.setColorAt(0, QColor(93, 184, 255, 190))
+        g.setColorAt(1, QColor(255, 182, 193, 170))
+        p.setPen(Qt.NoPen)
+        p.setBrush(g)
+        p.drawRoundedRect(scr, 6, 6)
+        p.setBrush(QColor(255, 255, 255, 200))
+        p.drawEllipse(QRectF(20, 6.5, 14, 2.4))
+        p.drawEllipse(QRectF(23, 82, 8, 2.4))
+
+
+class Background(QWidget):
+    """全屏底图：等比裁切铺满，随窗口缩放。"""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self._pix = QPixmap(str(resource("bg.jpg")))
+        self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.SmoothPixmapTransform, True)
+        clip = QPainterPath()
+        clip.addRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 14, 14)
+        p.setClipPath(clip)
+        if not self._pix.isNull():
+            scaled = self._pix.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+            x = (scaled.width() - self.width()) // 2
+            y = (scaled.height() - self.height()) // 2
+            p.drawPixmap(-x, -y, scaled)
+        p.fillRect(self.rect(), QColor(6, 10, 16, 96))
+
+
+class Banner(QWidget):
+    """概览顶部横幅：压暗插图 + 标题。"""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self._pix = QPixmap(str(resource("banner.jpg")))
+        self.setFixedHeight(84)
+        self.setMinimumWidth(200)
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.SmoothPixmapTransform, True)
+        rect = self.rect()
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), 14, 14)
+        p.setClipPath(path)
+        if not self._pix.isNull():
+            scaled = self._pix.scaled(rect.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+            p.drawPixmap((rect.width() - scaled.width()) // 2, (rect.height() - scaled.height()) // 2, scaled)
+        p.fillRect(rect, QColor(8, 12, 20, 120))
+        grad = QLinearGradient(rect.left(), rect.top(), rect.right(), rect.top())
+        grad.setColorAt(0, QColor(6, 10, 16, 200))
+        grad.setColorAt(0.7, QColor(6, 10, 16, 60))
+        grad.setColorAt(1, QColor(6, 10, 16, 170))
+        p.fillRect(rect, grad)
+        p.setPen(QPen(QColor(255, 255, 255, 26), 1))
+        p.setBrush(Qt.NoBrush)
+        p.drawRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), 14, 14)
+        p.setPen(QColor(ACCENT))
+        p.fillRect(QRectF(22, rect.height() - 46, 3, 26), QColor(ACCENT))
+        f = QFont("Microsoft YaHei UI", 17)
+        f.setWeight(QFont.Bold)
+        p.setFont(f)
+        box = QRectF(36, rect.height() - 54, rect.width() - 60, 34)
+        # 微弱纯白发光：多圈低透明度描边 + 深色投影
+        glow = QColor(255, 255, 255, 26)
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            p.setPen(glow)
+            p.drawText(box.translated(dx, dy), Qt.AlignLeft | Qt.AlignVCenter, "米游姬中枢")
+        p.setPen(QColor(0, 0, 0, 120))
+        p.drawText(box.translated(0, 2), Qt.AlignLeft | Qt.AlignVCenter, "米游姬中枢")
+        p.setPen(QColor("#ffffff"))
+        p.drawText(box, Qt.AlignLeft | Qt.AlignVCenter, "米游姬中枢")
+        p.setFont(QFont("Microsoft YaHei UI", 8))
+        p.setPen(QColor(176, 196, 222))
+        p.drawText(QRectF(38, rect.height() - 26, rect.width() - 60, 18), Qt.AlignLeft | Qt.AlignVCenter,
+                   "MIYOUJI HUB · 局域网数据路由器")
+
+
+class Ring(QWidget):
+    """树脂环形进度：粗描边 + 渐变端。"""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.value = 0
+        self.maximum = 200
+        self.setMinimumSize(96, 96)
+        self.setMaximumSize(120, 120)
+
+    def set_value(self, value: int, maximum: int) -> None:
+        self.value = max(0, min(int(value), int(maximum) or 200))
+        self.maximum = int(maximum) or 200
+        self.update()
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        side = min(self.width(), self.height()) - 12
+        rect = QRectF((self.width() - side) / 2, (self.height() - side) / 2, side, side)
+        p.setPen(QPen(QColor(255, 255, 255, 22), 8, Qt.SolidLine, Qt.RoundCap))
+        p.drawArc(rect, 0, 360 * 16)
+        ratio = self.value / self.maximum if self.maximum else 0
+        grad = QLinearGradient(rect.topLeft(), rect.bottomRight())
+        grad.setColorAt(0, QColor(ACCENT))
+        grad.setColorAt(1, QColor(PINK))
+        p.setPen(QPen(grad, 8, Qt.SolidLine, Qt.RoundCap))
+        p.drawArc(rect, 90 * 16, -int(ratio * 360 * 16))
+        if self.value <= 0:
+            f = p.font()
+            f.setPixelSize(22)
+            f.setBold(True)
+            p.setFont(f)
+            p.setPen(QColor(255, 255, 255, 90))
+            p.drawText(rect, Qt.AlignCenter, "—")
+
+
+class LogView(QTextEdit):
+    LEVELS = ("全部", "仅重要", "仅报错")
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setObjectName("log")
+        self.setReadOnly(True)
+        self.setFrameShape(QFrame.NoFrame)
+        self.document().setMaximumBlockCount(300)
+        self._filter = "全部"
+        self._search = ""
+        self._paused = False
+        self._lines: list[tuple[float, str, str]] = []
+
+    def set_filter(self, name: str) -> None:
+        self._filter = name
+        self._render()
+
+    def set_search(self, text: str) -> None:
+        self._search = (text or "").strip().lower()
+        self._render()
+
+    def set_paused(self, paused: bool) -> None:
+        self._paused = bool(paused)
+        if not self._paused:
+            self._render()
+
+    def clear_log(self) -> None:
+        self._lines.clear()
+        self.clear()
+
+    def add_line(self, ts: float, msg: str, level: str = "info") -> None:
+        self._lines.append((ts, msg, level))
+        if len(self._lines) > 500:
+            del self._lines[:-500]
+        if self._paused:
+            return
+        if self._visible(msg, level):
+            self._append(ts, msg, level)
+
+    def load(self, items: list[tuple[float, str, str]]) -> None:
+        self._lines = list(items)[-500:]
+        if not self._paused:
+            self._render()
+
+    def _visible(self, msg: str, level: str) -> bool:
+        if self._search and self._search not in msg.lower():
+            return False
+        if self._filter == "仅报错":
+            return level in ("warn", "error")
+        if self._filter == "仅重要":
+            return level in ("warn", "error", "dup") or any(
+                k in msg for k in ("已连接", "转发", "启动", "配对", "网络变化")
+            )
+        return True
+
+    def _render(self) -> None:
+        self.clear()
+        for ts, msg, level in self._lines[-300:]:
+            if self._visible(msg, level):
+                self._append(ts, msg, level)
+        self.verticalScrollBar().setValue(self.verticalScrollBar().maximum())
+
+    def _append(self, ts: float, msg: str, level: str) -> None:
+        fmt_ts = QTextCharFormat()
+        fmt_ts.setForeground(QColor("#6f7a88"))
+        fmt_msg = QTextCharFormat()
+        color = {
+            "error": RED,
+            "warn": AMBER,
+            "dup": AMBER,
+            "queue": "#93c5fd",
+        }.get(level, "#d7dce3")
+        if msg.startswith(("转发", "手机已连接", "实时")):
+            color = ACCENT
+        fmt_msg.setForeground(QColor(color))
+        cursor = self.textCursor()
+        cursor.movePosition(cursor.MoveOperation.End)
+        cursor.insertText(time.strftime("%H:%M:%S ", time.localtime(ts)), fmt_ts)
+        cursor.insertText(msg + "\n", fmt_msg)
+        self.setTextCursor(cursor)
+
+
+
+class HotkeyDialog(QDialog):
+    """组合键选择对话框：修饰键勾选 + 主键下拉。
+
+    比"按键捕获"更可靠：不依赖控件焦点，也不会被全局热键吞掉。
+    """
+
+    KEYS = (
+        [(chr(c), chr(c)) for c in range(0x41, 0x5B)]
+        + [(str(d), str(d)) for d in range(0, 10)]
+        + [(f"F{i}", f"F{i}") for i in range(1, 13)]
+        + [("Space", "Space"), ("Tab", "Tab"), ("Enter", "Enter")]
+    )
+
+    def __init__(self, spec: str, parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("设置全局热键")
+        self.setModal(True)
+        self.setFixedWidth(340)
+        self.setStyleSheet(QSS)
+        from app.hotkey import parse_hotkey
+
+        mods, vk = parse_hotkey(spec) or (0, 0x4D)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(18, 16, 18, 14)
+        lay.setSpacing(10)
+        tip = QLabel("至少勾选一个修饰键，再选一个主键。")
+        tip.setStyleSheet(f"color:{SUB};font-size:12px;")
+        lay.addWidget(tip)
+
+        mrow = QHBoxLayout()
+        self.cb_ctrl = QCheckBox("Ctrl")
+        self.cb_alt = QCheckBox("Alt")
+        self.cb_shift = QCheckBox("Shift")
+        self.cb_win = QCheckBox("Win")
+        for cb, bit in ((self.cb_ctrl, MOD_CONTROL), (self.cb_alt, MOD_ALT), (self.cb_shift, MOD_SHIFT), (self.cb_win, MOD_WIN)):
+            cb.setChecked(bool(mods & bit))
+            mrow.addWidget(cb)
+        mrow.addStretch(1)
+        lay.addLayout(mrow)
+
+        krow = QHBoxLayout()
+        krow.addWidget(QLabel("主键"))
+        self.key_box = QComboBox()
+        for text, val in self.KEYS:
+            self.key_box.addItem(text, val)
+        from app.hotkey import format_hotkey
+
+        cur = format_hotkey(0, vk).split("+")[-1]
+        idx = self.key_box.findText(cur)
+        self.key_box.setCurrentIndex(max(0, idx))
+        krow.addWidget(self.key_box, 1)
+        lay.addLayout(krow)
+
+        self.preview = QLabel("")
+        self.preview.setStyleSheet(f"color:{ACCENT};font-weight:600;")
+        lay.addWidget(self.preview)
+
+        brow = QHBoxLayout()
+        brow.addStretch(1)
+        cancel = QPushButton("取消")
+        ok = QPushButton("确定")
+        ok.setObjectName("primary")
+        ok.setFixedSize(84, 30)
+        cancel.clicked.connect(self.reject)
+        ok.clicked.connect(self._accept)
+        brow.addWidget(cancel)
+        brow.addWidget(ok)
+        lay.addLayout(brow)
+
+        for cb in (self.cb_ctrl, self.cb_alt, self.cb_shift, self.cb_win):
+            cb.toggled.connect(self._update_preview)
+        self.key_box.currentIndexChanged.connect(self._update_preview)
+        self._update_preview()
+
+    def _mods(self) -> int:
+        m = 0
+        if self.cb_ctrl.isChecked():
+            m |= MOD_CONTROL
+        if self.cb_alt.isChecked():
+            m |= MOD_ALT
+        if self.cb_shift.isChecked():
+            m |= MOD_SHIFT
+        if self.cb_win.isChecked():
+            m |= MOD_WIN
+        return m
+
+    def _spec(self) -> str:
+        from app.hotkey import format_hotkey, parse_hotkey
+
+        key_text = self.key_box.currentText()
+        parsed = parse_hotkey(key_text) or (0, 0x4D)
+        return format_hotkey(self._mods(), parsed[1])
+
+    def _update_preview(self) -> None:
+        self.preview.setText("当前：" + self._spec())
+
+    def _accept(self) -> None:
+        if self._mods() == 0:
+            self.preview.setText("至少勾选一个修饰键")
+            return
+        self.done(QDialog.Accepted)
+
+
+class NavButton(QPushButton):
+    def __init__(self, text: str, parent=None) -> None:
+        super().__init__(text, parent)
+        self.setObjectName("nav")
+        self.setCheckable(True)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setMinimumHeight(40)
+
+
+class TitleBar(QWidget):
+    def __init__(self, win: QMainWindow) -> None:
+        super().__init__(win)
+        self.win = win
+        self._drag: QPoint | None = None
+        self.setFixedHeight(44)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(16, 6, 12, 6)
+        lay.setSpacing(10)
+
+        self.icon = QLabel()
+        self.icon.setFixedSize(18, 18)
+        lay.addWidget(self.icon)
+        self.title = QLabel("米游姬中枢")
+        self.title.setStyleSheet(f"color: {TEXT}; font-size: 13px; font-weight: 600;")
+        lay.addWidget(self.title)
+        self.ver = QLabel(f"v{_version}")
+        self.ver.setStyleSheet(f"color: {ACCENT}; font-size: 11px;")
+        lay.addWidget(self.ver)
+        lay.addStretch(1)
+
+        self.chip = QLabel("● 等待手机")
+        self.chip.setStyleSheet(
+            f"background: rgba(251,191,36,0.14); color: {AMBER}; border-radius: 9px;"
+            " padding: 2px 10px; font-size: 12px;"
+        )
+        lay.addWidget(self.chip)
+        lay.addSpacing(6)
+
+        for text, name, slot in (
+            ("—", "min", self.win.showMinimized),
+            ("×", "close", self.win.close),
+        ):
+            b = QPushButton(text)
+            b.setFixedSize(34, 28)
+            b.setCursor(Qt.PointingHandCursor)
+            b.setStyleSheet(
+                "QPushButton { background: transparent; border: none; color: #9aa4b2;"
+                f" font-size: 14px; border-radius: 6px; }}"
+                "QPushButton:hover { background: rgba(255,255,255,0.10); color: #ffffff; }"
+            )
+            b.clicked.connect(slot)
+            lay.addWidget(b)
+
+    def set_icon(self, path: Path) -> None:
+        if path and Path(path).exists():
+            self.icon.setPixmap(QPixmap(str(path)).scaled(18, 18, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+
+    def mousePressEvent(self, e) -> None:  # noqa: N802
+        if e.button() == Qt.LeftButton:
+            self._drag = e.globalPosition().toPoint() - self.win.frameGeometry().topLeft()
+
+    def mouseMoveEvent(self, e) -> None:  # noqa: N802
+        if self._drag is not None and e.buttons() & Qt.LeftButton:
+            self.win.move(e.globalPosition().toPoint() - self._drag)
+
+    def mouseReleaseEvent(self, e) -> None:  # noqa: N802
+        self._drag = None
+
+
+class HubWindow(QMainWindow):
+    W, H = 1080, 740
+
+    def __init__(self, hub, cfg: dict, ico_path: Path) -> None:
+        super().__init__()
+        self._last_status_req = 0.0
+        self.hub = hub
+        self.cfg = cfg
+        self._silent_tip_shown = False
+        self.ico_path = ico_path
+        self._allow_close = False
+        self._pairing = ""
+        self._last_log_len = 0
+        self._t0 = time.time()
+        self._update_url = ""
+        self.tray = None
+        QTimer.singleShot(60_000, lambda: self._check_update(False))
+        self._upd_timer = QTimer(self)
+        self._upd_timer.setInterval(24 * 3600 * 1000)
+        self._upd_timer.timeout.connect(lambda: self._check_update(False))
+        self._upd_timer.start()
+
+        self.setWindowTitle("米游姬中枢")
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Window)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setMinimumSize(1000, 620)
+        self._place_window()
+        if ico_path and Path(ico_path).exists():
+            self.setWindowIcon(QIcon(str(ico_path)))
+
+        self.bg = Background(self)
+        self.bg.setGeometry(0, 0, self.W, self.H)
+        self.bg.lower()
+        self.setStyleSheet(QSS)
+        self._build()
+        self._switch(0)
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self._safe_refresh)
+        self.timer.start(1000)
+        self._safe_refresh()
+        QTimer.singleShot(0, self._place_qr)
+
+    def _safe_refresh(self) -> None:
+        """刷新出错不拖垮进程：记一条日志，界面保持上一帧。"""
+        try:
+            self._refresh()
+        except Exception as exc:  # noqa: BLE001
+            key = f"{type(exc).__name__}:{exc}"
+            if key != getattr(self, "_last_err", ""):
+                self._last_err = key
+                try:
+                    self.hub.log(f"界面刷新异常：{key}", "warn")
+                except Exception:  # noqa: BLE001
+                    pass
+
+    # ---------- 骨架 ----------
+    def _build(self) -> None:
+        shell = QFrame()
+        shell.setObjectName("shell")
+        self.setCentralWidget(shell)
+        outer = QVBoxLayout(shell)
+        outer.setContentsMargins(1, 1, 1, 1)
+        outer.setSpacing(0)
+
+        self.titlebar = TitleBar(self)
+        self.titlebar.set_icon(self.ico_path)
+        outer.addWidget(self.titlebar)
+
+        body = QHBoxLayout()
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(0)
+
+        nav = QFrame()
+        nav.setObjectName("nav")
+        nav.setFixedWidth(200)
+        nv = QVBoxLayout(nav)
+        nv.setContentsMargins(14, 12, 14, 16)
+        nv.setSpacing(4)
+
+        cap = QLabel("原神 · GENSHIN")
+        cap.setObjectName("navtitle")
+        nv.addWidget(cap)
+        self._nav_buttons: list[NavButton] = []
+        for i, label in enumerate(("原神控制台", "扫码配对", "账号绑定", "设置")):
+            b = NavButton(label)
+            b.clicked.connect(lambda _=False, idx=i: self._switch(idx))
+            nv.addWidget(b)
+            self._nav_buttons.append(b)
+
+        more = QLabel("其他游戏")
+        more.setObjectName("navtitle")
+        nv.addSpacing(14)
+        nv.addWidget(more)
+        for label in ("星铁控制台 · 待开发", "绝区零 · 规划中"):
+            b = NavButton(label)
+            b.setEnabled(False)
+            nv.addWidget(b)
+
+        nv.addStretch(1)
+        foot = QLabel("MIYOUJI HUB\n局域网数据路由器")
+        foot.setObjectName("navtitle")
+        nv.addWidget(foot)
+        body.addWidget(nav)
+
+        right = QWidget()
+        rl = QVBoxLayout(right)
+        rl.setContentsMargins(22, 12, 22, 8)
+        rl.setSpacing(12)
+
+        head = QHBoxLayout()
+        head.setSpacing(8)
+        titles = QVBoxLayout()
+        titles.setSpacing(1)
+        self.page_title = QLabel("原神控制台")
+        self.page_title.setObjectName("pagetitle")
+        self.page_sub = QLabel("树脂 · 委托 · 探索 · BetterGI 事件")
+        self.page_sub.setObjectName("pagesub")
+        titles.addWidget(self.page_title)
+        titles.addWidget(self.page_sub)
+        head.addLayout(titles)
+        head.addStretch(1)
+        self.head_chip = pill("● 等待手机", AMBER)
+        head.addWidget(self.head_chip)
+        rl.addLayout(head)
+
+        self.stack = QStackedWidget()
+        self.stack.addWidget(self._scroll(self._page_overview()))
+        self.stack.addWidget(self._page_pairing())
+        self.stack.addWidget(self._page_account())
+        self.stack.addWidget(self._page_settings())
+        rl.addWidget(self.stack, 1)
+
+        self.foot_dot = QLabel("●")
+        self.foot_dot.setStyleSheet(f"color: {AMBER}; font-size: 12px;")
+        frow = QHBoxLayout()
+        frow.setContentsMargins(2, 0, 2, 4)
+        frow.addWidget(self.foot_dot)
+        self.foot_text = QLabel("正在启动…")
+        self.foot_text.setObjectName("key")
+        frow.addWidget(self.foot_text, 1)
+        self.foot_stat = QLabel("")
+        self.foot_stat.setObjectName("key")
+        frow.addWidget(self.foot_stat)
+        rl.addLayout(frow)
+
+        body.addWidget(right, 1)
+        outer.addLayout(body, 1)
+
+    # ---------- 概览 ----------
+    def _scroll(self, w: QWidget) -> QScrollArea:
+        sc = QScrollArea()
+        sc.setWidgetResizable(True)
+        sc.setFrameShape(QFrame.NoFrame)
+        sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        sc.setStyleSheet("QScrollArea { background: transparent; border: none; }")
+        sc.setWidget(w)
+        return sc
+
+    def _page_overview(self) -> QWidget:
+        page = QWidget()
+        pv = QVBoxLayout(page)
+        pv.setContentsMargins(0, 0, 0, 0)
+        pv.setSpacing(12)
+
+        # Banner
+        pv.addWidget(Banner())
+
+        # Bento：设备 + 原神数据
+        bento = QHBoxLayout()
+        bento.setSpacing(12)
+
+        self.dev = dev = QFrame()
+        dev.setObjectName("card")
+        dev.setMinimumHeight(182)
+        dv = QVBoxLayout(dev)
+        dv.setContentsMargins(14, 10, 14, 10)
+        dv.setSpacing(8)
+        self._vals = {}
+        top = QHBoxLayout()
+        lab = QLabel("设备连接")
+        lab.setObjectName("cardhead")
+        top.addWidget(lab)
+        self._vals["phone_state"] = pill("等待连接", AMBER)
+        top.addWidget(self._vals["phone_state"], 0)
+        top.addStretch(1)
+        self.mini_refresh = QToolButton()
+        self.mini_refresh.setText("刷新")
+        self.mini_refresh.setCursor(Qt.PointingHandCursor)
+        self.mini_refresh.setFixedSize(44, 22)
+        self.mini_refresh.setStyleSheet("font-size: 10px; padding: 0;")
+        self.mini_refresh.setToolTip("刷新配对码（轮换令牌）")
+        self.mini_refresh.setObjectName("ghost")
+        self.mini_refresh.clicked.connect(self._rotate_token)
+        top.addWidget(self.mini_refresh, 0)
+        self.btn_disconnect = QToolButton()
+        self.btn_disconnect.setText("断开")
+        self.btn_disconnect.setCursor(Qt.PointingHandCursor)
+        self.btn_disconnect.setFixedSize(44, 22)
+        self.btn_disconnect.setStyleSheet("font-size: 10px; padding: 0;")
+        self.btn_disconnect.setToolTip("断开当前手机连接")
+        self.btn_disconnect.setObjectName("ghost")
+        self.btn_disconnect.clicked.connect(self._disconnect_phone)
+        self.btn_disconnect.hide()
+        top.addWidget(self.btn_disconnect, 0)
+        dv.addLayout(top)
+
+        self.qr_base = QFrame()
+        self.qr_base.setObjectName("qrbase")
+        qp = QVBoxLayout(self.qr_base)
+        qp.setContentsMargins(8, 8, 8, 8)
+        self.qr_box = QFrame()
+        self.qr_box.setObjectName("qrwhite")
+        qb = QVBoxLayout(self.qr_box)
+        qb.setContentsMargins(4, 4, 4, 4)
+        self.mini_qr = QLabel("等待 WebSocket…")
+        self.mini_qr.setAlignment(Qt.AlignCenter)
+        self.mini_qr.setMinimumSize(120, 120)
+        self.mini_qr.setStyleSheet("background: transparent; color: #6b7280; border: none; font-size: 10px;")
+        qb.addWidget(self.mini_qr)
+        qp.addWidget(self.qr_box, 0, Qt.AlignCenter)
+        self.qr_base.setToolTip("手机 App → 设置 → 中枢与网络；也可手动填写 IP:端口:令牌")
+        dv.addWidget(self.qr_base, 0, Qt.AlignCenter)
+        self.dev.installEventFilter(self)
+
+
+        self.phone_info = QWidget()
+        pi = QVBoxLayout(self.phone_info)
+        pi.setContentsMargins(0, 0, 0, 0)
+        pi.setSpacing(4)
+        pi.addStretch(1)
+        pi.addWidget(PhoneIcon(), 0, Qt.AlignHCenter)
+        self._vals["phone_dev"] = QLabel("—")
+        self._vals["phone_dev"].setStyleSheet(f"color: {TEXT}; font-size: 20px; font-weight: 700;")
+        pi.addWidget(self._vals["phone_dev"])
+        self._vals["phone_meta"] = QLabel("电量 — · 网络 — · BGI —")
+        self._vals["phone_meta"].setObjectName("key")
+        pi.addWidget(self._vals["phone_meta"])
+        self._vals["phone_rtt"] = QLabel("最近上报 —")
+        self._vals["phone_rtt"].setObjectName("key")
+        pi.addWidget(self._vals["phone_rtt"], 0, Qt.AlignHCenter)
+        pi.addStretch(1)
+        self._vals["phone_dev"].setAlignment(Qt.AlignHCenter)
+        self._vals["phone_meta"].setAlignment(Qt.AlignHCenter)
+        dv.addWidget(self.phone_info, 1)
+        self.phone_info.hide()
+        bento.addWidget(dev, 1)
+
+        gen = QFrame()
+        gen.setObjectName("card")
+        gv = QVBoxLayout(gen)
+        gv.setContentsMargins(18, 14, 18, 14)
+        gv.setSpacing(8)
+        h2 = QHBoxLayout()
+        lab2 = QLabel("米游姬实时数据")
+        lab2.setObjectName("cardhead")
+        h2.addWidget(lab2)
+        h2.addStretch(1)
+        self._vals["resin_state"] = pill("未绑定", MUTED)
+        h2.addWidget(self._vals["resin_state"], 0)
+        gv.addLayout(h2)
+
+        row = QHBoxLayout()
+        row.setSpacing(14)
+        self.ring = Ring()
+        row.addWidget(self.ring, 0, Qt.AlignVCenter)
+        col = QVBoxLayout()
+        col.setSpacing(2)
+        line = QHBoxLayout()
+        line.setSpacing(6)
+        self._vals["resin"] = QLabel("—")
+        self._vals["resin"].setObjectName("big")
+        self._vals["resin_max"] = QLabel("/ 200")
+        self._vals["resin_max"].setStyleSheet(f"color: {SUB}; font-size: 13px;")
+        line.addWidget(self._vals["resin"], 0, Qt.AlignBottom)
+        line.addWidget(self._vals["resin_max"], 0, Qt.AlignBottom)
+        line.addStretch(1)
+        col.addLayout(line)
+        self._vals["tasks"] = QLabel("委托 —")
+        self._vals["tasks"].setObjectName("key")
+        col.addWidget(self._vals["tasks"])
+        self._vals["expedition"] = QLabel("探索 —")
+        self._vals["expedition"].setObjectName("key")
+        col.addWidget(self._vals["expedition"])
+        row.addLayout(col, 1)
+        gv.addLayout(row)
+
+        self._vals["resin_time"] = QLabel("米游社：未绑定")
+        self._vals["resin_time"].setStyleSheet(f"color: {MUTED}; font-size: 11px;")
+        gv.addWidget(self._vals["resin_time"])
+        gen.setMinimumHeight(182)
+        bento.addWidget(gen, 1)
+        pv.addLayout(bento)
+
+        # Webhook 控制条
+        wh = QFrame()
+        wh.setObjectName("card")
+        wl = QHBoxLayout(wh)
+        wl.setContentsMargins(18, 12, 18, 12)
+        wl.setSpacing(12)
+        col = QVBoxLayout()
+        col.setSpacing(2)
+        t = QLabel("WEBHOOK 接收")
+        t.setObjectName("cardhead")
+        col.addWidget(t)
+        self._vals["wh_addr"] = QLabel("—")
+        self._vals["wh_addr"].setObjectName("pair")
+        col.addWidget(self._vals["wh_addr"])
+        wl.addLayout(col)
+        wl.addSpacing(10)
+        self._vals["wh_state"] = pill("等待启动", MUTED)
+        wl.addWidget(self._vals["wh_state"])
+        wl.addStretch(1)
+        self._vals["wh_recv"] = QLabel("收包 0")
+        self._vals["wh_recv"].setObjectName("key")
+        wl.addWidget(self._vals["wh_recv"])
+        self._vals["wh_dup"] = QLabel("去重 0")
+        self._vals["wh_dup"].setObjectName("key")
+        wl.addWidget(self._vals["wh_dup"])
+        self._vals["wh_q"] = QLabel("队列 0")
+        self._vals["wh_q"].setObjectName("key")
+        wl.addWidget(self._vals["wh_q"])
+        b1 = QPushButton("发送测试")
+        b1.setObjectName("ghost")
+        b1.clicked.connect(self._send_test)
+        b2 = QPushButton("清空队列")
+        b2.setObjectName("ghost")
+        b2.clicked.connect(self._clear_queue)
+        self.btn_fix = QPushButton("一键修复端口")
+        self.btn_fix.setObjectName("primary")
+        self.btn_fix.clicked.connect(self._fix_port)
+        self.btn_fix.hide()
+        wl.addWidget(b1)
+        wl.addWidget(b2)
+        wl.addWidget(self.btn_fix)
+        pv.addWidget(wh)
+
+        # 性能与系统（可折叠）
+        perf = QFrame()
+        perf.setObjectName("card")
+        pl = QVBoxLayout(perf)
+        pl.setContentsMargins(18, 10, 18, 10)
+        pl.setSpacing(6)
+        ph = QHBoxLayout()
+        pt = QLabel("性能与系统")
+        pt.setObjectName("cardhead")
+        self.perf_body = QWidget()
+        self.perf_cpu = QLabel("CPU —")
+        self.perf_mem = QLabel("内存 —")
+        self.perf_up = QLabel("运行 —")
+        self.perf_ev = QLabel("事件 0")
+        for w in (self.perf_cpu, self.perf_mem, self.perf_up, self.perf_ev):
+            w.setObjectName("key")
+        bl = QHBoxLayout(self.perf_body)
+        bl.setContentsMargins(0, 0, 0, 0)
+        bl.setSpacing(18)
+        for w in (self.perf_cpu, self.perf_mem, self.perf_up, self.perf_ev):
+            bl.addWidget(w)
+        bl.addStretch(1)
+        self.btn_perf = QPushButton("收起")
+        self.btn_perf.setObjectName("ghost")
+        self.btn_perf.setFixedHeight(24)
+        self.btn_perf.clicked.connect(self._toggle_perf)
+        ph.addWidget(pt)
+        ph.addStretch(1)
+        ph.addWidget(self.btn_perf)
+        pl.addLayout(ph)
+        pl.addWidget(self.perf_body)
+        pv.addWidget(perf)
+
+        # 日志
+        log_card = QFrame()
+        log_card.setObjectName("card")
+        lv = QVBoxLayout(log_card)
+        lv.setContentsMargins(16, 12, 14, 12)
+        lv.setSpacing(6)
+        lh = QHBoxLayout()
+        lt = QLabel("最近动态")
+        lt.setObjectName("cardhead")
+        lh.addWidget(lt)
+        lh.addStretch(1)
+        self.log_search = QLineEdit()
+        self.log_search.setPlaceholderText("搜索关键字…")
+        self.log_search.setFixedWidth(150)
+        self.log_search.setClearButtonEnabled(True)
+        self.log_search.textChanged.connect(lambda t: self.log.set_search(t))
+        lh.addWidget(self.log_search)
+
+        self.btn_pause = QToolButton()
+        self.btn_pause.setText("暂停")
+        self.btn_pause.setCheckable(True)
+        self.btn_pause.setCursor(Qt.PointingHandCursor)
+        self.btn_pause.setToolTip("暂停自动滚动（后台继续缓存日志）")
+        self.btn_pause.toggled.connect(self._toggle_log_pause)
+        lh.addWidget(self.btn_pause)
+
+        self.btn_clear_log = QToolButton()
+        self.btn_clear_log.setText("清空")
+        self.btn_clear_log.setCursor(Qt.PointingHandCursor)
+        self.btn_clear_log.clicked.connect(self._clear_log)
+        lh.addWidget(self.btn_clear_log)
+
+        self.log_filter = QComboBox()
+        self.log_filter.addItems(LogView.LEVELS)
+        self.log_filter.setFixedWidth(92)
+        self.log_filter.currentTextChanged.connect(lambda t: self.log.set_filter(t))
+        lh.addWidget(self.log_filter)
+        lv.addLayout(lh)
+        self.log = LogView()
+        self.log.setMinimumHeight(72)
+        lv.addWidget(self.log, 1)
+        pv.addWidget(log_card, 1)
+        return page
+
+    # ---------- 配对 ----------
+    def _page_pairing(self) -> QWidget:
+        page = QWidget()
+        pv = QVBoxLayout(page)
+        pv.setContentsMargins(0, 0, 0, 0)
+        pv.setSpacing(12)
+        card = QFrame()
+        card.setObjectName("card")
+        cv = QVBoxLayout(card)
+        cv.setContentsMargins(20, 18, 20, 14)
+        cv.setSpacing(10)
+
+        hint = QLabel("请使用手机 App 扫码配对")
+        hint.setAlignment(Qt.AlignCenter)
+        hint.setStyleSheet(f"color: {TEXT}; font-size: 16px; font-weight: 600;")
+        cv.addWidget(hint)
+
+        wrap = QFrame()
+        wrap.setStyleSheet(
+            "QFrame { background: #ffffff; border: 1px solid rgba(244,114,182,0.55); border-radius: 14px; }"
+        )
+        _shadow(wrap, 30)
+        wl = QVBoxLayout(wrap)
+        wl.setContentsMargins(14, 14, 14, 14)
+        self.qr = QLabel("等待 WebSocket 就绪…")
+        self.qr.setAlignment(Qt.AlignCenter)
+        self.qr.setMinimumSize(300, 300)
+        self.qr.setStyleSheet("background: transparent; color: #6b7280; border: none;")
+        wl.addWidget(self.qr)
+        cv.addWidget(wrap, 0, Qt.AlignHCenter)
+
+        self.pair_label = QLabel("")
+        self.pair_label.setObjectName("pair")
+        self.pair_label.setAlignment(Qt.AlignCenter)
+        self.pair_label.setWordWrap(True)
+        self.pair_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        cv.addWidget(self.pair_label)
+
+        row = QHBoxLayout()
+        row.addStretch(1)
+        b = QPushButton("刷新配对码")
+        b.clicked.connect(self._rotate_token)
+        row.addWidget(b)
+        row.addStretch(1)
+        cv.addLayout(row)
+
+        foot = QHBoxLayout()
+        foot.addStretch(1)
+        copy = QPushButton("复制配对信息（备用）")
+        copy.setObjectName("link")
+        copy.clicked.connect(self._copy_pairing)
+        foot.addWidget(copy)
+        foot.addStretch(1)
+        cv.addLayout(foot)
+
+        tip = QLabel("UDP 广播失败时：手机端 → 设置 → 中枢与网络 → 手动填「IP:端口」与令牌")
+        tip.setAlignment(Qt.AlignCenter)
+        tip.setStyleSheet(f"color: {MUTED}; font-size: 11px;")
+        cv.addWidget(tip)
+        pv.addWidget(card)
+        pv.addStretch(1)
+        return page
+
+    # ---------- 账号 ----------
+
+    def _cookie_help(self) -> None:
+        QMessageBox.information(
+            self,
+            "获取整串 Cookie",
+            "1. 在电脑浏览器打开 https://www.miyoushe.com/ 并登录米游社账号。\n"
+            "2. 按 F12 打开开发者工具，切到「网络 / Network」面板，刷新页面。\n"
+            "3. 点最上面那条 www.miyoushe.com 的请求，右侧「标头 / Headers」。\n"
+            "4. 在「请求标头 / Request Headers」里找到 Cookie，整段复制其值。\n"
+            "5. 粘贴到本页「整串 Cookie」，点「保存并验证」。\n\n"
+            "注意：只要 Cookie 的值（形如 ltuid_v2=...; ltoken_v2=...; ...），"
+            "不要带 “Cookie:” 前缀，也不要用 Console 里的 document.cookie（拿不到 HttpOnly 的令牌）。",
+        )
+
+    def _page_account(self) -> QWidget:
+        page = QWidget()
+        pv = QVBoxLayout(page)
+        pv.setContentsMargins(0, 0, 0, 0)
+        pv.setSpacing(12)
+        card = QFrame()
+        card.setObjectName("card")
+        cv = QVBoxLayout(card)
+        cv.setContentsMargins(20, 16, 20, 16)
+        cv.setSpacing(10)
+
+        open_web = QPushButton("打开米游社网页")
+        open_web.setObjectName("ghost")
+        open_web.setCursor(Qt.PointingHandCursor)
+        open_web.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://www.miyoushe.com/")))
+        how = QPushButton("整串 Cookie 怎么取？")
+        how.setObjectName("ghost")
+        how.setCursor(Qt.PointingHandCursor)
+        how.clicked.connect(self._cookie_help)
+        hrow = QHBoxLayout()
+        hrow.addWidget(open_web, 0)
+        hrow.addWidget(how, 0)
+        hrow.addStretch(1)
+        cv.addLayout(hrow)
+
+        hint = QLabel("只填需要的字段即可（ltuid + ltoken，按需加 cookie_token），不用整串粘贴；保存会自动同时写 ltuid_v2 / ltoken_v2，且立即验证。")
+        hint.setObjectName("key")
+        hint.setWordWrap(True)
+        cv.addWidget(hint)
+
+        parsed, self._cookie_extra = parse_cookie(str(self.cfg.get("miyoushe_cookie") or ""))
+        self.acct_fields: dict[str, QLineEdit] = {}
+        for key, text, ph in (
+            ("ltuid", "ltuid", "米游社 UID，如 123456789"),
+            ("ltoken", "ltoken", "登录态令牌，v2 版填 ltoken_v2 的值"),
+            ("cookie_token", "cookie_token", "可选，部分接口需要"),
+            ("ltmid", "ltmid", "可选，v2 接口常用（mid_v2 的值）"),
+        ):
+            rr = QHBoxLayout()
+            rr.setSpacing(10)
+            lab = QLabel(text)
+            lab.setObjectName("key")
+            lab.setFixedWidth(120)
+            edit = QLineEdit()
+            edit.setEchoMode(QLineEdit.Password)
+            edit.setPlaceholderText(ph)
+            edit.setText(parsed.get(key, ""))
+            rr.addWidget(lab)
+            rr.addWidget(edit, 1)
+            if key == "cookie_token":
+                self.acct_eye = QPushButton("显示")
+                self.acct_eye.setObjectName("ghost")
+                self.acct_eye.setFixedWidth(52)
+                self.acct_eye.setCursor(Qt.PointingHandCursor)
+                self.acct_eye.setCheckable(True)
+
+                def _toggle_echo(on: bool) -> None:
+                    mode = QLineEdit.Normal if on else QLineEdit.Password
+                    for e in self.acct_fields.values():
+                        e.setEchoMode(mode)
+                    self.acct_eye.setText("隐藏" if on else "显示")
+
+                self.acct_eye.toggled.connect(_toggle_echo)
+                rr.addWidget(self.acct_eye)
+            cv.addLayout(rr)
+            self.acct_fields[key] = edit
+        self.acct_cookie = self.acct_fields["ltoken"]
+
+        row_u = QHBoxLayout()
+        row_u.setSpacing(10)
+        raw_label = QLabel("整串 Cookie")
+        raw_label.setObjectName("key")
+        raw_label.setFixedWidth(120)
+        self.raw_in = QLineEdit(str(self.cfg.get("miyoushe_raw_cookie") or ""))
+        self.raw_in.setEchoMode(QLineEdit.Password)
+        self.raw_in.setPlaceholderText("可选：直接从浏览器复制 Cookie 整串（解决 1008 用）")
+        raw_row = QHBoxLayout()
+        raw_row.setSpacing(10)
+        raw_row.addWidget(raw_label, 0)
+        raw_row.addWidget(self.raw_in, 1)
+        cv.addLayout(raw_row)
+
+        label2 = QLabel("米游社 UID")
+        label2.setObjectName("key")
+        label2.setFixedWidth(120)
+        self.acct_uid = QLineEdit()
+        self.acct_uid.setPlaceholderText("米游社 UID，如 123456789")
+        self.acct_uid.setText(str(self.cfg.get("miyoushe_uid") or ""))
+        row_u.addWidget(label2)
+        row_u.addWidget(self.acct_uid, 1)
+        cv.addLayout(row_u)
+
+        row_b = QHBoxLayout()
+        self.btn_bind = QPushButton("保存并验证")
+        self.btn_bind.setObjectName("primary")
+        self.btn_bind.clicked.connect(self._save_account)
+        row_b.addWidget(self.btn_bind)
+        self.acct_status = QLabel("已加密保存" if self.cfg.get("miyoushe_cookie") else "未绑定")
+        self.acct_status.setObjectName("key")
+        row_b.addWidget(self.acct_status)
+        row_b.addStretch(1)
+        cv.addLayout(row_b)
+
+        note = QLabel(
+            "安全：Cookie 仅保存在本机，使用 Windows DPAPI（当前用户）加密落盘，"
+            "不会写入日志、不会上传；config.json 里只有密文 miyoushe_cookie_enc。\n"
+            "数据每 15 分钟自动拉取（带 ±1~3 分钟随机抖动，避免像脚本）。"
+        )
+        note.setObjectName("key")
+        note.setWordWrap(True)
+        cv.addWidget(note)
+        pv.addWidget(card)
+        pv.addStretch(1)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
+        scroll.setWidget(page)
+        return scroll
+
+    # ---------- 设置 ----------
+    def quit_app(self) -> None:
+        """彻底退出（不驻留托盘）。设置页与托盘共用。"""
+        cb = getattr(self, "on_quit_cb", None)
+        if callable(cb):
+            cb()
+        else:
+            self.allow_close()
+            QApplication.quit()
+
+    def _page_settings(self) -> QWidget:
+        page = QWidget()
+        pv = QVBoxLayout(page)
+        pv.setContentsMargins(0, 0, 0, 0)
+        pv.setSpacing(12)
+        card = QFrame()
+        card.setObjectName("card")
+        cv = QVBoxLayout(card)
+        cv.setContentsMargins(20, 14, 20, 14)
+        cv.setSpacing(0)
+
+        def row(label: str, widget: QWidget, *extra: QWidget) -> None:
+            h = QHBoxLayout()
+            h.setContentsMargins(0, 6, 0, 6)
+            lab = QLabel(label)
+            lab.setStyleSheet(f"color: {SUB}; font-size: 13px;")
+            h.addWidget(lab, 1)
+            for w in (widget, *extra):
+                h.addWidget(w, 0)
+            cv.addLayout(h)
+            line = QFrame()
+            line.setFixedHeight(1)
+            line.setStyleSheet("background: rgba(255,255,255,0.06); border: none;")
+            cv.addWidget(line)
+
+        self.auto_box = Toggle(sysmod.autostart_enabled(), on_change=self._toggle_autostart)
+        row("开机自启（写入 HKCU Run，静默后台）", self.auto_box)
+
+        fw = QPushButton("放行")
+        fw.clicked.connect(lambda: sysmod.allow_firewall(int(self.cfg.get("webhook_port", 8088))))
+        row("Windows 防火墙放行（TCP 8088 / UDP 18000）", fw)
+
+        op = QPushButton("打开")
+        op.clicked.connect(lambda: sysmod.open_path(self.cfg.get("_path", "")))
+        row("配置文件 config.json（端口、Token、米游社 Cookie）", op)
+
+        unlock = QPushButton("立即解锁")
+        unlock.clicked.connect(self._unlock_phone)
+        row("手机强制解锁（中枢下发 unlock_phone）", unlock)
+
+        self.btn_pull = ref = QPushButton("立即拉取")
+        ref.clicked.connect(self._refresh_miyoushe)
+        row("米游社数据（在「账号」页绑定，每 15 分钟自动拉取）", ref)
+
+        self.hotkey_box = Toggle(bool(self.cfg.get("hotkey_enabled", True)), on_change=self._toggle_hotkey)
+        self.hotkey_edit = QPushButton(self.cfg.get("hotkey", "Ctrl+Alt+M"))
+        self.hotkey_edit.setFixedWidth(150)
+        self.hotkey_edit.setToolTip("点击选择组合键")
+        self.hotkey_edit.clicked.connect(self._edit_hotkey)
+        hk_row = QHBoxLayout()
+        hk_row.addWidget(self.hotkey_edit, 0)
+        hk_row.addWidget(self.hotkey_box, 0)
+        hk_row.addStretch(1)
+        hk_wrap = QWidget()
+        hk_wrap.setLayout(hk_row)
+        hk_row.setContentsMargins(0, 0, 0, 0)
+        row("全局热键（点击按钮选择组合键）", hk_wrap)
+
+        # 自启与静默互不强制：仅提示一次，避免用户「关了静默又被悄悄打开」
+        if sysmod.autostart_enabled() and not bool(self.cfg.get("silent_start", False)) and not self._silent_tip_shown:
+            self._silent_tip_shown = True
+            self.hub.log("开机自启已开启，但「静默启动」是关的：登录时会弹主窗", "warn")
+        self.silent_box = Toggle(bool(self.cfg.get("silent_start", False)), on_change=self._toggle_silent)
+        row("静默启动（启动时不弹主窗，仅驻留托盘）", self.silent_box)
+
+        self.auto_status_box = Toggle(
+            bool(self.cfg.get("auto_status", True)), on_change=self._toggle_auto_status
+        )
+        row("设备状态自动刷新（每 20 秒向手机请求一次状态）", self.auto_status_box)
+
+        self.gpu_box = Toggle(sysmod.gpu_low_power_enabled(), on_change=self._toggle_gpu)
+        row("核显节能（写入 Windows 图形设置，独显留给游戏）", self.gpu_box)
+
+        restart = QPushButton("重启")
+        restart.setObjectName("primary")
+        restart.clicked.connect(self._restart_service)
+        row("重启中枢服务（端口冲突 / 网络异常时一键重载）", restart)
+
+        quit_btn = QPushButton("退出程序")
+        quit_btn.setObjectName("danger")
+        quit_btn.clicked.connect(self.quit_app)
+        row("完全退出程序（不驻留托盘，下次需手动或开机自启再开）", quit_btn)
+
+        # 内联配对二维码：不用切到「扫码配对」页也能让手机扫
+        qr_card = QFrame()
+        qr_card.setObjectName("card")
+        qh = QHBoxLayout(qr_card)
+        qh.setContentsMargins(18, 14, 18, 14)
+        qh.setSpacing(16)
+        self.settings_qr = QLabel()
+        self.settings_qr.setFixedSize(112, 112)
+        self.settings_qr.setAlignment(Qt.AlignCenter)
+        qh.addWidget(self.settings_qr, 0)
+        qv = QVBoxLayout()
+        qv.setSpacing(6)
+        qt = QLabel("扫码配对（内联）")
+        qt.setStyleSheet(f"color: {TEXT}; font-size: 14px; font-weight: 600;")
+        qhint = QLabel("手机 App → 设置 → 中枢与网络 → 扫二维码配对\n扫完自动写回地址与令牌并重连")
+        qhint.setStyleSheet(f"color: {MUTED}; font-size: 11px;")
+        qhint.setWordWrap(True)
+        qbtns = QHBoxLayout()
+        qbtns.setSpacing(8)
+        qcopy = QPushButton("复制配对信息")
+        qcopy.setObjectName("ghost")
+        qcopy.clicked.connect(self._copy_pairing)
+        qnew = QPushButton("刷新令牌")
+        qnew.setObjectName("ghost")
+        qnew.clicked.connect(self._rotate_token)
+        qbtns.addWidget(qcopy, 0)
+        qbtns.addWidget(qnew, 0)
+        qbtns.addStretch(1)
+        qv.addWidget(qt)
+        qv.addWidget(qhint)
+        qv.addLayout(qbtns)
+        qh.addLayout(qv, 1)
+        pv.addWidget(qr_card)
+
+        note = QLabel("版本规则：PC 与手机同规则 x.xx（小数每出可安装包 +0.01）。\n启动器目录 D:\\MiYouJi · 安装包归档保留最近 4 个版本。")
+        note.setObjectName("key")
+        note.setWordWrap(True)
+        cv.addWidget(note)
+        pv.addWidget(card)
+        pv.addStretch(1)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
+        scroll.setWidget(page)
+        return scroll
+
+    # ---------- 交互 ----------
+    def _switch(self, idx: int) -> None:
+        for i, b in enumerate(self._nav_buttons):
+            b.setChecked(i == idx)
+        self.stack.setCurrentIndex(idx)
+        if idx == 3:
+            self._refresh_settings_qr()
+        self._layout_qr()
+        self._update_perf()
+        titles = (("原神控制台", "树脂 · 委托 · 探索 · BetterGI 事件"),
+                  ("扫码配对", "一次扫码，手机自动发现中枢"),
+                  ("账号绑定", "米游社 Cookie 与 UID"),
+                  ("设置", "系统集成与维护"))
+        self.page_title.setText(titles[idx][0])
+        self.page_sub.setText(titles[idx][1])
+
+    def _toggle_log_pause(self, on: bool) -> None:
+        self.log.set_paused(bool(on))
+        self.btn_pause.setText("继续" if on else "暂停")
+        if on:
+            self.hub.log("日志已暂停滚动（缓存继续）", "info")
+
+    def _clear_log(self) -> None:
+        self.hub.clear_logs()
+        self.log.clear_log()
+        self.hub.log("日志已清空", "info")
+
+    def _suspend_hotkey(self) -> None:
+        """录制前注销全局热键，否则组合键会被系统直接吞掉。"""
+        ctl = getattr(self, "hotkey_ctl", None)
+        if ctl is not None:
+            try:
+                ctl.unregister()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _edit_hotkey(self) -> None:
+        dlg = HotkeyDialog(self.cfg.get("hotkey", "Ctrl+Alt+M"), self)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        spec = dlg._spec()
+        self.hotkey_edit.setText(spec)
+        self._set_hotkey(spec)
+
+    def _set_hotkey(self, spec: str) -> None:
+        self.cfg["hotkey"] = spec
+        from app import config as cfg_mod
+
+        cfg_mod.save(self.cfg)
+        ctl = getattr(self, "hotkey_ctl", None)
+        if ctl is None:
+            self.hub.log(f"热键已保存：{spec}（重启后生效）", "info")
+            return
+        ok, msg = ctl.register(spec)
+        self.hub.log(msg, "info" if ok else "error")
+
+    def _send_test(self) -> None:
+        self.hub.ingest({"type": "test", "title": "测试播报", "message": "来自米游姬中枢的测试消息"})
+
+    def _clear_queue(self) -> None:
+        n = self.hub.clear_queue()
+        self.hub.log(f"已清空离线队列（{n} 条）", "info")
+
+    def _fix_port(self) -> None:
+        import socket
+
+        new_port = None
+        for port in range(18088, 18188):
+            s = socket.socket()
+            try:
+                s.bind(("127.0.0.1", port))
+                new_port = port
+            except OSError:
+                continue
+            finally:
+                s.close()
+            if new_port:
+                break
+        if not new_port:
+            self.hub.log("未找到可用端口", "error")
+            return
+        self.cfg["webhook_port"] = new_port
+        from app import config as cfg_mod
+
+        cfg_mod.save(self.cfg)
+        self.hub.log(f"Webhook 端口已改为 {new_port}，正在重启…", "info")
+        QTimer.singleShot(300, self._restart_service)
+
+    def _restart_service(self) -> None:
+        if sysmod.relaunch():
+            self.hub.log("正在重启中枢服务…", "info")
+            self.allow_close()
+            QTimer.singleShot(300, QApplication.instance().quit)
+        else:
+            self.hub.log("重启失败：无法拉起新进程", "warn")
+
+    def _unlock_phone(self) -> None:
+        n = self.hub.broadcast({"type": "unlock_phone", "ts": time.time()})
+        self.hub.log("已下发解锁指令" if n else "手机未连接，无法下发", "info" if n else "warn")
+
+    def _refresh_miyoushe(self) -> None:
+        poller = getattr(self.hub, "poller", None)
+        if poller is None:
+            self.hub.log("米游社模块未启动", "warn")
+            return
+        import threading
+
+        threading.Thread(target=poller.tick, name="miyoushe-manual", daemon=True).start()
+        self.hub.log("已手动触发米游社拉取", "info")
+
+    def _save_account(self) -> None:
+        parts = []
+        for key in ("ltuid", "ltoken", "cookie_token", "ltmid"):
+            value = self.acct_fields[key].text().strip()
+            if value:
+                # 同时写 v1/v2 两种键名：米游社现在普遍只认 *_v2
+                parts.append(f"{key}={value}")
+                parts.append(f"{key}_v2={value}")
+        if not parts:
+            self._acct_hint("请至少填写 ltuid 与 ltoken", RED)
+            return
+        uid = self.acct_uid.text().strip()
+        if not uid:
+            self._acct_hint("请填写米游社 UID（个人主页可见，纯数字）", RED)
+            return
+        if uid:
+            parts.append(f"account_id={uid}")
+        cookie = "; ".join(parts)
+        if self._cookie_extra:
+            cookie = f"{cookie}; {self._cookie_extra}"
+        self.cfg["miyoushe_cookie"] = cookie
+        self.cfg["miyoushe_uid"] = uid
+        from app import config as cfg_mod
+
+        cfg_mod.save(self.cfg)
+        self._acct_hint("已加密保存（DPAPI），正在验证…（接口较慢时约 20 秒）", SUB)
+        from PySide6.QtCore import QTimer
+
+        QTimer.singleShot(25000, self._bind_timeout)
+        self.hub.log("米游社 Cookie 已更新（DPAPI 加密写盘，不记录明文）", "info")
+        self._refresh_miyoushe()
+
+    def _bind_timeout(self) -> None:
+        st = self.hub.snapshot().get("status") or {}
+        if st.get("miyoushe_ok_at") or st.get("miyoushe_error"):
+            return
+        self._acct_hint("验证仍未返回：请检查网络/代理，或稍后点「保存并验证」重试", AMBER)
+
+    def _acct_hint(self, text: str, color: str) -> None:
+        if hasattr(self, "acct_status"):
+            self.acct_status.setText(text)
+            self.acct_status.setStyleSheet(f"color: {color}; font-size: 12px;")
+
+    def _toggle_hotkey(self, on: bool) -> None:
+        self.cfg["hotkey_enabled"] = bool(on)
+        from app import config as cfg_mod
+
+        cfg_mod.save(self.cfg)
+        ctl = getattr(self, "hotkey_ctl", None)
+        if ctl is not None:
+            if on:
+                ok, msg = ctl.register(self.cfg.get("hotkey", "Ctrl+Alt+M"))
+                self.hub.log(msg, "info" if ok else "error")
+            else:
+                ctl.unregister()
+                self.hub.log("热键已关闭", "info")
+        else:
+            self.hub.log("热键设置已保存，重启后生效", "info")
+
+    def _toggle_silent(self, on: bool) -> None:
+        self.cfg["silent_start"] = bool(on)
+        from app import config as cfg_mod
+
+        cfg_mod.save(self.cfg)
+        self.hub.log("下次启动将静默驻留托盘" if on else "下次启动将显示主窗口", "info")
+
+    def _set_ms_interval(self, minutes: int) -> None:
+        self.cfg["miyoushe_interval_min"] = int(minutes)
+        from app import config as cfg_mod
+
+        cfg_mod.save(self.cfg)
+        self.hub.log(f"米游社拉取间隔已设为 {minutes} 分钟（空闲 15 分钟后自动暂停）", "info")
+
+    def _toggle_auto_status(self, on: bool) -> None:
+        self.cfg["auto_status"] = bool(on)
+        from app import config as cfg_mod
+
+        cfg_mod.save(self.cfg)
+        self.hub.log("已开启设备状态自动刷新（20s）" if on else "已关闭设备状态自动刷新", "info")
+
+    def _toggle_autostart(self, on: bool) -> None:
+        ok, msg = sysmod.set_autostart(bool(on))
+        self.hub.log(msg if ok else f"开机自启设置失败：{msg}", "info" if ok else "error")
+        if ok and on and not bool(self.cfg.get("silent_start", False)):
+            self.hub.log("已开启开机自启；想要登录不弹窗，请再打开「静默启动」", "info")
+            self.hub.log("已同时开启静默启动（开机不弹主窗）", "info")
+
+    def _toggle_gpu(self, on: bool) -> None:
+        sysmod.set_gpu_low_power(bool(on))
+        self.hub.log(("已启用" if on else "已取消") + "核显节能偏好", "info")
+
+    def _disconnect_phone(self) -> None:
+        n = getattr(self.hub, "kick_clients", lambda: 0)()
+        self.hub.log(f"手动断开手机连接（{n} 个）", "warn")
+
+    def _rotate_token(self) -> None:
+        """重新生成配对令牌：旧 Token 立即失效，手机通过 UDP 广播拿到新 Token 自动重连。"""
+        import secrets as _secrets
+
+        token = _secrets.token_hex(3).upper()
+        self.cfg["token"] = token
+        from app import config as _cfg_mod
+
+        _cfg_mod.save(self.cfg)
+        self._pairing = ""
+        self._refresh()
+        self.hub.log(f"配对码已刷新（新令牌 {token}），旧手机将自动用广播里的新令牌重连", "info")
+
+    def _copy_pairing(self) -> None:
+        snap = self.hub.snapshot()
+        text = pairing_text(snap["local_ip"], snap["ws_port"], self.cfg.get("token", ""))
+        QApplication.clipboard().setText(text)
+        self.hub.log("配对信息已复制到剪贴板", "info")
+
+    # ---------- 刷新 ----------
+    def _set_state(self, key: str, text: str, color: str) -> None:
+        lab: QLabel = self._vals[key]
+        lab.setText(text)
+        rgb = QColor(color)
+        lab.setStyleSheet(
+            f"background: rgba({rgb.red()},{rgb.green()},{rgb.blue()},0.16); color: {color};"
+            "border-radius: 9px; padding: 2px 10px; font-size: 12px; font-weight: 700;"
+        )
+
+    def _update_cooldown_ui(self) -> None:
+        left = int(float(self.cfg.get("miyoushe_cooldown_until") or 0) - time.time())
+        if left > 0:
+            mmss = f"{left // 60:02d}:{left % 60:02d}"
+            for btn in (getattr(self, "btn_bind", None), getattr(self, "btn_pull", None)):
+                if btn is not None:
+                    btn.setEnabled(False)
+                    btn.setText(f"冷却中 {mmss}")
+            if hasattr(self, "acct_status") and getattr(self, "_last_cd_left", None) != left:
+                self._last_cd_left = left
+                self._acct_hint(f"米游社限流冷却中：{mmss} 后可再次验证（期间自动轮询也会暂停）", AMBER)
+        else:
+            if getattr(self, "_last_cd_left", 0) > 0:
+                self._last_cd_left = 0
+                if hasattr(self, "btn_bind"):
+                    self.btn_bind.setEnabled(True)
+                    self.btn_bind.setText("保存并验证")
+                if hasattr(self, "btn_pull"):
+                    self.btn_pull.setEnabled(True)
+                    self.btn_pull.setText("立即拉取")
+                self._acct_hint("冷却结束：可以重新验证米游社账号了", GREEN)
+
+    def _place_qr(self) -> None:
+        if not hasattr(self, "qr_panel"):
+            return
+        panel = self.qr_box
+        h = max(120, self.qr_box.sizeHint().height() + 16)
+        y = max(0, (self.dev.height() - h) // 2)
+        panel.setGeometry(0, y, self.dev.width(), h)
+        panel.raise_()
+
+    def _refresh_settings_qr(self) -> None:
+        if not hasattr(self, "settings_qr"):
+            return
+        snap = self.hub.snapshot()
+        text = pairing_text(snap.get("local_ip") or "", int(snap.get("ws_port") or 0), self.cfg.get("token", ""))
+        try:
+            from PySide6.QtGui import QPixmap
+
+            pix = QPixmap()
+            pix.loadFromData(qr_png(text, box_size=6))
+            pix = pix.scaled(104, 104, Qt.KeepAspectRatio, Qt.FastTransformation)
+            self.settings_qr.setPixmap(pix)
+        except Exception:  # noqa: BLE001
+            self.settings_qr.setText("二维码生成失败")
+
+    def _toggle_perf(self) -> None:
+        vis = not self.perf_body.isVisible()
+        self.perf_body.setVisible(vis)
+        self.btn_perf.setText("收起" if vis else "展开")
+
+    def _update_perf(self) -> None:
+        try:
+            import psutil
+
+            proc = psutil.Process()
+            cpu = proc.cpu_percent(interval=None)
+            rss = proc.memory_info().rss / (1024 * 1024)
+            self.perf_cpu.setText(f"CPU {cpu:.0f}%")
+            self.perf_mem.setText(f"内存 {rss:.0f} MB")
+        except Exception:  # noqa: BLE001
+            self.perf_cpu.setText("CPU —")
+            self.perf_mem.setText("内存 —")
+        up = max(0, int(time.time() - self._t0))
+        h, rem = divmod(up, 3600)
+        m = rem // 60
+        self.perf_up.setText(f"运行 {h}h{m:02d}m" if h else f"运行 {m}m")
+        self.perf_ev.setText(f"事件 {int(self.hub.stats.get('recv', 0))}")
+
+    def _check_update(self, manual: bool = False) -> None:
+        url = (self.cfg.get("update_url") or "").strip()
+        if not url:
+            if manual:
+                self.hub.log("未配置 update_url，无法检查更新", "warn")
+                self.tray_hint and self.tray_hint("未配置更新源")
+            return
+
+        def work():
+            try:
+                import json
+                import urllib.request
+
+                with urllib.request.urlopen(url, timeout=8) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+                latest = str(data.get("version", "")).strip()
+                link = str(data.get("url", "")).strip()
+                from app import __version__ as cur
+
+                if latest and _ver_tuple(latest) > _ver_tuple(cur):
+                    self.hub.log(f"发现新版本 {latest}（当前 {cur}）", "info")
+                    self._update_url = link
+                    self.tray_hint and self.tray_hint(f"发现新版本 {latest}，可在托盘「检查更新」查看")
+                elif manual:
+                    self.hub.log(f"已是最新版本 {cur}", "info")
+                    self.tray_hint and self.tray_hint(f"已是最新版本 {cur}")
+            except Exception as e:  # noqa: BLE001
+                if manual:
+                    self.hub.log(f"检查更新失败：{e}", "warn")
+                    self.tray_hint and self.tray_hint("检查更新失败，请稍后重试")
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def tray_hint(self, msg: str) -> None:
+        try:
+            self.tray.notify("米游姬中枢", msg)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def open_logs(self) -> None:
+        try:
+            import os
+
+            base = os.environ.get("LOCALAPPDATA") or str(Path.home())
+            d = Path(base) / "MiYouJiHub" / "logs"
+            d.mkdir(parents=True, exist_ok=True)
+            sysmod.open_path(str(d))
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _layout_qr(self) -> None:
+        return
+
+    def _refresh(self) -> None:
+        snap = self.hub.snapshot()
+        st = snap["stats"]
+        phone = st.get("phone") or {}
+        clients = snap["clients"]
+        resin = st.get("resin")
+        max_resin = int(st.get("max_resin") or 200)
+        port = int(self.cfg.get("webhook_port", 8088))
+
+        self.titlebar.ver.setText(f"v{_version}")
+        self._vals["wh_addr"].setText(f"http://127.0.0.1:{port}/bettergi")
+        self._vals["wh_recv"].setText(f"收包 {st['recv']}")
+        self._vals["wh_dup"].setText(f"去重 {st['dup']}")
+        self._vals["wh_q"].setText(f"队列 {snap['queue']}/{self.cfg.get('queue_size', 10)}")
+
+        fatal = bool(snap["fatal"])
+        if fatal:
+            self._set_state("wh_state", "异常", RED)
+            self.foot_text.setText(snap["fatal"])
+            self.foot_dot.setStyleSheet(f"color: {RED}; font-size: 12px;")
+            self.btn_fix.setVisible("8088" in str(snap["fatal"]))
+        else:
+            self._set_state("wh_state", "监听中", GREEN)
+            self.foot_text.setText(
+                f"Webhook 127.0.0.1:{port} · WS :{snap['ws_port'] or '—'} · {snap['local_ip'] or '无局域网'}"
+            )
+            self.foot_dot.setStyleSheet(f"color: {GREEN if clients else AMBER}; font-size: 12px;")
+            self.btn_fix.hide()
+
+        blink = fatal and int(time.time() * 2) % 2 == 0
+        nav0 = self._nav_buttons[0]
+        if fatal:
+            nav0.setStyleSheet(
+                f"QPushButton {{ background: rgba(248,113,113,{0.22 if blink else 0.10});"
+                f" color: {RED}; border: 1px solid {RED}; border-radius: 9px;"
+                " text-align: left; padding: 10px 14px; font-weight: 700; }"
+            )
+        elif nav0.styleSheet():
+            nav0.setStyleSheet("")
+
+        if clients:
+            self._set_state("phone_state", "已连接", GREEN)
+            self.head_chip.setText(f"● {clients[0]}")
+            self.head_chip.setStyleSheet(
+                f"background: rgba(74,222,128,0.16); color: {GREEN}; border-radius: 9px;"
+                " padding: 2px 10px; font-size: 12px;"
+            )
+            self.titlebar.chip.setText(f"● {clients[0]}")
+            self.titlebar.chip.setStyleSheet(
+                f"background: rgba(74,222,128,0.14); color: {GREEN}; border-radius: 9px;"
+                " padding: 2px 10px; font-size: 12px;"
+            )
+            self._vals["phone_dev"].setText(clients[0])
+            bat = phone.get("battery")
+            wifi = phone.get("wifi")
+            bgi = st.get("bgi")
+            bgi_txt = {"running": "运行中", "idle": "空闲", "": "未运行", None: "未运行"}.get(bgi, "未运行")
+            self._vals["phone_meta"].setText(
+                f"电量 {bat if bat is not None else '—'}% · 网络 {wifi if wifi else '—'} · BGI {bgi_txt}"
+            )
+            self._vals["phone_meta"].setToolTip(
+                "BGI 未运行：请先在电脑上启动 BetterGI 并开启「Webhook」；否则树脂/委托等事件不会推送"
+                if bgi_txt == "未运行"
+                else "BetterGI 状态由手机端上报"
+            )
+            at = phone.get("at")
+            ago = max(0, int(time.time() - float(at))) if at else None
+            want = bool(self.cfg.get("auto_status", True))
+            interval = (
+                int(self.cfg.get("status_interval_idle", 60))
+                if sysmod.foreground_is_fullscreen()
+                else int(self.cfg.get("status_interval", 20))
+            )
+            stale = ago is None or ago >= 15
+            if want and stale and (time.time() - self._last_status_req) >= interval:
+                self._last_status_req = time.time()
+                self.hub.request_phone_status()
+            if ago is not None:
+                suffix = " · 自动刷新中" if want and stale else ""
+                hint = "（超过 90s 未上报，可能过期）" if ago >= 90 else ""
+                self._vals["phone_rtt"].setText(f"最近上报 {ago}s 前{hint}{suffix}")
+            else:
+                self._vals["phone_rtt"].setText("等待手机首次上报…")
+            self.qr_base.hide()
+            self.mini_refresh.hide()
+            self.btn_disconnect.show()
+            self.phone_info.show()
+        else:
+            self._set_state("phone_state", "等待连接", AMBER)
+            self.head_chip.setText("● 等待手机")
+            self.head_chip.setStyleSheet(
+                f"background: rgba(251,191,36,0.16); color: {AMBER}; border-radius: 9px;"
+                " padding: 2px 10px; font-size: 12px;"
+            )
+            self.titlebar.chip.setText("● 等待手机")
+            self.titlebar.chip.setStyleSheet(
+                f"background: rgba(251,191,36,0.14); color: {AMBER}; border-radius: 9px;"
+                " padding: 2px 10px; font-size: 12px;"
+            )
+            self.qr_base.show()
+            self.mini_refresh.show()
+            self.btn_disconnect.hide()
+            self.phone_info.hide()
+
+        shown = f"{resin}" if isinstance(resin, int) else "—"
+        self._vals["resin"].setText(shown)
+        self._vals["resin_max"].setText(f"/ {max_resin}")
+        self.ring.set_value(int(resin) if isinstance(resin, int) else 0, max_resin)
+        full = isinstance(resin, int) and max_resin and resin >= max_resin
+        if full:
+            blink2 = int(time.time() * 2) % 2 == 0
+            self._vals["resin"].setStyleSheet(
+                f"color: {RED if blink2 else TEXT}; font-size: 46px; font-weight: 800;"
+            )
+            self._set_state("resin_state", "已满溢", RED)
+        elif isinstance(resin, int):
+            self._vals["resin"].setStyleSheet(f"color: {TEXT}; font-size: 46px; font-weight: 800;")
+            self._set_state("resin_state", "实时", GREEN)
+        else:
+            self._set_state("resin_state", "未绑定", MUTED)
+
+        bgi_state = st.get("bgi")
+        bgi_off = bgi_state not in ("running", "idle")
+        self._vals["tasks"].setText(f"委托 {st.get('tasks') or '—'}")
+        self._vals["expedition"].setText(
+            f"探索 {st.get('expedition') or '—'}" + ("   · BetterGI 未运行" if bgi_off else "")
+        )
+
+        ok_at = st.get("miyoushe_ok_at")
+        err = st.get("miyoushe_error")
+        if err:
+            self._vals["resin_time"].setText(f"米游社：{err}")
+            self._vals["resin_time"].setStyleSheet(f"color: {RED}; font-size: 11px;")
+        elif ok_at:
+            self._vals["resin_time"].setText(f"米游社：{time.strftime('%H:%M', time.localtime(ok_at))} 更新")
+        else:
+            self._vals["resin_time"].setText("米游社：未绑定")
+        if hasattr(self, "acct_status"):
+            if err:
+                self._acct_hint(str(err), RED)
+            elif ok_at:
+                nick = str(self.cfg.get("miyoushe_nickname") or "").strip()
+                uid = str(self.cfg.get("miyoushe_uid") or "").strip()
+                srv = str(self.cfg.get("miyoushe_server") or "").strip()
+                tag = " · ".join(x for x in (nick and f"「{nick}」", uid, srv) if x)
+                self._acct_hint(f"已绑定：米游社数据同步正常{'（' + tag + '）' if tag else ''}", GREEN)
+
+        self.foot_stat.setText(f"事件 {st['sent']} · 离线队列 {snap['queue']}/{self.cfg.get('queue_size', 10)}")
+
+        text = pairing_text(snap["local_ip"], snap["ws_port"], self.cfg.get("token", "")) if snap["ws_port"] else ""
+        if text:
+            if text != self._pairing:
+                self._pairing = text
+                self.pair_label.setText(text)
+                pix = QPixmap()
+                if pix.loadFromData(qr_png(text, box_size=8)):
+                    self.qr.setPixmap(pix.scaled(300, 300, Qt.KeepAspectRatio, Qt.FastTransformation))
+                    self.mini_qr.setPixmap(pix.scaled(120, 120, Qt.KeepAspectRatio, Qt.FastTransformation))
+                    self.mini_qr.setText("")
+
+        raw = list(self.hub.logs)
+        if len(raw) != self._last_log_len:
+            self._last_log_len = len(raw)
+            self.log.load([(l.get("ts", 0), l.get("msg", ""), l.get("level", "info")) for l in raw])
+
+    # ---------- 窗口 ----------
+    def eventFilter(self, obj, ev) -> bool:  # noqa: N802
+        try:
+            if obj is getattr(self, "dev", None) and ev.type() == QEvent.Resize:
+                QTimer.singleShot(0, self._layout_qr)
+        except Exception:  # noqa: BLE001
+            pass
+        return super().eventFilter(obj, ev)
+
+    def resizeEvent(self, e) -> None:  # noqa: N802
+        super().resizeEvent(e)
+        self.bg.setGeometry(0, 0, self.width(), self.height())
+        self.bg.lower()
+        if hasattr(self, "_banner_overlay"):
+            self._banner_overlay.setGeometry(0, 0, 1, 1)
+
+    def _place_window(self) -> None:
+        """首次显示居中；有保存的位置时校验是否还在可见屏幕内。"""
+        from PySide6.QtCore import QPoint
+        from PySide6.QtGui import QGuiApplication
+
+        scr = QGuiApplication.primaryScreen()
+        avail = scr.availableGeometry() if scr else None
+        saved = self.cfg.get("window")
+        if isinstance(saved, (list, tuple)) and len(saved) == 4:
+            try:
+                x, y, w, h = (int(v) for v in saved)
+                w, h = max(1000, w), max(620, h)
+                pt = QPoint(x + w // 2, y + h // 2)
+                if QGuiApplication.screenAt(pt) is not None:
+                    self.setGeometry(x, y, w, h)
+                    return
+            except Exception:  # noqa: BLE001
+                pass
+        w = self.W
+        h = self.H
+        full = scr.geometry() if scr else None
+        if full is not None:
+            w = min(w, full.width() - 40)
+            h = min(h, full.height() - 80)
+        self.resize(w, h)
+        if full is not None:
+            x = full.center().x() - w // 2
+            y = full.center().y() - h // 2
+            if avail is not None:
+                y = max(avail.top(), min(y, avail.bottom() - h))
+            self.move(x, y)
+
+    def save_geometry(self) -> None:
+        try:
+            g = self.geometry()
+            self.cfg["window"] = [g.x(), g.y(), g.width(), g.height()]
+            from app import config as cfg_mod
+
+            cfg_mod.save(self.cfg)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def closeEvent(self, event) -> None:
+        self.save_geometry()
+        if self._allow_close:
+            event.accept()
+            return
+        self.hide()
+        event.ignore()
+        self.hub.log("主界面已收起到托盘")
+
+    def allow_close(self) -> None:
+        self._allow_close = True
+
+    def toggle_front(self) -> None:
+        """热键行为：可见则收起，隐藏/最小化则前置显示。"""
+        if self.isVisible() and not self.isMinimized():
+            self.hide()
+        else:
+            self.show_front()
+
+    def show_front(self) -> None:
+        """从托盘唤起：取消最小化、置顶激活。"""
+        self.showNormal()
+        self.show()
+        self.raise_()
+        self.activateWindow()

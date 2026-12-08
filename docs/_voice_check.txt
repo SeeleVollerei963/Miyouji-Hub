@@ -1,0 +1,10 @@
+fixed_004 OLD=完成了，辛苦了
+fixed_009 OLD=我会一直陪着你的
+standby_268 OLD=今天也谢谢。，好
+standby_269 OLD=我听着。，好
+standby_270 OLD=你说。，好
+fixed_004 NEW=完成了，辛苦了。慢慢来，我会一直在这里的。
+fixed_009 NEW=我会一直陪着你的。这样就好，剩下的交给时间。
+standby_268 NEW=今天也谢谢。，好。我一直都在这里陪着你。
+standby_269 NEW=我听着。，好。我一直都在这里陪着你。
+standby_270 NEW=你说。，好。我一直都在这里陪着你。

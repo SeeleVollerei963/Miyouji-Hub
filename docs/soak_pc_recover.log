@@ -1,0 +1,29 @@
+2026-11-20 01:24:07.426 app onCreate version=v0.5.36
+2026-11-20 01:24:07.631 service create version=v0.5.36
+2026-11-20 01:24:07.696 bridge online
+2026-11-20 01:26:15.976 app onCreate version=v0.5.37
+2026-11-20 01:26:16.436 service create version=v0.5.37
+2026-11-20 01:26:16.520 bridge online
+2026-11-20 01:26:36.740 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 34890) after 3000ms
+2026-11-20 01:26:36.743 poll fetch failed: SocketTimeoutException
+2026-11-20 01:26:48.259 poll bridge offline retryIn=20000ms
+2026-11-20 01:27:09.777 poll bridge offline retryIn=40000ms
+2026-11-20 01:27:46.233 bridge online
+2026-11-20 01:31:16.470 snapshot battery=100 charging=true heapUsedMb=4 bridge=online known=true failures=0 heartbeat
+2026-11-20 01:31:26.477 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 35702) after 3000ms
+2026-11-20 01:31:26.479 poll fetch failed: SocketTimeoutException
+2026-11-20 01:31:31.406 bridge online
+2026-11-20 01:31:56.651 bridge offline failures=1 error=SocketTimeoutException: failed to connect to /192.168.1.13 (port 8088) from /192.168.1.11 (port 35738) after 3000ms
+2026-11-20 01:31:56.653 poll fetch failed: SocketTimeoutException
+2026-11-20 01:32:08.166 poll bridge offline retryIn=20000ms
+2026-11-20 01:32:29.261 bridge online
+2026-11-20 01:33:47.989 bridge offline failures=1 error=ui health failed
+2026-11-20 01:33:48.204 poll fetch failed: SocketTimeoutException
+2026-11-20 01:34:09.719 poll bridge offline retryIn=40000ms
+2026-11-20 01:34:51.229 poll bridge offline retryIn=60000ms
+2026-11-20 01:35:52.740 poll bridge offline retryIn=60000ms
+2026-11-20 01:36:16.478 snapshot battery=100 charging=true heapUsedMb=9 bridge=offline known=true failures=5 heartbeat
+2026-11-20 01:36:54.252 poll bridge offline retryIn=60000ms
+2026-11-20 01:37:55.765 poll bridge offline retryIn=60000ms
+2026-11-20 01:38:57.280 poll bridge offline retryIn=60000ms
+2026-11-20 01:39:16.751 bridge online
