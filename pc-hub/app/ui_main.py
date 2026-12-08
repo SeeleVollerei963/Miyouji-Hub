@@ -1117,6 +1117,7 @@ class HubWindow(QMainWindow):
 
         perf = QFrame()
         perf.setObjectName("card")
+        perf.setMinimumWidth(320)
         pl = QVBoxLayout(perf)
         pl.setContentsMargins(16, 12, 16, 12)
         pl.setSpacing(8)
@@ -1132,9 +1133,13 @@ class HubWindow(QMainWindow):
         self.perf_ev = QLabel("事件 0")
         for i, w in enumerate((self.perf_cpu, self.perf_mem, self.perf_up, self.perf_ev)):
             w.setObjectName("key")
+            w.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+            w.setMinimumWidth(120)
             grid.addWidget(w, i // 2, i % 2)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
+        grid.setColumnMinimumWidth(0, 120)
+        grid.setColumnMinimumWidth(1, 120)
         pl.addLayout(grid)
         pl.addStretch(1)
         row2.addWidget(perf, 1)
