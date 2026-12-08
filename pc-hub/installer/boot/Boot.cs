@@ -70,6 +70,8 @@ namespace MiYouJiBoot
                         {
                             ProcessStartInfo psi = new ProcessStartInfo(exe);
                             psi.WorkingDirectory = inner;
+                            psi.UseShellExecute = false;
+                            psi.CreateNoWindow = true;
                             Process.Start(psi);
                         }
                         catch (Exception ex)
