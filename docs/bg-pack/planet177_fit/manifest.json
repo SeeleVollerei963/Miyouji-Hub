@@ -1,0 +1,11 @@
+{
+  "name": "planet177_fit",
+  "source": "video_1.mp4",
+  "w": 410,
+  "h": 502,
+  "fps": 12,
+  "frames": 2122,
+  "bytes": 51941505,
+  "mb": 49.54,
+  "mode": "fit-blur"
+}

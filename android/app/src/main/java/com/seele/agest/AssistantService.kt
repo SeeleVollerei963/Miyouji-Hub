@@ -1,0 +1,474 @@
+package com.seele.agest
+
+import android.app.Service
+import android.content.Intent
+import android.os.IBinder
+import android.os.PowerManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import org.json.JSONObject
+
+class AssistantService : Service() {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var pollJob: Job? = null
+    private var mihoyoJob: Job? = null
+    private val mihoyo = MihoyoClient()
+    private lateinit var prefs: Prefs
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var soakJob: Job? = null
+    private var hubJob: Job? = null
+    @Volatile private var hubClient: HubClient? = null
+    @Volatile private var hubEncrypted = false
+    @Volatile private var hubToken = ""
+
+    private val chargeHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val chargeTick = object : Runnable {
+        override fun run() {
+            runCatching { ChargeNotifier.check(this@AssistantService) }
+            chargeHandler.postDelayed(this, 1_000L)
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        AppContextHolder.init(this)
+        prefs = Prefs(this)
+        NotificationHelper.createChannels(this)
+        startForeground(1, NotificationHelper.serviceNotification(this))
+        chargeHandler.postDelayed(chargeTick, 8_000L)
+        SoakLog.log("service", "create version=${AppInfo.shortVersion}")
+        val pm = getSystemService(PowerManager::class.java)
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SeeleAgest::poll").apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+        val ignoring = pm.isIgnoringBatteryOptimizations(packageName)
+        SoakLog.log("service", "batteryOptIgnored=$ignoring")
+        SoakAlarm.schedule(this)
+        ChargeNotifier.register(this)
+        pollJob = scope.launch { pollLoop() }
+        mihoyoJob = scope.launch { mihoyoLoop() }
+        soakJob = scope.launch {
+            while (scope.isActive) {
+                delay(5 * 60 * 1000L)
+                SoakLog.snapshot(this@AssistantService, "heartbeat")
+            }
+        }
+        hubJob = scope.launch { hubLoop() }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (pollJob?.isActive != true) {
+            pollJob = scope.launch { pollLoop() }
+        }
+        return START_STICKY
+    }
+
+    private suspend fun pollLoop() {
+        var lastId = prefs.lastEventId
+        while (scope.isActive) {
+            runCatching { ChargeNotifier.check(this) }
+            delay(5000)
+        }
+    }
+
+    private suspend fun mihoyoLoop() {
+        while (scope.isActive) {
+            if (System.currentTimeMillis() < prefs.mihoyoRiskBlockedUntil) {
+                delay(60_000)
+                continue
+            }
+            if (!prefs.petMode && prefs.mihoyoCookie.isNotBlank() && prefs.mihoyoUid.isNotBlank()) {
+                mihoyo.fetchDailyNote(
+                    prefs.mihoyoCookie,
+                    prefs.mihoyoUid,
+                    prefs.mihoyoServer,
+                    prefs.mihoyoDeviceId
+                ).onSuccess { note ->
+                    prefs.mihoyoCookieExpired = false
+                    prefs.mihoyoRiskBlockedUntil = 0L
+                    prefs.mihoyoNote = "树脂 ${note.resin}/${note.maxResin} · 委托 " +
+                        "${note.taskDone}/${note.taskTotal} · 派遣 " +
+                        "${note.expeditionDone}/${note.expeditionTotal}"
+                    val full = note.maxResin > 0 && note.resin >= note.maxResin
+                    if (full && !prefs.mihoyoResinFullNotified) {
+                        prefs.mihoyoResinFullNotified = true
+                        val now = System.currentTimeMillis()
+                        EventRepository.add(
+                            listOf(
+                                SeeleEvent(
+                                    id = -(now / 1000).toInt(),
+                                    event = "mihoyo.resin",
+                                    message = "原粹树脂已满 ${note.resin}/${note.maxResin}",
+                                    receivedAt = SimpleDateFormat(
+                                        "yyyy-MM-dd HH:mm:ss",
+                                        Locale.getDefault()
+                                    ).format(Date(now)),
+                                    screenshotUrl = null,
+                                    screenshotQuality = null,
+                                    priority = "normal"
+                                )
+                            )
+                        )
+                    } else if (!full) {
+                        prefs.mihoyoResinFullNotified = false
+                    }
+                    maybeFetchRoster()
+                }.onFailure { e ->
+                    if (e is MihoyoAuthExpired) {
+                        alertMihoyoExpired()
+                    } else if (e is MihoyoRiskControl) {
+                        prefs.mihoyoRiskBlockedUntil =
+                            System.currentTimeMillis() + 6 * 60 * 60 * 1000L
+                    }
+                }
+            }
+            delay(5 * 60 * 1000L)
+        }
+    }
+
+    /** 养成数据每 6 小时刷新一次；有变化时进事件流，没变化只更新设置页。 */
+    private suspend fun maybeFetchRoster() {
+        val now = System.currentTimeMillis()
+        if (prefs.mihoyoRoster.isNotBlank() && now - prefs.mihoyoRosterAt < 6 * 60 * 60 * 1000L) return
+        mihoyo.fetchRoster(
+            prefs.mihoyoCookie,
+            prefs.mihoyoUid,
+            prefs.mihoyoServer,
+            prefs.mihoyoDeviceId
+        ).onSuccess { roster ->
+            val text = "养成 · 角色 ${roster.count} 名 · 最高 ${roster.maxLevel} 级 · " +
+                "五星 ${roster.fiveStar} · 命座 ${roster.constellations}"
+            val changed = text != prefs.mihoyoRoster
+            prefs.mihoyoRosterAt = now
+            prefs.mihoyoRoster = text
+            if (changed) {
+                val event = SeeleEvent(
+                    id = -(now / 1000).toInt() - 7,
+                    event = "mihoyo.roster",
+                    message = text,
+                    receivedAt = SimpleDateFormat(
+                        "yyyy-MM-dd HH:mm:ss",
+                        Locale.getDefault()
+                    ).format(Date(now)),
+                    screenshotUrl = null,
+                    screenshotQuality = null,
+                    priority = "normal"
+                )
+                EventRepository.add(listOf(event))
+            }
+        }
+    }
+
+    private fun alertMihoyoExpired() {
+        if (prefs.mihoyoCookieExpired) return
+        prefs.mihoyoCookieExpired = true
+        NotificationHelper.showMihoyoExpired(this)
+        val now = System.currentTimeMillis()
+        EventRepository.add(
+            listOf(
+                SeeleEvent(
+                    id = -(now / 1000).toInt(),
+                    event = "mihoyo.auth",
+                    message = "米游社登录已失效，请重新扫码",
+                    receivedAt = SimpleDateFormat(
+                        "yyyy-MM-dd HH:mm:ss",
+                        Locale.getDefault()
+                    ).format(Date(now)),
+                    screenshotUrl = null,
+                    screenshotQuality = null,
+                    priority = "high"
+                )
+            )
+        )
+    }
+
+    // ---------------- 米游姬中枢（WebSocket 直连，见手册） ----------------
+
+    private suspend fun hubLoop() {
+        var failures = 0
+        while (scope.isActive) {
+            var ep = currentHub()
+            if (ep == null) {
+                val found = HubDiscovery.discover(6000L)
+                if (found == null) {
+                    BridgeLink.note(false, "hub discovery timeout")
+                    SoakLog.log("hub", "discovery timeout, 等待中枢广播")
+                    delay(1200L)
+                    continue
+                }
+                saveHub(found)
+                ep = found
+            }
+            val ok = runHubSession(ep)
+            hubClient = null
+            if (ok) failures = 0 else failures++
+            if (!ok && failures >= 3 && prefs.hubEndpoint.isNotBlank()) {
+                // 中枢重启后 WebSocket 端口会变，旧地址失效时回到广播发现
+                prefs.hubEndpoint = ""
+                SoakLog.log("hub", "endpoint 失效，重新广播发现")
+            }
+            if (failures == 0) {
+                delay(600L)
+            } else {
+                delay((800L * failures).coerceAtMost(4_000L))
+            }
+        }
+    }
+
+    private fun currentHub(): HubEndpoint? {
+        val ep = prefs.hubEndpoint
+        if (ep.isBlank()) return null
+        val host = ep.substringBeforeLast(':')
+        val port = ep.substringAfterLast(':').toIntOrNull() ?: return null
+        if (host.isBlank() || port !in 1..65535) return null
+        return HubEndpoint(host, port, prefs.hubToken)
+    }
+
+    private fun saveHub(ep: HubEndpoint) {
+        prefs.hubEndpoint = "${ep.host}:${ep.port}"
+        prefs.hubToken = ep.token
+        prefs.hubLastSeenAt = System.currentTimeMillis()
+    }
+
+    private suspend fun runHubSession(ep: HubEndpoint): Boolean {
+        hubToken = ep.token
+        val done = CompletableDeferred<Boolean>()
+        val device = runCatching { android.os.Build.MODEL }.getOrDefault("phone")
+            .replace(' ', '_').take(24)
+        val c = HubClient(ep, device, object : HubClient.Listener {
+            override fun onOpen() {
+                val wasOffline = HubRuntime.reconnectCount > 0
+                HubRuntime.connected = true
+                if (wasOffline) HubRuntime.backfillUntil = System.currentTimeMillis() + 8_000L
+                HubRuntime.reconnectCount = 0
+                HubRuntime.forceRediscover = false
+                HubRuntime.hubLog("ws open ${ep.host}:${ep.port}")
+                BridgeLink.note(true)
+                prefs.hubLastSeenAt = System.currentTimeMillis()
+                HubRuntime.lastMsgAt = System.currentTimeMillis()
+                SoakLog.log("hub", "ws open ${ep.host}:${ep.port}")
+                sendPhoneStatus()
+            }
+
+            override fun onMessage(text: String) {
+                prefs.hubLastSeenAt = System.currentTimeMillis()
+                HubRuntime.lastMsgAt = System.currentTimeMillis()
+                runCatching {
+                    val body = if (HubCrypto.isEncrypted(text)) HubCrypto.decrypt(hubToken, text) else text
+                    if (body != null) handleHubMessage(body)
+                }
+            }
+
+            override fun onClosed(code: Int, reason: String) {
+                HubRuntime.connected = false
+                HubRuntime.reconnectCount = (HubRuntime.reconnectCount + 1).coerceAtMost(99)
+                BridgeLink.note(false, "hub closed $code")
+                SoakLog.log("hub", "closed code=$code reason=$reason")
+                HubRuntime.hubLog("closed code=$code")
+                done.complete(code == 1000)
+            }
+
+            override fun onFailure(t: Throwable) {
+                HubRuntime.connected = false
+                HubRuntime.reconnectCount = (HubRuntime.reconnectCount + 1).coerceAtMost(99)
+                BridgeLink.note(false, t.javaClass.simpleName)
+                SoakLog.log("hub", "fail ${t.javaClass.simpleName}")
+                HubRuntime.hubLog("fail ${t.javaClass.simpleName}")
+                done.complete(false)
+            }
+        })
+        hubClient = c
+        c.connect()
+        var statusTick = 0
+        val statusJob = scope.launch {
+            while (scope.isActive && HubRuntime.connected) {
+                delay(1_000L)
+                if (HubRuntime.forceRediscover) {
+                    HubRuntime.forceRediscover = false
+                    prefs.hubEndpoint = ""
+                    HubRuntime.hubLog("manual rediscover")
+                    SoakLog.log("hub", "manual rediscover")
+                    runCatching { c.close() }
+                    break
+                }
+                statusTick += 1
+                if (statusTick % 18 == 0) sendPhoneStatus()
+                val idle = System.currentTimeMillis() - HubRuntime.lastMsgAt
+                if (HubRuntime.lastMsgAt > 0 && idle > 45_000L) {
+                    // 半开连接看门狗：45s 无任何下行就主动重连
+                    SoakLog.log("hub", "watchdog idle ${idle / 1000}s，主动重连")
+                    HubRuntime.hubLog("watchdog idle ${idle / 1000}s")
+                    runCatching { c.close() }
+                    break
+                }
+            }
+        }
+        val ok = try {
+            withTimeout(6 * 60 * 60 * 1000L) { done.await() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        } finally {
+            statusJob.cancel()
+            runCatching { c.close() }
+        }
+        HubRuntime.connected = false
+        return ok
+    }
+
+    private fun handleHubMessage(text: String) {
+        val obj = runCatching { JSONObject(text) }.getOrNull() ?: return
+        when (obj.optString("type")) {
+            "hello" -> {
+                HubRuntime.hubName = obj.optString("hub", HubRuntime.hubName)
+                HubRuntime.proto = obj.optInt("proto", HubRuntime.proto)
+                HubRuntime.hubVersion = obj.optString("version", HubRuntime.hubVersion)
+            HubRuntime.minHub = obj.optString("min_hub", HubRuntime.minHub)
+                HubRuntime.hubLog("hello hub=${HubRuntime.hubName} proto=${HubRuntime.proto} ver=${HubRuntime.hubVersion}")
+                BridgeLink.note(true)
+                prefs.hubLastSeenAt = System.currentTimeMillis()
+                sendPhoneStatus()
+            }
+            "status_query" -> {
+                HubRuntime.hubLog("hub 请求状态刷新")
+                sendPhoneStatus()
+            }
+            "event" -> obj.optJSONObject("event")?.let { dispatchHubEvent(it) }
+            "status" -> obj.optJSONObject("status")?.let { st ->
+                HubRuntime.clients = st.optInt("clients", HubRuntime.clients)
+                val r = st.optInt("resin", -1)
+                if (r >= 0) {
+                    HubRuntime.resin = r
+                    prefs.resinCache = r
+                    prefs.resinAt = System.currentTimeMillis()
+                }
+                val mr = st.optInt("max_resin", -1)
+                if (mr > 0) {
+                    HubRuntime.maxResin = mr
+                    prefs.resinMax = mr
+                }
+                val tk = st.optString("tasks", "")
+                if (tk.isNotBlank()) HubRuntime.tasks = tk
+                val ex = st.optString("expedition", "")
+                if (ex.isNotBlank()) HubRuntime.expedition = ex
+                if (r >= 0 || mr > 0) HubRuntime.updatedAt = System.currentTimeMillis()
+                if (HubRuntime.pendingStatusAt > 0L) {
+                    HubRuntime.latencyMs = (System.currentTimeMillis() - HubRuntime.pendingStatusAt).toInt()
+                    HubRuntime.pendingStatusAt = 0L
+                }
+                HubRuntime.bgi = st.optString("bgi", HubRuntime.bgi)
+            }
+            "unlock_phone" -> {
+                SoakLog.log("hub", "unlock_phone")
+                AppState.kioskUnlockRequest?.invoke()
+            }
+        }
+    }
+
+    private fun dispatchHubEvent(e: JSONObject) {
+        val now = System.currentTimeMillis()
+        val title = e.optString("title")
+        val body = e.optString("body").trim()
+        val kind = e.optString("kind").ifBlank { e.optString("type", "bgi") }
+        var msg = when {
+            body.isBlank() || body == title -> title.ifBlank { "中枢事件" }
+            title.isBlank() -> body
+            else -> "$title：$body"
+        }
+        if (now < HubRuntime.backfillUntil) msg = "（离线补发）" + msg
+        val ts = e.optDouble("ts", 0.0)
+        val ev = SeeleEvent(
+            id = HubRuntime.nextEventId(),
+            event = kind,
+            message = msg,
+            receivedAt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+                .format(Date(if (ts > 0) (ts * 1000).toLong() else now)),
+            screenshotUrl = null,
+            screenshotQuality = null,
+            priority = null
+        )
+        EventRepository.add(listOf(ev))
+        val screenOff = runCatching {
+            !(getSystemService(POWER_SERVICE) as PowerManager).isInteractive
+        }.getOrDefault(false)
+        if (!AppState.foreground || screenOff) {
+            NotificationHelper.showEvent(this, ev)
+            when {
+                !prefs.eventVoice -> SoakLog.log("hub", "announce 跳过：播报开关关闭")
+                prefs.inQuietHours() -> SoakLog.log("hub", "announce 跳过：静音时段")
+                prefs.dnd -> SoakLog.log("hub", "announce 跳过：勿扰模式")
+                else -> {
+                    runCatching { ChargeVoice.announce(this, msg) }
+                    SoakLog.log("hub", "voice announce: " + msg.take(40))
+                }
+            }
+        }
+        if (kind == "bgi") HubRuntime.bgi = body.ifBlank { title }
+        SoakLog.log("hub", "event kind=$kind msg=${msg.take(60)}")
+        HubRuntime.hubLog("event $kind: " + msg.take(28))
+    }
+
+    private var lowPowerLatched = false
+
+    private fun sendPhoneStatus() {
+        val c = hubClient ?: return
+        HubRuntime.pendingStatusAt = System.currentTimeMillis()
+        val battery = runCatching {
+            (getSystemService(BATTERY_SERVICE) as android.os.BatteryManager)
+                .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        }.getOrDefault(-1)
+        val wifi = runCatching { WifiInfo.currentSsid(this) }.getOrNull() ?: ""
+        val phone = JSONObject().apply {
+            put("battery", battery)
+            if (prefs.resinCache >= 0) put("resin", prefs.resinCache)
+            put("wifi", wifi)
+            put("bgi", HubRuntime.bgi)
+            val latched = when {
+                battery in 1..15 -> true
+                battery >= 20 -> false
+                else -> lowPowerLatched
+            }
+            if (battery in 1..100) lowPowerLatched = latched
+            put("low_power", latched)
+            put("app_version", runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "")
+        }
+        val payload = JSONObject().apply {
+            put("type", "phone_status")
+            put("phone", phone)
+        }
+        val text = payload.toString()
+        c.send(if (hubEncrypted) HubCrypto.encrypt(hubToken, text) else text)
+    }
+
+    override fun onDestroy() {
+        SoakLog.log("service", "destroy")
+        ChargeNotifier.unregister(this)
+        pollJob?.cancel()
+        mihoyoJob?.cancel()
+        soakJob?.cancel()
+        hubJob?.cancel()
+        runCatching { hubClient?.close() }
+        hubClient = null
+        scope.cancel()
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+}

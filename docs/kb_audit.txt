@@ -1,0 +1,15 @@
+﻿total entries: 204
+��ɫ 85
+���� 46
+ʥ���� 31
+��� 30
+���� 12
+dups: []
+characterNames: 85
+names missing entry: []
+entries not in names: []
+query ��ά in titles: True
+query ��ϣ�� in titles: True
+query ˿�¿� in titles: True
+query ��ά���� in titles: True
+query ���޿� in titles: False

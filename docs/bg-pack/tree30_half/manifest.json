@@ -1,0 +1,11 @@
+{
+  "name": "tree30_half",
+  "source": "video.mp4",
+  "w": 205,
+  "h": 251,
+  "fps": 3,
+  "frames": 90,
+  "bytes": 1115678,
+  "mb": 1.06,
+  "mode": "cover"
+}

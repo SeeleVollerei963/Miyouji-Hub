@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 彼岸双生：夜黑/深海军蓝 + 血红；死生之律者：冰蓝/白/淡紫 -->
+    <color name="bg">#06080F</color>
+    <color name="panel">#0C1220</color>
+    <color name="panel2">#121A2B</color>
+    <color name="ink">#F3F7FF</color>
+    <color name="muted">#8795B0</color>
+    <color name="home_link">#8FA3BF</color>
+    <color name="status_cyan">#7FA8C6</color>
+    <color name="ice">#9CCBFF</color>
+    <color name="gold">#C9B8FF</color>
+    <color name="rose">#D64A67</color>
+    <color name="green">#77E3C4</color>
+    <color name="line">#22304A</color>
+    <color name="line_accent">#9E2C46</color>
+    <color name="icon_bg">#08060C</color>
+</resources>
