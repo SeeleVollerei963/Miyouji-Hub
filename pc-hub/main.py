@@ -144,6 +144,10 @@ def self_check() -> int:
 
 
 def main(argv=None) -> int:
+    if "--uninstall-ui" in (argv if argv is not None else sys.argv):
+        from app import uninstall_ui
+
+        return uninstall_ui.main()
     ap = argparse.ArgumentParser(prog="MiyoujiHub")
     ap.add_argument("--headless", action="store_true", help="无界面（命令行验证）")
     ap.add_argument("--webhook-port", type=int)

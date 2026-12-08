@@ -5,11 +5,12 @@
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -152,6 +153,13 @@ def main() -> int:
     app.setWindowIcon(QIcon(str(app_dir() / "assets" / "miyouji.ico")))
     dlg = UninstallDialog()
     dlg.show()
+    probe = os.environ.get("MIYOUJI_UI_PROBE")
+    if probe:
+        try:
+            Path(probe).write_text("shown", encoding="utf-8")
+        except OSError:
+            pass
+        QTimer.singleShot(500, app.quit)
     return app.exec()
 
 
