@@ -26,6 +26,8 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
+    QGraphicsDropShadowEffect,
+    QStyle,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -108,8 +110,8 @@ QPushButton {{
 QPushButton:hover {{ background: #35353d; border-color: rgba(255,255,255,0.18); }}
 QPushButton#primary {{ background: rgba(93,184,255,0.24); color: #eaf6ff; border: 1px solid rgba(93,184,255,0.85); font-weight: 600; }}
 QPushButton#primary:hover {{ background: rgba(93,184,255,0.40); }}
-QPushButton#ghost {{ background: rgba(255,255,255,0.06); color: #cfe4f7; border: 1px solid rgba(255,255,255,0.20); }}
-QPushButton#ghost:hover {{ background: rgba(255,255,255,0.06); }}
+QPushButton#ghost {{ background: rgba(255,255,255,0.10); color: #d8e8f8; border: 1px solid rgba(255,255,255,0.20); padding: 5px 12px; }}
+QPushButton#ghost:hover {{ background: rgba(255,255,255,0.20); border-color: rgba(93,184,255,0.65); }}
 QPushButton#danger {{ background: transparent; color: {RED}; border: 1px solid rgba(248,113,113,0.45); }}
 QPushButton#link {{ background: transparent; color: {ACCENT}; border: none; padding: 2px; }}
 QPushButton#link:hover {{ text-decoration: underline; }}
@@ -950,6 +952,15 @@ class HubWindow(QMainWindow):
         qp.setContentsMargins(8, 8, 8, 8)
         self.qr_box = QFrame()
         self.qr_box.setObjectName("qrwhite")
+        self.qr_box.setStyleSheet(
+            "QFrame#qrwhite { background: #ffffff; border: 2px solid rgba(93,184,255,0.55);"
+            " border-radius: 16px; }"
+        )
+        glow = QGraphicsDropShadowEffect(self.qr_box)
+        glow.setBlurRadius(28)
+        glow.setOffset(0, 0)
+        glow.setColor(QColor(93, 184, 255, 120))
+        self.qr_box.setGraphicsEffect(glow)
         qb = QVBoxLayout(self.qr_box)
         qb.setContentsMargins(4, 4, 4, 4)
         self.mini_qr = QLabel("等待 WebSocket…")
@@ -1084,21 +1095,17 @@ class HubWindow(QMainWindow):
         pt = QLabel("性能与系统")
         pt.setObjectName("cardhead")
         self.perf_body = QWidget()
-        self.perf_cpu = QLabel("CPU —")
-        self.perf_mem = QLabel("内存 —")
-        self.perf_up = QLabel("运行 —")
-        self.perf_ev = QLabel("事件 0")
-        for w in (self.perf_cpu, self.perf_mem, self.perf_up, self.perf_ev):
-            w.setObjectName("key")
+        self.perf_line = QLabel("CPU —  │  内存 —  │  运行 —  │  事件 0")
+        self.perf_line.setObjectName("key")
         bl = QHBoxLayout(self.perf_body)
         bl.setContentsMargins(0, 0, 0, 0)
-        bl.setSpacing(18)
-        for w in (self.perf_cpu, self.perf_mem, self.perf_up, self.perf_ev):
-            bl.addWidget(w)
+        bl.setSpacing(10)
+        bl.addWidget(self.perf_line)
         bl.addStretch(1)
-        self.btn_perf = QPushButton("收起")
+        self.btn_perf = QPushButton("收起 ▲")
         self.btn_perf.setObjectName("ghost")
-        self.btn_perf.setFixedHeight(24)
+        self.btn_perf.setMinimumHeight(26)
+        self.btn_perf.setCursor(Qt.PointingHandCursor)
         self.btn_perf.clicked.connect(self._toggle_perf)
         ph.addWidget(pt)
         ph.addStretch(1)
@@ -1119,23 +1126,26 @@ class HubWindow(QMainWindow):
         lh.addWidget(lt)
         lh.addStretch(1)
         self.log_search = QLineEdit()
-        self.log_search.setPlaceholderText("搜索关键字…")
-        self.log_search.setFixedWidth(150)
+        self.log_search.setPlaceholderText("搜索日志关键字…")
+        self.log_search.setFixedWidth(220)
         self.log_search.setClearButtonEnabled(True)
         self.log_search.textChanged.connect(lambda t: self.log.set_search(t))
         lh.addWidget(self.log_search)
 
         self.btn_pause = QToolButton()
-        self.btn_pause.setText("暂停")
+        self.btn_pause.setIcon(self.style().standardIcon(QStyle.SP_MediaPause))
         self.btn_pause.setCheckable(True)
+        self.btn_pause.setFixedSize(28, 26)
         self.btn_pause.setCursor(Qt.PointingHandCursor)
-        self.btn_pause.setToolTip("暂停自动滚动（后台继续缓存日志）")
+        self.btn_pause.setToolTip("暂停 / 继续自动滚动")
         self.btn_pause.toggled.connect(self._toggle_log_pause)
         lh.addWidget(self.btn_pause)
 
         self.btn_clear_log = QToolButton()
-        self.btn_clear_log.setText("清空")
+        self.btn_clear_log.setIcon(self.style().standardIcon(QStyle.SP_TrashIcon))
+        self.btn_clear_log.setFixedSize(28, 26)
         self.btn_clear_log.setCursor(Qt.PointingHandCursor)
+        self.btn_clear_log.setToolTip("清空日志（连同中枢历史）")
         self.btn_clear_log.clicked.connect(self._clear_log)
         lh.addWidget(self.btn_clear_log)
 
@@ -1243,7 +1253,21 @@ class HubWindow(QMainWindow):
         scan_btn = QPushButton("扫码登录米游社")
         scan_btn.setObjectName("primary")
         scan_btn.setCursor(Qt.PointingHandCursor)
+        scan_btn.setMinimumHeight(44)
+        f = scan_btn.font()
+        f.setPointSizeF(11.5)
+        f.setWeight(QFont.DemiBold)
+        scan_btn.setFont(f)
         scan_btn.clicked.connect(self._open_miyoushe_scan)
+        cv.addWidget(scan_btn)
+
+        sub = QLabel("推荐用手机米游社 App 右上角「扫一扫」登录，确认后自动写入令牌，不必手抄 Cookie。")
+        sub.setObjectName("key")
+        sub.setWordWrap(True)
+        cv.addWidget(sub)
+
+        hrow = QHBoxLayout()
+        hrow.setSpacing(8)
         open_web = QPushButton("打开米游社网页")
         open_web.setObjectName("ghost")
         open_web.setCursor(Qt.PointingHandCursor)
@@ -1252,81 +1276,53 @@ class HubWindow(QMainWindow):
         how.setObjectName("ghost")
         how.setCursor(Qt.PointingHandCursor)
         how.clicked.connect(self._cookie_help)
-        hrow = QHBoxLayout()
-        hrow.addWidget(scan_btn, 0)
-        hrow.addWidget(open_web, 0)
-        hrow.addWidget(how, 0)
+        hrow.addWidget(open_web)
+        hrow.addWidget(how)
         hrow.addStretch(1)
         cv.addLayout(hrow)
 
-        hint = QLabel("只填需要的字段即可（ltuid + ltoken，按需加 cookie_token），不用整串粘贴；保存会自动同时写 ltuid_v2 / ltoken_v2，且立即验证。")
-        hint.setObjectName("key")
-        hint.setWordWrap(True)
-        cv.addWidget(hint)
+        lab = QLabel("整串 Cookie")
+        lab.setObjectName("key")
+        cv.addWidget(lab)
+        self.raw_in = QTextEdit()
+        self.raw_in.setFixedHeight(92)
+        self.raw_in.setPlaceholderText(
+            "请在此粘贴完整的 Cookie 字符串，例如：\n"
+            "ltuid_v2=...; ltoken_v2=...; cookie_token_v2=...; ltmid_v2=..."
+        )
+        self.raw_in.setStyleSheet(
+            f"QTextEdit {{ background: #20273a; border: 1px solid {LINE}; border-radius: 8px;"
+            f" color: {TEXT}; padding: 8px 10px; }}"
+        )
+        cv.addWidget(self.raw_in)
+        saved_raw = str(self.cfg.get("miyoushe_raw_cookie") or "")
+        if saved_raw:
+            self.raw_in.setPlainText(saved_raw)
+        else:
+            # 老用户从已存字段回填，方便直接再保存
+            parsed_old, extra_old = parse_cookie(str(self.cfg.get("miyoushe_cookie") or ""))
+            self._cookie_extra = extra_old
+            if parsed_old:
+                seg = [f"{k}={v}" for k, v in parsed_old.items()]
+                if extra_old:
+                    seg.append(extra_old)
+                self.raw_in.setPlainText("; ".join(seg))
 
-        parsed, self._cookie_extra = parse_cookie(str(self.cfg.get("miyoushe_cookie") or ""))
-        self.acct_fields: dict[str, QLineEdit] = {}
-        for key, text, ph in (
-            ("ltuid", "ltuid", "米游社 UID，如 123456789"),
-            ("ltoken", "ltoken", "登录态令牌，v2 版填 ltoken_v2 的值"),
-            ("cookie_token", "cookie_token", "可选，部分接口需要"),
-            ("ltmid", "ltmid", "可选，v2 接口常用（mid_v2 的值）"),
-        ):
-            rr = QHBoxLayout()
-            rr.setSpacing(10)
-            lab = QLabel(text)
-            lab.setObjectName("key")
-            lab.setFixedWidth(120)
-            edit = QLineEdit()
-            edit.setEchoMode(QLineEdit.Password)
-            edit.setPlaceholderText(ph)
-            edit.setText(parsed.get(key, ""))
-            rr.addWidget(lab)
-            rr.addWidget(edit, 1)
-            if key == "cookie_token":
-                self.acct_eye = QPushButton("显示")
-                self.acct_eye.setObjectName("ghost")
-                self.acct_eye.setFixedWidth(52)
-                self.acct_eye.setCursor(Qt.PointingHandCursor)
-                self.acct_eye.setCheckable(True)
-
-                def _toggle_echo(on: bool) -> None:
-                    mode = QLineEdit.Normal if on else QLineEdit.Password
-                    for e in self.acct_fields.values():
-                        e.setEchoMode(mode)
-                    self.acct_eye.setText("隐藏" if on else "显示")
-
-                self.acct_eye.toggled.connect(_toggle_echo)
-                rr.addWidget(self.acct_eye)
-            cv.addLayout(rr)
-            self.acct_fields[key] = edit
-        self.acct_cookie = self.acct_fields["ltoken"]
-
-        row_u = QHBoxLayout()
-        row_u.setSpacing(10)
-        raw_label = QLabel("整串 Cookie")
-        raw_label.setObjectName("key")
-        raw_label.setFixedWidth(120)
-        self.raw_in = QLineEdit(str(self.cfg.get("miyoushe_raw_cookie") or ""))
-        self.raw_in.setEchoMode(QLineEdit.Password)
-        self.raw_in.setPlaceholderText("可选：直接从浏览器复制 Cookie 整串（解决 1008 用）")
-        raw_row = QHBoxLayout()
-        raw_row.setSpacing(10)
-        raw_row.addWidget(raw_label, 0)
-        raw_row.addWidget(self.raw_in, 1)
-        cv.addLayout(raw_row)
-
-        label2 = QLabel("米游社 UID")
-        label2.setObjectName("key")
-        label2.setFixedWidth(120)
-        self.acct_uid = QLineEdit()
-        self.acct_uid.setPlaceholderText("米游社 UID，如 123456789")
-        self.acct_uid.setText(str(self.cfg.get("miyoushe_uid") or ""))
-        row_u.addWidget(label2)
-        row_u.addWidget(self.acct_uid, 1)
-        cv.addLayout(row_u)
+        uid_row = QHBoxLayout()
+        uid_row.setSpacing(10)
+        uid_lab = QLabel("米游社 UID")
+        uid_lab.setObjectName("key")
+        uid_lab.setFixedWidth(96)
+        self.acct_uid = QLineEdit(str(self.cfg.get("miyoushe_uid") or ""))
+        self.acct_uid.setPlaceholderText("可选；留空则自动从 Cookie 解析")
+        self.acct_uid.setFixedWidth(260)
+        uid_row.addWidget(uid_lab)
+        uid_row.addWidget(self.acct_uid)
+        uid_row.addStretch(1)
+        cv.addLayout(uid_row)
 
         row_b = QHBoxLayout()
+        row_b.setSpacing(10)
         self.btn_bind = QPushButton("保存并验证")
         self.btn_bind.setObjectName("primary")
         self.btn_bind.clicked.connect(self._save_account)
@@ -1339,7 +1335,7 @@ class HubWindow(QMainWindow):
 
         note = QLabel(
             "安全：Cookie 仅保存在本机，使用 Windows DPAPI（当前用户）加密落盘，"
-            "不会写入日志、不会上传；config.json 里只有密文 miyoushe_cookie_enc。\n"
+            "不会写入日志、不会上传；config.json 里只有密文。\n"
             "数据每 15 分钟自动拉取（带 ±1~3 分钟随机抖动，避免像脚本）。"
         )
         note.setObjectName("key")
@@ -1551,6 +1547,13 @@ class HubWindow(QMainWindow):
             return
         ok, msg = ctl.register(spec)
         self.hub.log(msg, "info" if ok else "error")
+        if hasattr(self, "hotkey_edit"):
+            if ok:
+                self.hotkey_edit.setStyleSheet("")
+                self.hotkey_edit.setToolTip("点击可重新录制组合键")
+            else:
+                self.hotkey_edit.setStyleSheet(f"border: 1px solid {RED}; color: {RED};")
+                self.hotkey_edit.setToolTip("热键冲突：该组合键已被其它程序占用，请换一个")
 
     def _send_test(self) -> None:
         self.hub.ingest({"type": "test", "title": "测试播报", "message": "来自米游姬中枢的测试消息"})
@@ -1610,37 +1613,36 @@ class HubWindow(QMainWindow):
         dlg = MiyousheQRDialog(self, self.cfg)
         if dlg.exec() != QDialog.Accepted or not dlg.result_cookie:
             return
-        parsed, extra = parse_cookie(dlg.result_cookie)
-        for key in ("ltuid", "ltoken", "cookie_token", "ltmid"):
-            if parsed.get(key):
-                self.acct_fields[key].setText(parsed[key])
+        _parsed, extra = parse_cookie(dlg.result_cookie)
         self._cookie_extra = extra
-        self.raw_in.setText(dlg.result_cookie)
+        self.raw_in.setPlainText(dlg.result_cookie)
         if dlg.result_uid:
             self.acct_uid.setText(dlg.result_uid)
         self._save_account()
 
     def _save_account(self) -> None:
+        raw = self.raw_in.toPlainText().strip()
+        if not raw:
+            self._acct_hint("格式错误：请粘贴完整 Cookie 字符串", RED)
+            return
+        parsed, extra = parse_cookie(raw)
+        if not parsed.get("ltuid") or not parsed.get("ltoken"):
+            self._acct_hint("格式错误：未找到 ltuid / ltoken，请确认粘贴的是完整 Cookie", RED)
+            return
+        self._cookie_extra = extra
         parts = []
-        for key in ("ltuid", "ltoken", "cookie_token", "ltmid"):
-            value = self.acct_fields[key].text().strip()
-            if value:
-                # 同时写 v1/v2 两种键名：米游社现在普遍只认 *_v2
-                parts.append(f"{key}={value}")
-                parts.append(f"{key}_v2={value}")
-        if not parts:
-            self._acct_hint("请至少填写 ltuid 与 ltoken", RED)
-            return
-        uid = self.acct_uid.text().strip()
-        if not uid:
-            self._acct_hint("请填写米游社 UID（个人主页可见，纯数字）", RED)
-            return
+        for key, value in parsed.items():
+            parts.append(f"{key}={value}")
+            parts.append(f"{key}_v2={value}")
+        uid = self.acct_uid.text().strip() or parsed.get("ltuid", "")
         if uid:
             parts.append(f"account_id={uid}")
+            self.acct_uid.setText(uid)
         cookie = "; ".join(parts)
-        if self._cookie_extra:
-            cookie = f"{cookie}; {self._cookie_extra}"
+        if extra:
+            cookie = f"{cookie}; {extra}"
         self.cfg["miyoushe_cookie"] = cookie
+        self.cfg["miyoushe_raw_cookie"] = raw
         self.cfg["miyoushe_uid"] = uid
         from app import config as cfg_mod
 
@@ -1793,25 +1795,26 @@ class HubWindow(QMainWindow):
     def _toggle_perf(self) -> None:
         vis = not self.perf_body.isVisible()
         self.perf_body.setVisible(vis)
-        self.btn_perf.setText("收起" if vis else "展开")
+        self.btn_perf.setText("收起 ▲" if vis else "展开 ▼")
 
     def _update_perf(self) -> None:
+        cpu = rss = None
         try:
             import psutil
 
             proc = psutil.Process()
             cpu = proc.cpu_percent(interval=None)
             rss = proc.memory_info().rss / (1024 * 1024)
-            self.perf_cpu.setText(f"CPU {cpu:.0f}%")
-            self.perf_mem.setText(f"内存 {rss:.0f} MB")
         except Exception:  # noqa: BLE001
-            self.perf_cpu.setText("CPU —")
-            self.perf_mem.setText("内存 —")
+            pass
+        cpu_s = "—" if cpu is None else f"{cpu:.0f}%"
+        mem_s = "—" if rss is None else f"{rss:.0f} MB"
         up = max(0, int(time.time() - self._t0))
         h, rem = divmod(up, 3600)
         m = rem // 60
-        self.perf_up.setText(f"运行 {h}h{m:02d}m" if h else f"运行 {m}m")
-        self.perf_ev.setText(f"事件 {int(self.hub.stats.get('recv', 0))}")
+        up_s = f"{h}h{m:02d}m" if h else f"{m}m"
+        ev = int(self.hub.stats.get("recv", 0))
+        self.perf_line.setText(f"CPU {cpu_s}  │  内存 {mem_s}  │  运行 {up_s}  │  事件 {ev}")
 
     def _check_update(self, manual: bool = False) -> None:
         url = (self.cfg.get("update_url") or "").strip()
