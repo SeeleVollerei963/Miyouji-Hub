@@ -59,14 +59,14 @@ BetterGI ──HTTP POST──▶ 中枢 :8088 ──┐
 
 **PC**
 
-1. 下载 [MiyoujiHub.Install.x.xx.exe](file:///D:/MiYouJi)，安装到任意可写目录（默认 `D:\MiYouJi`）。
+1. 下载 [MiyoujiHub.Install.x.xx.exe](../../releases/latest)，安装到任意可写目录（默认 `D:\MiYouJi`）。
 2. 打开「扫码配对」页，手机扫码；或在手机端填 `IP:端口:Token`。
 3. BetterGI 里把 Webhook 指向 `http://127.0.0.1:8088/bettergi`。
 4. 设置页可开：开机自启、静默启动、核显节能、全局热键（默认 `Ctrl+Alt+M`）。
 
 **Android**
 
-1. 安装 [APK](file:///F:/SeeleAgest/apk-snapshots)（Android 8.0+，华为设备需允许后台运行）。
+1. 安装 [APK](../../releases/latest)（Android 8.0+，华为设备需允许后台运行）。
 2. 设置 →「中枢与网络」→ 扫码配对，或点「监听广播，自动查找中枢」。
 3. 按需绑定米游社 Cookie（PC 网页 F12 获取，整串粘贴即可）。
 
