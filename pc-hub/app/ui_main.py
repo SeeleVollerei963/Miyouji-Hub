@@ -124,6 +124,14 @@ QPushButton#dangerghost {{
     padding: 1px 10px;
 }}
 QPushButton#dangerghost:hover {{ background: rgba(255, 143, 154, 0.20); }}
+QPushButton#soft {{
+    background: rgba(255,255,255,0.10); color: #ffffff; border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 7px; padding: 5px 14px;
+}}
+QPushButton#soft:hover {{
+    background: rgba(93,184,255,0.22); border-color: rgba(93,184,255,0.75);
+}}
+QPushButton#link:hover {{ color: #8ed2ff; text-decoration: underline; }}
 QPushButton#danger {{ background: transparent; color: {RED}; border: 1px solid rgba(248,113,113,0.45); }}
 QPushButton#link {{ background: transparent; color: {ACCENT}; border: none; padding: 2px; }}
 QPushButton#link:hover {{ text-decoration: underline; }}
@@ -299,9 +307,9 @@ class MiyousheQRDialog(QDialog):
             f" border-radius: 16px; }}"
             f"QLabel {{ color: {TEXT}; }}"
             f"QLabel#key {{ color: {SUB}; }}"
-            "QPushButton { background: rgba(255,255,255,0.09); color: #d8e8f8;"
-            " border: 1px solid rgba(255,255,255,0.16); border-radius: 7px; padding: 5px 14px; }"
-            "QPushButton:hover { background: rgba(93,184,255,0.28); border-color: rgba(93,184,255,0.7); }"
+            "QPushButton { background: transparent; color: #d8e8f8;"
+            " border: 1px solid rgba(255,255,255,0.22); border-radius: 6px; padding: 5px 14px; }"
+            "QPushButton:hover { background: rgba(93,184,255,0.16); border-color: rgba(93,184,255,0.75); color: #ffffff; }"
         )
         self.result_cookie: str | None = None
         self.result_uid: str | None = None
@@ -315,7 +323,7 @@ class MiyousheQRDialog(QDialog):
 
         head = QHBoxLayout()
         title = QLabel("扫码登录米游社")
-        title.setStyleSheet(f"color:{TEXT};font-size:16px;font-weight:700;")
+        title.setStyleSheet(f"color:{TEXT};font-size:17px;font-weight:800;")
         head.addWidget(title)
         head.addStretch(1)
         btn_x = QPushButton("×")
@@ -330,15 +338,20 @@ class MiyousheQRDialog(QDialog):
         v.addLayout(head)
 
         tip = QLabel("用米游社 App 右上角「扫一扫」，确认后自动写入令牌。")
-        tip.setObjectName("key")
+        tip.setStyleSheet(f"color: {SUB}; font-size: 10px;")
         tip.setWordWrap(True)
+        tip.setFixedHeight(28)
         v.addWidget(tip)
 
+        self.qr_frame2 = QRScanFrame()
+        self.qr_frame2.setFixedHeight(224)
+        qf2 = QVBoxLayout(self.qr_frame2)
+        qf2.setContentsMargins(10, 10, 10, 10)
         self.qr_lab = QLabel()
         self.qr_lab.setAlignment(Qt.AlignCenter)
-        self.qr_lab.setFixedHeight(212)
-        self.qr_lab.setStyleSheet("background: #ffffff; border-radius: 10px;")
-        v.addWidget(self.qr_lab)
+        self.qr_lab.setStyleSheet("background: transparent;")
+        qf2.addWidget(self.qr_lab)
+        v.addWidget(self.qr_frame2)
 
         state_row = QHBoxLayout()
         state_row.setSpacing(6)
@@ -355,9 +368,9 @@ class MiyousheQRDialog(QDialog):
         self._dot_fx = QGraphicsOpacityEffect(self.state_dot)
         self.state_dot.setGraphicsEffect(self._dot_fx)
         self._dot_anim = QPropertyAnimation(self._dot_fx, b"opacity", self)
-        self._dot_anim.setStartValue(0.25)
+        self._dot_anim.setStartValue(0.3)
         self._dot_anim.setKeyValueAt(0.5, 1.0)
-        self._dot_anim.setEndValue(0.25)
+        self._dot_anim.setEndValue(0.3)
         self._dot_anim.setDuration(1400)
         self._dot_anim.setLoopCount(-1)
         self._dot_anim.start()
@@ -630,6 +643,28 @@ class LineIconButton(QToolButton):
         super().leaveEvent(e)
 
 
+
+
+
+class QRScanFrame(QFrame):
+    """扫码弹窗里的二维码框：白底、1px 细边、四角 L 型角标。"""
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        p.setPen(QPen(QColor(255, 255, 255, 40), 1))
+        p.setBrush(QColor("#ffffff"))
+        p.drawRoundedRect(r, 10, 10)
+        pen = QPen(QColor(93, 184, 255, 235))
+        pen.setWidthF(1.6)
+        pen.setCapStyle(Qt.RoundCap)
+        p.setPen(pen)
+        L, m = 14, 6
+        w, h = self.width() - m, self.height() - m
+        for (x, y, dx, dy) in ((m, m, 1, 1), (w, m, -1, 1), (m, h, 1, -1), (w, h, -1, -1)):
+            p.drawLine(QPointF(x, y), QPointF(x + dx * L, y))
+            p.drawLine(QPointF(x, y), QPointF(x, y + dy * L))
 
 
 class CustomComboBox(QComboBox):
@@ -1512,7 +1547,8 @@ class HubWindow(QMainWindow):
         self.btn_bind.setMinimumHeight(34)
         self.btn_bind.clicked.connect(self._save_account)
         self.btn_scan = QPushButton("扫码登录米游社")
-        self.btn_scan.setObjectName("ghost")
+        self.btn_scan.setObjectName("soft")
+        self.btn_scan.setIcon(self._qr_motif_icon())
         self.btn_scan.setMinimumHeight(34)
         self.btn_scan.setCursor(Qt.PointingHandCursor)
         self.btn_scan.clicked.connect(self._open_miyoushe_scan)
@@ -1535,10 +1571,12 @@ class HubWindow(QMainWindow):
         open_web = QPushButton("打开米游社网页")
         open_web.setObjectName("link")
         open_web.setCursor(Qt.PointingHandCursor)
+        open_web.setMinimumHeight(22)
         open_web.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://www.miyoushe.com/")))
         how = QPushButton("整串 Cookie 怎么取？")
         how.setObjectName("link")
         how.setCursor(Qt.PointingHandCursor)
+        how.setMinimumHeight(22)
         how.clicked.connect(self._cookie_help)
         links.addWidget(open_web)
         links.addWidget(how)
@@ -1836,6 +1874,21 @@ class HubWindow(QMainWindow):
 
         threading.Thread(target=poller.tick, name="miyoushe-manual", daemon=True).start()
         self.hub.log("已手动触发米游社拉取", "info")
+
+    def _qr_motif_icon(self) -> QIcon:
+        """16px 二维码意象小图标：三个定位角 + 一个点。"""
+        pm = QPixmap(16, 16)
+        pm.fill(Qt.transparent)
+        pr = QPainter(pm)
+        pr.setRenderHint(QPainter.Antialiasing, True)
+        pr.setPen(Qt.NoPen)
+        pr.setBrush(QColor(255, 255, 255, 220))
+        for (x, y) in ((1, 1), (9, 1), (1, 9)):
+            pr.drawRoundedRect(QRectF(x, y, 6, 6), 1, 1)
+        pr.setBrush(QColor(93, 184, 255, 230))
+        pr.drawRoundedRect(QRectF(9, 9, 6, 6), 1.2, 1.2)
+        pr.end()
+        return QIcon(pm)
 
     def _open_miyoushe_scan(self) -> None:
         dlg = MiyousheQRDialog(self, self.cfg)
@@ -2223,15 +2276,7 @@ class HubWindow(QMainWindow):
             self._vals["resin_time"].setText(time.strftime('%H:%M 更新', time.localtime(ok_at)))
         else:
             self._vals["resin_time"].setText("")
-        if hasattr(self, "acct_status"):
-            if err:
-                self._acct_hint(str(err), RED)
-            elif ok_at:
-                nick = str(self.cfg.get("miyoushe_nickname") or "").strip()
-                uid = str(self.cfg.get("miyoushe_uid") or "").strip()
-                srv = str(self.cfg.get("miyoushe_server") or "").strip()
-                tag = " · ".join(x for x in (nick and f"「{nick}」", uid, srv) if x)
-                self._acct_hint(f"已绑定：米游社数据同步正常{'（' + tag + '）' if tag else ''}", GREEN)
+        # 账号页状态只在“保存并验证”后由 _save_account 写入，平时保持安静。
 
         self.foot_stat.setText(f"事件 {st['sent']} · 离线队列 {snap['queue']}/{self.cfg.get('queue_size', 10)}")
 
