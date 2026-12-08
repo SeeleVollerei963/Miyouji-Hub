@@ -172,3 +172,4 @@
 - 4.40：修复安装器主程序校验误报（4.39 把 payload 字节与文件字节混入同一 SHA-256，必然不等）；改为分开哈希 + 重试 6 次。4.39 实际已正确安装（`D:\MiYouJi\MiyoujiHub.exe` 与构建产物哈希一致，`--uninstall-ui` 探针 rc=0）。sha256 `4918A43AEED70BCDDBB120C7BB42CB113ADFE273437B3AC699D390D81F309EE2`，121,090,560 B，归档 4.37–4.40。
 - 4.41：安装/卸载不再弹命令行——`taskkill` 与 `powershell` 子进程统一 `CREATE_NO_WINDOW`，卸载脚本追加 `-WindowStyle Hidden`，Bootstrapper 子进程 `UseShellExecute=false`、`CreateNoWindow=true`。sha256 `98220B76F14B07140809EE1CC283B4001925ED160167FFC27CE58A3BE29057A7`，121,089,536 B，归档 4.38–4.41。
 - 4.42：修复卸载界面「卸载」无效——根因 `DETACHED_PROCESS` 让 powershell 子进程不执行（对照测试：noflag/nowindow 写 marker 成功，detached/both 失败）；改为仅 `CREATE_NO_WINDOW`。sha256 `6E9F0B5BCC1C972BC8522D988807B3B1FCD704BF4298E3CC455852488D7CE479`，121,089,536 B。
+- 4.43：卸载按 `miyouji*` 清理防火墙规则（含旧版 `miyoujihub` 命名）；普通权限删不掉时请求一次 UAC 提权删除，拒绝不报错。彻底删除模式实测：目录/卸载键/Run/GPU 偏好/桌面快捷方式/防火墙规则全部清空。sha256 `707414E9183473CE9AD5568B03E61D536E09DDE8AF5D753EB3E60FDA6C5012EE`。
