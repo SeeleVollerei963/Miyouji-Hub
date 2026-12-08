@@ -60,7 +60,20 @@ def resource(name: str) -> Path:
     return base / name
 
 
+def _dbg(msg: str) -> None:
+    """把卸载界面关键步骤写进 %TEMP%，卡住时可用于定位。"""
+    try:
+        import datetime
+
+        p = Path(os.environ.get("TEMP", ".")) / "miyouji-uninstall-ui.log"
+        with p.open("a", encoding="utf-8") as f:
+            f.write(f"{datetime.datetime.now():%H:%M:%S} {msg}\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _launch_uninstaller(mode: str) -> bool:
+    _dbg('launch ' + mode)
     script = app_dir() / "uninstall.ps1"
     if not script.exists():
         return False
@@ -421,6 +434,8 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
             QTimer.singleShot(320, self._show_done)
 
     def _show_done(self) -> None:
+        _dbg('done')
+
         self.btn_cancel.hide()
         self.btn_go.setObjectName("primary")
         self.btn_go.setText("完成")
