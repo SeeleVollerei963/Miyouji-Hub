@@ -43,7 +43,7 @@ from PySide6.QtWidgets import (
 
 APP_NAME = "米游姬中枢"
 APP_SUB = "局域网数据路由器 · 让手机与电脑始终保持连接"
-APP_VER = "4.36"
+APP_VER = "4.37"
 EXE_NAME = "MiyoujiHub.exe"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiyoujiHub"
 
@@ -130,30 +130,80 @@ def same_as_zip(z, finfo, dest: Path) -> bool:
 
 
 def write_uninstaller(target: Path) -> Path:
+    """生成 PowerShell 卸载器：杀进程 → 清注册表/快捷方式/防火墙 → 按 -Mode 保留或删除数据。"""
     un = target / "uninstall.ps1"
     exe = target / EXE_NAME
     sm = start_menu_dir() / f"{APP_NAME}.lnk"
     desk = desktop_dir() / f"{APP_NAME}.lnk"
-    un.write_text(
-        f"""$ErrorActionPreference = 'SilentlyContinue'
-$ans = (New-Object -ComObject WScript.Shell).Popup(
-    "确定要卸载「米游姬中枢」？`n`n将删除程序文件、桌面/开始菜单快捷方式、开机自启项与核显偏好；`n安装目录内的 config.json（含令牌/米游社 Cookie 密文）与日志会一并删除，需要保留请先备份。",
-    0, "米游姬中枢 · 卸载", 4 + 32)
-if ($ans -ne 6) {{ exit }}
+    sm_dir = start_menu_dir()
+    script = f"""param(
+    [ValidateSet('keep','purge')]
+    [string]$Mode = ''
+)
+$ErrorActionPreference = 'SilentlyContinue'
 $target = '{target}'
-Stop-Process -Name '{exe.stem}' -Force -ErrorAction SilentlyContinue
-Remove-Item '{desk}' -Force -ErrorAction SilentlyContinue
-Remove-Item '{sm}' -Force -ErrorAction SilentlyContinue
-Remove-Item '{start_menu_dir()}' -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item 'HKCU:\\{REG_KEY}' -Recurse -Force -ErrorAction SilentlyContinue
-# 自启值 + 核显偏好，避免卸载后残留「幽灵启动项」
-Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'MiyoujiHub' -ErrorAction SilentlyContinue
-Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences' -Name '{exe}' -ErrorAction SilentlyContinue
-Start-Sleep -Milliseconds 300
-Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
-""",
-        encoding="utf-8-sig",
-    )
+$exe = '{exe}'
+$exeName = '{exe.stem}'
+$desk = '{desk}'
+$sm = '{sm}'
+$smDir = '{sm_dir}'
+$unKey = 'HKCU:\\{REG_KEY}'
+$runKey = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'
+$gpuKey = 'HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences'
+
+if (-not $Mode) {{
+    # 直接双击/控制面板调用且未带参数时的兜底询问
+    $ans = (New-Object -ComObject WScript.Shell).Popup(
+        "卸载「{APP_NAME}」？`n`n是 = 保留配置（config.json / Cookie 密文 / 日志）；否 = 彻底删除所有数据。",
+        0, "{APP_NAME} · 卸载", 3 + 32)
+    if ($ans -eq 2) {{ exit }}
+    $Mode = if ($ans -eq 6) {{ 'keep' }} else {{ 'purge' }}
+}}
+
+# 1) 结束常驻进程（最多等 5 秒，避免「文件被占用」）
+for ($i = 0; $i -lt 10; $i++) {{
+    $proc = Get-Process -Name $exeName -ErrorAction SilentlyContinue
+    if (-not $proc) {{ break }}
+    $proc | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 500
+}}
+try {{ taskkill /F /IM "$exeName.exe" /T | Out-Null }} catch {{}}
+
+# 2) 注册表：卸载项、开机自启、核显偏好
+Remove-Item $unKey -Recurse -Force -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path $runKey -Name 'MiyoujiHub' -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path $gpuKey -Name $exe -ErrorAction SilentlyContinue
+
+# 3) 防火墙规则（存在则尝试删除；无管理员权限时静默跳过）
+$rules = @('MiyoujiHub-Webhook','MiyoujiHub-UDP')
+foreach ($r in $rules) {{
+    netsh advfirewall firewall delete rule name="$r" | Out-Null
+}}
+
+# 4) 快捷方式
+Remove-Item -LiteralPath $desk -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $sm -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $smDir -Recurse -Force -ErrorAction SilentlyContinue
+
+# 5) 数据去留
+$keepNames = @('config.json','miyoushe_cookie.enc','logs','uninstall.ps1')
+if ($Mode -eq 'keep') {{
+    Get-ChildItem -LiteralPath $target -Force -ErrorAction SilentlyContinue | Where-Object {{
+        $keepNames -notcontains $_.Name
+    }} | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+}} else {{
+    Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+}}
+
+# 6) 仅彻底删除时移除整个目录；保留配置时只删脚本自身
+if ($Mode -eq 'purge') {{
+    $clean = "Start-Sleep -Seconds 2; Remove-Item -LiteralPath '$target' -Recurse -Force -ErrorAction SilentlyContinue"
+    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-WindowStyle','Hidden','-Command',$clean) -WindowStyle Hidden
+}} else {{
+    Remove-Item -LiteralPath (Join-Path $target 'uninstall.ps1') -Force -ErrorAction SilentlyContinue
+}}
+"""
+    un.write_text(script, encoding="utf-8-sig")
     return un
 
 
@@ -171,7 +221,14 @@ def register_uninstall(target: Path, uninstall: Path) -> None:
             "UninstallString",
             0,
             winreg.REG_SZ,
-            f'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{uninstall}"',
+            f'"{target / EXE_NAME}" --uninstall-ui',
+        )
+        winreg.SetValueEx(
+            k,
+            "QuietUninstallString",
+            0,
+            winreg.REG_SZ,
+            f'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{uninstall}" -Mode purge',
         )
 
 
