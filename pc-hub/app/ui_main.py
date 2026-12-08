@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QRectF, Qt, QTimer, QUrl, QVariantAnimation
+from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QPointF, QRectF, Qt, QTimer, QUrl, QVariantAnimation
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -26,6 +26,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
+    QGridLayout,
     QGraphicsDropShadowEffect,
     QStyle,
     QCheckBox,
@@ -112,6 +113,12 @@ QPushButton#primary {{ background: rgba(93,184,255,0.24); color: #eaf6ff; border
 QPushButton#primary:hover {{ background: rgba(93,184,255,0.40); }}
 QPushButton#ghost {{ background: rgba(255,255,255,0.10); color: #d8e8f8; border: 1px solid rgba(255,255,255,0.20); padding: 5px 12px; }}
 QPushButton#ghost:hover {{ background: rgba(255,255,255,0.20); border-color: rgba(93,184,255,0.65); }}
+QPushButton#dangerghost {{
+    background: rgba(255, 143, 154, 0.08); color: #ff9aa5;
+    border: 1px solid rgba(255, 143, 154, 0.55); border-radius: 11px;
+    padding: 1px 10px;
+}}
+QPushButton#dangerghost:hover {{ background: rgba(255, 143, 154, 0.20); }}
 QPushButton#danger {{ background: transparent; color: {RED}; border: 1px solid rgba(248,113,113,0.45); }}
 QPushButton#link {{ background: transparent; color: {ACCENT}; border: none; padding: 2px; }}
 QPushButton#link:hover {{ text-decoration: underline; }}
@@ -126,12 +133,13 @@ QComboBox {{
 }}
 QComboBox QAbstractItemView {{ background: #26262b; selection-background-color: #33333b; border: 1px solid {LINE}; }}
 QTextEdit#log {{
+    padding: 12px 16px;
     background: transparent; border: none; color: #d7dce3;
     font-family: Consolas, "Cascadia Mono", "Microsoft YaHei UI", monospace;
     font-size: 12px; selection-background-color: #2f4a55;
 }}
-QTextEdit#log QScrollBar:vertical {{ background: transparent; width: 6px; margin: 2px; }}
-QTextEdit#log QScrollBar::handle:vertical {{ background: rgba(255,255,255,0.14); border-radius: 3px; min-height: 24px; }}
+QTextEdit#log QScrollBar:vertical {{ background: transparent; width: 4px; margin: 1px; }}
+QTextEdit#log QScrollBar::handle:vertical {{ background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 rgba(255,182,193,0.7), stop:1 rgba(93,184,255,0.9)); border-radius: 2px; min-height: 24px; }}
 QTextEdit#log QScrollBar::add-line:vertical, QTextEdit#log QScrollBar::sub-line:vertical {{ height: 0; }}
 QCheckBox {{ color: {SUB}; spacing: 8px; font-size: 13px; }}
 QCheckBox::indicator {{
@@ -139,6 +147,7 @@ QCheckBox::indicator {{
     border: 1px solid rgba(255,255,255,0.30); background: {SUNKEN};
 }}
 QCheckBox::indicator:checked {{ background: {ACCENT}; border-color: {ACCENT}; }}
+QScrollArea {{ background: transparent; border: none; }}
 QToolTip {{ background: #26262b; color: {TEXT}; border: 1px solid {LINE}; }}
 """
 
@@ -240,30 +249,24 @@ class Toggle(QWidget):
 
 
 class PhoneIcon(QWidget):
-    """连接态的手机图标：圆角机身 + 渐变屏幕。"""
+    """连接态手机图标：极简线框，贴合扁平毛玻璃。"""
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        self.setFixedSize(54, 92)
+        self.setFixedSize(44, 76)
 
     def paintEvent(self, ev) -> None:  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing, True)
-        body = QRectF(4, 2, 46, 88)
-        p.setPen(QPen(QColor(255, 255, 255, 40), 1))
-        p.setBrush(QColor(20, 26, 40))
-        p.drawRoundedRect(body, 10, 10)
-        scr = body.adjusted(4, 7, -4, -7)
-        g = QLinearGradient(scr.topLeft(), scr.bottomRight())
-        g.setColorAt(0, QColor(93, 184, 255, 190))
-        g.setColorAt(1, QColor(255, 182, 193, 170))
-        p.setPen(Qt.NoPen)
-        p.setBrush(g)
-        p.drawRoundedRect(scr, 6, 6)
-        p.setBrush(QColor(255, 255, 255, 200))
-        p.drawEllipse(QRectF(20, 6.5, 14, 2.4))
-        p.drawEllipse(QRectF(23, 82, 8, 2.4))
-
+        body = QRectF(7, 2, 30, 72)
+        pen = QPen(QColor(200, 222, 245, 230), 1.6)
+        p.setPen(pen)
+        p.setBrush(QColor(255, 255, 255, 8))
+        p.drawRoundedRect(body, 8, 8)
+        p.drawLine(QPointF(17, 8.5), QPointF(27, 8.5))
+        p.drawEllipse(QRectF(19.5, 66.5, 5, 5))
+        p.setPen(QPen(QColor(93, 184, 255, 200), 1.4))
+        p.drawRoundedRect(body.adjusted(4, 14, -4, -14), 5, 5)
 
 
 class MiyousheQRDialog(QDialog):
@@ -483,6 +486,31 @@ class Ring(QWidget):
             p.drawText(rect, Qt.AlignCenter, "—")
 
 
+
+def _media_icon(paused: bool) -> QIcon:
+    """暂停=粉色双竖条；继续=蓝色三角，避免标准图标在深色下发灰。"""
+    pm = QPixmap(16, 16)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing, True)
+    if paused:
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#ffb6c1"))
+        p.drawRoundedRect(QRectF(3, 3, 3.4, 10), 1, 1)
+        p.drawRoundedRect(QRectF(9.6, 3, 3.4, 10), 1, 1)
+    else:
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#5db8ff"))
+        path = QPainterPath()
+        path.moveTo(4.2, 2.8)
+        path.lineTo(13.2, 8)
+        path.lineTo(4.2, 13.2)
+        path.closeSubpath()
+        p.drawPath(path)
+    p.end()
+    return QIcon(pm)
+
+
 class LogView(QTextEdit):
     LEVELS = ("全部", "仅重要", "仅报错")
 
@@ -548,7 +576,7 @@ class LogView(QTextEdit):
 
     def _append(self, ts: float, msg: str, level: str) -> None:
         fmt_ts = QTextCharFormat()
-        fmt_ts.setForeground(QColor("#6f7a88"))
+        fmt_ts.setForeground(QColor("#8ecdf5"))
         fmt_msg = QTextCharFormat()
         color = {
             "error": RED,
@@ -556,8 +584,8 @@ class LogView(QTextEdit):
             "dup": AMBER,
             "queue": "#93c5fd",
         }.get(level, "#d7dce3")
-        if msg.startswith(("转发", "手机已连接", "实时")):
-            color = ACCENT
+        if msg.startswith(("转发", "手机已连接", "实时", "手机断开", "去重丢弃", "米游社")):
+            color = PINK
         fmt_msg.setForeground(QColor(color))
         cursor = self.textCursor()
         cursor.movePosition(cursor.MoveOperation.End)
@@ -861,12 +889,10 @@ class HubWindow(QMainWindow):
         titles.addWidget(self.page_sub)
         head.addLayout(titles)
         head.addStretch(1)
-        self.head_chip = pill("● 等待手机", AMBER)
-        head.addWidget(self.head_chip)
         rl.addLayout(head)
 
         self.stack = QStackedWidget()
-        self.stack.addWidget(self._scroll(self._page_overview()))
+        self.stack.addWidget(self._scroll(self._page_overview(), bar=False))
         self.stack.addWidget(self._page_pairing())
         self.stack.addWidget(self._page_account())
         self.stack.addWidget(self._page_settings())
@@ -889,12 +915,12 @@ class HubWindow(QMainWindow):
         outer.addLayout(body, 1)
 
     # ---------- 概览 ----------
-    def _scroll(self, w: QWidget) -> QScrollArea:
+    def _scroll(self, w: QWidget, bar: bool = True) -> QScrollArea:
         sc = QScrollArea()
         sc.setWidgetResizable(True)
         sc.setFrameShape(QFrame.NoFrame)
         sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        sc.setStyleSheet("QScrollArea { background: transparent; border: none; }")
+        sc.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded if bar else Qt.ScrollBarAlwaysOff)
         sc.setWidget(w)
         return sc
 
@@ -913,7 +939,7 @@ class HubWindow(QMainWindow):
 
         self.dev = dev = QFrame()
         dev.setObjectName("card")
-        dev.setMinimumHeight(182)
+        dev.setFixedHeight(230)
         dv = QVBoxLayout(dev)
         dv.setContentsMargins(14, 10, 14, 10)
         dv.setSpacing(8)
@@ -934,13 +960,13 @@ class HubWindow(QMainWindow):
         self.mini_refresh.setObjectName("ghost")
         self.mini_refresh.clicked.connect(self._rotate_token)
         top.addWidget(self.mini_refresh, 0)
-        self.btn_disconnect = QToolButton()
-        self.btn_disconnect.setText("断开")
+        self.btn_disconnect = QPushButton("断开")
         self.btn_disconnect.setCursor(Qt.PointingHandCursor)
-        self.btn_disconnect.setFixedSize(44, 22)
-        self.btn_disconnect.setStyleSheet("font-size: 10px; padding: 0;")
+        self.btn_disconnect.setFixedHeight(22)
+        self.btn_disconnect.setMinimumWidth(54)
+        self.btn_disconnect.setFont(QFont(self.font().family(), 9))
         self.btn_disconnect.setToolTip("断开当前手机连接")
-        self.btn_disconnect.setObjectName("ghost")
+        self.btn_disconnect.setObjectName("dangerghost")
         self.btn_disconnect.clicked.connect(self._disconnect_phone)
         self.btn_disconnect.hide()
         top.addWidget(self.btn_disconnect, 0)
@@ -1038,38 +1064,41 @@ class HubWindow(QMainWindow):
         self._vals["resin_time"] = QLabel("米游社：未绑定")
         self._vals["resin_time"].setStyleSheet(f"color: {MUTED}; font-size: 11px;")
         gv.addWidget(self._vals["resin_time"])
-        gen.setMinimumHeight(182)
+        gen.setFixedHeight(230)
         bento.addWidget(gen, 1)
         pv.addLayout(bento)
 
-        # Webhook 控制条
+        # 第二排：左 Webhook（宽） + 右 性能（窄）
+        row2 = QHBoxLayout()
+        row2.setSpacing(10)
+
         wh = QFrame()
         wh.setObjectName("card")
-        wl = QHBoxLayout(wh)
+        wl = QVBoxLayout(wh)
         wl.setContentsMargins(18, 12, 18, 12)
-        wl.setSpacing(12)
-        col = QVBoxLayout()
-        col.setSpacing(2)
+        wl.setSpacing(6)
+        top = QHBoxLayout()
+        top.setSpacing(8)
         t = QLabel("WEBHOOK 接收")
         t.setObjectName("cardhead")
-        col.addWidget(t)
+        self._vals["wh_state"] = pill("等待启动", MUTED)
         self._vals["wh_addr"] = QLabel("—")
         self._vals["wh_addr"].setObjectName("pair")
-        col.addWidget(self._vals["wh_addr"])
-        wl.addLayout(col)
-        wl.addSpacing(10)
-        self._vals["wh_state"] = pill("等待启动", MUTED)
-        wl.addWidget(self._vals["wh_state"])
-        wl.addStretch(1)
+        top.addWidget(t)
+        top.addWidget(self._vals["wh_state"])
+        top.addStretch(1)
+        top.addWidget(self._vals["wh_addr"])
+        wl.addLayout(top)
+
+        bottom = QHBoxLayout()
+        bottom.setSpacing(14)
         self._vals["wh_recv"] = QLabel("收包 0")
-        self._vals["wh_recv"].setObjectName("key")
-        wl.addWidget(self._vals["wh_recv"])
         self._vals["wh_dup"] = QLabel("去重 0")
-        self._vals["wh_dup"].setObjectName("key")
-        wl.addWidget(self._vals["wh_dup"])
         self._vals["wh_q"] = QLabel("队列 0")
-        self._vals["wh_q"].setObjectName("key")
-        wl.addWidget(self._vals["wh_q"])
+        for k in ("wh_recv", "wh_dup", "wh_q"):
+            self._vals[k].setObjectName("key")
+            bottom.addWidget(self._vals[k])
+        bottom.addStretch(1)
         b1 = QPushButton("发送测试")
         b1.setObjectName("ghost")
         b1.clicked.connect(self._send_test)
@@ -1080,39 +1109,36 @@ class HubWindow(QMainWindow):
         self.btn_fix.setObjectName("primary")
         self.btn_fix.clicked.connect(self._fix_port)
         self.btn_fix.hide()
-        wl.addWidget(b1)
-        wl.addWidget(b2)
-        wl.addWidget(self.btn_fix)
-        pv.addWidget(wh)
+        bottom.addWidget(b1)
+        bottom.addWidget(b2)
+        bottom.addWidget(self.btn_fix)
+        wl.addLayout(bottom)
+        row2.addWidget(wh, 2)
 
-        # 性能与系统（可折叠）
         perf = QFrame()
         perf.setObjectName("card")
         pl = QVBoxLayout(perf)
-        pl.setContentsMargins(18, 10, 18, 10)
-        pl.setSpacing(6)
-        ph = QHBoxLayout()
+        pl.setContentsMargins(16, 12, 16, 12)
+        pl.setSpacing(8)
         pt = QLabel("性能与系统")
         pt.setObjectName("cardhead")
-        self.perf_body = QWidget()
-        self.perf_line = QLabel("CPU —  │  内存 —  │  运行 —  │  事件 0")
-        self.perf_line.setObjectName("key")
-        bl = QHBoxLayout(self.perf_body)
-        bl.setContentsMargins(0, 0, 0, 0)
-        bl.setSpacing(10)
-        bl.addWidget(self.perf_line)
-        bl.addStretch(1)
-        self.btn_perf = QPushButton("收起 ▲")
-        self.btn_perf.setObjectName("ghost")
-        self.btn_perf.setMinimumHeight(26)
-        self.btn_perf.setCursor(Qt.PointingHandCursor)
-        self.btn_perf.clicked.connect(self._toggle_perf)
-        ph.addWidget(pt)
-        ph.addStretch(1)
-        ph.addWidget(self.btn_perf)
-        pl.addLayout(ph)
-        pl.addWidget(self.perf_body)
-        pv.addWidget(perf)
+        pl.addWidget(pt)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(6)
+        self.perf_cpu = QLabel("CPU —")
+        self.perf_mem = QLabel("内存 —")
+        self.perf_up = QLabel("运行 —")
+        self.perf_ev = QLabel("事件 0")
+        for i, w in enumerate((self.perf_cpu, self.perf_mem, self.perf_up, self.perf_ev)):
+            w.setObjectName("key")
+            grid.addWidget(w, i // 2, i % 2)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+        pl.addLayout(grid)
+        pl.addStretch(1)
+        row2.addWidget(perf, 1)
+        pv.addLayout(row2)
 
         # 日志
         log_card = QFrame()
@@ -1133,7 +1159,7 @@ class HubWindow(QMainWindow):
         lh.addWidget(self.log_search)
 
         self.btn_pause = QToolButton()
-        self.btn_pause.setIcon(self.style().standardIcon(QStyle.SP_MediaPause))
+        self.btn_pause.setIcon(_media_icon(False))
         self.btn_pause.setCheckable(True)
         self.btn_pause.setFixedSize(28, 26)
         self.btn_pause.setCursor(Qt.PointingHandCursor)
@@ -1158,6 +1184,7 @@ class HubWindow(QMainWindow):
         self.log = LogView()
         self.log.setMinimumHeight(72)
         lv.addWidget(self.log, 1)
+        log_card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         pv.addWidget(log_card, 1)
         return page
 
@@ -1347,7 +1374,6 @@ class HubWindow(QMainWindow):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
-        scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
         scroll.setWidget(page)
         return scroll
 
@@ -1488,7 +1514,6 @@ class HubWindow(QMainWindow):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
-        scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
         scroll.setWidget(page)
         return scroll
 
@@ -1510,7 +1535,8 @@ class HubWindow(QMainWindow):
 
     def _toggle_log_pause(self, on: bool) -> None:
         self.log.set_paused(bool(on))
-        self.btn_pause.setText("继续" if on else "暂停")
+        self.btn_pause.setIcon(_media_icon(on))
+        self.btn_pause.setToolTip("继续自动滚动" if on else "暂停自动滚动")
         if on:
             self.hub.log("日志已暂停滚动（缓存继续）", "info")
 
@@ -1792,10 +1818,6 @@ class HubWindow(QMainWindow):
         except Exception:  # noqa: BLE001
             self.settings_qr.setText("二维码生成失败")
 
-    def _toggle_perf(self) -> None:
-        vis = not self.perf_body.isVisible()
-        self.perf_body.setVisible(vis)
-        self.btn_perf.setText("收起 ▲" if vis else "展开 ▼")
 
     def _update_perf(self) -> None:
         cpu = rss = None
@@ -1814,7 +1836,10 @@ class HubWindow(QMainWindow):
         m = rem // 60
         up_s = f"{h}h{m:02d}m" if h else f"{m}m"
         ev = int(self.hub.stats.get("recv", 0))
-        self.perf_line.setText(f"CPU {cpu_s}  │  内存 {mem_s}  │  运行 {up_s}  │  事件 {ev}")
+        self.perf_cpu.setText(f"CPU  {cpu_s}")
+        self.perf_mem.setText(f"内存  {mem_s}")
+        self.perf_up.setText(f"运行  {up_s}")
+        self.perf_ev.setText(f"事件  {ev}")
 
     def _check_update(self, manual: bool = False) -> None:
         url = (self.cfg.get("update_url") or "").strip()
@@ -1911,11 +1936,6 @@ class HubWindow(QMainWindow):
 
         if clients:
             self._set_state("phone_state", "已连接", GREEN)
-            self.head_chip.setText(f"● {clients[0]}")
-            self.head_chip.setStyleSheet(
-                f"background: rgba(74,222,128,0.16); color: {GREEN}; border-radius: 9px;"
-                " padding: 2px 10px; font-size: 12px;"
-            )
             self.titlebar.chip.setText(f"● {clients[0]}")
             self.titlebar.chip.setStyleSheet(
                 f"background: rgba(74,222,128,0.14); color: {GREEN}; border-radius: 9px;"
@@ -1958,11 +1978,6 @@ class HubWindow(QMainWindow):
             self.phone_info.show()
         else:
             self._set_state("phone_state", "等待连接", AMBER)
-            self.head_chip.setText("● 等待手机")
-            self.head_chip.setStyleSheet(
-                f"background: rgba(251,191,36,0.16); color: {AMBER}; border-radius: 9px;"
-                " padding: 2px 10px; font-size: 12px;"
-            )
             self.titlebar.chip.setText("● 等待手机")
             self.titlebar.chip.setStyleSheet(
                 f"background: rgba(251,191,36,0.14); color: {AMBER}; border-radius: 9px;"
