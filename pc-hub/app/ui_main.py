@@ -287,6 +287,66 @@ class PhoneIcon(QWidget):
         p.drawRoundedRect(body.adjusted(4, 14, -4, -14), 5, 5)
 
 
+class CookieHelpDialog(QWidget):
+    """无边框深色帮助弹窗，替代 QMessageBox（后者在 frameless 主窗前可能被压到后面）。"""
+
+    STEPS = [
+        "1. 电脑浏览器打开 miyoushe.com 并登录",
+        "2. F12 → 网络 / Network，刷新页面",
+        "3. 点最上方 www.miyoushe.com 请求 → 标头 / Headers",
+        "4. 在「请求标头」里找到 Cookie，整段复制它的值",
+        "5. 粘贴回账号页 → 保存并验证",
+    ]
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent, Qt.FramelessWindowHint | Qt.Dialog)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setFixedSize(560, 380)
+        shell = QFrame(self)
+        shell.setObjectName("helpShell")
+        shell.setGeometry(0, 0, 560, 380)
+        shell.setStyleSheet("QFrame#helpShell { background: #0d1219; border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; }")
+        v = QVBoxLayout(shell)
+        v.setContentsMargins(24, 18, 24, 18)
+        v.setSpacing(10)
+        head = QHBoxLayout()
+        title = QLabel("怎么取整串 Cookie")
+        title.setStyleSheet(f"color: {TEXT}; font-size: 16px; font-weight: 800;")
+        head.addWidget(title)
+        head.addStretch(1)
+        btn_x = QPushButton("×")
+        btn_x.setFixedSize(28, 28)
+        btn_x.setCursor(Qt.PointingHandCursor)
+        btn_x.setStyleSheet("QPushButton { background: transparent; color: #8b96a8; border: none; font-size: 16px; }"
+                            "QPushButton:hover { color: #ffffff; background: rgba(255,255,255,0.08); border-radius: 14px; }")
+        btn_x.clicked.connect(self.close)
+        head.addWidget(btn_x)
+        v.addLayout(head)
+
+        tip = QLabel("只要 Cookie 的值（ltuid_v2=...; ltoken_v2=...; ...），不要带 Cookie: 前缀；Console 的 document.cookie 拿不到 HttpOnly 令牌。")
+        tip.setWordWrap(True)
+        tip.setStyleSheet(f"color: {SUB}; font-size: 10px;")
+        v.addWidget(tip)
+
+        mono = QTextEdit()
+        mono.setReadOnly(True)
+        mono.setPlainText("\n\n".join(self.STEPS))
+        mono.setStyleSheet(
+            "QTextEdit { background: rgba(10,14,22,0.55); border: 1px solid rgba(255,255,255,0.08);"
+            " border-radius: 10px; color: #dfe9f5; padding: 12px; font-size: 12px; }"
+        )
+        v.addWidget(mono, 1)
+
+        foot = QHBoxLayout()
+        foot.addStretch(1)
+        ok = QPushButton("知道了")
+        ok.setObjectName("soft")
+        ok.setMinimumHeight(30)
+        ok.clicked.connect(self.close)
+        foot.addWidget(ok)
+        v.addLayout(foot)
+
+
 class MiyousheQRDialog(QDialog):
     """米游社网页扫码登录：本机生成二维码，轮询确认后回传 cookie/uid。"""
 
@@ -1467,17 +1527,9 @@ class HubWindow(QMainWindow):
     # ---------- 账号 ----------
 
     def _cookie_help(self) -> None:
-        QMessageBox.information(
-            self,
-            "获取整串 Cookie",
-            "1. 在电脑浏览器打开 https://www.miyoushe.com/ 并登录米游社账号。\n"
-            "2. 按 F12 打开开发者工具，切到「网络 / Network」面板，刷新页面。\n"
-            "3. 点最上面那条 www.miyoushe.com 的请求，右侧「标头 / Headers」。\n"
-            "4. 在「请求标头 / Request Headers」里找到 Cookie，整段复制其值。\n"
-            "5. 粘贴到本页「整串 Cookie」，点「保存并验证」。\n\n"
-            "注意：只要 Cookie 的值（形如 ltuid_v2=...; ltoken_v2=...; ...），"
-            "不要带 “Cookie:” 前缀，也不要用 Console 里的 document.cookie（拿不到 HttpOnly 的令牌）。",
-        )
+        dlg = CookieHelpDialog(self)
+        dlg.move(self.geometry().center() - dlg.rect().center())
+        dlg.show()
 
     def _page_account(self) -> QWidget:
         page = QWidget()
@@ -1524,7 +1576,7 @@ class HubWindow(QMainWindow):
         uid_lab.setObjectName("key")
         uid_lab.setFixedWidth(78)
         self.acct_uid = QLineEdit(str(self.cfg.get("miyoushe_uid") or ""))
-        self.acct_uid.setPlaceholderText("留空将自动从 Cookie 解析")
+        self.acct_uid.setPlaceholderText("留空自动解析")
         self.acct_uid.setFixedWidth(210)
         self.acct_uid.textEdited.connect(lambda _t: self._uid_edited())
         self.uid_ok = QLabel("✓ 已识别")
@@ -1535,9 +1587,7 @@ class HubWindow(QMainWindow):
         uid_row.addWidget(self.uid_ok)
         uid_row.addStretch(1)
         cv.addLayout(uid_row)
-        hint = QLabel("留空将自动从 Cookie 解析；手动填写会覆盖自动识别结果")
-        hint.setStyleSheet(f"color: {MUTED}; font-size: 10px;")
-        cv.addWidget(hint)
+
 
         brow = QHBoxLayout()
         brow.setSpacing(10)
