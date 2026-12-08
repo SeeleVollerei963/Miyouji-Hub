@@ -398,13 +398,17 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
         keep = {"config.json", "miyoushe_cookie.enc", "logs"}
         purge = self.mode == "purge"
 
-        # 1) 结束其它中枢实例（不动自己）
+        # 1) 结束其它中枢实例（不能用 taskkill 按名字，会把自己也杀掉）
         try:
+            ps = (
+                "Get-Process MiyoujiHub -ErrorAction SilentlyContinue | "
+                f"Where-Object {{ $_.Id -ne {os.getpid()} }} | Stop-Process -Force"
+            )
             subprocess.run(
-                ["taskkill", "/FI", "IMAGENAME eq MiyoujiHub.exe", "/F"],
+                ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
                 capture_output=True,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                timeout=6,
+                timeout=8,
             )
         except Exception:  # noqa: BLE001
             pass
