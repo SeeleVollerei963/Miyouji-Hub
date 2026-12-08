@@ -51,6 +51,7 @@ from PySide6.QtWidgets import (
 )
 
 from app import __version__ as _version
+from app import miyoushe_qr
 from app.hotkey import MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN
 from app.qr import pairing_text, qr_png
 from app.modules.cookie import split_cookie
@@ -260,6 +261,116 @@ class PhoneIcon(QWidget):
         p.setBrush(QColor(255, 255, 255, 200))
         p.drawEllipse(QRectF(20, 6.5, 14, 2.4))
         p.drawEllipse(QRectF(23, 82, 8, 2.4))
+
+
+
+class MiyousheQRDialog(QDialog):
+    """米游社网页扫码登录：本机生成二维码，轮询确认后回传 cookie/uid。"""
+
+    def __init__(self, parent, cfg: dict) -> None:
+        super().__init__(parent)
+        self.cfg = cfg
+        self.setWindowTitle("扫码登录米游社")
+        self.setModal(True)
+        self.setFixedSize(360, 430)
+        self.setStyleSheet(
+            f"QDialog {{ background: {BG}; }}"
+            f"QLabel {{ color: {TEXT}; }}"
+            f"QLabel#key {{ color: {SUB}; }}"
+            f"QPushButton {{ min-width: 76px; }}"
+        )
+        self.result_cookie: str | None = None
+        self.result_uid: str | None = None
+        self._ticket: str | None = None
+        self._device = miyoushe_qr.ensure_device_id(str(cfg.get("miyoushe_qr_device_id") or ""))
+        cfg["miyoushe_qr_device_id"] = self._device
+
+        v = QVBoxLayout(self)
+        v.setContentsMargins(20, 18, 20, 16)
+        v.setSpacing(10)
+        title = QLabel("扫码登录米游社")
+        title.setStyleSheet(f"color:{TEXT};font-size:17px;font-weight:700;")
+        v.addWidget(title)
+        tip = QLabel("用米游社 App 右上角「扫一扫」扫描，手机上点确认。")
+        tip.setObjectName("key")
+        tip.setWordWrap(True)
+        v.addWidget(tip)
+        self.qr_lab = QLabel()
+        self.qr_lab.setAlignment(Qt.AlignCenter)
+        self.qr_lab.setFixedHeight(212)
+        self.qr_lab.setStyleSheet("background: #ffffff; border-radius: 10px;")
+        v.addWidget(self.qr_lab)
+        self.state_lab = QLabel("正在生成二维码…")
+        self.state_lab.setAlignment(Qt.AlignCenter)
+        self.state_lab.setObjectName("key")
+        v.addWidget(self.state_lab)
+        row = QHBoxLayout()
+        self.btn_refresh = QPushButton("刷新二维码")
+        self.btn_refresh.setObjectName("ghost")
+        self.btn_refresh.clicked.connect(self._regen)
+        btn_close = QPushButton("取消")
+        btn_close.setObjectName("ghost")
+        btn_close.clicked.connect(self.reject)
+        row.addStretch(1)
+        row.addWidget(self.btn_refresh)
+        row.addWidget(btn_close)
+        v.addLayout(row)
+
+        self._poll = QTimer(self)
+        self._poll.setInterval(1400)
+        self._poll.timeout.connect(self._check)
+        QTimer.singleShot(60, self._regen)
+
+    def _regen(self) -> None:
+        self._poll.stop()
+        self.state_lab.setText("正在生成二维码…")
+        try:
+            info = miyoushe_qr.create_qr(self._device, _http())
+        except Exception as e:  # noqa: BLE001
+            self.state_lab.setText(f"生成失败：{e}")
+            return
+        self._ticket = info["ticket"]
+        try:
+            from app.qr import qr_png
+
+            pm = QPixmap()
+            pm.loadFromData(qr_png(info["url"], box_size=6), "PNG")
+            self.qr_lab.setPixmap(pm.scaled(190, 190, Qt.KeepAspectRatio, Qt.FastTransformation))
+        except Exception:  # noqa: BLE001
+            self.qr_lab.setText(info["url"])
+        self.state_lab.setText("等待扫码…")
+        self._poll.start()
+
+    def _check(self) -> None:
+        if not self._ticket:
+            return
+        try:
+            data = miyoushe_qr.query_status(self._device, self._ticket, _http())
+        except Exception as e:  # noqa: BLE001
+            self.state_lab.setText(f"查询失败：{e}")
+            return
+        st = ((data.get("data") or {}).get("status") or "").lower()
+        if st == "scanned":
+            self.state_lab.setText("已扫码，请在手机上确认")
+        elif st == "confirmed":
+            cookie, uid, debug = miyoushe_qr.extract_cookie(data, self._device)
+            self._poll.stop()
+            if not cookie:
+                self.state_lab.setText(f"确认了，但缺少令牌：{debug}")
+                return
+            self.result_cookie = cookie
+            self.result_uid = uid
+            self.accept()
+        elif st == "expired" or st == "canceled":
+            self.state_lab.setText("二维码已过期，请刷新")
+            self._poll.stop()
+
+
+def _http():
+    import requests
+
+    return requests.Session()
+
 
 
 class Background(QWidget):
@@ -1129,6 +1240,10 @@ class HubWindow(QMainWindow):
         cv.setContentsMargins(20, 16, 20, 16)
         cv.setSpacing(10)
 
+        scan_btn = QPushButton("扫码登录米游社")
+        scan_btn.setObjectName("primary")
+        scan_btn.setCursor(Qt.PointingHandCursor)
+        scan_btn.clicked.connect(self._open_miyoushe_scan)
         open_web = QPushButton("打开米游社网页")
         open_web.setObjectName("ghost")
         open_web.setCursor(Qt.PointingHandCursor)
@@ -1138,6 +1253,7 @@ class HubWindow(QMainWindow):
         how.setCursor(Qt.PointingHandCursor)
         how.clicked.connect(self._cookie_help)
         hrow = QHBoxLayout()
+        hrow.addWidget(scan_btn, 0)
         hrow.addWidget(open_web, 0)
         hrow.addWidget(how, 0)
         hrow.addStretch(1)
@@ -1489,6 +1605,20 @@ class HubWindow(QMainWindow):
 
         threading.Thread(target=poller.tick, name="miyoushe-manual", daemon=True).start()
         self.hub.log("已手动触发米游社拉取", "info")
+
+    def _open_miyoushe_scan(self) -> None:
+        dlg = MiyousheQRDialog(self, self.cfg)
+        if dlg.exec() != QDialog.Accepted or not dlg.result_cookie:
+            return
+        parsed, extra = parse_cookie(dlg.result_cookie)
+        for key in ("ltuid", "ltoken", "cookie_token", "ltmid"):
+            if parsed.get(key):
+                self.acct_fields[key].setText(parsed[key])
+        self._cookie_extra = extra
+        self.raw_in.setText(dlg.result_cookie)
+        if dlg.result_uid:
+            self.acct_uid.setText(dlg.result_uid)
+        self._save_account()
 
     def _save_account(self) -> None:
         parts = []
