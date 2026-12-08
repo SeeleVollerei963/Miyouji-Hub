@@ -44,7 +44,7 @@ from PySide6.QtWidgets import (
 
 APP_NAME = "米游姬中枢"
 APP_SUB = "局域网数据路由器 · 让手机与电脑始终保持连接"
-APP_VER = "4.40"
+APP_VER = "4.41"
 EXE_NAME = "MiyoujiHub.exe"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiyoujiHub"
 
@@ -323,6 +323,7 @@ class InstallWorker(QThread):
                 r = subprocess.run(
                     ["taskkill", "/F", "/IM", EXE_NAME, "/T"],
                     capture_output=True, text=True, errors="replace",
+                    creationflags=NO_WINDOW,
                 )
                 if r.returncode != 0:
                     break
