@@ -133,6 +133,14 @@ QPushButton#soft:hover {{
 }}
 QPushButton#link:hover {{ color: #8ed2ff; text-decoration: underline; }}
 QPushButton#danger {{ background: transparent; color: {RED}; border: 1px solid rgba(248,113,113,0.45); }}
+QPushButton#outlineBlue {{ background: transparent; color: {ACCENT}; border: 1px solid rgba(93,184,255,0.55); border-radius: 7px; padding: 4px 14px; font-weight: 600; }}
+QPushButton#outlineBlue:hover {{ background: rgba(93,184,255,0.12); border-color: {ACCENT}; }}
+QPushButton#outlineDanger {{ background: transparent; color: #b4545f; border: 1px solid rgba(180,84,95,0.45); border-radius: 8px; font-weight: 600; }}
+QPushButton#outlineDanger:hover {{ background: rgba(180,84,95,0.12); border-color: #c96a75; color: #d4747f; }}
+QScrollArea QScrollBar:vertical {{ background: transparent; width: 4px; margin: 0; }}
+QScrollArea QScrollBar::handle:vertical {{ background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 rgba(255,182,193,0.55), stop:1 rgba(93,184,255,0.75)); border-radius: 2px; min-height: 28px; }}
+QScrollArea QScrollBar::add-line:vertical, QScrollArea QScrollBar::sub-line:vertical {{ height: 0; }}
+QScrollArea QScrollBar::add-page:vertical, QScrollArea QScrollBar::sub-page:vertical {{ background: transparent; }}
 QPushButton#link {{ background: transparent; color: {ACCENT}; border: none; padding: 2px; }}
 QPushButton#link:hover {{ text-decoration: underline; }}
 QLineEdit {{
@@ -1772,130 +1780,171 @@ class HubWindow(QMainWindow):
     def _page_settings(self) -> QWidget:
         page = QWidget()
         pv = QVBoxLayout(page)
-        pv.setContentsMargins(0, 0, 0, 0)
-        pv.setSpacing(12)
-        card = QFrame()
-        card.setObjectName("card")
-        cv = QVBoxLayout(card)
-        cv.setContentsMargins(20, 14, 20, 14)
-        cv.setSpacing(0)
+        pv.setContentsMargins(0, 0, 6, 8)  # 右侧给滚动条留位，底部留呼吸
+        pv.setSpacing(5)
 
-        def row(label: str, widget: QWidget, *extra: QWidget) -> None:
+        def section(title: str) -> QFrame:
+            card = QFrame()
+            card.setObjectName("card")
+            cl = QVBoxLayout(card)
+            cl.setContentsMargins(16, 8, 16, 8)
+            cl.setSpacing(0)
+            if title:
+                t = QLabel(title)
+                t.setStyleSheet(f"color: {SUB}; font-size: 11px; letter-spacing: 1px;")
+                cl.addWidget(t)
+                cl.addSpacing(4)
+            return card
+
+        def add_row(card: QFrame, title: str, desc: str, widget: QWidget, *, last: bool = False) -> None:
             h = QHBoxLayout()
-            h.setContentsMargins(0, 6, 0, 6)
-            lab = QLabel(label)
-            lab.setStyleSheet(f"color: {SUB}; font-size: 13px;")
-            h.addWidget(lab, 1)
-            for w in (widget, *extra):
-                h.addWidget(w, 0)
-            cv.addLayout(h)
-            line = QFrame()
-            line.setFixedHeight(1)
-            line.setStyleSheet("background: rgba(255,255,255,0.06); border: none;")
-            cv.addWidget(line)
+            h.setContentsMargins(0, 3, 0, 3)
+            h.setSpacing(10)
+            col = QVBoxLayout()
+            col.setSpacing(1)
+            t = QLabel(title)
+            t.setStyleSheet(f"color: {TEXT}; font-size: 12.5px;")
+            col.addWidget(t)
+            if desc:
+                d = QLabel(desc)
+                d.setStyleSheet(f"color: #7d8797; font-size: 9.5px;")
+                col.addWidget(d)
+            h.addLayout(col, 1)
+            h.addWidget(widget, 0, Qt.AlignVCenter)
+            card.layout().addLayout(h)
+            if not last:
+                line = QFrame()
+                line.setFixedHeight(1)
+                line.setStyleSheet("background: rgba(255,255,255,0.06); border: none;")
+                card.layout().addWidget(line)
+
+        def link_btn(text: str, slot) -> QPushButton:
+            b = QPushButton(text)
+            b.setObjectName("link")
+            b.setCursor(Qt.PointingHandCursor)
+            b.setMinimumHeight(20)
+            b.clicked.connect(slot)
+            return b
+
+        # ---------- 分组 1：系统与外观 ----------
+        c1 = section("")
+        qr_row = QHBoxLayout()
+        qr_row.setContentsMargins(0, 0, 0, 4)
+        qr_row.setSpacing(12)
+        self.settings_qr = QLabel()
+        self.settings_qr.setFixedSize(76, 76)
+        self.settings_qr.setAlignment(Qt.AlignCenter)
+        qr_row.addWidget(self.settings_qr, 0, Qt.AlignVCenter)
+        qv = QVBoxLayout()
+        qv.setSpacing(3)
+        qt = QLabel("扫码配对（内联）")
+        qt.setStyleSheet(f"color: {TEXT}; font-size: 13px; font-weight: 600;")
+        qhint = QLabel("手机 App → 设置 → 中枢与网络 → 扫码；扫完自动写回并重连")
+        qhint.setStyleSheet(f"color: #7d8797; font-size: 10px;")
+        qhint.setWordWrap(True)
+        qlinks = QHBoxLayout()
+        qlinks.setSpacing(12)
+        qlinks.addWidget(link_btn("复制配对信息", self._copy_pairing), 0)
+        qlinks.addWidget(link_btn("刷新令牌", self._rotate_token), 0)
+        qlinks.addStretch(1)
+        qv.addWidget(qt)
+        qv.addWidget(qhint)
+        qv.addLayout(qlinks)
+        qr_row.addLayout(qv, 1)
+        c1.layout().addLayout(qr_row)
+        line0 = QFrame()
+        line0.setFixedHeight(1)
+        line0.setStyleSheet("background: rgba(255,255,255,0.06); border: none;")
+        c1.layout().addWidget(line0)
 
         self.auto_box = Toggle(sysmod.autostart_enabled(), on_change=self._toggle_autostart)
-        row("开机自启（写入 HKCU Run，静默后台）", self.auto_box)
+        add_row(c1, "开机自启", "写入 HKCU Run，登录后静默拉起", self.auto_box)
 
-        fw = QPushButton("放行")
-        fw.clicked.connect(lambda: sysmod.allow_firewall(int(self.cfg.get("webhook_port", 8088))))
-        row("Windows 防火墙放行（TCP 8088 / UDP 18000）", fw)
-
-        op = QPushButton("打开")
-        op.clicked.connect(lambda: sysmod.open_path(self.cfg.get("_path", "")))
-        row("配置文件 config.json（端口、Token、米游社 Cookie）", op)
-
-        unlock = QPushButton("立即解锁")
-        unlock.clicked.connect(self._unlock_phone)
-        row("手机强制解锁（中枢下发 unlock_phone）", unlock)
-
-        self.btn_pull = ref = QPushButton("立即拉取")
-        ref.clicked.connect(self._refresh_miyoushe)
-        row("米游社数据（在「账号」页绑定，每 15 分钟自动拉取）", ref)
-
-        self.hotkey_box = Toggle(bool(self.cfg.get("hotkey_enabled", True)), on_change=self._toggle_hotkey)
-        self.hotkey_edit = QPushButton(self.cfg.get("hotkey", "Ctrl+Alt+M"))
-        self.hotkey_edit.setFixedWidth(150)
-        self.hotkey_edit.setToolTip("点击选择组合键")
-        self.hotkey_edit.clicked.connect(self._edit_hotkey)
-        hk_row = QHBoxLayout()
-        hk_row.addWidget(self.hotkey_edit, 0)
-        hk_row.addWidget(self.hotkey_box, 0)
-        hk_row.addStretch(1)
-        hk_wrap = QWidget()
-        hk_wrap.setLayout(hk_row)
-        hk_row.setContentsMargins(0, 0, 0, 0)
-        row("全局热键（点击按钮选择组合键）", hk_wrap)
-
-        # 自启与静默互不强制：仅提示一次，避免用户「关了静默又被悄悄打开」
         if sysmod.autostart_enabled() and not bool(self.cfg.get("silent_start", False)) and not self._silent_tip_shown:
             self._silent_tip_shown = True
             self.hub.log("开机自启已开启，但「静默启动」是关的：登录时会弹主窗", "warn")
         self.silent_box = Toggle(bool(self.cfg.get("silent_start", False)), on_change=self._toggle_silent)
-        row("静默启动（启动时不弹主窗，仅驻留托盘）", self.silent_box)
+        add_row(c1, "静默启动", "启动时不弹主窗，仅驻留托盘", self.silent_box)
+
+        self.hotkey_box = Toggle(bool(self.cfg.get("hotkey_enabled", True)), on_change=self._toggle_hotkey)
+        self.hotkey_edit = QPushButton(self.cfg.get("hotkey", "Ctrl+Alt+M"))
+        self.hotkey_edit.setFixedWidth(132)
+        self.hotkey_edit.setFixedHeight(28)
+        self.hotkey_edit.setCursor(Qt.PointingHandCursor)
+        self.hotkey_edit.setToolTip("点击选择组合键")
+        self.hotkey_edit.setStyleSheet(
+            "QPushButton { background: rgba(10,14,22,0.55); color: #dfe9f5; border: none;"
+            " border-radius: 6px; font-family: Consolas, 'Microsoft YaHei'; }"
+            "QPushButton:hover { background: rgba(93,184,255,0.14); }"
+        )
+        self.hotkey_edit.clicked.connect(self._edit_hotkey)
+        hk_wrap = QWidget()
+        hk_row = QHBoxLayout(hk_wrap)
+        hk_row.setContentsMargins(0, 0, 0, 0)
+        hk_row.setSpacing(8)
+        hk_row.addWidget(self.hotkey_edit, 0, Qt.AlignVCenter)
+        hk_row.addWidget(self.hotkey_box, 0, Qt.AlignVCenter)
+        add_row(c1, "全局热键", "显示 / 隐藏主窗口", hk_wrap, last=True)
+        pv.addWidget(c1)
+
+        # ---------- 分组 2：数据与网络 ----------
+        c2 = section("数据与网络")
+
+        fw = QPushButton("放行")
+        fw.setObjectName("ghost")
+        fw.clicked.connect(lambda: sysmod.allow_firewall(int(self.cfg.get("webhook_port", 8088))))
+        add_row(c2, "Windows 防火墙放行", "TCP 8088 / UDP 18000", fw)
+
+        op = QPushButton("打开")
+        op.setObjectName("ghost")
+        op.clicked.connect(lambda: sysmod.open_path(self.cfg.get("_path", "")))
+        add_row(c2, "配置文件 config.json", "", op)
+
+        self.btn_pull = QPushButton("立即拉取")
+        self.btn_pull.setObjectName("ghost")
+        self.btn_pull.clicked.connect(self._refresh_miyoushe)
+        add_row(c2, "米游社数据", "在「账号绑定」页配置，每 15 分钟自动拉取", self.btn_pull)
+
+        unlock = QPushButton("立即解锁")
+        unlock.setObjectName("ghost")
+        unlock.clicked.connect(self._unlock_phone)
+        add_row(c2, "手机强制解锁", "", unlock)
 
         self.auto_status_box = Toggle(
             bool(self.cfg.get("auto_status", True)), on_change=self._toggle_auto_status
         )
-        row("设备状态自动刷新（每 20 秒向手机请求一次状态）", self.auto_status_box)
+        add_row(c2, "设备状态自动刷新", "", self.auto_status_box, last=True)
+        pv.addWidget(c2)
 
+        # ---------- 分组 3：性能与危险操作 ----------
+        c3 = section("性能与危险操作")
         self.gpu_box = Toggle(sysmod.gpu_low_power_enabled(), on_change=self._toggle_gpu)
-        row("核显节能（写入 Windows 图形设置，独显留给游戏）", self.gpu_box)
+        add_row(c3, "核显节能", "写入 Windows 图形设置，独显留给游戏", self.gpu_box)
 
-        restart = QPushButton("重启")
-        restart.setObjectName("primary")
+        restart = QPushButton("重启服务")
+        restart.setObjectName("outlineBlue")
+        restart.setCursor(Qt.PointingHandCursor)
         restart.clicked.connect(self._restart_service)
-        row("重启中枢服务（端口冲突 / 网络异常时一键重载）", restart)
+        add_row(c3, "重启中枢服务", "端口冲突 / 网络异常时一键重载", restart)
 
         quit_btn = QPushButton("退出程序")
-        quit_btn.setObjectName("danger")
+        quit_btn.setObjectName("outlineDanger")
+        quit_btn.setMinimumHeight(30)
+        quit_btn.setCursor(Qt.PointingHandCursor)
         quit_btn.clicked.connect(self.quit_app)
-        row("完全退出程序（不驻留托盘，下次需手动或开机自启再开）", quit_btn)
+        qrow = QHBoxLayout()
+        qrow.setContentsMargins(0, 4, 0, 0)
+        qrow.addWidget(quit_btn, 1)
+        c3.layout().addLayout(qrow)
+        pv.addWidget(c3)
 
-        # 内联配对二维码：不用切到「扫码配对」页也能让手机扫
-        qr_card = QFrame()
-        qr_card.setObjectName("card")
-        qh = QHBoxLayout(qr_card)
-        qh.setContentsMargins(18, 14, 18, 14)
-        qh.setSpacing(16)
-        self.settings_qr = QLabel()
-        self.settings_qr.setFixedSize(112, 112)
-        self.settings_qr.setAlignment(Qt.AlignCenter)
-        qh.addWidget(self.settings_qr, 0)
-        qv = QVBoxLayout()
-        qv.setSpacing(6)
-        qt = QLabel("扫码配对（内联）")
-        qt.setStyleSheet(f"color: {TEXT}; font-size: 14px; font-weight: 600;")
-        qhint = QLabel("手机 App → 设置 → 中枢与网络 → 扫二维码配对\n扫完自动写回地址与令牌并重连")
-        qhint.setStyleSheet(f"color: {MUTED}; font-size: 11px;")
-        qhint.setWordWrap(True)
-        qbtns = QHBoxLayout()
-        qbtns.setSpacing(8)
-        qcopy = QPushButton("复制配对信息")
-        qcopy.setObjectName("ghost")
-        qcopy.clicked.connect(self._copy_pairing)
-        qnew = QPushButton("刷新令牌")
-        qnew.setObjectName("ghost")
-        qnew.clicked.connect(self._rotate_token)
-        qbtns.addWidget(qcopy, 0)
-        qbtns.addWidget(qnew, 0)
-        qbtns.addStretch(1)
-        qv.addWidget(qt)
-        qv.addWidget(qhint)
-        qv.addLayout(qbtns)
-        qh.addLayout(qv, 1)
-        pv.addWidget(qr_card)
-
-        note = QLabel("版本规则：PC 与手机同规则 x.xx（小数每出可安装包 +0.01）。\n启动器目录 D:\\MiYouJi · 安装包归档保留最近 4 个版本。")
-        note.setObjectName("key")
-        note.setWordWrap(True)
-        cv.addWidget(note)
-        pv.addWidget(card)
         pv.addStretch(1)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         scroll.setWidget(page)
         return scroll
 
