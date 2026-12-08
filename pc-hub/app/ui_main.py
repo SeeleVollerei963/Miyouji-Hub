@@ -1378,6 +1378,7 @@ class HubWindow(QMainWindow):
         self._vals["resin_state"] = pill("未绑定", MUTED)
         h2.addWidget(self._vals["resin_state"], 0)
         gv.addLayout(h2)
+        gv.addStretch(1)
 
         row = QHBoxLayout()
         row.setSpacing(14)
@@ -1407,6 +1408,7 @@ class HubWindow(QMainWindow):
         self._vals["resin_time"] = QLabel("--")
         self._vals["resin_time"].setStyleSheet(f"color: {MUTED}; font-size: 11px;")
         gv.addWidget(self._vals["resin_time"])
+        gv.addStretch(1)
         gen.setFixedHeight(236)
         bento.addWidget(gen, 1)
         pv.addLayout(bento)
@@ -1531,18 +1533,22 @@ class HubWindow(QMainWindow):
         log_card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         pv.addWidget(log_card, 1)
         pv.addSpacing(10)
-        self.foot_dot = QLabel("●")
-        self.foot_dot.setStyleSheet(f"color: {AMBER}; font-size: 12px;")
+        self.foot_dot = QLabel("")
+        self.foot_dot.setFixedSize(8, 8)
+        self.foot_dot.setStyleSheet(
+            "background: #38f0c8; border-radius: 4px;"
+        )
         frow = QHBoxLayout()
-        frow.setContentsMargins(2, 0, 2, 0)
-        frow.addWidget(self.foot_dot)
+        frow.setContentsMargins(2, 0, 6, 0)
+        frow.setSpacing(6)
+        frow.setAlignment(Qt.AlignVCenter)
+        frow.addWidget(self.foot_dot, 0, Qt.AlignVCenter)
         self.foot_text = QLabel("正在启动…")
-        self.foot_text.setObjectName("key")
-        self.foot_text.setStyleSheet("font-size: 10px;")
+        self.foot_text.setStyleSheet("color: #8a94a3; font-size: 11px;")
         frow.addWidget(self.foot_text, 1)
         self.foot_stat = QLabel("")
-        self.foot_stat.setObjectName("key")
-        frow.addWidget(self.foot_stat)
+        self.foot_stat.setStyleSheet("color: #6b7280; font-size: 11px;")
+        frow.addWidget(self.foot_stat, 0, Qt.AlignVCenter)
         pv.addLayout(frow)
         return page
 
@@ -2284,6 +2290,9 @@ class HubWindow(QMainWindow):
     def _layout_qr(self) -> None:
         return
 
+    def _dot_color(self, color: str) -> None:
+        self.foot_dot.setStyleSheet(f"background: {color}; border-radius: 4px;")
+
     def _refresh(self) -> None:
         snap = self.hub.snapshot()
         st = snap["stats"]
@@ -2303,14 +2312,14 @@ class HubWindow(QMainWindow):
         if fatal:
             self._set_state("wh_state", "异常", RED)
             self.foot_text.setText(snap["fatal"])
-            self.foot_dot.setStyleSheet(f"color: {RED}; font-size: 12px;")
+            self._dot_color(RED)
             self.btn_fix.setVisible("8088" in str(snap["fatal"]))
         else:
             self._set_state("wh_state", "监听中", GREEN)
             self.foot_text.setText(
                 f"Webhook 127.0.0.1:{port} · WS :{snap['ws_port'] or '—'} · {snap['local_ip'] or '无局域网'}"
             )
-            self.foot_dot.setStyleSheet(f"color: {GREEN if clients else AMBER}; font-size: 12px;")
+            self._dot_color(GREEN if clients else AMBER)
             self.btn_fix.hide()
 
         blink = fatal and int(time.time() * 2) % 2 == 0
