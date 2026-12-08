@@ -44,7 +44,7 @@ from PySide6.QtWidgets import (
 
 APP_NAME = "米游姬中枢"
 APP_SUB = "局域网数据路由器 · 让手机与电脑始终保持连接"
-APP_VER = "4.39"
+APP_VER = "4.40"
 EXE_NAME = "MiyoujiHub.exe"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiyoujiHub"
 
@@ -348,12 +348,18 @@ class InstallWorker(QThread):
             with zipfile.ZipFile(self.payload) as z:
                 name = next((n for n in z.namelist() if n.endswith(EXE_NAME)), None)
                 if name:
-                    digest = hashlib.sha256()
-                    digest.update(z.read(name))
-                    with open(exe, "rb") as f:
-                        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-                            digest.update(chunk)
-                    if digest.digest() != hashlib.sha256(z.read(name)).digest():
+                    want = hashlib.sha256(z.read(name)).hexdigest()
+                    got = ""
+                    for _ in range(6):
+                        h = hashlib.sha256()
+                        with open(exe, "rb") as f:
+                            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                                h.update(chunk)
+                        got = h.hexdigest()
+                        if got == want:
+                            break
+                        time.sleep(0.4)
+                    if got != want:
                         raise RuntimeError("主程序未能更新（可能仍被占用），请先退出托盘再重试")
             cfg = self.target / "config.json"
             if not cfg.exists():
