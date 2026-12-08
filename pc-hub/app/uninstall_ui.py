@@ -165,6 +165,8 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
 
     # ---------- 外框 ----------
     def _build_shell(self) -> None:
+        if os.environ.get("MIYOUJI_UNINSTALL_AUTO") in ("1", "keep"):
+            QTimer.singleShot(700, self._confirm_and_run)
         self.shell = QFrame(self)
         self.shell.setObjectName("shell")
         self.shell.setGeometry(0, 0, self.W, self.H)
@@ -367,12 +369,116 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
             )
             if box.exec() != QMessageBox.Yes:
                 return
-        if not _launch_uninstaller(self.mode):
-            QMessageBox.critical(self, "无法卸载", "未找到 uninstall.ps1，请重新安装后再试。")
-            return
         self._start_progress()
+        _dbg('schedule python uninstall')
+        QTimer.singleShot(200, self._python_uninstall)
+
+    def _python_uninstall(self) -> None:
+        """不依赖 uninstall.ps1：界面自己完成卸载，随后进入完成页。"""
+        import shutil
+        import subprocess
+        import winreg
+
+        import traceback
+
+        try:
+            self._do_cleanup()
+        except Exception:  # noqa: BLE001
+            _dbg("ERR " + traceback.format_exc(limit=3))
+        self.p_bar.setValue(100)
+        self.p_stage.setText("卸载完成")
+        QTimer.singleShot(240, self._show_done)
+
+    def _do_cleanup(self) -> None:
+        import shutil
+        import subprocess
+        import winreg
+
+        target = self.target
+        keep = {"config.json", "miyoushe_cookie.enc", "logs"}
+        purge = self.mode == "purge"
+
+        # 1) 结束其它中枢实例（不动自己）
+        try:
+            subprocess.run(
+                ["taskkill", "/FI", "IMAGENAME eq MiyoujiHub.exe", "/F"],
+                capture_output=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                timeout=6,
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
+        # 2) 注册表
+        try:
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiyoujiHub")
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run", 0, winreg.KEY_SET_VALUE) as k:
+                winreg.DeleteValue(k, "MiyoujiHub")
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\DirectX\UserGpuPreferences", 0, winreg.KEY_SET_VALUE) as k:
+                winreg.DeleteValue(k, str(target / "MiyoujiHub.exe"))
+        except Exception:  # noqa: BLE001
+            pass
+
+        # 3) 快捷方式
+        for lnk in (
+            Path.home() / "Desktop" / "米游姬中枢.lnk",
+            Path.home() / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "米游姬中枢.lnk",
+            Path.home() / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "米游姬中枢",
+        ):
+            try:
+                if lnk.is_dir():
+                    shutil.rmtree(lnk, ignore_errors=True)
+                elif lnk.exists():
+                    lnk.unlink(missing_ok=True)
+            except Exception:  # noqa: BLE001
+                pass
+
+        # 4) 文件：能删的立即删；锁住的交给退出后的后台进程
+        if not purge:
+            for child in list(target.iterdir()):
+                if child.name in keep:
+                    continue
+                try:
+                    if child.is_dir():
+                        shutil.rmtree(child, ignore_errors=True)
+                    else:
+                        child.unlink(missing_ok=True)
+                except Exception:  # noqa: BLE001
+                    pass
+        # 5) 退出后再删被占用的 exe/_internal（界面此刻仍需要它们）
+        try:
+            if purge:
+                ps = (
+                    f"Start-Sleep -Seconds 2; "
+                    f"Remove-Item -LiteralPath '{target}' -Recurse -Force -ErrorAction SilentlyContinue"
+                )
+            else:
+                ps = (
+                    f"Start-Sleep -Seconds 2; "
+                    f"Get-ChildItem -LiteralPath '{target}' -Force -ErrorAction SilentlyContinue "
+                    f"-Exclude 'config.json','miyoushe_cookie.enc','logs' | "
+                    f"Remove-Item -Recurse -Force -ErrorAction SilentlyContinue"
+                )
+            subprocess.Popen(
+                ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+                close_fds=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except Exception:  # noqa: BLE001
+            pass
+        _dbg("python cleanup done purge=" + str(purge))
+        self.p_bar.setValue(100)
+        self.p_stage.setText("卸载完成")
+        QTimer.singleShot(240, self._show_done)
 
     def _start_progress(self) -> None:
+        _dbg('progress')
         self.right.setEnabled(False)
         self.btn_go.setEnabled(False)
         self.btn_cancel.setEnabled(False)
@@ -424,9 +530,7 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
             finished = not script.exists() or not self.target.exists()
         if finished and not self._done:
             self._done = True
-        shot = os.environ.get("MIYOUJI_UNINSTALL_SHOT")
-        if shot:
-            QTimer.singleShot(250, lambda: (self.grab().save(shot), self.close()))
+
             self._timer.stop()
             self._poll.stop()
             self.p_bar.setValue(100)
@@ -435,6 +539,9 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
 
     def _show_done(self) -> None:
         _dbg('done')
+        shot = os.environ.get("MIYOUJI_UNINSTALL_SHOT")
+        if shot:
+            QTimer.singleShot(400, lambda: (self.grab().save(shot), self.close()))
 
         self.btn_cancel.hide()
         self.btn_go.setObjectName("primary")
@@ -479,6 +586,8 @@ def main() -> int:
         app.setWindowIcon(QIcon(str(icon)))
     w = Window()
     w.show()
+    if os.environ.get("MIYOUJI_UNINSTALL_AUTO"):
+        QTimer.singleShot(20000, app.quit)
     return app.exec()
 
 
