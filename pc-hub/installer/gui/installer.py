@@ -44,7 +44,7 @@ from PySide6.QtWidgets import (
 
 APP_NAME = "米游姬中枢"
 APP_SUB = "局域网数据路由器 · 让手机与电脑始终保持连接"
-APP_VER = "4.49"
+APP_VER = "4.50"
 EXE_NAME = "MiyoujiHub.exe"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiyoujiHub"
 
@@ -202,7 +202,10 @@ if ($Mode -eq 'purge') {{
     Remove-Item -LiteralPath (Join-Path $target 'uninstall.ps1') -Force -ErrorAction SilentlyContinue
 }}
 
-# 8) 尽力清理被占用的 exe/_internal（最多 5 秒），完成后退出
+# 8) 等卸载界面退出后再清理被占用的 exe/_internal（不干扰界面）
+if ($SelfPid -gt 0) {{
+    Wait-Process -Id $SelfPid -Timeout 90 -ErrorAction SilentlyContinue
+}}
 $keepNames = @('config.json','miyoushe_cookie.enc','logs')
 for ($i = 0; $i -lt 5; $i++) {{
     Get-ChildItem -LiteralPath $target -Force -ErrorAction SilentlyContinue |
