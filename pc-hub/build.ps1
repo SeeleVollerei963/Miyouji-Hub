@@ -1,4 +1,4 @@
-# 米游姬中枢打包脚本
+﻿# 米游姬中枢打包脚本
 # 规范：PyInstaller -D（目录模式，启动快、少误报），带原生 Splash，产物放到 D:\MiYouJi。
 # 用法：pip install pyinstaller; .\build.ps1  [-NoCopy]
 param([switch]$NoCopy)

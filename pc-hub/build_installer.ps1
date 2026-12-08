@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Miyouji Hub - one-command build (app -> installer GUI -> setup exe -> archive)
 
