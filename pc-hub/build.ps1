@@ -33,6 +33,7 @@ python -m PyInstaller --noconfirm --clean `
   --collect-all markupsafe --collect-all colorama --collect-all psutil `
   --collect-all pystray --collect-all qrcode --collect-all six `
   --add-data "assets;assets" `
+    --add-data "installer/left.webp;." `
   main.py
 
 if ($LASTEXITCODE -ne 0) {
