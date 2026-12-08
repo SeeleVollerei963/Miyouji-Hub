@@ -44,7 +44,7 @@ RETRY_DELAY = 5.0
 
 
 def _salt(cfg) -> str:
-    return (cfg.get("miyoushe_salt") or DS_SALT_5).strip() or DS_SALT_5
+    return (cfg.get("miyoushe_salt") or DS_SALT_DEFAULT).strip() or DS_SALT_DEFAULT
 
 
 def _app_version(cfg) -> str:
