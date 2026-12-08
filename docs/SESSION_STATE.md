@@ -167,3 +167,4 @@
 - 安装器 `UninstallString` = `"<exe>" --uninstall-ui`，`QuietUninstallString` = `powershell -File uninstall.ps1 -Mode purge`。
 - 4.37 sha256 `9BF376255B43F0F244715EEC600A5B7B980A177D10DB7EC1CACEEFCA8405453D`，121,083,392 B；归档 4.34–4.37；`D:\MiYouJi\MiyoujiHub.Install.4.37.exe`。
 - 修复：`build.ps1`/`build_installer.ps1` 因无 BOM + LF 导致 PowerShell 5.1 解析失败，改为 UTF-8 BOM + CRLF。
+- 4.38：卸载界面文案统一为「米游姬」（用户要求，去「希儿」）；sha256 `242F554E0276BFCC6DB4D8E20745DA4A8678D170CD72E58064F168BC22394A45`，121,082,880 B，归档 4.35–4.38。

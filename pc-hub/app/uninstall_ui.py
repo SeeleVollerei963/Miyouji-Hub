@@ -90,7 +90,7 @@ class UninstallDialog(QDialog):
 
         body = QVBoxLayout()
         body.setSpacing(8)
-        h1 = QLabel("真的要丢下希儿不管了吗？")
+        h1 = QLabel("真的要丢下米游姬不管了吗？")
         h1.setStyleSheet("font-size:19px;font-weight:700;")
         p1 = QLabel("下次开电脑，中枢就不在了哦…… 卸载前请选择如何处理你的数据。")
         p1.setWordWrap(True)
