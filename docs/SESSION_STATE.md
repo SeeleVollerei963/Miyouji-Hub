@@ -154,3 +154,8 @@
 
 ### 下一步
 - 等你验收「改名」入口与通知点击直达；通过后打 1.08 并做 24h 长测。
+
+## 仓库上线 2026-12-08
+- GitHub: https://github.com/SeeleVollerei963/Miyouji-Hub
+- 初始提交 c822569：6,691 文件 / 391 MB（已忽略 dist/、vendor/、android build/、voice 模型、screenshots/、一次性脚本与会话导出）。
+- GitHub 建仓时自动生成的 LICENSE（MIT）已并入同一历史。
