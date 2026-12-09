@@ -405,6 +405,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         intent?.getStringExtra("debugGame")?.let { prefs.gameMode = it }
+        intent?.getStringExtra("debugSkin")?.toIntOrNull()?.let { prefs.skinIndex = it }
         intent?.getStringExtra("debugStarTheme")?.let { prefs.starTheme = it }
         intent?.getStringExtra("debugStarPower")?.toIntOrNull()?.let { pw ->
             HubRuntime.starPower = pw
@@ -420,13 +421,16 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         Theme.star = prefs.gameMode == "starrail"
         if (Theme.star) {
             val skin = SpineSkins.byIndex(prefs.skinIndex)
-            if (skin.assetBase.startsWith("march")) prefs.starTheme = "march"
-            if (skin.assetBase.startsWith("firefly")) prefs.starTheme = "firefly"
+            if (skin.assetBase.contains("march")) prefs.starTheme = "march"
+            if (skin.assetBase.contains("firefly")) prefs.starTheme = "firefly"
             Theme.starTheme = prefs.starTheme
         }
         if (Theme.star) {
-            Theme.character = "elysia"
-            prefs.skinIndex = 4
+            val cur = SpineSkins.byIndex(prefs.skinIndex)
+            if (!cur.assetBase.startsWith("star_")) {
+                prefs.skinIndex = if (prefs.starTheme == "firefly") 11 else 10
+            }
+            Theme.character = SpineSkins.currentCharacter(prefs)
         }
         runCatching {
             registerReceiver(object : android.content.BroadcastReceiver() {
@@ -921,10 +925,18 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     private fun buildSpine(index: Int): SpineBundle {
         val skin = SpineSkins.byIndex(index)
-        val bundle = SpineBundle(
-            Gdx.files.internal("spine/${skin.assetBase}.atlas"),
-            Gdx.files.internal("spine/${skin.assetBase}.skel")
-        )
+        val json = Gdx.files.internal("spine/${skin.assetBase}.json")
+        val bundle = if (json.exists()) {
+            SpineBundle(
+                Gdx.files.internal("spine/${skin.assetBase}.atlas"),
+                json, true
+            )
+        } else {
+            SpineBundle(
+                Gdx.files.internal("spine/${skin.assetBase}.atlas"),
+                Gdx.files.internal("spine/${skin.assetBase}.skel")
+            )
+        }
         bundle.playIdle()
         bundle.advance(0f)
         fitSpine(bundle)
@@ -934,6 +946,10 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     /** 所有角色/皮肤统一按“头骨—脚骨”身体高度与脚底锚点定位。 */
     /** 所有皮肤统一按可见包围盒：同一顶部、同一高度、同一水平中心。 */
     private fun fitSpine(bundle: SpineBundle) {
+        if (prefs.skinIndex == 10 || prefs.skinIndex == 11) {
+            bundle.fitByBounds(viewport.worldWidth * 0.84f, VIEW_H * 0.09f, VIEW_H * 0.40f)
+            return
+        }
         // 脚底统一；Elysia 的头部骨骼离头顶更远，按同一身体骨高会显得偏小，单独补 18%。
         val bodyScale = if (isElysia()) {
             // 爱愿妖精的裙摆/头饰更宽，单独缩一档

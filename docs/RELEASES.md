@@ -39,3 +39,6 @@
 
 - 米游社：手机端不再登录/保存 Cookie，账号绑定页只读；PC 中枢配置已 DPAPI 加密保存 Cookie 并提供扫码登录，status 新增 miyoushe{uid,server,ok,error} 下发，手机只展示。
 - APK：seele-agest-1.9.4-cookiepc-12e5038a.apk。
+
+- 星铁 Q 版：新增 Spine JSON 加载回退（SpineBundle 3 参构造）、皮肤 10/11（star_march/star_firefly），资产来自 BaiduNetdisk；fitByBounds 用 SkeletonData 尺寸缩放，**尺寸/锚点仍需按实测校准**。APK：seele-agest-1.9.5-starspine-1b76d8f7.apk。
+- 米游社 Cookie：PC 保存/扫码，手机账号页只读；status 下发 miyoushe{uid,server,ok,error}。
