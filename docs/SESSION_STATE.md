@@ -1,3 +1,22 @@
+## 状态板 2026-12-10 01:25 +08
+
+### 已完成
+- **0.4.25 / 176 已构建、部署、复验**：账号页「星铁 UID」输入框与原神 UID 同宽（均 `setFixedWidth(210)` + 行尾 `addStretch`，`pc-hub/app/ui_main.py`）；`D:\MiYouJi` 已 robocopy 更新并启动 v0.4.25，截图 `pc-hub/tools/shots/acct_uid_equal_0.4.25.png` 两框等长。
+- **0.4.25 归档**：`F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.25.exe`（121,374,720 B，SHA-256 `175E4971CC9E27B16F2D848344379D901FD833E49C2F0DCD1338D91DF47A6AE7`，源/归档一致）+ `MANIFEST-0.4.25.md`；`docs/RELEASES.md` 已补 0.4.25 段（含 version.py 截断事故记录）。
+- **1.9.7 APK 归档到 F:**（补上「已满 10 个」的缺口）：`seele-agest-1.9.7-8241e8d5.apk`（125,360,870 B，SHA-256 `8241E8D5…F65D`）+ `MANIFEST-1.9.7-8241e8d5.json`，已加 `(WD,AD)` 只读 ACL。
+- 历史清理：tree 层已清（`2d71045`）；**深度 filter-branch 暂缓**——另一会话同时在写仓库（`d413053`/`106aa26`/`54e717b`），改写被其 `git reset --hard origin/main` 回退；远端未强推。备份：`F:\SeeleAgest\apk-snapshots\mirror-backup-pre-purge-2d71045.bundle`（366,386,855 B）+ `refs/original` 24 个 + 3 个 stash。
+
+### 待办
+- 历史深度清理需在无并发写入时重跑，且过滤范围修正为「根 `tools/`、根 `p0/` + watch/soak/esp32 关键字」，不得误删 `android/tools`、`pc-hub/tools`、`theme/tools`。
+- 0.4.25 的 `ui_main.py` / `version.py` / `installer.py` / `version.json` / 截图尚未提交（与兄弟会话共用工作区，提交前需确认）。
+- 其余沿用上一板：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移、C2 历史表归档。
+
+### 阻塞
+- 仓库存在并发写入会话；历史改写与提交需串行，避免互相 `reset`/force-push。
+
+### 下一步
+- 等兄弟会话停手 → 一条提交 0.4.25 改动 → 再决定是否重跑历史清理。
+
 ## 状态板 2026-12-10 01:18 +08
 
 ### 已完成
