@@ -1,4 +1,4 @@
-"""米游姬中枢入口：启动自检 → Webhook / WebSocket / UDP → 托盘 + 主界面。
+﻿"""米游姬中枢入口：启动自检 → Webhook / WebSocket / UDP → 托盘 + 主界面。
 
 用法：
     python main.py                # 正常启动（窗口 + 托盘）
@@ -39,7 +39,7 @@ from app.hub import Hub
 if os.environ.get("MIYOUJI_SELF_CHECK_UI") == "1":
     import app.ui_main  # noqa: F401  自检时校验 UI 模块可导入  # noqa: E402
 from app.server_webhook import create_app  # noqa: E402
-from app.server_ws import WSServer  # noqa: E402
+from app.wsserver import WSServer  # noqa: E402
 from app.modules.genshin import GenshinPoller  # noqa: E402
 from app.modules.starrail import StarRailPoller  # noqa: E402
 from app.udp_broadcast import Broadcaster, primary_ipv4  # noqa: E402
@@ -558,3 +558,4 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

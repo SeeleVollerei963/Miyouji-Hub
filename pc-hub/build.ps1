@@ -28,7 +28,7 @@ python -m PyInstaller --noconfirm --clean `
   --icon "assets/miyouji.ico" `
   --paths "vendor" `
   --hidden-import "pystray._win32" `
-  --hidden-import "app.server_ws" `
+  --hidden-import "app.wsserver" `
   --hidden-import "app.server_webhook" `
   --hidden-import "app.ui_main" `
   --hidden-import "app.hub" `
