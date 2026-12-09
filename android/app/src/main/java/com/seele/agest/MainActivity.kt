@@ -803,7 +803,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     private fun bgCharKey(): String = if (Theme.star) "star_" + (if (Theme.starTheme == "firefly") "firefly" else "march") else when (SpineSkins.currentCharacter(prefs)) {
         "elysia" -> "hall"
-        else -> "tianqiong"
+        else -> "sea"
     }
 
     private fun bgDir(): String {
@@ -1083,9 +1083,12 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                     setOnClickListener {
                         if (prefs.skinIndex != skin.index) {
                             val oldChar = SpineSkins.currentCharacter(prefs)
+                            val oldTheme = prefs.starTheme
                             prefs.skinIndex = skin.index
+                            if (skin.assetBase.contains("firefly")) prefs.starTheme = "firefly"
+                            if (skin.assetBase.contains("march")) prefs.starTheme = "march"
                             setSkin(skin.index)
-                            if (oldChar != SpineSkins.currentCharacter(prefs)) recreate()
+                            if (oldChar != SpineSkins.currentCharacter(prefs) || oldTheme != prefs.starTheme) recreate()
                         }
                         cardViews.forEach { (index, view, use) ->
                             use.text = if (prefs.skinIndex == index) "使用中" else ""

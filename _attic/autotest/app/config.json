@@ -1,0 +1,33 @@
+{
+  "hub_name": "米游姬",
+  "webhook_host": "127.0.0.1",
+  "webhook_port": 18191,
+  "ws_host": "0.0.0.0",
+  "ws_port": 0,
+  "udp_port": 18202,
+  "auto_whitelist": true,
+  "whitelist": [],
+  "udp_interval": 5.0,
+  "queue_size": 10,
+  "log_max": 100,
+  "dedupe_window": 5.0,
+  "miyoushe_uid": "",
+  "poll_interval": 1800,
+  "sovits_url": "",
+  "firewall_prompted": true,
+  "silent_start": true,
+  "status_interval": 20,
+  "status_interval_idle": 60,
+  "miyoushe_interval_min": 15,
+  "lan_allow": [],
+  "ws_encrypt": true,
+  "ws_bad_tries": 5,
+  "ws_ban_seconds": 600,
+  "window": [
+    227,
+    61,
+    1080,
+    740
+  ],
+  "token_enc": "dpapi:AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAm0age3KaM0m3WJBk/WMMCwAAAAACAAAAAAAQZgAAAAEAACAAAAAMabQjeKcjidjJ4oEvo7OflVH2hiABnZ0W0+sfPWIEGgAAAAAOgAAAAAIAACAAAABSirKSgn0ldQYqxyziBsSUUcnWC3u1gaa1IVz+/VcZCRAAAAAGDqRizOzgAJGetaNfM+k0QAAAAMoSNW9Usc9jSaHme1RT4pwLgGkyjXyfDvfMxl2PhHmt318iVWetCeukkDLiJ6Z4zU9Quu2rtRM3+YznHCVC3Yg="
+}
