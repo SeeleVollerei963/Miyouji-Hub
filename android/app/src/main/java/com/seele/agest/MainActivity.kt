@@ -1666,6 +1666,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         b.tvHomepage.setTextColor(Theme.muted)
         b.tvPopupVersion.setTextColor(Theme.muted)
         bindMenuGroups(b)
+        spreadMenuRows(b)
 
         // ??Activity 鍐呯??overlay锛屼笉鍐嶅紑 PopupWindow??
         // PopupWindow ????绔??獥鍙ｏ紝鎵撳紑鏃朵細璁╁崕涓虹殑 display cutout 閲嶆柊鍙?????
@@ -1698,17 +1699,17 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
         val panel = b.root
         panel.isClickable = false
-        // 高不透明度玻璃 + 仅上/右/下发光边（左边贴屏幕不画线）
-        panel.background = HoloMemoryPanelDrawable(this)
+        // 高不透明度玻璃 + 右侧 1px 微光边（左边贴屏幕不画线）
+        panel.background = HoloMemoryPanelDrawable(this).apply { rightEdgeGlow = true }
         // 不要 elevation：阴影会让面板左侧看起来“悬空”，要求贴死屏幕左缘。
         panel.elevation = 0f
         // 背景贴屏幕最左侧（X=0）；内容只留一点呼吸，图标靠近刘海。
         val gutter = insetLeft + (8 * density).toInt()
         panel.setPadding(
             gutter,
-            (8 * density).toInt() + insetTop,
-            (12 * density).toInt(),
-            (6 * density).toInt() + insetBottom
+            (6 * density).toInt() + insetTop,
+            (10 * density).toInt(),
+            (4 * density).toInt() + insetBottom
         )
         panel.translationX = -drawerWidth.toFloat()
         val params = FrameLayout.LayoutParams(
@@ -1744,8 +1745,35 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
     }
 
-    private fun bindMenuGroups(b: DrawerMenuBinding) {
-        val sp = getSharedPreferences("seele_menu", MODE_PRIVATE)
+    /**
+     * 菜单项少时（多个分组折叠）底部会空出一大块；把剩余高度按可见行均摊到行间距，
+     * 让列表自然撑满面板，版本号继续贴最底边。上限 10dp/行，避免行间距失控。
+     */
+    private fun spreadMenuRows(b: DrawerMenuBinding) {
+        b.drawerScroll.post {
+            if (menuOverlay == null) return@post
+            val density = resources.displayMetrics.density
+            val viewport = b.drawerScroll.height - b.drawerScroll.paddingTop - b.drawerScroll.paddingBottom
+            val content = b.drawerContent.height
+            if (viewport <= 0 || content >= viewport) return@post
+            val rows = listOf(
+                b.rowListen, b.rowTools, b.rowScene, b.rowFocus, b.rowReminder, b.rowLocalMemory,
+                b.rowSkin, b.rowBg, b.rowStandby, b.rowStandbyVoice, b.rowNightVoice, b.rowDnd,
+                b.rowPet, b.rowWake, b.rowConnect, b.rowTest, b.rowMemory, b.rowAbout,
+                b.rowHelp, b.rowLegal, b.rowPrivacy, b.rowChangelog, b.rowLock
+            ).filter { it.visibility == View.VISIBLE && it.height > 0 }
+            if (rows.isEmpty()) return@post
+            val extra = ((viewport - content) / rows.size).coerceAtMost((10 * density).toInt())
+            if (extra <= 0) return@post
+            rows.forEach { row ->
+                val lp = row.layoutParams as? LinearLayout.LayoutParams ?: return@forEach
+                lp.topMargin += extra
+                row.layoutParams = lp
+            }
+        }
+    }
+
+    private fun bindMenuGroups(b: DrawerMenuBinding) {        val sp = getSharedPreferences("seele_menu", MODE_PRIVATE)
         val pad = (4 * resources.displayMetrics.density).toInt()
         val groups = listOf(
             Triple("menu_common", b.headerCommon, b.groupCommon),

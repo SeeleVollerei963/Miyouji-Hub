@@ -24,6 +24,19 @@
 - 回滚预案：`pc-hub/version.json` 的 `latestVersion` 指回 0.4.24。
 - 负责人：lead
 
+## Android 1.10.0 / 1100 — 2026-12-10
+- 类型：功能（侧边抽屉重构） · versionCode 1100 · 生命周期：内部灰度（仅验收机）
+- 变更：
+  - 面板上提：头部 52→48dp、头像 40→38dp、关闭钮 30→28dp、面板 paddingTop 8→6dp、右 12→10dp、底 6→4dp；头部三项 `center_vertical`。
+  - 撑满：行高 44→48dp（`wrap_content+minHeight`）、行距 1→2dp；新增 `spreadMenuRows()` 把内容不足一屏的剩余高度均摊进可见行 topMargin（≤10dp/行），版本号固定最底边。
+  - 状态改胶囊：`bg_status_badge.xml`（#1FFFC7E0 底 + 1dp #33FFB8D2 边 + 999dp 圆角）、9sp `#F0C9D8`，不再用 cyan 高亮。
+  - 右缘微光：`HoloMemoryPanelDrawable.rightEdgeGlow`，抽屉右缘 1px `haloBorder@120` + 柔光。
+  - 长标题：`SeeleMenuRowTitle` 改 `maxLines=2 + ellipsize=end`。
+- 构建：`assembleRelease` 通过；APK 125,362,782 B，SHA-256 `BF107DC4BB64E4FB37D200CA2A1DF8C218AF739CD46E15A5B16D56BACB69B491`；归档 `F:\SeeleAgest\apk-snapshots\seele-agest-1.10.0-drawer-bf107dc4.apk` + `MANIFEST-1.10.0-drawer-bf107dc4.json`。
+- 验证：装机 `versionName=1.10.0`；`ui1100_drawer_top.png`、`ui1100_drawer_scroll.png`。
+- 回滚：`adb install -r` 回 1.9.9/1099（`seele-agest-1.9.9-homeglass-025805bf.apk`）。
+- 负责人：lead
+
 ## Android 1.9.9 / 1099 — 2026-12-10
 - 类型：功能（主页信息层级 + 事件卡视觉） · versionCode 1099 · 生命周期：内部灰度（仅验收机）
 - 变更：

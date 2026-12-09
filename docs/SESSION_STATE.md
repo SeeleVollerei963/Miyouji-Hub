@@ -1,3 +1,29 @@
+## 状态板 2026-12-10 02:14 +08
+
+### 已完成
+- **侧边抽屉重构（Android 1.10.0 / 1100）**：面板上提（头部 52→48dp、头像 40→38dp、关闭钮 30→28dp、panel paddingTop 8→6dp），头部三项垂直居中；行高 44→48dp、行距 1→2dp，新增 `spreadMenuRows()` 把不足一屏的剩余高度均摊到可见行（≤10dp/行），版本号固定最底边；右侧状态（日常/专注模式/查看/新建/女仆皮肤）改成小胶囊 Badge（`bg_status_badge` 半透明粉底 + 1dp 微光边 + 9sp #F0C9D8）；抽屉右缘补 1px 亮边 + 柔光（`HoloMemoryPanelDrawable.rightEdgeGlow`）；菜单标题改两行自动换行 + 省略。
+- 构建/装机：`assembleRelease` 通过，`versionName=1.10.0`（ANE-AL00 / `8GP7N18627002566`）。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.10.0-drawer-bf107dc4.apk`（125,362,782 B，SHA-256 `BF107DC4BB64E4FB37D200CA2A1DF8C218AF739CD46E15A5B16D56BACB69B491`）+ manifest；删最旧 `seele-agest-1.9.6-pos-6313d3b2.apk` 保持 10 个。
+- 证据：`android/screenshots/ui1100_drawer_top.png`、`ui1100_drawer_scroll.png`；文档 `docs/UI_DRAWER_1.10.0.md`。
+
+### 进行中
+- 无。
+
+### 待办
+- 提交推送 1.10.0 抽屉改动（先 fetch 再 commit，避免再次被并发 reset 吞掉）。
+- 中枢已恢复（02:13 显示「中枢·已连接」），可补验真实 `automation.starrail` 事件卡。
+- 沿用 backlog：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移、C2 历史表归档、长 soak。
+
+### 阻塞
+- 无。
+
+### 协作注意（并发会话）
+- 02:12 我已构建并归档 **1.10.0 / 1100**（抽屉重构）。随后工作区被并发会话改成 `1.9.10 / 1100` 并修改了 `AssistantService.kt`、`StandbyVoiceBank.kt`（星铁台词/播报，未提交）。本轮提交只包含抽屉相关文件 + 文档，并把 gradle 版本写回 `1.10.0 / 1100` 与归档一致；**并发会话的星铁改动请用 1.10.1 / 1101**，`AssistantService.kt`/`StandbyVoiceBank.kt` 由其自行提交。
+- 再次提醒：并发会话若需 `git fetch + reset --hard`，先 `git stash -u`，否则会清空对方未提交改动（02:00:52 已发生过一次，已从 `stash@{0}` 恢复）。
+
+### 下一步
+- 提交推送 1.10.0 改动，然后用真实星铁事件补验事件卡。
+
 ## 状态板 2026-12-10 02:06 +08
 
 ### 已完成

@@ -40,6 +40,9 @@ class HoloMemoryPanelDrawable(context: Context) : Drawable() {
     }
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
+    /** 抽屉面板贴着屏幕左缘时，左/上/下描边会被裁掉；单独给右侧补一条 1px 微光边。 */
+    var rightEdgeGlow = false
+
     override fun onBoundsChange(bounds: Rect) {
         val w = bounds.width().toFloat()
         val h = bounds.height().toFloat()
@@ -98,6 +101,17 @@ class HoloMemoryPanelDrawable(context: Context) : Drawable() {
         borderPaint.strokeWidth = 0.5f * density
         borderPaint.color = alphaOf(Theme.haloBorder, 52)
         canvas.drawRoundRect(rect, radius, radius, borderPaint)
+
+        if (rightEdgeGlow) {
+            // 右侧 1px 亮边 + 6px 外发光，把 UI 层和背后的立绘分层
+            val x = w - 0.6f * density
+            borderPaint.strokeWidth = 3.5f * density
+            borderPaint.color = alphaOf(Theme.haloBorder, 26)
+            canvas.drawLine(x, 14f * density, x, h - 14f * density, borderPaint)
+            borderPaint.strokeWidth = 1.0f * density
+            borderPaint.color = alphaOf(Theme.haloBorder, 120)
+            canvas.drawLine(x, 14f * density, x, h - 14f * density, borderPaint)
+        }
     }
 
     private fun alphaOf(color: Int, alpha: Int): Int =

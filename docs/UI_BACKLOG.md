@@ -32,6 +32,15 @@
 - [OPEN] 真实 `automation.starrail` 事件卡（🌸芯片 + `任务代码 · notify-test-C`）待中枢恢复后补验；当前中枢未运行，用本地测试事件验收。
 - 证据：`android/screenshots/ui199_home_glass.png`、`android/screenshots/ui199_card.png`；细节见 `docs/UI_HOME_GLASS_1.9.9.md`。
 
+## 2026-12-10 侧边抽屉重构（1.10.0/1100）
+
+- [PASS] 面板上提：头部 52→48dp、头像 40→38dp、关闭钮 30→28dp、panel paddingTop 8→6dp；头像/名字/✕ 垂直居中。
+- [PASS] 底部留白：行高 44→48dp、行距 1→2dp，`spreadMenuRows()` 按可见行均摊剩余高度（≤10dp/行），版本号贴最底边。
+- [PASS] 右侧状态改小胶囊 Badge（半透明粉底 + 1dp 微光边，9sp），不再与主标题抢亮度。
+- [PASS] 面板右缘 1px 亮边 + 柔光（`HoloMemoryPanelDrawable.rightEdgeGlow`）。
+- [PASS] 菜单标题 `maxLines=2 + ellipsize=end`，窄面板长标题自动换行/省略。
+- 证据：`android/screenshots/ui1100_drawer_top.png`、`ui1100_drawer_scroll.png`；细节 `docs/UI_DRAWER_1.10.0.md`。
+
 ## 规则
 
 - 每次只做一项，构建、安装、截图、归档后才进入下一项。
