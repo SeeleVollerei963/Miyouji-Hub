@@ -3191,7 +3191,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private fun refreshMiyousheCard() {
         if (Theme.star) {
             binding.cardMiyoushe?.visibility = android.view.View.GONE
-            binding.tvHubStats?.visibility = android.view.View.GONE
+            val chip = binding.tvHubStats
+            val p = HubRuntime.starPower
+            val mx = if (HubRuntime.starMax > 0) HubRuntime.starMax else 240
+            val d = HubRuntime.starDailyDone
+            val t = HubRuntime.starDailyTotal
+            chip?.visibility = android.view.View.VISIBLE
+            chip?.text = "开拓力 " + (if (p >= 0) "$p/$mx" else "--/$mx") +
+                " · 实训 " + (if (d >= 0 && t > 0) "$d/$t" else "-")
             return
         }
         val card = findViewById<android.view.View>(R.id.cardMiyoushe)
