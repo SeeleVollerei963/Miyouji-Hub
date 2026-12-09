@@ -74,3 +74,5 @@
 - 安装包：`MiyoujiHub.Install.0.4.21.exe` SHA-256 `B60E23379246831A23B67BB8CED3ECA0BA867D816C2FA1CB67C8CD501E8653E0`；`MiyoujiHub.Install.0.4.22.exe` SHA-256 `9BC02F33A83EFC953FE6AD3D7742AD5001DEB988AB4DF381185F9E85D86313A1`（均在 `D:\MiYouJi\_releases\`，manifest 同名）。
 - 回滚预案：`latestVersion` 指回 0.4.20。
 - 负责人：lead
+
+- 资源清理：删除星铁/三月七/流萤/昔涟相关 spine 与背景（star_march、star_firefly、1310、loading_Mar_7th、UI_Spine_PlayerReturnRecall*、bg/tianqiong、bg/cocoon），SpineSkins 仅保留 0–9（希儿 4 + 爱莉 6）；APK：seele-agest-1.9.5-leeonly-8d9475a7.apk。
