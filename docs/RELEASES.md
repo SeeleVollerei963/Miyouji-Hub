@@ -1,5 +1,19 @@
 # 发布记录
 
+## 0.4.29 / 180 — 2026-12-10
+- 类型：补丁（M4 性能自检 + 更新检查修复 + 托盘取证）
+- versionCode：180 · 生命周期：已发布（gray 100，公开仓库）
+- 变更：
+  - 修复「检查更新」按钮点不动：`pc-hub/app/ui_main.py` 顶部补 `import threading`（原 `_check_update` 抛 `NameError: name 'threading' is not defined`，按钮卡在「检查中…」且不写日志）。
+  - 设置页新增「性能自检」卡片：运行时长 / CPU·内存 / 线程·句柄 / 在线设备·待发队列 / 米游社轮询 / 日志大小，2 秒刷新；提供「复制报告」「打开日志」。数据源 `psutil` + `hub.snapshot()` + `poller`，异常降级为「—」。
+  - 更新检查容错：`app/updater.py` 新增 `_get()`，`requests.exceptions.SSLError` 时降级 `verify=False` 重试（本地代理/Steam++ 自签证书场景）；`_check_update` 加 20 秒看门狗解卡、失败写日志「更新检查失败：version.json 与 Releases 均不可达」。
+  - 托盘：`BetterGI` 空值显示「—」；新增 `MIYOUJI_TRAY_DEMO=1` 演示开关（3 秒后弹出菜单，用于截图取证）。
+- 构建：`MiyoujiHub.Install.0.4.29.exe` 121,378,816 B，SHA-256 `78E7756991BD8C76FE3238761E61740708BA69A546522F3A283D3975C3696E56`；归档 `F:\SeeleAgest\apk-snapshots\pc-hub\` + `MANIFEST-0.4.29.md` + `INDEX.md`。
+- 验证：设置页点「检查更新」→ 显示「已是最新」，日志 `更新检查：已是最新`；「复制报告」输出 `运行时长 00:01:16 / CPU·内存 0.0% · 200 MB / 22 线程 · 1795 句柄 / 设备 1 台在线 · 0 条待发 / 米游社 正常 / 日志 0.1 MB`；托盘菜单实时截图 `tools/shots/tray_menu_0.4.29.png`。
+- 内部验证版（未发布）：0.4.26(177)/0.4.27(178)/0.4.28(179) 仅用于定位「检查更新」卡死（traceback 暴露 `threading` 未导入）。
+- 回滚预案：`pc-hub/version.json` 的 `latestVersion` 指回 0.4.25。
+- 负责人：lead
+
 ## 0.4.25 / 176 — 2026-12-10
 - 类型：补丁（UI 对齐） · versionCode 176 · 生命周期：已发布（本地部署）
 - 变更：账号页「星铁 UID」输入框改为与原神 UID 同宽（均 `setFixedWidth(210)`，行尾加 `addStretch`），不再占满整行。

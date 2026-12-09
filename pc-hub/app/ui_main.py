@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -1733,6 +1734,10 @@ class HubWindow(QMainWindow):
         self.timer.timeout.connect(self._safe_refresh)
         self.timer.start(1000)
         self._safe_refresh()
+        self._perf_timer = QTimer(self)
+        self._perf_timer.timeout.connect(self._update_perf)
+        self._perf_timer.start(2000)
+        QTimer.singleShot(400, self._update_perf)
         QTimer.singleShot(0, self._place_qr)
 
     def _safe_refresh(self) -> None:
@@ -2786,6 +2791,42 @@ class HubWindow(QMainWindow):
         self._refresh_min_phone_btn()
         pv.addWidget(c2)
 
+        # ---------- 分组 2.5：性能自检（M4） ----------
+        c25 = section("性能自检")
+        perf_css = f"color: {TEXT}; font-size: 12px; font-family: Consolas, 'Cascadia Mono', monospace;"
+        self.perf_uptime = QLabel("—")
+        self.perf_uptime.setStyleSheet(perf_css)
+        add_row(c25, "运行时长", "进程启动至今，每 2 秒刷新", self.perf_uptime)
+        self.perf_cpu = QLabel("—")
+        self.perf_cpu.setStyleSheet(perf_css)
+        add_row(c25, "CPU · 内存", "中枢进程瞬时占用", self.perf_cpu)
+        self.perf_threads = QLabel("—")
+        self.perf_threads.setStyleSheet(perf_css)
+        add_row(c25, "线程 · 句柄", "", self.perf_threads)
+        self.perf_link = QLabel("—")
+        self.perf_link.setStyleSheet(perf_css)
+        add_row(c25, "在线设备 · 待发队列", "WebSocket 客户端 / 离线事件缓存", self.perf_link)
+        self.perf_poll = QLabel("—")
+        self.perf_poll.setStyleSheet(perf_css)
+        add_row(c25, "米游社轮询", "冷却期间不发请求", self.perf_poll)
+        self.perf_disk = QLabel("—")
+        self.perf_disk.setStyleSheet(perf_css)
+        add_row(c25, "日志目录", "", self.perf_disk)
+        perf_btns = QWidget()
+        pbh = QHBoxLayout(perf_btns)
+        pbh.setContentsMargins(0, 0, 0, 0)
+        pbh.setSpacing(8)
+        copy_btn = QPushButton("复制报告")
+        copy_btn.setObjectName("ghost")
+        copy_btn.clicked.connect(self._copy_perf)
+        open_btn = QPushButton("打开日志")
+        open_btn.setObjectName("ghost")
+        open_btn.clicked.connect(self.open_logs)
+        pbh.addWidget(copy_btn)
+        pbh.addWidget(open_btn)
+        add_row(c25, "自检操作", "复制一份可直接粘贴的文本报告", perf_btns, last=True)
+        pv.addWidget(c25)
+
         # ---------- 分组 3：性能与危险操作 ----------
         c3 = section("性能与危险操作")
         self.gpu_box = Toggle(sysmod.gpu_low_power_enabled(), on_change=self._toggle_gpu)
@@ -3245,18 +3286,120 @@ class HubWindow(QMainWindow):
         self.perf_up.setText(f"运行  {up_s}")
         self.perf_ev.setText(f"事件  {ev}")
 
+    def _perf_snapshot(self) -> dict:
+        """性能自检数据：只读采样，任何异常都降级为占位符，不影响主循环。"""
+        import os
+        import time
+
+        up = int(max(0, time.time() - getattr(self, "_t0", time.time())))
+        hh, rem = divmod(up, 3600)
+        mm, ss = divmod(rem, 60)
+        data = {
+            "uptime": f"{hh:02d}:{mm:02d}:{ss:02d}",
+            "cpu": "—",
+            "threads": "—",
+            "link": "—",
+            "poll": "—",
+            "disk": "—",
+        }
+        try:
+            import psutil
+
+            proc = psutil.Process()
+            cpu = proc.cpu_percent(interval=None)
+            rss = proc.memory_info().rss / (1024 * 1024)
+            data["cpu"] = f"{cpu:.1f}% · {rss:.0f} MB"
+            data["threads"] = f"{proc.num_threads()} 线程 · {proc.num_handles()} 句柄"
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            snap = self.hub.snapshot()
+            data["link"] = f"{len(snap.get('clients') or [])} 台在线 · {int(snap.get('queue') or 0)} 条待发"
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            poller = getattr(self.hub, "poller", None)
+            cd = float((poller.cfg or {}).get("cooldown_until") or 0) if poller is not None else 0.0
+            now = time.time()
+            if cd > now:
+                data["poll"] = f"冷却中 · {int((cd - now) // 60)} 分钟后重试"
+            elif (poller.cfg or {}).get("miyoushe_uid"):
+                data["poll"] = "正常"
+            else:
+                data["poll"] = "未绑定"
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            import os
+
+            base = os.environ.get("LOCALAPPDATA") or str(Path.home())
+            d = str(Path(base) / "MiYouJiHub" / "logs")
+            if not os.path.isdir(d):
+                d = str(Path(str((self.cfg or {}).get("_path") or ".")).parent / "logs")
+            total = 0
+            if os.path.isdir(d):
+                for f in os.listdir(d):
+                    fp = os.path.join(d, f)
+                    if os.path.isfile(fp):
+                        total += os.path.getsize(fp)
+            data["disk"] = f"{total / (1024 * 1024):.1f} MB · {os.path.basename(d)}"
+        except Exception:  # noqa: BLE001
+            pass
+        return data
+
+    def _update_perf(self) -> None:
+        try:
+            d = self._perf_snapshot()
+            self.perf_uptime.setText(d["uptime"])
+            self.perf_cpu.setText(d["cpu"])
+            self.perf_threads.setText(d["threads"])
+            self.perf_link.setText(d["link"])
+            self.perf_poll.setText(d["poll"])
+            self.perf_disk.setText(d["disk"])
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _copy_perf(self) -> None:
+        try:
+            d = self._perf_snapshot()
+            txt = (
+                f"米游姬中枢 {version.VERSION_NAME} ({version.VERSION_CODE}) {version.BUILD_TIME}\n"
+                f"运行时长 {d['uptime']} / CPU·内存 {d['cpu']} / {d['threads']}\n"
+                f"设备 {d['link']} / 米游社 {d['poll']} / 日志 {d['disk']}"
+            )
+            QApplication.clipboard().setText(txt)
+            self.hub.log("性能自检报告已复制", "info")
+        except Exception:  # noqa: BLE001
+            pass
+
     def _check_update(self, manual: bool = False, force: bool = False) -> None:
         """双阈值更新检查：latestVersion 来自 version.json（回退 Releases）。"""
         if getattr(self, "_update_busy", False):
+            if manual:
+                self.update_lab.setText("上一次检查还在进行（网络较慢），请稍候")
             return
         self._update_busy = True
         if manual:
             self.update_btn.setEnabled(False)
             self.update_btn.setText("检查中…")
+        QTimer.singleShot(20_000, self._update_watchdog)
         threading.Thread(target=self._update_worker, args=(manual, force), daemon=True).start()
 
+    def _update_watchdog(self) -> None:
+        """卡住的检查最多占位 20 秒，到时强制解锁按钮。"""
+        self._update_busy = False
+        try:
+            self.update_btn.setEnabled(True)
+            self.update_btn.setText("检查更新")
+        except Exception:  # noqa: BLE001
+            pass
+
     def _update_worker(self, manual: bool, force: bool = False) -> None:
-        info = updater.fetch_latest()
+        try:
+            info = updater.fetch_latest()
+        except Exception as exc:  # noqa: BLE001
+            self.hub.log(f"更新检查异常：{type(exc).__name__}: {exc}", "warn")
+            info = None
         self.update_result.emit({"info": info, "manual": manual, "force": force})
 
     def _on_update_result(self, payload) -> None:
@@ -3266,8 +3409,8 @@ class HubWindow(QMainWindow):
         info = (payload or {}).get("info")
         manual = bool((payload or {}).get("manual"))
         if not info:
-            if manual:
-                self.update_lab.setText("无法连接 GitHub（网络/代理），稍后再试")
+            self.update_lab.setText("无法连接 GitHub（网络/代理），稍后再试")
+            self.hub.log("更新检查失败：version.json 与 Releases 均不可达（网络/代理/证书）", "warn")
             return
         res = updater.evaluate(
             version.VERSION_NAME,

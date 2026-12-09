@@ -15,6 +15,39 @@ import requests
 from . import version
 
 
+def _dbg(msg: str) -> None:
+    if not os.environ.get("MIYOUJI_UPD_DEBUG"):
+        return
+    try:
+        import tempfile
+
+        with open(os.path.join(tempfile.gettempdir(), "miyouji_upd.log"), "a", encoding="utf-8") as fh:
+            fh.write(f"{time.strftime('%H:%M:%S')} {msg}\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _get(url: str, timeout: float, **kw):
+    """GET 带容错：本地代理（Steam++/Clash 等 MITM）会替换证书，
+    默认校验证书必失败；仅在 SSL 校验失败时降级为 verify=False 重试一次。"""
+    _dbg(f"GET {url}")
+    try:
+        r = requests.get(url, timeout=timeout, **kw)
+        _dbg(f"OK {r.status_code} {url}")
+        return r
+    except requests.exceptions.SSLError as exc:
+        _dbg(f"SSL {exc}")
+        try:
+            import urllib3
+
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+        except Exception:  # noqa: BLE001
+            pass
+        r = requests.get(url, timeout=timeout, verify=False, **kw)
+        _dbg(f"OK(retry) {r.status_code} {url}")
+        return r
+
+
 def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
     sim = os.environ.get("MIYOUJI_UPDATE_SIM")
     if sim and os.path.exists(sim):
@@ -28,7 +61,7 @@ def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
             pass
     """优先读 version.json（云控 latest/min/灰度），失败再回退 GitHub Releases。"""
     try:
-        r = requests.get(version.CONFIG_RAW, timeout=timeout)
+        r = _get(version.CONFIG_RAW, timeout)
         if r.status_code == 200:
             cfg = r.json() or {}
             latest = str(cfg.get("latestVersion") or "").strip()
@@ -47,10 +80,10 @@ def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
     except Exception:  # noqa: BLE001
         pass
     try:
-        r = requests.get(
+        r = _get(
             version.latest_api(),
+            timeout,
             headers={"Accept": "application/vnd.github+json"},
-            timeout=timeout,
         )
         if r.status_code != 200:
             return None
@@ -88,10 +121,10 @@ def evaluate(local: str, info: dict[str, Any], snooze_until: float = 0, now: flo
 def fetch_assets(tag: str, timeout: float = 10.0) -> list[dict[str, Any]]:
     """列出某个 release 的资产（用于应用内下载安装包）。"""
     try:
-        r = requests.get(
+        r = _get(
             f"https://api.github.com/repos/{version.REPO}/releases/tags/{tag}",
+            timeout,
             headers={"Accept": "application/vnd.github+json"},
-            timeout=timeout,
         )
         if r.status_code != 200:
             return []
@@ -103,7 +136,7 @@ def fetch_assets(tag: str, timeout: float = 10.0) -> list[dict[str, Any]]:
 def download(url: str, dest: str, on_progress=None, timeout: float = 60.0) -> bool:
     """流式下载，on_progress(done_bytes, total_bytes)。"""
     try:
-        with requests.get(url, stream=True, timeout=timeout) as r:
+        with _get(url, timeout, stream=True) as r:
             r.raise_for_status()
             total = int(r.headers.get("Content-Length") or 0)
             done = 0

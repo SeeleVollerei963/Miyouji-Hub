@@ -168,6 +168,20 @@ class Tray(QObject):
         self._timer.timeout.connect(self.refresh)
         self._timer.start(3000)
         self.refresh()
+        import os
+
+        if os.environ.get("MIYOUJI_TRAY_DEMO"):
+            QTimer.singleShot(3000, self._demo_menu)
+
+    def _demo_menu(self) -> None:
+        """仅调试：把托盘菜单直接弹出来，便于截图取证。"""
+        try:
+            from PySide6.QtGui import QCursor
+
+            self.hub.log("托盘：演示模式弹出菜单", "info")
+            self.icon.contextMenu().popup(QCursor.pos())
+        except Exception:  # noqa: BLE001
+            pass
 
     def stop(self) -> None:
         self._alive = False
@@ -194,7 +208,9 @@ class Tray(QObject):
             self.act_phone.setText(f"手机：{phone}")
             resin = s["stats"].get("resin")
             self.act_resin.setText(f"树脂：{resin}" if resin not in (None, "") else "树脂：—")
-            bgi = s["stats"].get("bgi") or "—"
+            bgi = s["stats"].get("bgi")
+            if bgi in (None, "", "null", "None"):
+                bgi = "—"
             self.act_bgi.setText(f"BetterGI：{bgi}")
             sr = s["stats"].get("starrail") or {}
             if sr.get("power") is None:
