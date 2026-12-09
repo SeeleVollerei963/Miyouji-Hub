@@ -57,6 +57,10 @@ public final class SpineBundle {
         if (hasAnimation("1_idle")) return "1_idle";
         if (hasAnimation("1_idle_hunmi")) return "1_idle_hunmi";
         if (hasAnimation("1_idle_cry")) return "1_idle_cry";
+        for (com.esotericsoftware.spine.Animation a : data.getAnimations()) {
+            String n = a.getName().toLowerCase();
+            if (n.contains("idle") || n.contains("待机") || n.contains("stand") || n.contains("默认")) return a.getName();
+        }
         if (data.getAnimations().size > 0) return data.getAnimations().get(0).getName();
         return null;
     }
