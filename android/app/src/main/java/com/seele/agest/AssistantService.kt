@@ -43,6 +43,23 @@ class AssistantService : Service() {
         }
     }
 
+
+    private fun starrailSpeak(title: String, content: String) {
+        val t = title + " " + content
+        val line = when {
+            t.contains("锄大地") -> "锄大地完成啦，辛苦啦"
+            t.contains("每日实训") && t.contains("完成") -> "今天的实训完成啦"
+            t.contains("模拟宇宙") && (t.contains("完成") || t.contains("领取")) -> "模拟宇宙拿到奖励啦"
+            t.contains("开拓力") && (t.contains("回满") || t.contains("溢出")) -> "开拓力回满啦，记得清体力"
+            t.contains("遗器背包") -> "遗器背包满了，去整理一下吧"
+            t.contains("通关") -> "又通过一层，真厉害"
+            t.contains("新版本") -> "发现新版本，记得更新"
+            t.contains("错误") || t.contains("失败") -> "这边好像出了点问题，看一下吧"
+            else -> null
+        } ?: return
+        runCatching { StandbyVoiceBank.playText(this, SpineSkins.currentCharacter(prefs), line) }
+    }
+
     override fun onCreate() {
         super.onCreate()
         AppContextHolder.init(this)
@@ -444,8 +461,18 @@ class AssistantService : Service() {
                     screenshotQuality = null,
                     priority = null
                 )
-                EventRepository.add(listOf(ev))
-                if (!AppState.foreground) NotificationHelper.showEvent(this, ev)
+                val dedupeKey = "auto_" + (title + content).hashCode().toString()
+                val lastAt = prefs.sp.getLong(dedupeKey, 0L)
+                val nowMs = System.currentTimeMillis()
+                val dup = nowMs - lastAt < 10 * 60 * 1000L
+                if (!dup) {
+                    prefs.sp.edit().putLong(dedupeKey, nowMs).apply()
+                    EventRepository.add(listOf(ev))
+                    if (!AppState.foreground) NotificationHelper.showEvent(this, ev)
+                    if (game == "starrail" && !prefs.dnd) starrailSpeak(title, content)
+                } else {
+                    HubRuntime.hubLog("automation dedupe ${title.take(20)}")
+                }
             }
             "game" -> {
                 val game = obj.optString("game", "genshin")
