@@ -1709,7 +1709,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val gutter = insetLeft + (8 * density).toInt()
         panel.setPadding(
             gutter,
-            (6 * density).toInt() + insetTop,
+            (2 * density).toInt(),
             (10 * density).toInt(),
             (4 * density).toInt() + insetBottom
         )
@@ -1728,6 +1728,15 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
+        // root 带 fitsSystemWindows 内边距，抽屉要贴物理边缘就得反向抵消并放宽到整屏。
+        root.clipToPadding = false
+        root.clipChildren = false
+        overlay.translationX = -root.paddingLeft.toFloat()
+        overlay.translationY = -root.paddingTop.toFloat()
+        (overlay.layoutParams as? FrameLayout.LayoutParams)?.let {
+            it.width = root.width + root.paddingLeft + root.paddingRight
+            it.height = root.height + root.paddingTop + root.paddingBottom
+        }
         menuOverlay = overlay
         menuPanel = panel
         scrim.animate().alpha(1f).setDuration(200L).start()

@@ -103,14 +103,19 @@ class HoloMemoryPanelDrawable(context: Context) : Drawable() {
         canvas.drawRoundRect(rect, radius, radius, borderPaint)
 
         if (rightEdgeGlow) {
-            // 右侧 1px 亮边 + 6px 外发光，把 UI 层和背后的立绘分层
-            val x = w - 0.6f * density
-            borderPaint.strokeWidth = 3.5f * density
-            borderPaint.color = alphaOf(Theme.haloBorder, 26)
-            canvas.drawLine(x, 14f * density, x, h - 14f * density, borderPaint)
-            borderPaint.strokeWidth = 1.0f * density
-            borderPaint.color = alphaOf(Theme.haloBorder, 120)
-            canvas.drawLine(x, 14f * density, x, h - 14f * density, borderPaint)
+            // 右缘微光：沿右侧圆角描边，右上 / 右下两个圆弧一起发光，外层叠 3 层柔光。
+            val save = canvas.save()
+            canvas.clipRect(w - radius * 1.8f, 0f, w, h)
+            borderPaint.strokeWidth = 7.0f * density
+            borderPaint.color = alphaOf(Theme.haloBorder, 14)
+            canvas.drawRoundRect(rect, radius, radius, borderPaint)
+            borderPaint.strokeWidth = 3.2f * density
+            borderPaint.color = alphaOf(Theme.haloBorder, 30)
+            canvas.drawRoundRect(rect, radius, radius, borderPaint)
+            borderPaint.strokeWidth = 1.1f * density
+            borderPaint.color = alphaOf(Theme.haloBorder, 150)
+            canvas.drawRoundRect(rect, radius, radius, borderPaint)
+            canvas.restoreToCount(save)
         }
     }
 

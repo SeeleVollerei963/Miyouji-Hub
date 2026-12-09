@@ -1,3 +1,15 @@
+## Android 1.12.2 / 1107 — 2026-12-10 03:22
+
+- 类型：补丁（UI 视觉）
+- 变更：
+  - 抽屉面板真正贴屏幕顶/左：`activity_main.xml` 根布局带 `fitsSystemWindows="true"`（内边距=刘海/系统栏），把 overlay 反向平移并放大到整屏（`overlay.translationX/Y = -root.paddingLeft/Top`，`lp.width/height += padding`）。
+  - 顶部头部行 48dp → 44dp、`paddingTop` 2dp → 0dp，面板内上边距 6dp → 2dp，头像/标题上提。
+  - `HoloMemoryPanelDrawable.rightEdgeGlow` 改为沿右侧圆角描边（clip 到右侧 1.8×圆角），右上/右下两个圆弧一起发光，三层柔光（7dp/3.2dp/1.1dp）。
+- 验证（Nova 3e，1.12.2/1107）：抽屉面板 y=0、x=0；右上/右下圆角均见粉色微光（`.shots/corner-tr2.png` / `corner-br2.png`）；关闭后首页标题 bounds 仍为 `[198,47][370,162]`。
+- 构建：`$env:JAVA_HOME='D:\android\androidsteudio\jbr'; .tools\gradle-8.7\bin\gradle.bat -p seele-agest\android assembleRelease`；APK 119.6 MB。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.12.2-drawerflush-622c3278.apk`，SHA-256 `622C32789FC66D603879C9EE1B367607A2BD2A4DD01A7D5667E837EF397B5E36`，manifest `MANIFEST-1.12.2-drawerflush.json`。
+- 回滚：`latestVersion` 指回 1.12.1/1106（`seele-agest-1.12.1-fullbleed-537c5304.apk`）。
+
 # 发布记录
 
 > 更早的历史条目（Android 1.9.4/1.9.5 迭代、旧版本表）已归档到 `docs/HISTORY_RELEASES.md`；本文件只保留最近版本。
