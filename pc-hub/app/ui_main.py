@@ -660,11 +660,18 @@ class Background(QWidget):
 class Banner(QWidget):
     """概览顶部横幅：压暗插图 + 标题。"""
 
-    def __init__(self, parent=None) -> None:
+    def __init__(self, parent=None, image: str = "banner.jpg", title: str = "米游姬中枢",
+                 subtitle: str = "MIYOUJI HUB · 局域网数据路由器") -> None:
         super().__init__(parent)
-        self._pix = QPixmap(str(resource("banner.jpg")))
+        self._pix = QPixmap(str(resource(image)))
+        self._title = title
+        self._sub = subtitle
         self.setFixedHeight(84)
         self.setMinimumWidth(200)
+
+    def set_subtitle(self, text: str) -> None:
+        self._sub = text
+        self.update()
 
     def paintEvent(self, ev) -> None:  # noqa: N802
         p = QPainter(self)
@@ -695,15 +702,15 @@ class Banner(QWidget):
         glow = QColor(255, 255, 255, 26)
         for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
             p.setPen(glow)
-            p.drawText(box.translated(dx, dy), Qt.AlignLeft | Qt.AlignVCenter, "米游姬中枢")
+            p.drawText(box.translated(dx, dy), Qt.AlignLeft | Qt.AlignVCenter, self._title)
         p.setPen(QColor(0, 0, 0, 120))
-        p.drawText(box.translated(0, 2), Qt.AlignLeft | Qt.AlignVCenter, "米游姬中枢")
+        p.drawText(box.translated(0, 2), Qt.AlignLeft | Qt.AlignVCenter, self._title)
         p.setPen(QColor("#ffffff"))
-        p.drawText(box, Qt.AlignLeft | Qt.AlignVCenter, "米游姬中枢")
+        p.drawText(box, Qt.AlignLeft | Qt.AlignVCenter, self._title)
         p.setFont(QFont("Microsoft YaHei UI", 8))
         p.setPen(QColor(176, 196, 222))
         p.drawText(QRectF(38, rect.height() - 26, rect.width() - 60, 18), Qt.AlignLeft | Qt.AlignVCenter,
-                   "MIYOUJI HUB · 局域网数据路由器")
+                   self._sub)
 
 
 
@@ -2357,18 +2364,9 @@ class HubWindow(QMainWindow):
         v.setContentsMargins(0, 0, 6, 8)
         v.setSpacing(10)
 
-        banner = ArtCard("starrail_banner.jpg", 84)
-        banner.setFixedHeight(128)
-        bv = QVBoxLayout(banner)
-        bv.setContentsMargins(24, 14, 24, 14)
-        bv.addStretch(1)
-        bt = QLabel("接下来想如何度过美妙的双人时间呢？")
-        bt.setStyleSheet("color:#FFFFFF;font-size:20px;font-weight:800;")
-        bv.addWidget(bt)
-        self.sr_banner_sub = QLabel("当前设备连接正常 · 等待星铁数据同步")
-        self.sr_banner_sub.setStyleSheet("color:#C9D6E5;font-size:11px;")
-        bv.addWidget(self.sr_banner_sub)
-        bv.addStretch(1)
+        banner = Banner(None, "starrail_banner.jpg", "接下来想如何度过美妙的双人时间呢？",
+                        "当前设备连接正常 · 等待星铁数据同步")
+        self.sr_banner = banner
         v.addWidget(banner)
 
         # 左大卡：开拓力环形
