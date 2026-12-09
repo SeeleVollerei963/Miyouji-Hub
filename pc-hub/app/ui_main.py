@@ -2225,6 +2225,7 @@ class HubWindow(QMainWindow):
         # 左大卡：开拓力环形
         big = QFrame()
         big.setObjectName("card")
+        big.setMaximumHeight(252)
         bl = QVBoxLayout(big)
         bl.setContentsMargins(16, 12, 16, 12)
         bl.setSpacing(8)
@@ -2234,8 +2235,6 @@ class HubWindow(QMainWindow):
         h.setObjectName("cardhead")
         head.addWidget(h, 0)
         head.addStretch(1)
-        self.sr_pill = pill("未绑定", "warning")
-        head.addWidget(self.sr_pill, 0)
         bl.addLayout(head)
 
         mid = QHBoxLayout()
@@ -2292,7 +2291,7 @@ class HubWindow(QMainWindow):
         brow.addWidget(brows, 0)
         brow.addStretch(1)
         self.sr_refresh = QPushButton("刷新")
-        self.sr_refresh.setObjectName("ghost")
+        self.sr_refresh.setObjectName("primary")
         self.sr_refresh.setFixedHeight(24)
         self.sr_refresh.clicked.connect(self._refresh_starrail)
         brow.addWidget(self.sr_refresh, 0)
@@ -2302,13 +2301,14 @@ class HubWindow(QMainWindow):
         def small(title: str, key: str) -> tuple[QFrame, QLabel, QLabel, QPushButton]:
             card = QFrame()
             card.setObjectName("card")
+            card.setMaximumHeight(252)
             cl = QVBoxLayout(card)
             cl.setContentsMargins(14, 12, 14, 12)
             cl.setSpacing(4)
             h = QLabel(title)
             h.setObjectName("cardhead")
             cl.addWidget(h)
-            cl.addWidget(StarIcon(color="#6B7280", size=20))
+            cl.addWidget(StarIcon(color="#FFD700", size=20))
             val = QLabel("未绑定账号")
             val.setStyleSheet("color:#9AA4B2;font-size:14px;font-weight:600;")
             cl.addWidget(val)
@@ -2318,7 +2318,7 @@ class HubWindow(QMainWindow):
             sub.setWordWrap(True)
             cl.addWidget(sub)
             go = QPushButton("去绑定")
-            go.setObjectName("ghost")
+            go.setObjectName("primary")
             go.setFixedHeight(24)
             go.clicked.connect(lambda: self._switch(1))
             row = QHBoxLayout()
@@ -2332,9 +2332,9 @@ class HubWindow(QMainWindow):
 
         row = QHBoxLayout()
         row.setSpacing(12)
-        row.addWidget(big, 2)
-        row.addWidget(c1, 1)
-        row.addWidget(c2, 1)
+        row.addWidget(big, 3)
+        row.addWidget(c1, 2)
+        row.addWidget(c2, 2)
         v.addLayout(row, 3)
 
         # 自动化 + 提示
@@ -2356,10 +2356,12 @@ class HubWindow(QMainWindow):
         self.sr_auto_sub.setWordWrap(True)
         self.sr_auto_sub.setStyleSheet("color:#6F7A89;font-size:9px;")
         al.addWidget(self.sr_auto_sub)
-        row2.addWidget(auto, 1)
+        row2.addWidget(auto, 4)
+        auto.hide()
 
         tip = QFrame()
         tip.setObjectName("card")
+        tip.setMaximumHeight(196)
         tl = QVBoxLayout(tip)
         tl.setContentsMargins(14, 12, 14, 12)
         tl.setSpacing(6)
@@ -2371,16 +2373,36 @@ class HubWindow(QMainWindow):
         tb.setWordWrap(True)
         tb.setStyleSheet("color:#8A94A6;font-size:10px;")
         tl.addWidget(tb)
+        addr = QLabel("http://127.0.0.1:8088/automation/starrail")
+        addr.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        addr.setStyleSheet(
+            "background:#0B1220;border:1px solid rgba(255,255,255,0.10);border-radius:6px;"
+            "padding:4px 8px;color:#8ED2FF;font-family:Consolas,monospace;font-size:10px;"
+        )
+        tl.addWidget(addr)
         tl.addStretch(1)
         dl = QPushButton("前往下载三月七小助手")
-        dl.setObjectName("ghost")
+        dl.setObjectName("primary")
         dl.setFixedHeight(26)
         dl.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://github.com/moesnow/March7thAssistant/releases/latest")))
+        from pathlib import Path as _P
+        import subprocess as _sp
+
+        cands = [
+            _P(r"C:\March7thAssistant\March7thAssistant.exe"),
+            _P(r"D:\March7thAssistant\March7thAssistant.exe"),
+            _P.home() / "March7thAssistant" / "March7thAssistant.exe",
+        ]
+        m7 = next((c for c in cands if c.exists()), None)
+        if m7 is not None:
+            dl.setText("启动三月七小助手")
+            dl.clicked.disconnect()
+            dl.clicked.connect(lambda: _sp.Popen([str(m7)], cwd=str(m7.parent)))
         r2 = QHBoxLayout()
         r2.addWidget(dl, 0)
         r2.addStretch(1)
         tl.addLayout(r2)
-        row2.addWidget(tip, 2)
+        row2.addWidget(tip, 1)
         v.addLayout(row2, 2)
         v.addStretch(1)
         return self._scroll(page, bar=False)
@@ -2391,18 +2413,17 @@ class HubWindow(QMainWindow):
         auto = ((self.hub.stats or {}).get("automation") or {}).get("starrail") or {}
         bound = bool(st.get("uid"))
         if st.get("error"):
-            set_pill(self.sr_pill, "读取失败", RED)
             self.sr_big.setText("—")
             self.sr_recover.setText(str(st.get("error"))[:18])
         elif not bound:
-            set_pill(self.sr_pill, "未绑定", AMBER)
-            self.sr_big.setText("—")
-            self.sr_max.setText("/ 240")
-            self.sr_recover.setText("未绑定星铁 UID")
+            self.sr_big.setText("未绑定")
+            self.sr_big.setStyleSheet("color:#7D8797;font-size:14px;font-weight:600;")
+            self.sr_max.setText("")
+            self.sr_recover.setText("填星铁 UID 后自动同步")
         else:
-            set_pill(self.sr_pill, "已同步", GREEN)
             power = int(st.get("power") or 0)
             pmax = int(st.get("power_max") or 240)
+            self.sr_big.setStyleSheet("color:#F4E3C0;font-size:30px;font-weight:800;")
             self.sr_big.setText(str(power))
             self.sr_max.setText(f"/ {pmax}")
             secs = int(st.get("recover_sec") or 0)
@@ -2447,6 +2468,7 @@ class HubWindow(QMainWindow):
         def section(title: str) -> QFrame:
             card = QFrame()
             card.setObjectName("card")
+            card.setMaximumHeight(252)
             cl = QVBoxLayout(card)
             cl.setContentsMargins(16, 6, 16, 6)
             cl.setSpacing(0)
