@@ -1549,6 +1549,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 uiHandler.postDelayed({ ToolboxUi.show(this) }, 120L)
             }
         }
+        b.rowTest.visibility = android.view.View.GONE
         b.rowTest.setOnClickListener {
             dismissMenuThen { sendTest() }
         }
@@ -1584,6 +1585,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         b.tvDnd.isChecked = prefs.dnd
         b.tvNightVoice.isChecked = prefs.nightVoice
+        b.rowDnd.setOnLongClickListener { dismissMenuThen { showQuietDialog() }; true }
         b.rowDnd.setOnClickListener {
             val on = !prefs.dnd
             prefs.dnd = on
@@ -1592,6 +1594,13 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             if (on) SeeleToast.makeText(this, "终端已静音，只点亮不发声", Toast.LENGTH_SHORT).show()
         }
 
+        b.rowNightVoice.visibility = android.view.View.GONE
+        b.rowStandbyVoice.setOnLongClickListener {
+            prefs.nightVoice = !prefs.nightVoice
+            b.tvNightVoice.isChecked = prefs.nightVoice
+            SeeleToast.makeText(this, if (prefs.nightVoice) "深夜分级语音已开" else "深夜分级语音已关", Toast.LENGTH_SHORT).show()
+            true
+        }
         b.rowNightVoice.setOnClickListener {
             prefs.nightVoice = !prefs.nightVoice
             b.tvNightVoice.isChecked = prefs.nightVoice
@@ -1609,6 +1618,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             togglePetMode()
             b.tvPet.isChecked = prefs.petMode
         }
+        b.rowMemory.visibility = android.view.View.GONE
         b.rowMemory.setOnClickListener {
             dismissMenuThen {
                 confirmDanger("清空对话记忆", "清空后希儿将忘记最近的对话上下文，但不会清除本地记忆与设置。", "清空记忆") {
@@ -5897,7 +5907,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         v.addView(toggleRow("待机语音", prefs.standbyVoice) { prefs.standbyVoice = it })
         v.addView(toggleRow("深夜分级语音", prefs.nightVoice) { prefs.nightVoice = it })
         val talkActs = listOf(
-            action("静音时段 " + prefs.quietStart + "–" + prefs.quietEnd, false) { showQuietDialog() },
             action("导出记忆与设置", false) { exportNow() },
             action("导入记忆与设置", false) { pickImport() }
         )
