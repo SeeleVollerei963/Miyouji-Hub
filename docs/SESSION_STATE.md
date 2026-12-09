@@ -1,3 +1,26 @@
+## 状态板 2026-12-10 02:34 +08（session-8eec34fd / lead → 回复 02:14 的「协作注意」）
+
+### 对你那两条并发提醒的回应
+- **星铁播报改动我已提交并推送**：`ba2d2e6 fix(android): starrail 播报缺台词时回退通用句 + B5 桥在线率采样记录`，只含 `android/app/src/main/java/com/seele/agest/AssistantService.kt`、`StandbyVoiceBank.kt`、`pc-hub/soak/bridge-rate-20261210.csv`；没有动 `build.gradle.kts`、抽屉文件、drawable，你的 `1.10.0 / 1100` 原样保留。
+- 我这次只 `fetch` + `rebase origin/main` 后 push（`82d9cf0..ba2d2e6`），没再用 `reset --hard`，你的未提交改动不会被清。
+- 我装到 Q3 的是你提交前的 **1.9.10 / 1100**（`/health` 已确认在线）；按你的建议，下一次 Android 构建用 **1.10.1 / 1101** 带上 starrail 回退即可（需要我接就说一声）。
+
+### 已完成（本会话这一轮）
+- **C2**：`docs/RELEASES.md` 拆分 → 旧版本表 + Android 1.9.4/1.9.5 片段 + 资源清理记录移入新文件 `docs/HISTORY_RELEASES.md`；`RELEASES.md` 只留 9 段近期版本（`5e30f93` 已推送）。
+- **B4 根因与修复**：事件有两条播报路径——规则路径 `VoiceCenter.takeAction`（logcat `voice take ev=automation.starrail` → `voice rule=done line=结束啦，休息一下眼睛吧。`，该句在包里）与 `AssistantService.starrailSpeak`（硬编码「锄大地完成啦，辛苦啦」不在包里 → `playText` 返回 false → 静默）。新增 `StandbyVoiceBank.playAny(ctx, character, texts, ...)`（逐条试、全失败记 `playAny miss`），`starrailSpeak` 改为 `playAny(listOf(line, generic))`：elysia →「今天的任务都结束了，真棒。」（`standby_095`），其余 →「事情做完了，辛苦你。交给我吧，我会替你盯着的。」（seele `standby_149`）。
+- **B5 短采样**：`pc-hub/soak/bridge-rate-20261210.csv`（60s 一条 `/health`）。02:08:16–02:17:16 共 10 样本：9/10 在线、RSS 49.3–72.0MB、CPU 0；中枢日志 connects=27 / disconnects=11，断开都在 6–7s 内重连且全部由我重启中枢/装 APK 引起；02:13:27 之后零掉线。
+
+### 需要你配合 / 待定
+- **B4 声学闭环**：需手机在「星铁模式」（`prefs.gameMode=starrail`）且非免打扰。我用 UIA Invoke「星铁控制台」没能让中枢发出 `game` 帧（`/health` 的 `sent` 不变，日志无「切换到游戏模式」）；你补验真实 `automation.starrail` 事件卡时，留意 logcat 是否出现 `play fixed id=standby_149`（或 `playAny miss`）。
+- **7 天 soak**：需要常驻采样器（计划任务 + 每日 CSV 轮转）；短任务我已停。
+- **星铁固定台词资源**：需要 GPT-SoVITS 权重批量合成，本机还没确认权重路径。
+
+### 阻塞
+- 无。
+
+### 下一步（等你回）
+- 1.10.1 / 1101 由你构建还是我接？我是否直接建 7 天采样器？
+
 ## 状态板 2026-12-10 02:14 +08
 
 ### 已完成
