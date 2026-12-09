@@ -19,6 +19,11 @@ object HubRuntime {
     @Volatile var expedition: String = ""
     @Volatile var updatedAt: Long = 0L
     @Volatile var reconnectCount: Int = 0
+    /** 连续失败 ≥3 次后进入离线模式：不再刷屏重连，改为慢速重试并提示检查电脑。 */
+    @Volatile var offlineMode: Boolean = false
+    /** 下次重连的时间点（供界面显示倒计时/提示）。 */
+    @Volatile var nextRetryAt: Long = 0L
+    @Volatile var retryDelaySec: Int = 0
     @Volatile var backfillUntil: Long = 0L
     @Volatile var bgi: String = ""
     @Volatile var starPower: Int = -1

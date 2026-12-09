@@ -236,6 +236,7 @@ class AssistantService : Service() {
 
     private suspend fun hubLoop() {
         var failures = 0
+        var attemptsSinceDiscovery = 0
         while (scope.isActive) {
             if (System.currentTimeMillis() < hubUpdateBlockedUntil) {
                 delay(60_000)
@@ -243,30 +244,60 @@ class AssistantService : Service() {
             }
             var ep = currentHub()
             if (ep == null) {
-                val found = HubDiscovery.discover(6000L)
+                // 离线模式后只在必要时广播发现（省电），且发现窗口更短。
+                val offline = HubRuntime.offlineMode
+                attemptsSinceDiscovery += 1
+                if (offline && attemptsSinceDiscovery % 3 != 0) {
+                    val wait = retryDelaySec(failures)
+                    HubRuntime.retryDelaySec = wait
+                    HubRuntime.nextRetryAt = System.currentTimeMillis() + wait * 1000L
+                    delay(wait * 1000L)
+                    continue
+                }
+                val found = HubDiscovery.discover(if (offline) 3000L else 6000L)
                 if (found == null) {
-                    BridgeLink.note(false, "hub discovery timeout")
-                    DiagLog.log("hub", "discovery timeout, 等待中枢广播")
-                    delay(1200L)
+                    failures += 1
+                    markHubFailure(failures)
+                    val wait = retryDelaySec(failures)
+                    HubRuntime.retryDelaySec = wait
+                    HubRuntime.nextRetryAt = System.currentTimeMillis() + wait * 1000L
+                    DiagLog.log("hub", "discovery timeout failures=$failures，${wait}s 后重试")
+                    delay(wait * 1000L)
                     continue
                 }
                 saveHub(found)
                 ep = found
             }
+            attemptsSinceDiscovery = 0
             val ok = runHubSession(ep)
             hubClient = null
-            if (ok) failures = 0 else failures++
+            if (ok) failures = 0 else failures += 1
+            markHubFailure(failures)
             if (!ok && failures >= 3 && prefs.hubEndpoint.isNotBlank()) {
                 // 中枢重启后 WebSocket 端口会变，旧地址失效时回到广播发现
                 prefs.hubEndpoint = ""
                 DiagLog.log("hub", "endpoint 失效，重新广播发现")
             }
-            if (failures == 0) {
-                delay(600L)
-            } else {
-                delay((800L * failures).coerceAtMost(4_000L))
-            }
+            val wait = retryDelaySec(failures)
+            HubRuntime.retryDelaySec = wait
+            HubRuntime.nextRetryAt = System.currentTimeMillis() + wait * 1000L
+            delay(wait * 1000L)
         }
+    }
+
+    /** 失败 1~2 次按秒级退避；第 3 次起进入离线模式，慢速 30s 重试，避免刷屏与耗电。 */
+    private fun retryDelaySec(failures: Int): Int = when {
+        failures <= 0 -> 1
+        failures == 1 -> 2
+        failures == 2 -> 5
+        failures == 3 -> 10
+        failures == 4 -> 20
+        else -> 30
+    }
+
+    private fun markHubFailure(failures: Int) {
+        HubRuntime.offlineMode = failures >= 3
+        HubRuntime.reconnectCount = failures.coerceAtMost(3)
     }
 
     private fun currentHub(): HubEndpoint? {
@@ -292,10 +323,13 @@ class AssistantService : Service() {
             .replace(' ', '_').take(24)
         val c = HubClient(ep, device, object : HubClient.Listener {
             override fun onOpen() {
-                val wasOffline = HubRuntime.reconnectCount > 0
+                val wasOffline = HubRuntime.reconnectCount > 0 || HubRuntime.offlineMode
                 HubRuntime.connected = true
                 if (wasOffline) HubRuntime.backfillUntil = System.currentTimeMillis() + 8_000L
                 HubRuntime.reconnectCount = 0
+                HubRuntime.offlineMode = false
+                HubRuntime.nextRetryAt = 0L
+                HubRuntime.retryDelaySec = 0
                 HubRuntime.forceRediscover = false
                 HubRuntime.hubLog("ws open ${ep.host}:${ep.port}")
                 BridgeLink.note(true)
@@ -340,6 +374,9 @@ class AssistantService : Service() {
                 delay(1_000L)
                 if (HubRuntime.forceRediscover) {
                     HubRuntime.forceRediscover = false
+                    HubRuntime.offlineMode = false
+                    HubRuntime.reconnectCount = 0
+                    HubRuntime.nextRetryAt = 0L
                     prefs.hubEndpoint = ""
                     HubRuntime.hubLog("manual rediscover")
                     DiagLog.log("hub", "manual rediscover")

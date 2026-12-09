@@ -1,3 +1,18 @@
+## 状态板 2026-12-10 02:33 +08（lead / 离线重连退避）
+
+### 已完成
+- **1.10.2 / 1102 已构建并归档**（= 1.10.0 抽屉 + 并发会话 `ba2d2e6` 星铁播报回退 + 本轮离线重连退避）：125,362,782 B，SHA-256 `0AA05939…`，`F:\SeeleAgest\apk-snapshots\seele-agest-1.10.2-offline-0aa05939.apk`（已 `icacls /deny Yang\Yang:(WD,AD)`）。为守 10 个上限，删除了 `1.10.1-offline-4a8c3585`（内容已并入 1.10.2）与 `1.10.1-starfallback` 重复副本。
+- 中枢离线重连退避（用户反馈「正在重连（第 N 次）」刷屏）：
+  - `AssistantService.hubLoop()`：失败退避 2/5/10/20/30s（原 0.8×次数、上限 4s）；连续失败 ≥3 次置 `HubRuntime.offlineMode`，之后每 3 次尝试才广播发现一次、发现窗口 6s→3s。
+  - `HubClient.HubRuntime` 新增 `offlineMode/nextRetryAt/retryDelaySec`；`onOpen()` 与手动「重新发现」复位。
+  - `MainActivity.refreshHubBanner()`：≥3 次改显「离线模式 · 请检查电脑端中枢是否已启动（每 30 秒自动重试）」；只在文案变化时 setText，消除每秒重排造成的闪烁。
+- 实测（断 Wi-Fi）：t+14s「第 2 次」、节奏 2→5→10s，恢复 Wi-Fi 后自动回到「中枢 · 已连接」。
+
+### 阻塞
+- Q3 USB 掉线（`adb devices` 显示 device offline，`adb kill-server` 重连无效）：1.10.2 未能在真机复装截图；等你把数据线插回或重新授权 USB 调试。
+
+### 下一步
+- 设备回连后：`adb install -r` 1.10.2 → 断 Wi-Fi 复现「离线模式」文案截图 → 恢复后确认无刷屏 → 归档截图。
 ## 状态板 2026-12-10 02:31 +08（session-8eec34fd / lead）
 
 ### 已完成

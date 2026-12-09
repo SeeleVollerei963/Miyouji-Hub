@@ -3180,8 +3180,19 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val show = oldHub || (!BridgeLink.online && !prefs.petMode)
         banner.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE
         if (show) {
-            banner.text = if (oldHub) "中枢版本 v" + hv + " 过低，请升级 PC 端（≥" + minHub + "）"
-            else "中枢离线 · 正在重连（第 " + HubRuntime.reconnectCount.coerceAtLeast(1) + " 次）"
+            // 只在文案变化时 setText，避免每秒重排导致横幅“闪烁/刷屏”的观感。
+            val text = if (oldHub) {
+                "中枢版本 v" + hv + " 过低，请升级 PC 端（≥" + minHub + "）"
+            } else if (HubRuntime.offlineMode) {
+                "离线模式 · 请检查电脑端中枢是否已启动（每 " +
+                    HubRuntime.retryDelaySec.coerceAtLeast(30) + " 秒自动重试）"
+            } else {
+                "中枢离线 · 正在重连（第 " + HubRuntime.reconnectCount.coerceAtLeast(1) + " 次）"
+            }
+            if (banner.tag != text) {
+                banner.tag = text
+                banner.text = text
+            }
         }
     }
 

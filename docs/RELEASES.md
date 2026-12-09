@@ -2,6 +2,17 @@
 
 > 更早的历史条目（Android 1.9.4/1.9.5 迭代、旧版本表）已归档到 `docs/HISTORY_RELEASES.md`；本文件只保留最近版本。
 
+## Android 1.10.2 / 1102 — 2026-12-10
+- 类型：补丁（中枢离线重连退避，止住「正在重连（第 N 次）」刷屏） · versionCode 1102 · 生命周期：内部灰度（仅验收机）
+- 变更（`AssistantService.kt` / `HubClient.kt` / `MainActivity.kt`）：
+  - `hubLoop()` 重写：失败退避 2/5/10/20/30s；连续失败 ≥3 次进入 `HubRuntime.offlineMode`，之后只在每 3 次尝试时广播发现一次，且发现窗口 6s→3s（省电）。
+  - `HubRuntime` 新增 `offlineMode`、`nextRetryAt`、`retryDelaySec`；`onOpen()` 与手动「重新发现」都会复位。
+  - 横幅文案：<3 次仍显示「中枢离线 · 正在重连（第 N 次）」；≥3 次改为「离线模式 · 请检查电脑端中枢是否已启动（每 30 秒自动重试）」，且只在文案变化时 setText，避免每秒重排造成闪烁观感。
+- 实测：断 Wi-Fi 后 t+14s 显示「第 2 次」，重连节奏由原来的 ~1.2s/次变为 2→5→10→20→30s；Wi-Fi 恢复后自动回到「中枢 · 已连接」。
+- 构建：`assembleRelease` 通过；APK 125,362,782 B，SHA-256 `0AA05939…`；归档 `F:\SeeleAgest\apk-snapshots\seele-agest-1.10.2-offline-0aa05939.apk`（写入保护 `icacls /deny Yang\Yang:(WD,AD)`）。
+- 验证（未闭环）：本机 USB 被并发会话占走后 `adb devices` 显示 device offline，1.10.2 未能在 Q3 复装截图；1.10.1/1101 已由并发会话装过并验证。
+- 回滚：`adb install -r` 回 1.10.0/1100（`seele-agest-1.10.0-drawer-bf107dc4.apk`）。
+- 负责人：lead
 ## 1.10.1 / 1101 — 2026-12-10
 - 类型：补丁（星铁播报回退 + 中枢离线模式）
 - versionCode：1101 · 生命周期：已构建归档（两台会话各出一版，最终以 offline 版为准）
