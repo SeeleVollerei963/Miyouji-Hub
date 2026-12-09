@@ -1,7 +1,7 @@
 """星穹铁道便笺：复用米游社 Cookie，game_biz=hkrpg_cn。
 
 - 角色查询：binding/api/getUserGameRolesByCookie?game_biz=hkrpg_cn
-- 便笺：/game_record/app/hsr/api/note（失败时回退 index）
+- 便笺：/game_record/app/hkrpg/api/note（失败时回退 index）
 - 字段按「有就用」解析，米游社改字段名时不至于整页崩掉。
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ import urllib.request
 from app.modules.genshin import _cookie_variants, _headers, _make_ds, fetch_roles as _fetch_roles_genshin
 
 ROLES_URL = "https://api-takumi.mihoyo.com/binding/api/getUserGameRolesByCookie?game_biz=hkrpg_cn"
-NOTE_URL = "https://api-takumi-record.mihoyo.com/game_record/app/hsr/api/note"
+NOTE_URL = "https://api-takumi-record.mihoyo.com/game_record/app/hkrpg/api/note"
 INDEX_URL = "https://api-takumi-record.mihoyo.com/game_record/app/hsr/api/index"
 
 
@@ -77,7 +77,7 @@ def fetch_starrail(cfg, timeout: float = 8.0) -> dict:
         servers = [server] if server else ["prod_gf_cn", "prod_qd_cn"]
         for sv in servers:
             q = f"role_id={uid}&server={sv}"
-            for url in (NOTE_URL, INDEX_URL):
+            for url in (NOTE_URL,):
                 try:
                     data = _get_json(cfg, cookie, url, q, timeout=timeout)
                 except Exception as exc:  # noqa: BLE001
