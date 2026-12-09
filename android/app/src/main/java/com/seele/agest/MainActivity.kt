@@ -801,7 +801,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private var bgGen = 0
     private val bgExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
-    private fun bgCharKey(): String = if (Theme.star) "star_xilian" else when (SpineSkins.currentCharacter(prefs)) {
+    private fun bgCharKey(): String = when (SpineSkins.currentCharacter(prefs)) {
         "elysia" -> "hall"
         else -> "sea"
     }
@@ -870,7 +870,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun applyStarCard() {
-        if (!Theme.star) { starCard?.visibility = android.view.View.GONE; return }
+        starCard?.visibility = android.view.View.GONE; return
         if (starCard == null) {
             val tv = android.widget.TextView(this).apply {
                 textSize = 12f
@@ -3213,18 +3213,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun refreshMiyousheCard() {
-        if (Theme.star) {
-            binding.cardMiyoushe?.visibility = android.view.View.GONE
-            val chip = binding.tvHubStats
-            val p = HubRuntime.starPower
-            val mx = if (HubRuntime.starMax > 0) HubRuntime.starMax else 240
-            val d = HubRuntime.starDailyDone
-            val t = HubRuntime.starDailyTotal
-            chip?.visibility = android.view.View.VISIBLE
-            chip?.text = "开拓力 " + (if (p >= 0) "$p/$mx" else "--/$mx") +
-                " · 实训 " + (if (d >= 0 && t > 0) "$d/$t" else "-")
-            return
-        }
         val card = findViewById<android.view.View>(R.id.cardMiyoushe)
         card?.visibility = android.view.View.GONE
         val tvResin = findViewById<android.widget.TextView>(R.id.tvResin)
@@ -3238,7 +3226,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             else -> -1
         }
         val r = if (HubRuntime.resin >= 0) HubRuntime.resin else prefs.resinCache
-        val star = Theme.star
+        val star = false
         val tasks = when {
             HubRuntime.tasks.isNotBlank() -> HubRuntime.tasks
             prefs.taskCache >= 0 && prefs.taskTotal > 0 -> prefs.taskCache.toString() + "/" + prefs.taskTotal
