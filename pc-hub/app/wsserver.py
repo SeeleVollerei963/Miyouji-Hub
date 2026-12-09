@@ -189,13 +189,13 @@ class WSServer:
 
             snap = self.hub.snapshot()
             status = dict(snap["stats"])
-                status.setdefault("miyoushe", {
-                    "uid": str(self.cfg.get("miyoushe_uid") or ""),
-                    "server": str(self.cfg.get("miyoushe_server") or ""),
-                    "ok": bool(self.cfg.get("miyoushe_ok_at")),
-                    "error": str(self.cfg.get("miyoushe_error") or ""),
-                })
-                await conn.send(json.dumps(self.hub.envelope({"type": "status", "status": status}), ensure_ascii=False))
+            status.setdefault("miyoushe", {
+                "uid": str(self.cfg.get("miyoushe_uid") or ""),
+                "server": str(self.cfg.get("miyoushe_server") or ""),
+                "ok": bool(self.cfg.get("miyoushe_ok_at")),
+                "error": str(self.cfg.get("miyoushe_error") or ""),
+            })
+            await conn.send(json.dumps(self.hub.envelope({"type": "status", "status": status}), ensure_ascii=False))
 
             async def sender() -> None:
                 while True:

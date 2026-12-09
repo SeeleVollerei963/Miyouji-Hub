@@ -44,3 +44,5 @@
 - 米游社 Cookie：PC 保存/扫码，手机账号页只读；status 下发 miyoushe{uid,server,ok,error}。
 
 - 星铁背景纠正：三月七=列车星空、流萤=匹诺康尼；prefs.starTheme 随皮肤切换并 recreate；原神背景按角色恢复（希儿=sea，爱莉=hall）。APK：seele-agest-1.9.5-bgswap-c1fdd44b.apk。已知：星铁 Q 版缩放仍偏小，下一步按 slot 包围盒修。
+
+- 皮肤切换：选中任意皮肤后无条件 recreate，确保角色背景（希儿=sea / 爱莉=hall / 星铁=march|firefly）立即切换。APK：seele-agest-1.9.5-bgfix-b773314e.apk。

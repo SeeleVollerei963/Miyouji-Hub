@@ -1088,7 +1088,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                             if (skin.assetBase.contains("firefly")) prefs.starTheme = "firefly"
                             if (skin.assetBase.contains("march")) prefs.starTheme = "march"
                             setSkin(skin.index)
-                            if (oldChar != SpineSkins.currentCharacter(prefs) || oldTheme != prefs.starTheme) recreate()
+                            // 背景按角色/星铁主题区分：选皮肤后一律重建，保证背景与主色立即切换。
+                            recreate()
                         }
                         cardViews.forEach { (index, view, use) ->
                             use.text = if (prefs.skinIndex == index) "使用中" else ""
