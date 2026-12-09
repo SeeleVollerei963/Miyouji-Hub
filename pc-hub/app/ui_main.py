@@ -1134,6 +1134,36 @@ class TitleBar(QWidget):
         self._drag = None
 
 
+
+class NotesPanel(QFrame):
+    """更新日志面板：蓝色米游姬底图 + 暗色蒙层 + 微光边。"""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setObjectName("notespanel")
+        self._pix = QPixmap()
+        try:
+            self._pix = QPixmap(str(resource("notes_bg.jpg")))
+        except Exception:
+            pass
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 10, 10)
+        p.setClipPath(path)
+        if not self._pix.isNull():
+            scaled = self._pix.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+            p.drawPixmap(0, 0, scaled)
+            p.fillRect(self.rect(), QColor(6, 11, 20, 168))
+        else:
+            p.fillRect(self.rect(), QColor(6, 10, 18))
+        p.setClipping(False)
+        p.setPen(QPen(QColor(93, 184, 255, 115), 1))
+        p.setBrush(Qt.NoBrush)
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 10, 10)
+
 class UpdateDialog(QDialog):
     """更新提示：双阈值（force/prompt），支持应用内下载。"""
 
@@ -1188,7 +1218,17 @@ class UpdateDialog(QDialog):
         )
         self.body.setHtml(self._notes_html(info.get("body") or ""))
         QTimer.singleShot(0, self._fit_body)
-        v.addWidget(self.body, 0)
+        panel = NotesPanel()
+        pl = QVBoxLayout(panel)
+        pl.setContentsMargins(12, 10, 12, 10)
+        self.body.setFrameShape(QFrame.NoFrame)
+        self.body.setStyleSheet(
+            "QTextBrowser { background: transparent; border: none; color: #E4EEF9; }"
+        )
+        self.body.viewport().setAutoFillBackground(False)
+        self.body.viewport().setStyleSheet("background: transparent;")
+        pl.addWidget(self.body)
+        v.addWidget(panel, 0)
         self._fit_body()
 
         self.progress = QWidget()
@@ -2066,7 +2106,7 @@ class HubWindow(QMainWindow):
         qr_row.setContentsMargins(0, 0, 0, 4)
         qr_row.setSpacing(12)
         self.settings_qr = QLabel()
-        self.settings_qr.setFixedSize(88, 88)
+        self.settings_qr.setFixedSize(60, 60)
         self.settings_qr.setAlignment(Qt.AlignCenter)
         qr_row.addWidget(self.settings_qr, 0, Qt.AlignVCenter)
         qv = QVBoxLayout()
