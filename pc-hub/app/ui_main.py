@@ -2754,6 +2754,16 @@ class HubWindow(QMainWindow):
         op.clicked.connect(lambda: sysmod.open_path(self.cfg.get("_path", "")))
         add_row(c2, "配置文件 config.json", "", op)
 
+        self.udp_token_box = Toggle(
+            bool(self.cfg.get("udp_include_token", True)), on_change=self._toggle_udp_token
+        )
+        add_row(
+            c2,
+            "广播携带配对令牌",
+            "关闭后 UDP 只广播 中枢地址:端口，手机需扫码或手输令牌才能连接",
+            self.udp_token_box,
+        )
+
         self.btn_pull = QPushButton("立即拉取")
         self.btn_pull.setObjectName("ghost")
         self.btn_pull.clicked.connect(self._refresh_miyoushe)
@@ -3062,6 +3072,18 @@ class HubWindow(QMainWindow):
         cfg_mod.save(self.cfg)
         self.hub.log("已开启设备状态自动刷新（20s）" if on else "已关闭设备状态自动刷新", "info")
 
+    def _toggle_udp_token(self, on: bool) -> None:
+        self.cfg["udp_include_token"] = bool(on)
+        from app import config as cfg_mod
+
+        cfg_mod.save(self.cfg)
+        self.hub.log(
+            "UDP 广播已携带配对令牌（手机上「自动发现中枢」可直接连接）"
+            if on
+            else "UDP 广播不再携带配对令牌（手机需扫码/手输令牌；已配对设备沿用本地令牌）",
+            "info",
+        )
+
     def _toggle_autostart(self, on: bool) -> None:
         ok, msg = sysmod.set_autostart(bool(on))
         self.hub.log(msg if ok else f"开机自启设置失败：{msg}", "info" if ok else "error")
@@ -3346,6 +3368,8 @@ class HubWindow(QMainWindow):
             bgi_txt = {"running": "运行中", "idle": "空闲", "": "未运行", None: "未运行"}.get(bgi, "未运行")
             self._vals["phone_meta"].setText(
                 f"电量 {bat if bat is not None else '—'}% · 网络 {wifi if wifi else '—'} · BGI {bgi_txt}"
+                + (" · 低电量·暂缓推送" if phone.get("low_power") else "")
+                + (f"（队列 {len(self.hub.queue)}）" if phone.get("low_power") and self.hub.queue else "")
             )
             self._vals["phone_meta"].setToolTip(
                 "BGI 未运行：请先在电脑上启动 BetterGI 并开启「Webhook」；否则树脂/委托等事件不会推送"

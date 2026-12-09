@@ -29,6 +29,7 @@ DEFAULTS: dict = {
     "auto_whitelist": True,    # 扫码首连成功后自动加入白名单
     "whitelist": [],           # 设备白名单（device 标识）
     "udp_interval": 5.0,
+    "udp_include_token": True,  # UDP 广播是否携带配对令牌；关闭=只广播 地址:端口
     "queue_size": 10,
     "log_max": 100,
     "dedupe_window": 5.0,

@@ -35,7 +35,7 @@ object HubDiscovery {
                 val text = String(packet.data, 0, packet.length, Charsets.UTF_8).trim()
                 if (!text.startsWith(PREFIX)) continue
                 val parts = text.removePrefix(PREFIX).split(':')
-                if (parts.size < 3) continue
+                if (parts.size < 2) continue
                 val host = parts[0].trim()
                 val port = parts[1].toIntOrNull() ?: continue
                 val token = parts.getOrElse(2) { "" }.trim()

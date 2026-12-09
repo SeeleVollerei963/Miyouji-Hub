@@ -266,7 +266,10 @@ class Hub:
     def add_client(self, device: str, loop, queue, ws=None) -> None:
         with self.lock:
             self.clients[device] = {"loop": loop, "queue": queue, "since": time.time(), "ws": ws}
-        self.stats["phone"] = {"device": device, "connected": True}
+            # 保留低电量/电量等既有状态，否则重连瞬间会把「低电量」标志冲掉，导致暂缓事件不再补发。
+            phone = dict(self.stats.get("phone") or {})
+            phone.update({"device": device, "connected": True})
+            self.stats["phone"] = phone
         self.log(f"手机已连接: {device}")
         self._update_online()
 
@@ -365,7 +368,6 @@ class Hub:
 
     # ---------- 手机上报 ----------
     def update_phone(self, payload: dict) -> None:
-        flushed = 0
         with self.lock:
             phone = dict(self.stats["phone"] or {})
             was_low = bool(phone.get("low_power"))
@@ -379,12 +381,15 @@ class Hub:
                 self.stats["bgi"] = payload.get("bgi")
         self.notify("status", dict(self.stats))
         if was_low and not bool(payload.get("low_power")):
-            items = self.take_queue()
-            for ev in items:
-                self.broadcast({"type": "event", "event": ev})
-            flushed = len(items)
-            if flushed:
-                self.log(f"电量恢复，补发暂缓事件 {flushed} 条")
+            # 手机仍在线：立刻补发；若此刻没有客户端，留在队列等 hello 一起补发，避免静默丢事件。
+            if self.clients:
+                items = self.take_queue()
+                for ev in items:
+                    self.broadcast({"type": "event", "event": ev})
+                if items:
+                    self.log(f"电量恢复，补发暂缓事件 {len(items)} 条")
+            else:
+                self.log("电量恢复，但手机不在线：暂缓事件保留在队列等待重连补发")
 
     def snapshot(self) -> dict:
         with self.lock:
