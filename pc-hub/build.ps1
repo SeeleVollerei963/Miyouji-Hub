@@ -28,6 +28,11 @@ python -m PyInstaller --noconfirm --clean `
   --icon "assets/miyouji.ico" `
   --paths "vendor" `
   --hidden-import "pystray._win32" `
+  --hidden-import "app.server_ws" `
+  --hidden-import "app.server_webhook" `
+  --hidden-import "app.ui_main" `
+  --hidden-import "app.hub" `
+  --collect-submodules "app" `
   --collect-all flask --collect-all werkzeug --collect-all jinja2 `
   --collect-all itsdangerous --collect-all click --collect-all blinker `
   --collect-all markupsafe --collect-all colorama --collect-all psutil `
