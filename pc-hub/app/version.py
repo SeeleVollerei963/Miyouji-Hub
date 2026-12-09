@@ -5,8 +5,8 @@
 """
 from __future__ import annotations
 
-VERSION_NAME = "0.0.4"
-VERSION_CODE = 4
+VERSION_NAME = "0.0.13"
+VERSION_CODE = 13
 CHANNEL = "stable"          # stable | beta | rc
 MIN_SUPPORTED = "0.0.0"     # 断网兜底：低于此值强制更新
 REPO = "SeeleVollerei963/Miyouji-Hub"
