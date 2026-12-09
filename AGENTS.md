@@ -48,12 +48,14 @@
 5. 归档到 `F:\SeeleAgest\apk-snapshots\`，写 SHA-256 + manifest。
 6. 更新 `docs/UI_VERSION.md`、`docs/UI_BACKLOG.md`、`docs/SESSION_STATE.md`。
 
-## 5. 当前版本规则
+## 5. 当前版本规则（2026-12-09 起，旧规则废止）
 
-- App 版本固定 `1.00`（versionCode 1000），UI 版本单独递增 `UI x.yy`。
-- 每出一个可安装 APK 才 +0.01；仅验证/截图不递增。
-- 发布版 release 签名；Q3 日常安装用 debug 签名，二者不可覆盖安装。
-- 每个正式版本必须在 F 盘留不可覆盖快照（readonly + deny write + manifest）。
+- 采用语义化版本 `主.次.补[-预发布]`，从 **0.0.1** 重新计数；`versionCode` 只增不减、不复用。
+- 单一来源 `pc-hub/app/version.py`；`pc-hub/version.json` 记录生命周期/灰度。
+- 变更映射：不兼容 → 主+1；新功能 → 次+1；修复 → 补+1；热修复必须升补丁号。
+- 预发布（-beta/-rc）不得全量；回滚优先配置回滚（`latestVersion` 指回上一稳定版），不改客户端版本号。
+- 更新检查双阈值：`minVersion`（代码兜底）+ `latestVersion`（GitHub Releases），`稍后` 3 天不再提示。
+- 每次发布写 `docs/RELEASES.md`：版本号、构建号、灰度范围、回滚预案、负责人。
 
 ## 6. 状态板模板
 
