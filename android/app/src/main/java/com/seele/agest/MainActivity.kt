@@ -5659,16 +5659,12 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             blocks.addView(accountCard("米游社 UID", prefs.mihoyoUid, false, "待获取"), LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginEnd = dp(8) })
             blocks.addView(accountCard("区服", prefs.mihoyoServer, true, "等待扫码"), LinearLayout.LayoutParams(0, dp(76), 1f))
             v.addView(blocks, LinearLayout.LayoutParams(-1, -2))
-            val btnRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            val big = action("扫码登录", true) {
-                SeeleToast.makeText(this@MainActivity, "请使用米游社 App 扫码登录", Toast.LENGTH_SHORT).show()
-            }
-            val small = action("刷新", false) {
-                SeeleToast.makeText(this@MainActivity, "请回主界面下拉刷新米游社数据", Toast.LENGTH_SHORT).show()
-            }
-            btnRow.addView(big, LinearLayout.LayoutParams(0, -2, 1.7f).apply { marginEnd = dp(8) })
-            btnRow.addView(small, LinearLayout.LayoutParams(0, -2, 1f))
-            v.addView(btnRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            v.addView(TextView(this).apply {
+            text = "Cookie 由 PC 中枢扫码保存与获取，手机只读展示 UID / 区服。"
+            textSize = 10f
+            setTextColor(Theme.muted)
+            setPadding(dp(2), dp(10), dp(2), dp(2))
+        }, LinearLayout.LayoutParams(-1, -2))
             return v
         }
 
