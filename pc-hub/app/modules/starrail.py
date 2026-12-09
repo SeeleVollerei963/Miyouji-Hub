@@ -116,6 +116,7 @@ class StarRailPoller:
         self.cfg = cfg
         self._stop = threading.Event()
         self._thread = None
+        self._paused = False
 
     def start(self) -> None:
         import random
@@ -125,6 +126,23 @@ class StarRailPoller:
         def loop() -> None:
             while not self._stop.is_set():
                 try:
+                    # 米游社限流冷却期间完全跳过星铁请求：账号/IP 的风控是共用的，
+                    # 此时再打接口只会拿到 10035 并延长冷却。
+                    try:
+                        cd = float(self.cfg.get("miyoushe_cooldown_until") or 0)
+                    except (TypeError, ValueError):
+                        cd = 0.0
+                    if cd > time.time():
+                        if not self._paused:
+                            self._paused = True
+                            self.hub.log(
+                                "星铁便笺：米游社限流冷却中，暂停拉取（冷却结束后自动恢复）", "info"
+                            )
+                        self._stop.wait(60)
+                        continue
+                    if self._paused:
+                        self._paused = False
+                        self.hub.log("星铁便笺：冷却结束，恢复拉取", "info")
                     if (self.cfg.get("miyoushe_cookie") or "").strip():
                         data = fetch_starrail(self.cfg)
                         if data.get("error"):

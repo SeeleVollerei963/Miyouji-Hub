@@ -262,3 +262,28 @@
 - 星铁：窗口 inset 重做；Q 版 spine/语音模型接入。
 - 原神方案剩余模块（手表 BLE、Agent 工具、PET、更新入口）。
 
+## 状态板 2026-12-09 23:00 +08
+
+### 已完成
+- 米游社限流（1034）修复：0.4.21（172）/ 0.4.22（173）已构建并部署到 `D:\MiYouJi`（version.py 已同步）。
+  - 安装包：`D:\MiYouJi\_releases\MiyoujiHub.Install.0.4.21.exe`（SHA-256 `B60E23379246831A23B67BB8CED3ECA0BA867D816C2FA1CB67C8CD501E8653E0`）、`MiyoujiHub.Install.0.4.22.exe`（SHA-256 `9BC02F33A83EFC953FE6AD3D7742AD5001DEB988AB4DF381185F9E85D86313A1`），manifest 同名。
+  - 实测日志（`C:\Users\y2463\AppData\Local\MiYouJiHub\logs\hub-20261209.log`）：22:41:24 冷却点自动验证；22:46:41 无人工操作自动探测并 1034 → 冷却 10 分钟、连续第 2 次；星铁便笺冷却期“暂停拉取（冷却结束后自动恢复）”。
+  - 账号页截图：`pc-hub/tools/shots/acct_pending_0.4.22.png`（“已加密保存 · 限流冷却 08:04，结束后自动验证”）、`acct_0.4.22_dpi.png`（冷却倒计时）。
+  - headless 单测 4 项通过（冷却阶梯 / 探测请求数=2 且 1.2s 间隔 / tick 互斥 / UI 状态机）。
+  - 文档：`docs/RELEASES.md` 已记 0.4.21/0.4.22；`pc-hub/version.json` latestVersion=0.4.22。
+- PC 端截图/点击小工具：`pc-hub/tools/shot.ps1`（DPI aware + PrintWindow，不抢焦点）、`tools/uia_click.ps1`（UIA Invoke）、`tools/set_demo_cooldown.py`。
+
+### 进行中
+- 观察 1034 阶梯冷却能否自愈：当前 `miyoushe_cooldown_hits=2`，下一档 20 分钟，再 30 分钟封顶。
+
+### 待办
+- 1034 若长时间不退：把探测间隔拉长到 30–60 分钟单独保底，或提示换网络/IP 后重存 Cookie；星铁便笺恢复条件复核。
+- F 盘快照目录当前不可用（`F:` 不存在），安装包暂留 `D:\MiYouJi\_releases`，F 盘恢复后再归档并沿用“保留最近 10 个版本”。
+
+### 阻塞
+- 无（1034 解除时间取决于米游社风控窗口，非本机可控）。
+
+### 下一步
+- 等一次冷却结束后的成功拉取，确认账号页树脂/委托数据回填、日志出现“米游社：树脂 …”。
+
+
