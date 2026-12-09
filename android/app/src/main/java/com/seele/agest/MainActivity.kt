@@ -405,6 +405,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         intent?.getStringExtra("debugGame")?.let { prefs.gameMode = it }
+        intent?.getStringExtra("debugStarTheme")?.let { prefs.starTheme = it }
         intent?.getStringExtra("debugStarPower")?.toIntOrNull()?.let { pw ->
             HubRuntime.starPower = pw
             HubRuntime.starMax = intent.getStringExtra("debugStarMax")?.toIntOrNull() ?: 240
