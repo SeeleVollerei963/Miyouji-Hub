@@ -41,6 +41,10 @@ def _make_ds(query: str, salt: str) -> str:
 
 RETRIES = 2
 RETRY_DELAY = 5.0
+# 探测时相邻请求的最小间隔：米游社对突发请求很敏感，连续几个同源请求就可能回 1034
+PROBE_GAP = 1.2
+# 1034 冷却阶梯（秒）：首次 5 分钟，之后翻倍，最长 30 分钟
+COOLDOWN_STEPS = (300, 600, 1200, 1800)
 
 
 def _salt(cfg) -> str:
@@ -148,11 +152,15 @@ def probe_daily_note(cfg, timeout: float = 6.0) -> tuple[dict | None, str]:
     if not variants:
         return None, "未填写 Cookie"
     seen: list[str] = []
+    sent = 0  # 本轮已发出的请求数，用于拉开发射间隔
 
     variants = variants[:2]
     for idx, (label, cookie) in enumerate(variants):
         roles: list[dict] = []
         try:
+            if sent:
+                time.sleep(PROBE_GAP)
+            sent += 1
             roles = fetch_roles(cfg, cookie, timeout=timeout)
             if roles:
                 cfg["miyoushe_uid"] = roles[0]["uid"]
@@ -168,10 +176,17 @@ def probe_daily_note(cfg, timeout: float = 6.0) -> tuple[dict | None, str]:
             uid = target["uid"]
             if not uid:
                 continue
-            servers = [target["region"]] + [x for x in ("cn_gf01", "cn_qd01") if x != target["region"]]
+            # 角色反查成功时以返回区服为准，不再扫其他区服（每多扫一个区服就多一串请求，容易触发 1034）
+            if roles:
+                servers = [target["region"]]
+            else:
+                servers = [target["region"]] + [x for x in ("cn_gf01", "cn_qd01") if x != target["region"]]
             for sv in servers:
                 query = f"role_id={uid}&server={sv}"
                 for salt in DS_SALTS:
+                    if sent:
+                        time.sleep(PROBE_GAP)
+                    sent += 1
                     try:
                         headers = _headers(cfg)
                         headers["Cookie"] = cookie
@@ -219,6 +234,8 @@ class GenshinPoller(threading.Thread):
         self._fail_count = 0
         self._fail = 0
         self._next_retry = 0.0
+        # 手动「立即拉取」/ 冷却结束补验证 / 后台轮询可能同时触发，互斥避免请求叠加成突发
+        self._lock = threading.Lock()
 
     # ---------- 调度 ----------
     def interval(self) -> float:
@@ -245,7 +262,18 @@ class GenshinPoller(threading.Thread):
             except Exception as exc:  # noqa: BLE001
                 self.hub.log(f"米游社拉取异常：{exc}", "warn")
             wait = self.interval()
-            self.hub.log(f"米游社下次拉取：{int(wait / 60)} 分 {int(wait % 60)} 秒后", "info")
+            # 限流冷却期间不睡满整轮：在冷却结束点附近醒来补一次验证，避免用户干等 15 分钟
+            try:
+                cd = float(self.cfg.get("miyoushe_cooldown_until") or 0)
+            except (TypeError, ValueError):
+                cd = 0.0
+            if cd > time.time():
+                wait = max(30.0, min(wait, cd - time.time() + random.uniform(3.0, 12.0)))
+            self.hub.log(
+                f"米游社下次拉取：{int(wait // 60)} 分 {int(wait % 60)} 秒后"
+                + ("（冷却结束即验证）" if cd > time.time() else ""),
+                "info",
+            )
             self.stop.wait(wait)
 
     # ---------- 单次 ----------
@@ -273,11 +301,15 @@ class GenshinPoller(threading.Thread):
         raise last_exc if last_exc else RuntimeError("unknown error")
 
     def tick(self) -> None:
+        if not self._lock.acquire(blocking=False):
+            return  # 上一轮还没结束：合并本次触发，不再叠加请求
         try:
             self._tick_once()
         except Exception as exc:  # noqa: BLE001
             self._set_status(f"拉取异常：{type(exc).__name__}: {exc}")
             self.hub.log(f"米游社拉取异常：{exc}", "warn")
+        finally:
+            self._lock.release()
 
     def _note_fail(self, msg: str) -> None:
         self._fail += 1
@@ -307,14 +339,23 @@ class GenshinPoller(threading.Thread):
             data, probe_err = probe_daily_note(cfg)
             if data is None:
                 if "1034" in (probe_err or ""):
-                    cfg["miyoushe_cooldown_until"] = time.time() + 10 * 60
+                    hits = int(cfg.get("miyoushe_cooldown_hits") or 0)
+                    wait = COOLDOWN_STEPS[min(max(hits, 0), len(COOLDOWN_STEPS) - 1)]
+                    cfg["miyoushe_cooldown_until"] = time.time() + wait
+                    cfg["miyoushe_cooldown_hits"] = hits + 1
                     try:
                         from app import config as _cfgmod
                         _cfgmod.save(cfg)
                     except Exception:  # noqa: BLE001
                         pass
-                if "1034" not in (probe_err or ""):
-                    self._note_fail(probe_err or "拉取失败")
+                    self.hub.log(
+                        f"米游社触发限流（1034），暂停拉取 {wait // 60} 分钟"
+                        f"（连续第 {hits + 1} 次；期间星铁便笺一并暂停）",
+                        "warn",
+                    )
+                    self._set_status(f"限流冷却中：约 {wait // 60} 分钟后自动重试")
+                    return
+                self._note_fail(probe_err or "拉取失败")
                 return
         except urllib.error.HTTPError as exc:
             self._note_fail(f"网络异常 HTTP {exc.code}")
@@ -362,7 +403,11 @@ class GenshinPoller(threading.Thread):
         self._fail = 0
         self._next_retry = 0.0
         self._fail_count = 0
-        if cfg.get("miyoushe_working"):
+        had_cooldown = bool(cfg.get("miyoushe_cooldown_until"))
+        if had_cooldown:
+            cfg["miyoushe_cooldown_until"] = 0
+            cfg["miyoushe_cooldown_hits"] = 0
+        if cfg.get("miyoushe_working") or had_cooldown:
             try:
                 from app import config as _cfgmod
                 _cfgmod.save(cfg)

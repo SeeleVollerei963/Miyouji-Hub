@@ -2281,6 +2281,10 @@ class HubWindow(QMainWindow):
         self.btn_scan.clicked.connect(self._open_miyoushe_scan)
         self.acct_status = QLabel("")
         self.acct_status.setObjectName("key")
+        # 长提示换行显示，避免把卡片撑出窗口（QLabel 默认按整行文本要宽度）
+        self.acct_status.setWordWrap(True)
+        self.acct_status.setMinimumWidth(0)
+        self.acct_status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         brow.addWidget(self.btn_bind)
         brow.addWidget(self.btn_scan)
         brow.addWidget(self.acct_status, 1)
@@ -2981,11 +2985,16 @@ class HubWindow(QMainWindow):
         cfg_mod.save(self.cfg)
         left = int(float(self.cfg.get("miyoushe_cooldown_until") or 0) - time.time())
         if left > 0:
+            self._pending_verify_at = float(self.cfg.get("miyoushe_cooldown_until") or 0)
+            mmss = f"{left // 60}:{left % 60:02d}"
             self._acct_hint(
-                f"已加密保存，但米游社限流冷却中（{left // 60}:{left % 60:02d} 后再验证）", AMBER
+                f"已加密保存 · 限流冷却 {mmss}，结束后自动验证", AMBER
             )
-        else:
-            self._acct_hint("已加密保存（DPAPI），正在验证…（接口较慢时约 20 秒）", SUB)
+            QTimer.singleShot(25000, self._bind_timeout)
+            self.hub.log("米游社 Cookie 已更新（DPAPI 加密写盘，不记录明文）", "info")
+            return
+        self._pending_verify_at = 0.0
+        self._acct_hint("已加密保存（DPAPI），正在验证…（接口较慢时约 20 秒）", SUB)
         from PySide6.QtCore import QTimer
 
         QTimer.singleShot(25000, self._bind_timeout)
@@ -2993,11 +3002,18 @@ class HubWindow(QMainWindow):
         self._refresh_miyoushe()
 
     def _bind_timeout(self) -> None:
+        left = int(float(self.cfg.get("miyoushe_cooldown_until") or 0) - time.time())
+        if left > 0:
+            # 冷却期不重复刷失败文案：倒计时由 _update_cooldown_ui 维护，结束后自动验证
+            return
         snap = self.hub.snapshot()
         m = snap.get("miyoushe") or {}
         ok = m.get("ok_at") or snap.get("miyoushe_ok_at")
         err = m.get("error") or snap.get("miyoushe_error")
         if ok:
+            if getattr(self, "_bind_ok_at", 0) != ok:
+                self._bind_ok_at = ok
+                self._acct_hint("验证通过：米游社数据已更新", GREEN)
             return
         if err:
             self._acct_hint(f"验证未通过：{err}", AMBER)
@@ -3108,26 +3124,55 @@ class HubWindow(QMainWindow):
         )
 
     def _update_cooldown_ui(self) -> None:
-        left = int(float(self.cfg.get("miyoushe_cooldown_until") or 0) - time.time())
+        """冷却倒计时 + 冷却结束自动验证。
+
+        - 「立即拉取」在冷却期禁用并显示倒计时；「保存并验证」始终可用（换 Cookie 不被拦）。
+        - 冷却结束且用户此前保存过 Cookie 时，自动补一次验证，避免“等 2:25”之后没有任何反馈。
+        """
+        now = time.time()
+        until = float(self.cfg.get("miyoushe_cooldown_until") or 0)
+        left = int(until - now + 0.999) if until > now else 0
+
         if left > 0:
             mmss = f"{left // 60:02d}:{left % 60:02d}"
-            for btn in (getattr(self, "btn_bind", None), getattr(self, "btn_pull", None)):
-                if btn is not None:
-                    btn.setEnabled(False)
-                    btn.setText(f"冷却中 {mmss}")
-            if hasattr(self, "acct_status") and getattr(self, "_last_cd_left", None) != left:
+            pull = getattr(self, "btn_pull", None)
+            if pull is not None:
+                want = f"冷却中 {mmss}"
+                if pull.text() != want:
+                    pull.setText(want)
+                if pull.isEnabled():
+                    pull.setEnabled(False)
+            if getattr(self, "_last_cd_left", None) != left:
                 self._last_cd_left = left
-                self._acct_hint(f"米游社限流冷却中：{mmss} 后可再次验证（期间自动轮询也会暂停）", AMBER)
-        else:
-            if getattr(self, "_last_cd_left", 0) > 0:
-                self._last_cd_left = 0
-                if hasattr(self, "btn_bind"):
-                    self.btn_bind.setEnabled(True)
-                    self.btn_bind.setText("保存并验证")
-                if hasattr(self, "btn_pull"):
-                    self.btn_pull.setEnabled(True)
-                    self.btn_pull.setText("立即拉取")
-                self._acct_hint("冷却结束：可以重新验证米游社账号了", GREEN)
+                pending = float(getattr(self, "_pending_verify_at", 0.0) or 0)
+                if pending:
+                    self._acct_hint(
+                        f"已加密保存 · 限流冷却 {mmss}，结束后自动验证", AMBER
+                    )
+                else:
+                    self._acct_hint(f"米游社限流冷却中：{mmss} 后恢复", AMBER)
+            return
+
+        # 冷却已结束：恢复按钮
+        if getattr(self, "_last_cd_left", 0):
+            self._last_cd_left = 0
+        pull = getattr(self, "btn_pull", None)
+        if pull is not None:
+            if not pull.isEnabled():
+                pull.setEnabled(True)
+            if pull.text().startswith("冷却中"):
+                pull.setText("立即拉取")
+        bind = getattr(self, "btn_bind", None)
+        if bind is not None and not bind.isEnabled():
+            bind.setEnabled(True)
+
+        pending = float(getattr(self, "_pending_verify_at", 0.0) or 0)
+        if pending and now >= pending:
+            self._pending_verify_at = 0.0
+            self._acct_hint("冷却结束，正在自动验证…（约 20 秒）", SUB)
+            QTimer.singleShot(25000, self._bind_timeout)
+            # 轮询线程也会在冷却点醒来；tick 内部有互斥，重复触发不会叠加请求。
+            self._refresh_miyoushe()
 
     def _place_qr(self) -> None:
         if not hasattr(self, "qr_panel"):
@@ -3247,6 +3292,7 @@ class HubWindow(QMainWindow):
         self.foot_dot.setStyleSheet(f"background: {color}; border-radius: 4px;")
 
     def _refresh(self) -> None:
+        self._update_cooldown_ui()
         snap = self.hub.snapshot()
         st = snap["stats"]
         phone = st.get("phone") or {}

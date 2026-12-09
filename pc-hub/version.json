@@ -1,8 +1,8 @@
 {
-  "latestVersion": "0.3.0",
+  "latestVersion": "0.4.22",
   "minVersion": "0.0.1",
   "channel": "stable",
   "gradation": [],
-  "notes": "星铁控制台框架；need_update 通知跳转；release 流程自动化",
-  "updatedAt": "2026-12-09T14:55:00+08:00"
+  "notes": "米游社限流修复：1034 冷却阶梯 5/10/20/30 分钟、探测请求间隔 1.2s 且不再扫多区服、冷却结束即自动验证，账号页倒计时+长提示自动换行；星铁便笺在冷却期暂停",
+  "updatedAt": "2026-12-09T22:50:00+08:00"
 }
