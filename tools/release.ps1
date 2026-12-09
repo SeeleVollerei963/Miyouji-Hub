@@ -25,8 +25,9 @@ try {
     $installer = Join-Path $root ("pc-hub\dist\installer\MiyoujiHub.Install.{0}.exe" -f $Version)
     if (-not (Test-Path $installer)) { throw "Installer missing: $installer" }
     # 1) 把最新 APK 归档并清理旧包（只保留当前版本，其余进 _legacy）
-    $apkDir = "F:\SeeleAgest\apk-snapshots"
-    $legacy = Join-Path $apkDir "_legacy-2026-12-09"
+    $apkDir = Join-Path $env:TEMP "miyouji-apk"
+    New-Item -ItemType Directory -Force $apkDir | Out-Null
+    $legacy = Join-Path $apkDir "old"
     New-Item -ItemType Directory -Force $legacy | Out-Null
     $apkSrc = "android\app\build\outputs\apk\release\app-release.apk"
     if (Test-Path $apkSrc) {

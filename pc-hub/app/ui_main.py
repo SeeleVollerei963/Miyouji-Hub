@@ -2056,6 +2056,9 @@ class HubWindow(QMainWindow):
         grid.setColumnStretch(1, 1)
         grid.setColumnMinimumWidth(0, 120)
         grid.setColumnMinimumWidth(1, 120)
+        self.perf_tick = QLabel("更新 --:--:--")
+        self.perf_tick.setStyleSheet("color:#5E6B7D;font-size:9px;")
+        pl.addWidget(self.perf_tick)
         pl.addLayout(grid)
         pl.addStretch(1)
         row2.addWidget(perf, 1)
@@ -3165,8 +3168,10 @@ class HubWindow(QMainWindow):
         mem_s = "—" if rss is None else f"{rss:.0f} MB"
         up = max(0, int(time.time() - self._t0))
         h, rem = divmod(up, 3600)
-        m = rem // 60
-        up_s = f"{h}h{m:02d}m" if h else f"{m}m"
+        m, sec = divmod(rem, 60)
+        up_s = f"{h}h{m:02d}m" if h else (f"{m}m{sec:02d}s" if m else f"{sec}s")
+        if hasattr(self, "perf_tick"):
+            self.perf_tick.setText("更新 " + time.strftime("%H:%M:%S"))
         ev = int(self.hub.stats.get("recv", 0))
         self.perf_cpu.setText(f"CPU  {cpu_s}")
         self.perf_mem.setText(f"内存  {mem_s}")
