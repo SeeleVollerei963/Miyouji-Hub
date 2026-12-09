@@ -266,14 +266,28 @@ public final class SpineBundle {
     public void fitByBounds(float centerX, float bottomY, float targetHeight) {
         skeleton.setPosition(0f, 0f);
         skeleton.setScale(1f, 1f);
-        skeleton.setToSetupPose();
+        
         skeleton.updateWorldTransform();
-        float bW = data.getWidth();
-        float bH = data.getHeight();
+        float bW;
+        float bH;
+        float offX = 0f;
+        float offY = 0f;
+        try {
+            com.badlogic.gdx.math.Vector2 off = new com.badlogic.gdx.math.Vector2();
+            com.badlogic.gdx.math.Vector2 size = new com.badlogic.gdx.math.Vector2();
+            skeleton.getBounds(off, size, new com.badlogic.gdx.utils.FloatArray());
+            bW = size.x;
+            bH = size.y;
+            offX = off.x;
+            offY = off.y;
+        } catch (Throwable t) {
+            bW = data.getWidth();
+            bH = data.getHeight();
+        }
         if (bH <= 1f) return;
         float scale = targetHeight / bH;
-        float x = centerX - bW * scale / 2f;
-        float y = bottomY;
+        float x = centerX - (offX + bW / 2f) * scale;
+        float y = bottomY - offY * scale;
         skeleton.setScale(scale, scale);
         skeleton.setPosition(x, y);
         skeleton.updateWorldTransform();
