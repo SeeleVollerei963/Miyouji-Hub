@@ -1268,6 +1268,39 @@ class NotesPanel(QFrame):
         p.setBrush(Qt.NoBrush)
         p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 10, 10)
 
+
+class ArtCard(QFrame):
+    """以插画为背景的卡片：圆角裁切 + 暗色蒙层，保证文字可读。"""
+
+    def __init__(self, image: str, dim: int = 178, parent=None) -> None:
+        super().__init__(parent)
+        self._pix = QPixmap()
+        self._dim = dim
+        try:
+            self._pix = QPixmap(str(resource(image)))
+        except Exception:
+            pass
+        self.setAttribute(Qt.WA_StyledBackground, False)
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 12, 12)
+        p.setClipPath(path)
+        if not self._pix.isNull():
+            box = self.size()
+            scaled = self._pix.scaled(
+                int(box.width() * 0.72), int(box.height() * 0.92),
+                Qt.KeepAspectRatio, Qt.SmoothTransformation,
+            )
+            p.drawPixmap(box.width() - scaled.width() + 18, box.height() - scaled.height() - 6, scaled)
+        p.fillRect(self.rect(), QColor(8, 13, 22, self._dim))
+        p.setClipping(False)
+        p.setPen(QPen(QColor(255, 255, 255, 40), 1))
+        p.setBrush(Qt.NoBrush)
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 12, 12)
+
 class UpdateDialog(QDialog):
     """更新提示：双阈值（force/prompt），支持应用内下载。"""
 
@@ -2371,8 +2404,10 @@ class HubWindow(QMainWindow):
 
         # 右两小卡
         def small(title: str, key: str):
-            card = QFrame()
-            card.setObjectName("card")
+            art = {"daily": "icon_pam.png", "su": "icon_su.png"}.get(key)
+            card = ArtCard(art, 214) if art else QFrame()
+            if not art:
+                card.setObjectName("card")
             card.setMaximumHeight(252)
             cl = QVBoxLayout(card)
             cl.setContentsMargins(14, 12, 14, 12)
@@ -2381,10 +2416,6 @@ class HubWindow(QMainWindow):
             h.setObjectName("cardhead")
             cl.addWidget(h)
             cl.addStretch(1)
-            ir = QHBoxLayout()
-            ir.addStretch(1)
-            ir.addWidget(icon_pix("icon_pam.png" if key == "daily" else "icon_su.png", 40), 0)
-            cl.addLayout(ir)
             val = QLabel("未绑定账号")
             val.setStyleSheet("color:#9AA4B2;font-size:14px;font-weight:600;")
             cl.addWidget(val)

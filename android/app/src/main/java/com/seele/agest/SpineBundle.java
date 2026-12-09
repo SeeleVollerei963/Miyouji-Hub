@@ -57,6 +57,7 @@ public final class SpineBundle {
         if (hasAnimation("1_idle")) return "1_idle";
         if (hasAnimation("1_idle_hunmi")) return "1_idle_hunmi";
         if (hasAnimation("1_idle_cry")) return "1_idle_cry";
+        if (data.getAnimations().size > 0) return data.getAnimations().get(0).getName();
         return null;
     }
 
