@@ -1428,6 +1428,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     @Suppress("DEPRECATION")
     private fun applyFullScreenFill() {
+        immersiveOn = false
         WindowCompat.setDecorFitsSystemWindows(window, true)
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
         window.decorView.systemUiVisibility = 0
@@ -1439,16 +1440,23 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
     }
 
+    private var immersiveOn = true
+
     private fun enterFullImmersive() {
-        WindowCompat.setDecorFitsSystemWindows(window, true)
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            )
+        immersiveOn = false
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+        window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        val c = WindowCompat.getInsetsController(window, window.decorView)
+        c.show(WindowInsetsCompat.Type.systemBars())
         applyContentInsets()
     }
 
     private fun exitToNormal() {
+        immersiveOn = false
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
         WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
     }
@@ -1462,22 +1470,21 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             val d = resources.displayMetrics.density
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val cut = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
-            val immersive = (window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY) != 0
-            val left = if (immersive) 0 else bars.left + (10 * d).toInt()
-            val right = if (immersive) 0 else bars.right + (10 * d).toInt()
+            val immersive = immersiveOn
+            val padL = if (immersive) cut.left else bars.left + cut.left
+            val padT = if (immersive) cut.top else bars.top + cut.top
+            val padR = if (immersive) cut.right else bars.right + cut.right
+            val padB = if (immersive) 0 else bars.bottom
             binding.root.setPadding(0, 0, 0, 0)
             binding.contentPanel?.setPaddingRelative(
-                bars.left + (16 * d).toInt(),
-                (6 * d).toInt(),
-                bars.right + (12 * d).toInt(),
-                (16 * d).toInt())
-            binding.root.setPadding(0, 0, 0, 0)
+                padL + (16 * d).toInt(),
+                padT + (6 * d).toInt(),
+                padR + (12 * d).toInt(),
+                padB + (16 * d).toInt())
             insets
         }
         ViewCompat.requestApplyInsets(binding.root)
     }
-
-    
 
     private fun toggleTopMenu() {
         if (menuOverlay != null) dismissMenu() else showTopMenu()
@@ -2480,7 +2487,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) runCatching { applyFullScreenFill() }
+        if (hasFocus) runCatching { applyImmersive() }
     }
 
     override fun onResume() {
@@ -5482,6 +5489,15 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             win.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x00000000))
             win.decorView.setPadding(0, 0, 0, 0)
             runCatching { win.attributes.layoutInDisplayCutoutMode = 1 }
+            runCatching {
+                win.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                win.decorView.systemUiVisibility = (
+                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    )
+            }
         }
         fitTheme(win.decorView)
     }
