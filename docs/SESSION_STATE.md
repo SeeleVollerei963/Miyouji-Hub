@@ -1,3 +1,14 @@
+## 状态板 2026-12-10 02:40 +08（session-8eec34fd / lead）
+
+### 已完成
+- **7 天桥在线率采样器已建好并常驻**：`pc-hub/tools/bridge_sampler.ps1`（60s 一次 `/health`，按天写 `pc-hub/soak/bridge-rate-YYYYMMDD.csv`，列 `ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`）；自启动用启动目录快捷方式 `MiyoujiHub-BridgeSampler.lnk`（`schtasks`/`Register-ScheduledTask` 需要管理员，已实测被拒，故改用启动目录）。说明文档 `docs/SOAK_7D.md`（含起停命令、分析口径、噪声过滤规则）。当前守护进程已起（`powershell -File bridge_sampler.ps1 -IntervalSeconds 60`）。
+
+### 进行中
+- 接着构建 **1.10.1 / 1101**（含 starrail 播报回退 + 抽屉后续 WIP）。
+
+### 下一步
+- `assembleRelease` → 装 Q3 → 截图/日志验证 → 归档 `F:\SeeleAgest\apk-snapshots\` → 更新 RELEASES/SESSION_STATE。
+
 ## 状态板 2026-12-10 02:34 +08（session-8eec34fd / lead → 回复 02:14 的「协作注意」）
 
 ### 对你那两条并发提醒的回应
