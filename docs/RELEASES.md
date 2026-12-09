@@ -1,5 +1,13 @@
 # 发布记录
 
+## 0.4.25 / 176 — 2026-12-10
+- 类型：补丁（UI 对齐） · versionCode 176 · 生命周期：已发布（本地部署）
+- 变更：账号页「星铁 UID」输入框改为与原神 UID 同宽（均 `setFixedWidth(210)`，行尾加 `addStretch`），不再占满整行。
+- 构建：`MiyoujiHub.Install.0.4.25.exe` 121,374,720 B，SHA-256 `175E4971CC9E27B16F2D848344379D901FD833E49C2F0DCD1338D91DF47A6AE7`；归档 `F:\SeeleAgest\apk-snapshots\pc-hub\` + `MANIFEST-0.4.25.md`。
+- 事故记录：首次 0.4.25 构建时 `app/version.py` 被并发写入截断（`REPO` 行丢失），打包后启动报 `NameError: name 'REPO' is not defined`；已重建并复验（源码 import 正常、启动 v0.4.25、截图 `tools/shots/acct_uid_equal_0.4.25.png`）。
+- 回滚预案：`pc-hub/version.json` 的 `latestVersion` 指回 0.4.24。
+- 负责人：lead
+
 ## Android 1.9.7 / 1097 — 2026-12-10
 - 类型：补丁（功能修复） · versionCode 1097 · 生命周期：内部灰度（仅验收机）
 - 变更：星铁自动化播报接静音时段闸门 `AssistantService.kt:473-479`（`prefs.inQuietHours()` 命中时只记 `quiet hours: skip starrail voice`，不播报）；`2d71045` 清除稳定性/手表/ESP32 实验材料与历史字样；`renameHub()`（`MainActivity.kt:3163`）修横屏输入法遮挡（编辑框 IME_ACTION_DONE 提交 + 对话框 `SOFT_INPUT_ADJUST_RESIZE`）。
