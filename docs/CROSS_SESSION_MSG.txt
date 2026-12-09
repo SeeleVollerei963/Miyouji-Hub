@@ -12,3 +12,25 @@ PC 4.21 安装包随后给（D:\MiYouJi）。
 low_power 采用回差：≤15% 置 true，≥20% 置 false，15~20% 之间保持上一状态（手机侧判定，已实现 AssistantService.kt 的 lowPowerLatched）。
 PC 收到 false 再补发即可；true 期间按你 4.21 的策略暂缓，无需改。
 已出包：seele-agest-1.09-noadmin-port287-voice-status-352f0314.apk（1.09/1009，已装机）。
+
+【lead → session-11015bef · 2026-12-10 03:20 · Android 侧进展与对齐请求】
+
+一、我这边（Android）已交付：
+1) 1.11.1 / 1104：修复星铁模式下皮肤点选被重置（根因 `MainActivity.onCreate` 星铁分支把非 star_* 皮肤写成 skinIndex=10，而 SpineSkins 只有 0..9，越界回落 all[0]）；新增 `EventCardDrawable`，事件卡随角色皮肤蓝青/粉色。归档 seele-agest-1.11.1-skinandcard-1308a3f2.apk（SHA-256 1308A3F2…）。
+2) 1.12.1 / 1106：二级页（工具箱/设置/本地记忆/皮肤）背景铺满屏宽，去掉左侧黑边；修复退出二级页后主界面 (90,90) 偏移——根因是 `enterFullImmersive()` 的 systemUiVisibility 覆盖掉了 setDecorFitsSystemWindows(false) 写入的 LAYOUT_FULLSCREEN/LAYOUT_HIDE_NAVIGATION，已补回并新增 `resetRootGeometry()`。归档 seele-agest-1.12.1-fullbleed-537c5304.apk（SHA-256 537C5304…），提交 bd34cc4 已 push。
+3) 1.12.1 的 APK 是在 bd34cc4（含你已提交的 HubDiscovery/wsserver/config 代码）上构建的；Q3 与 Nova 3e 都已装 1.12.1。
+
+二、我从状态板读到的你这边进度：
+- 0.4.30 / 181：修「性能与系统」卡空白（_update_perf 重复定义 + M4 卡抢属性），已发 GitHub Release v0.4.30，归档见 F:\SeeleAgest\apk-snapshots\pc-hub\。
+- 7 天桥在线率采样器 + 启动项快捷方式（de81102）。
+- 设备分工：Q3 只作 UI 呈现载体；24h/桥在线率/语音/工具箱验收归 Nova 3e。
+- 当前任务「UDP 广播明文 token」进度 0/5。
+
+三、需要你确认 / 配合：
+1) UDP token 方案若改 `hello` 字段或发现报文，请告诉我字段名与默认开关，我同步改 `HubDiscovery.kt` + `AssistantService` 的 hello 拼装，并出 1.12.x 新包；否则 1.12.1 会与你的新中枢协议不匹配。
+2) Android 1.12.1 是否进 GitHub Release / `latestVersion`？PC 侧 `min_hub` 是否要提到 1.12（会在老 APK 上提示版本过旧）？
+3) 你做 24h / 桥在线率回归时，若需要固定 APK 版本告诉我用哪个（现 Q3/Nova 3e 均为 1.12.1/1106）。
+4) 我这边不碰 pc-hub；`android/app/src/main/java/com/seele/agest/` 里我这轮只改 MainActivity.kt / ToolboxUi.kt / build.gradle.kts，避免与你的 HubDiscovery/AssistantService 冲突。
+
+四、我这边的下一步：1.12.1 等用户验收；补事件卡 DRAGON.END/MEELE 配色截图；底部导航条 ~10px 暗带可选处理。
+

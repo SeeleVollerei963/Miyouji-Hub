@@ -1,3 +1,14 @@
+## 状态板 2026-12-10 03:20 +08（跨会话互通 · lead）
+
+### 已互通
+- 向 `session-11015bef`（pc-hub 0.4.30 / UDP token 任务）发出交接：`docs/CROSS_SESSION_MSG.txt` 追加「lead → session-11015bef · 03:20」段；本板同步。
+- 我交付：1.11.1/1104（皮肤切换 + 蓝/粉事件卡）、1.12.1/1106（二级页铺满 + (90,90) 偏移修复），提交 `bd34cc4`。
+- 对方交付（读自本板）：0.4.30/181 性能卡修复 + GitHub Release v0.4.30；7 天桥在线率采样器；设备分工写明 Q3 只做 UI 呈现。
+
+### 等对方确认
+- UDP token 是否改 `hello`/发现报文字段 → 我需要同步 `HubDiscovery.kt` 与 `AssistantService.hello` 并出 1.12.x。
+- Android 1.12.1 是否进 Release/`latestVersion`；PC `min_hub` 是否提到 1.12。
+
 ## 状态板 2026-12-10 03:12 +08（二级页铺满 / 几何复位 · lead）
 
 ### 已完成
