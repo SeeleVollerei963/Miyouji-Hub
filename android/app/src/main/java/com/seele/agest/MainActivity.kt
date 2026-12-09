@@ -404,6 +404,17 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         Theme.character = SpineSkins.currentCharacter(prefs)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        Theme.star = prefs.gameMode == "starrail"
+        if (Theme.star) {
+            Theme.character = "elysia"
+            prefs.skinIndex = 4
+        }
+        applyStarCard()
+        runCatching {
+            registerReceiver(object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context?, i: android.content.Intent?) { recreate() }
+            }, android.content.IntentFilter("com.seele.agest.GAME_MODE"))
+        }
         startChargeTicker()
         ChargeNotifier.register(this)
         if (Theme.elysia) {
@@ -826,6 +837,54 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private fun loadBgFrame(index: Int) {
         bgFrame = index % bgFrameCount()
         requestBgFrame(bgFrame)
+    }
+
+    private var starCard: android.widget.TextView? = null
+    private val starTick = object : Runnable {
+        override fun run() {
+            updateStarCard()
+            if (!isFinishing && starCard?.visibility == android.view.View.VISIBLE) uiHandler.postDelayed(this, 15000L)
+        }
+    }
+
+    private fun applyStarCard() {
+        if (!Theme.star) { starCard?.visibility = android.view.View.GONE; return }
+        if (starCard == null) {
+            val tv = android.widget.TextView(this).apply {
+                textSize = 12f
+                setTextColor(Theme.ink)
+                setPadding(dp(18), dp(12), dp(18), dp(12))
+                background = HoloMemoryPanelDrawable(this@MainActivity)
+            }
+            val lp = android.widget.FrameLayout.LayoutParams(dp(220), android.widget.FrameLayout.LayoutParams.WRAP_CONTENT).apply {
+                leftMargin = dp(36); topMargin = dp(196)
+            }
+            (binding.root as android.view.ViewGroup).addView(tv, lp)
+            starCard = tv
+        }
+        starCard!!.visibility = android.view.View.VISIBLE
+        updateStarCard()
+        uiHandler.removeCallbacks(starTick)
+        uiHandler.postDelayed(starTick, 15000L)
+    }
+
+    private fun updateStarCard() {
+        val tv = starCard ?: return
+        val p = HubRuntime.starPower
+        val m = HubRuntime.starMax
+        val rec = HubRuntime.starRecoverSec
+        val left = if (p >= 0 && m > 0) "${p}/${m}" else "--/--"
+        val eta = when {
+            p < 0 || m <= 0 -> "等待中枢数据"
+            p >= m -> "已溢出"
+            rec > 0 -> {
+                val sec = ((m - p).coerceAtLeast(1) * rec).toLong()
+                val h = sec / 3600; val mm = (sec % 3600) / 60
+                "约 ${h}h${mm}m 回满"
+            }
+            else -> "恢复中"
+        }
+        tv.text = "开拓力\n$left\n$eta\n${HubRuntime.starUid.ifBlank { "未绑定 UID" }}"
     }
 
     private fun updateBackground(delta: Float) {

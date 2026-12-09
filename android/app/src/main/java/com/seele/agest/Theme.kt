@@ -7,19 +7,22 @@ package com.seele.agest
 object Theme {
     var dark: Boolean = true
     var character: String = "seele"
+    var star: Boolean = false
 
     val elysia: Boolean get() = character == "elysia"
 
     val ink: Int get() = if (dark) 0xFFF3F7FF.toInt() else 0xFF1B2534.toInt()
     val muted: Int get() = if (dark) 0xFF8795B0.toInt() else 0xFF5C6B80.toInt()
     val accent: Int get() = when {
+        star && dark -> 0xFFF2C14E.toInt()
+        star -> 0xFFB8860B.toInt()
         elysia && dark -> 0xFFFFA6C8.toInt()
         elysia -> 0xFFC4497E.toInt()
         dark -> 0xFF7FD8F0.toInt()
         else -> 0xFF2C7A96.toInt()
     }
-    val accentSoft: Int get() = if (elysia) 0xFFF3C7D8.toInt() else if (dark) 0xFFB9C7E0.toInt() else 0xFF44576E.toInt()
-    val accentDeep: Int get() = if (elysia) 0xFFB85C86.toInt() else 0xFF3C8FA8.toInt()
+    val accentSoft: Int get() = if (star) (if (dark) 0xFFD9B36A.toInt() else 0xFF8A6A1F.toInt()) else if (elysia) 0xFFF3C7D8.toInt() else if (dark) 0xFFB9C7E0.toInt() else 0xFF44576E.toInt()
+    val accentDeep: Int get() = if (star) 0xFFA67C00.toInt() else if (elysia) 0xFFB85C86.toInt() else 0xFF3C8FA8.toInt()
     val solidInk: Int get() = if (dark) 0xFF061018.toInt() else 0xFFFFFFFF.toInt()
     val inputBg: Int get() = if (dark) 0xFF070C14.toInt() else 0xFFFFFFFF.toInt()
     val inputStroke: Int get() = if (dark) 0xFF22304A.toInt() else 0xFFC9D6E4.toInt()

@@ -3,7 +3,7 @@ package com.seele.agest
 import android.content.Context
 
 class Prefs(context: Context) {
-    private val sp = context.getSharedPreferences("seele", Context.MODE_PRIVATE)
+    val sp = context.getSharedPreferences("seele", Context.MODE_PRIVATE)
 
     var lastEventId: Int
         get() = sp.getInt("last_event_id", 0)
