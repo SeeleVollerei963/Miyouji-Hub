@@ -41,6 +41,7 @@ if os.environ.get("MIYOUJI_SELF_CHECK_UI") == "1":
 from app.server_webhook import create_app  # noqa: E402
 from app.server_ws import WSServer  # noqa: E402
 from app.modules.genshin import GenshinPoller  # noqa: E402
+from app.modules.starrail import StarRailPoller  # noqa: E402
 from app.udp_broadcast import Broadcaster, primary_ipv4  # noqa: E402
 
 
@@ -286,6 +287,9 @@ def main(argv=None) -> int:
     poller = GenshinPoller(hub, cfg)
     poller.start()
     hub.poller = poller
+    sr = StarRailPoller(hub, cfg)
+    sr.start()
+    hub.starrail_poller = sr
 
     # 系统级：把本程序登记为「节能（核显）」，避免占用独显
     try:
