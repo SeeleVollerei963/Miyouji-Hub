@@ -387,6 +387,23 @@ class AssistantService : Service() {
                 if (tk.isNotBlank()) HubRuntime.tasks = tk
                 val ex = st.optString("expedition", "")
                 if (ex.isNotBlank()) HubRuntime.expedition = ex
+                st.optJSONObject("starrail")?.let { sr ->
+                    val pw = sr.optInt("power", -1)
+                    if (pw >= 0) HubRuntime.starPower = pw
+                    val pm = sr.optInt("power_max", -1)
+                    if (pm >= 0) HubRuntime.starMax = pm
+                    HubRuntime.starRecoverSec = sr.optInt("recover_sec", HubRuntime.starRecoverSec)
+                    HubRuntime.starUid = sr.optString("uid", HubRuntime.starUid)
+                    HubRuntime.starServer = sr.optString("server", HubRuntime.starServer)
+                    HubRuntime.starAt = System.currentTimeMillis()
+                    if (HubRuntime.starMax > 0 && HubRuntime.starPower >= HubRuntime.starMax) {
+                        val now = System.currentTimeMillis()
+                        if (now - prefs.sp.getLong("star_power_notified", 0L) > 6 * 3600_000L) {
+                            prefs.sp.edit().putLong("star_power_notified", now).apply()
+                            StandbyVoiceBank.playText(this, SpineSkins.currentCharacter(prefs), "开拓者，你的体力溢出啦，快上车！")
+                        }
+                    }
+                }
                 if (r >= 0 || mr > 0) HubRuntime.updatedAt = System.currentTimeMillis()
                 if (HubRuntime.pendingStatusAt > 0L) {
                     HubRuntime.latencyMs = (System.currentTimeMillis() - HubRuntime.pendingStatusAt).toInt()
@@ -416,7 +433,15 @@ class AssistantService : Service() {
                 val game = obj.optString("game", "genshin")
                 prefs.gameMode = game
                 HubRuntime.hubLog("切换到游戏模式: $game")
+                sendBroadcast(android.content.Intent("com.seele.agest.GAME_MODE").setPackage(packageName))
                 NotificationHelper.showReminder(this, if (game == "starrail") "已切换到星铁主题" else "已切换到原神主题")
+                if (game == "starrail") {
+                    val week = java.text.SimpleDateFormat("yyyy-ww", java.util.Locale.CHINA).format(java.util.Date())
+                    if (prefs.sp.getString("star_su_week", "") != week) {
+                        prefs.sp.edit().putString("star_su_week", week).apply()
+                        StandbyVoiceBank.playText(this, SpineSkins.currentCharacter(prefs), "新的一周，要记得去打模拟宇宙哦~")
+                    }
+                }
             }
             "unlock_phone" -> {
                 SoakLog.log("hub", "unlock_phone")
