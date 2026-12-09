@@ -79,7 +79,9 @@ class Broadcaster:
         self.stop.set()
 
     def payload(self) -> bytes:
-        return f"{PREFIX}:{self.hub.local_ip}:{self.hub.ws_port}:{self.cfg.get('token', '')}".encode("utf-8")
+        include = bool(self.cfg.get("udp_include_token", True))
+        token = str(self.cfg.get("token", "")) if include else ""
+        return f"{PREFIX}:{self.hub.local_ip}:{self.hub.ws_port}:{token}".encode("utf-8")
 
     def _run(self) -> None:
         interval = float(self.cfg.get("udp_interval", 5.0))

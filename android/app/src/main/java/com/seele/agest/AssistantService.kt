@@ -272,7 +272,8 @@ class AssistantService : Service() {
 
     private fun saveHub(ep: HubEndpoint) {
         prefs.hubEndpoint = "${ep.host}:${ep.port}"
-        prefs.hubToken = ep.token
+        // 中枢关闭「广播携带令牌」时 token 为空：沿用已保存的令牌，避免把可用连接冲掉。
+        if (ep.token.isNotBlank()) prefs.hubToken = ep.token
         prefs.hubLastSeenAt = System.currentTimeMillis()
     }
 

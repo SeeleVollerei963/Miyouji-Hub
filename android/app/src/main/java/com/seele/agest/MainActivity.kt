@@ -1478,7 +1478,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             binding.root.setPadding(0, 0, 0, 0)
             if (immersiveOn) {
                 binding.contentPanel?.setPaddingRelative(
-                    (16 * d).toInt(), (6 * d).toInt(), (12 * d).toInt(), (16 * d).toInt())
+                    (8 * d).toInt(), (2 * d).toInt(), (8 * d).toInt(), (12 * d).toInt())
             } else {
                 binding.contentPanel?.setPaddingRelative(
                     bars.left + (16 * d).toInt(),
