@@ -404,6 +404,17 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         Theme.character = SpineSkins.currentCharacter(prefs)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        intent?.getStringExtra("debugGame")?.let { prefs.gameMode = it }
+        intent?.getStringExtra("debugStarPower")?.toIntOrNull()?.let { pw ->
+            HubRuntime.starPower = pw
+            HubRuntime.starMax = intent.getStringExtra("debugStarMax")?.toIntOrNull() ?: 240
+            HubRuntime.starAt = System.currentTimeMillis()
+            if (intent.getBooleanExtra("debugVoiceStar", false)) {
+                val who = if (Theme.star) "elysia" else "seele"
+                StandbyVoiceBank.playText(this, who, "开拓者，你的体力溢出啦，快上车！", onMood = { })
+                uiHandler.postDelayed({ StandbyVoiceBank.playText(this, who, "新的一周，要记得去打模拟宇宙哦~", onMood = { }) }, 6000L)
+            }
+        }
         Theme.star = prefs.gameMode == "starrail"
         if (Theme.star) {
             Theme.character = "elysia"
@@ -779,7 +790,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private var bgGen = 0
     private val bgExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
-    private fun bgCharKey(): String = when (SpineSkins.currentCharacter(prefs)) {
+    private fun bgCharKey(): String = if (Theme.star) "tianqiong" else when (SpineSkins.currentCharacter(prefs)) {
         "elysia" -> "hall"
         else -> "tianqiong"
     }
@@ -3182,14 +3193,33 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             else -> -1
         }
         val r = if (HubRuntime.resin >= 0) HubRuntime.resin else prefs.resinCache
-        tvResin?.text = "树脂 " + (if (r >= 0) r.toString() else "--") + "/" + (if (max > 0) max.toString() else "--")
+        val star = Theme.star
         val tasks = when {
             HubRuntime.tasks.isNotBlank() -> HubRuntime.tasks
             prefs.taskCache >= 0 && prefs.taskTotal > 0 -> prefs.taskCache.toString() + "/" + prefs.taskTotal
             else -> ""
         }
-        tvTasks?.text = "委托 " + tasks.ifBlank { "-" }
-        tvExp?.text = "探索 " + HubRuntime.expedition.ifBlank { "-" }
+        val sr = HubRuntime.starPower
+        val sm = HubRuntime.starMax
+        val srec = HubRuntime.starRecoverSec
+        val starEta = when {
+            sr < 0 || sm <= 0 -> "等待数据"
+            sr >= sm -> "已溢出"
+            srec > 0 -> {
+                val sec = ((sm - sr).coerceAtLeast(1) * srec).toLong()
+                "约 ${sec / 3600}h${(sec % 3600) / 60}m"
+            }
+            else -> "恢复中"
+        }
+        if (star) {
+            tvResin?.text = "开拓力 " + (if (sr >= 0) sr.toString() else "--") + "/" + (if (sm > 0) sm.toString() else "--")
+            tvTasks?.text = "恢复 " + starEta
+            tvExp?.visibility = android.view.View.GONE
+        } else {
+            tvResin?.text = "树脂 " + (if (r >= 0) r.toString() else "--") + "/" + (if (max > 0) max.toString() else "--")
+            tvTasks?.text = "委托 " + tasks.ifBlank { "-" }
+            tvExp?.text = "探索 " + HubRuntime.expedition.ifBlank { "-" }
+        }
         val at = if (HubRuntime.updatedAt > 0L) HubRuntime.updatedAt else prefs.resinAt
         val online = BridgeLink.online && HubRuntime.connected
         tvTag?.text = if (online) "在线" else "离线"
@@ -3201,7 +3231,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (chip != null) {
             val rs = if (r >= 0) r.toString() else "--"
             val mx = if (max > 0) max.toString() else "--"
-            chip.text = "树脂 $rs/$mx · 委托 ${tasks.ifBlank { "-" }}"
+            chip.text = if (star) "开拓力 ${if (sr >= 0) sr else "--"}/${if (sm > 0) sm else "--"} · $starEta" else "树脂 $rs/$mx · 委托 ${tasks.ifBlank { "-" }}"
             chip.setTextColor(ContextCompat.getColor(this, if (online) R.color.ice else R.color.rose))
         }
     }

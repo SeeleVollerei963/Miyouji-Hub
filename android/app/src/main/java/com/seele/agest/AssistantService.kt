@@ -72,6 +72,16 @@ class AssistantService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        intent?.getStringExtra("debugGame")?.let { g ->
+            prefs.gameMode = g
+            sendBroadcast(android.content.Intent("com.seele.agest.GAME_MODE").setPackage(packageName))
+        }
+        intent?.getStringExtra("debugStarPower")?.toIntOrNull()?.let { pw ->
+            HubRuntime.starPower = pw
+            HubRuntime.starMax = intent.getStringExtra("debugStarMax")?.toIntOrNull() ?: 240
+            HubRuntime.starAt = System.currentTimeMillis()
+            sendBroadcast(android.content.Intent("com.seele.agest.GAME_MODE").setPackage(packageName))
+        }
         if (pollJob?.isActive != true) {
             pollJob = scope.launch { pollLoop() }
         }
