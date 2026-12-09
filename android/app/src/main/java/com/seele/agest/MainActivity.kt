@@ -1866,7 +1866,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private var profileSignature: android.widget.TextView? = null
 
     private fun showProfile() {
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(this@MainActivity)
@@ -2010,7 +2010,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             filters = arrayOf(android.text.InputFilter.LengthFilter(12))
             setSingleLine(true)
         }
-        Dialog(this).apply {
+        seeleDialog().apply {
             val box = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 background = HoloMemoryPanelDrawable(this@MainActivity)
@@ -2059,7 +2059,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             filters = arrayOf(android.text.InputFilter.LengthFilter(24))
             setSingleLine(true)
         }
-        Dialog(this).apply {
+        seeleDialog().apply {
             val box = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 background = HoloMemoryPanelDrawable(this@MainActivity)
@@ -2186,7 +2186,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (row.childCount > 0) roots.addView(row)
         val scroll = GlowScrollView(this)
         scroll.addView(roots, FrameLayout.LayoutParams(-1, -2))
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val rootLayout = LinearLayout(this)
         rootLayout.orientation = LinearLayout.VERTICAL
         rootLayout.setPadding(dp(16), dp(12), dp(16), dp(12))
@@ -3885,7 +3885,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             background = HoloMemoryPanelDrawable(this@MainActivity)
             setPadding(dp(20), dp(16), dp(20), dp(18))
         }
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -4008,14 +4008,16 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         root.addView(grid)
         dialog.setContentView(root)
         dialog.setOnShowListener {
-            // 与工具箱/本地记忆等二级页统一：透明窗口 + 同一块全息毛玻璃底板。
-            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            dialog.window?.setDimAmount(0.5f)
             val dm = resources.displayMetrics
             val w = minOf(dp(640), (dm.widthPixels * 0.76f).toInt())
             dialog.window?.setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         dialog.setOnDismissListener { scenePulse?.cancel() }
+        // show() 之前设透明窗口底板，避免首帧主题深色底造成「打开瞬间闪黑边」。
+        runCatching {
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setDimAmount(0.5f)
+        }
         dialog.show()
         fitTheme(dialog.window)
     }
@@ -4111,7 +4113,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         fun dp(v: Int) = (v * density).toInt()
         val active = focusEndAt > System.currentTimeMillis()
         var selected = 25
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(14), dp(20), dp(16))
@@ -4501,7 +4503,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
 
         fun editField(key: String, title: String) {
-            val editor = Dialog(this)
+            val editor = seeleDialog()
             val box = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(16), dp(14), dp(16), dp(8))
@@ -4653,7 +4655,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             return card
         }
 
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(10), dp(16), dp(8))
@@ -4780,9 +4782,12 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         dialog.setContentView(GlowScrollView(this).apply {
             addView(root, ViewGroup.LayoutParams(-1, -2))
         })
-        dialog.setOnShowListener {
+        // show() 之前挂好底板与 dim，避免首帧主题底色闪黑。
+        runCatching {
             dialog.window?.setBackgroundDrawable(HoloMemoryPanelDrawable(this))
             dialog.window?.setDimAmount(0.74f)
+        }
+        dialog.setOnShowListener {
             val dm = resources.displayMetrics
             val w = minOf(dp(640), (dm.widthPixels * 0.88f).toInt())
             val wSpec = View.MeasureSpec.makeMeasureSpec(w - dp(32), View.MeasureSpec.AT_MOST)
@@ -4815,7 +4820,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun showWeatherDialog() {
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(this@MainActivity)
@@ -5055,7 +5060,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun showReminderList() {
-        val dlg = Dialog(this)
+        val dlg = seeleDialog()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(20), dp(12), dp(20), dp(14))
@@ -5142,7 +5147,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun showReminderDialog() {
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(20), dp(12), dp(20), dp(14))
@@ -5571,7 +5576,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (pm.isIgnoringBatteryOptimizations(packageName)) return
         if (prefs.batteryOptAsked) return
         prefs.batteryOptAsked = true
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(20), dp(12), dp(20), dp(14))
@@ -5646,6 +5651,11 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         return canDraw || appOpOk
     }
 
+
+    /** 统一对话框窗口：show() 前就把窗口底板设透明，避免首帧用主题深色底导致「打开瞬间闪黑边」。 */
+    private fun seeleDialog(): Dialog = Dialog(this).apply {
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
+    }
 
     private fun fitTheme(win: android.view.Window?) {
         win ?: return
@@ -6410,7 +6420,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val raw = runCatching {
             assets.open("docs/$asset").bufferedReader().use { it.readText() }
         }.getOrElse { "读取失败" }
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(22), dp(14), dp(22), dp(16))
@@ -6514,7 +6524,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     private fun showAbout() {
         if (isFinishing || isDestroyed) return
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(22), dp(14), dp(22), dp(16))
@@ -6560,7 +6570,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     private fun showHelpTabs() {
         if (isFinishing || isDestroyed) return
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(22), dp(14), dp(22), dp(8))
@@ -7062,7 +7072,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         actionLabel: String,
         onConfirm: () -> Unit
     ) {
-        val dialog = Dialog(this)
+        val dialog = seeleDialog()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(20), dp(12), dp(20), dp(16))
@@ -7493,7 +7503,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             }
         }
         box.addView(ok, LinearLayout.LayoutParams(-1, dp(40)).apply { topMargin = dp(10) })
-        dlg = Dialog(this).apply {
+        dlg = seeleDialog().apply {
             setContentView(box); window?.setBackgroundDrawable(HoloMemoryPanelDrawable(this@MainActivity)); window?.setDimAmount(0.8f)
             setOnDismissListener { restoreKioskOverlay() }
         }

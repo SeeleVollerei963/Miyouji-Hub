@@ -285,8 +285,6 @@ object ToolboxUi {
             if (onBack != null) onBack(d) else d.dismiss()
         }
         d.setOnShowListener {
-            d.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            d.window?.setDimAmount(0.5f)
             val dm = context.resources.displayMetrics
             val ww = if (title == "今日陪伴") (dm.widthPixels * 0.5f).toInt()
             else minOf(dp(context, 720), (dm.widthPixels * 0.86f).toInt())
@@ -325,7 +323,19 @@ object ToolboxUi {
             ))
             pendingSecondary = null
         }
+        // show() 之前就把窗口底板设成透明：否则首帧会用主题默认（深色）底，出现「打开瞬间闪黑边」。
+        runCatching {
+            d.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            d.window?.setDimAmount(0f)
+        }
         d.show()
+        runCatching {
+            val va = android.animation.ValueAnimator.ofFloat(0f, 0.5f).apply {
+                duration = 180L
+                addUpdateListener { d.window?.setDimAmount(it.animatedValue as Float) }
+            }
+            va.start()
+        }
         return d
     }
 

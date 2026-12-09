@@ -1,3 +1,16 @@
+## Android 1.12.4 / 1109 — 2026-12-10 03:41
+
+- 类型：补丁（首帧黑边）
+- 用户反馈：二级页「打开瞬间闪」黑边。
+- 根因：所有 `Dialog` 都是 `show()` 之后在 `setOnShowListener` 里才把 window 背景改透明；`show()` 到首次绘制之间窗口仍用主题默认深色底，于是首帧露黑（面板只占屏幕一部分时表现为四周/边缘黑条）。
+- 修复：在 `show()` 之前就把窗口底板设成透明。
+  - `MainActivity.kt` 新增 `seeleDialog()`（`Dialog(this).apply { window?.setBackgroundDrawableResource(android.R.color.transparent) }`），把 21 处 `Dialog(this)` 构造全部替换（其中 4 处 `android.app.Dialog(this)` 需保留全限定名）。
+  - `ToolboxUi.kt` 的 `dialog()`、`MainActivity.showSceneDialog()`、本地记忆弹窗：透明底板与 dim 从 `setOnShowListener` 移到 `show()` 前的 `runCatching` 块。
+  - 工具箱 dim 改为 0 → 0.5 的 180ms `ValueAnimator` 淡入，消除「暗场突然出现」的突兀感。
+- 验证（Nova 3e，1.12.4/1109）：工具箱 `.shots/r1.png`、场景 `.shots/r2.png` 渲染正常，无窗口底/边框异常。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.12.4-noblackflash-1cf4370d.apk`，SHA-256 `1CF4370D79C12349B122CFB79EEF58EB297BC32C4F180BD5915B80C86AE6BF63`，manifest `MANIFEST-1.12.4-noblackflash.json`。
+- 回滚：`latestVersion` 指回 1.12.3/1108。
+
 ## Android 1.12.3 / 1108 — 2026-12-10 03:31
 
 - 类型：补丁（UI 回退 + 统一样式）
