@@ -335,6 +335,9 @@ fun inQuietHours(): Boolean {
     else if (st < en) now in st until en
     else now >= st || now < en
 }
+    var starTheme: String
+        get() = sp.getString("star_theme", "march") ?: "march"
+        set(value) = sp.edit().putString("star_theme", value).apply()
     var gameMode: String
         get() = sp.getString("game_mode", "genshin") ?: "genshin"
         set(v) { sp.edit().putString("game_mode", v).apply() }

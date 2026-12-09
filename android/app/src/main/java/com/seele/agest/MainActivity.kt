@@ -415,12 +415,12 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 uiHandler.postDelayed({ StandbyVoiceBank.playText(this, who, "新的一周，要记得去打模拟宇宙哦~", onMood = { }) }, 6000L)
             }
         }
+        Theme.starTheme = prefs.starTheme
         Theme.star = prefs.gameMode == "starrail"
         if (Theme.star) {
             Theme.character = "elysia"
             prefs.skinIndex = 4
         }
-        applyStarCard()
         runCatching {
             registerReceiver(object : android.content.BroadcastReceiver() {
                 override fun onReceive(c: android.content.Context?, i: android.content.Intent?) { recreate() }
@@ -790,7 +790,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private var bgGen = 0
     private val bgExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
-    private fun bgCharKey(): String = if (Theme.star) "tianqiong" else when (SpineSkins.currentCharacter(prefs)) {
+    private fun bgCharKey(): String = if (Theme.star) "star_" + (if (Theme.starTheme == "firefly") "firefly" else "march") else when (SpineSkins.currentCharacter(prefs)) {
         "elysia" -> "hall"
         else -> "tianqiong"
     }
@@ -3180,6 +3180,11 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun refreshMiyousheCard() {
+        if (Theme.star) {
+            binding.cardMiyoushe?.visibility = android.view.View.GONE
+            binding.tvHubStats?.visibility = android.view.View.GONE
+            return
+        }
         val card = findViewById<android.view.View>(R.id.cardMiyoushe)
         card?.visibility = android.view.View.GONE
         val tvResin = findViewById<android.widget.TextView>(R.id.tvResin)
@@ -5837,6 +5842,12 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             v.addView(toggleRow("连续对话", prefs.continuousMode) { prefs.continuousMode = it })
             v.addView(toggleRow("本地语音", prefs.localTts) { prefs.localTts = it })
         v.addView(toggleRow("事件语音播报", prefs.eventVoice) { prefs.eventVoice = it })
+        if (Theme.star) {
+            v.addView(action("星铁主题：" + (if (prefs.starTheme == "firefly") "流萤·绿" else "三月七·粉"), false) {
+                prefs.starTheme = if (prefs.starTheme == "firefly") "march" else "firefly"
+                recreate()
+            })
+        }
         v.addView(toggleRow("待机动作", prefs.standbyActions) { prefs.standbyActions = it })
         v.addView(toggleRow("待机语音", prefs.standbyVoice) { prefs.standbyVoice = it })
         v.addView(toggleRow("深夜分级语音", prefs.nightVoice) { prefs.nightVoice = it })

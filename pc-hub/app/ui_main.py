@@ -222,6 +222,18 @@ def set_pill(lab: QLabel, text: str, color: str, alpha: float = 0.14) -> None:
     )
 
 
+
+def icon_pix(name: str, size: int = 28) -> QLabel:
+    lab = QLabel()
+    try:
+        pm = QPixmap(str(resource(name)))
+        lab.setPixmap(pm.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+    except Exception:
+        pass
+    lab.setFixedSize(size, size)
+    lab.setStyleSheet("background: transparent;")
+    return lab
+
 def parse_cookie(raw: str) -> tuple[dict, str]:
     """兼容旧调用：返回 (已知字段, 其余串)。"""
     return split_cookie(raw)
@@ -2355,7 +2367,7 @@ class HubWindow(QMainWindow):
             h.setObjectName("cardhead")
             cl.addWidget(h)
             cl.addStretch(1)
-            cl.addWidget(PamIcon() if key == "daily" else DiceIcon())
+            cl.addWidget(icon_pix("icon_pam.png" if key == "daily" else "icon_su.png", 30))
             val = QLabel("未绑定账号")
             val.setStyleSheet("color:#9AA4B2;font-size:14px;font-weight:600;")
             cl.addWidget(val)
