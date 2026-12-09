@@ -2419,7 +2419,6 @@ class HubWindow(QMainWindow):
         ov.setSpacing(0)
         ov.addStretch(1)
         ov.addSpacing(4)
-        ov.addWidget(Bolt(34), 0, Qt.AlignHCenter)
         ov.addWidget(self.sr_big, 0, Qt.AlignHCenter)
         ov.addWidget(self.sr_max, 0, Qt.AlignHCenter)
         ov.addStretch(1)
@@ -2809,6 +2808,8 @@ class HubWindow(QMainWindow):
         for b, page in zip(self._nav_buttons, self._nav_pages):
             b.setChecked(page == idx)
         self.stack.setCurrentIndex(idx)
+        if idx in (0, 3):
+            self.hub.set_game("starrail" if idx == 3 else "genshin")
         if idx == 2:
             self._refresh_settings_qr()
         self._layout_qr()
