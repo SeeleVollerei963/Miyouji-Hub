@@ -191,6 +191,26 @@ object StandbyVoiceBank {
         return ok
     }
 
+    /**
+     * 按候选文本依次尝试：前一条台词资源缺失时回退到通用句，避免自动化事件静默。
+     * 只播已有录音，不回退系统 TTS。
+     */
+    fun playAny(
+        context: Context,
+        character: String,
+        texts: List<String>,
+        onMood: ((String) -> Unit)? = null,
+        onDone: (() -> Unit)? = null,
+        usage: Int = android.media.AudioAttributes.USAGE_ASSISTANT
+    ): Boolean {
+        for (t in texts) {
+            if (t.isBlank()) continue
+            if (playText(context, character, t, onMood, onDone, usage)) return true
+        }
+        DiagLog.log("voice", "playAny miss char=$character candidates=${texts.size}")
+        return false
+    }
+
     /** 独立播放器：充电等急件不走队列、不抢 activePlayer。 */
     private var urgentPlayer: MediaPlayer? = null
     private fun normalizeText(s: String): String =

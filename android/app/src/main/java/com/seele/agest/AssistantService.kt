@@ -57,7 +57,15 @@ class AssistantService : Service() {
             t.contains("错误") || t.contains("失败") -> "这边好像出了点问题，看一下吧"
             else -> null
         } ?: return
-        runCatching { StandbyVoiceBank.playText(this, SpineSkins.currentCharacter(prefs), line) }
+        val character = SpineSkins.currentCharacter(prefs)
+        // 台词资源缺失时回退到该角色的通用「做完了」句，避免后台播报静默
+        val generic = when (character.lowercase()) {
+            "elysia" -> "今天的任务都结束了，真棒。"
+            else -> "事情做完了，辛苦你。交给我吧，我会替你盯着的。"
+        }
+        runCatching {
+            StandbyVoiceBank.playAny(this, character, listOf(line, generic))
+        }
     }
 
     override fun onCreate() {
