@@ -102,7 +102,7 @@ class AssistantService : Service() {
                 delay(60_000)
                 continue
             }
-            if (!prefs.petMode && prefs.mihoyoCookie.isNotBlank() && prefs.mihoyoUid.isNotBlank()) {
+            if (false && !prefs.petMode && prefs.mihoyoCookie.isNotBlank() && prefs.mihoyoUid.isNotBlank()) {
                 mihoyo.fetchDailyNote(
                     prefs.mihoyoCookie,
                     prefs.mihoyoUid,
@@ -397,7 +397,13 @@ class AssistantService : Service() {
                 if (tk.isNotBlank()) HubRuntime.tasks = tk
                 val ex = st.optString("expedition", "")
                 if (ex.isNotBlank()) HubRuntime.expedition = ex
-                st.optJSONObject("starrail")?.let { sr ->
+                st.optJSONObject("miyoushe")?.let { my ->
+                val uid = my.optString("uid", "")
+                if (uid.isNotBlank()) prefs.mihoyoUid = uid
+                val srv = my.optString("server", "")
+                if (srv.isNotBlank()) prefs.mihoyoServer = srv
+            }
+            st.optJSONObject("starrail")?.let { sr ->
                     val pw = sr.optInt("power", -1)
                     if (pw >= 0) HubRuntime.starPower = pw
                     val pm = sr.optInt("power_max", -1)
