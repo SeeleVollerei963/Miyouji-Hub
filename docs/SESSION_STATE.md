@@ -1,3 +1,32 @@
+## 状态板 2026-12-10 00:50 +08
+
+### 已完成
+- **A1/A2 设置项搬迁（1.9.6/1096，已归档 a12）**
+  - A1：「发送测试事件」进 设置→中枢与网络→连接诊断 弹窗（`MainActivity.kt:2313`），真机点击后 EventRepository 生成两张 `DRAGON.END 一条龙完成（本地测试）` 卡片 → PASS。
+  - A2：「清空对话记忆」搬 本地记忆页底部（`MainActivity.kt:4670`），真机滚动到底部可见红色按钮，长说明在「长期记忆 N 条」下方 → PASS（1.9.6 装机版实测）。
+- **B1 通知点击**：竖屏通知栏点 `automation.starrail` 通知 → App 回终端页并聚焦该卡片、浮层显示「事件卡片：automation.starrail」→ PASS。
+- **B3 多中枢改名**：`设置→中枢与网络→最近中枢→改名`，改成 `BedroomHub` → 保存后列表为 `BedroomHub · 192.168.1.10:53405`，设置页重开仍在 → PASS。
+  - 附带问题：横屏全屏输入法会盖住对话框的「取消/保存」，必须先按返回键收起输入法才点得到（待修：对话框 `setSoftInputMode(ADJUST_RESIZE)` 或按钮上移）。
+- **B4 星铁自动化事件**：`POST http://127.0.0.1:8088/automation/starrail`（body `{"title":"锄大地完成","content":"..."}`）→ 手机 `/events` 出现 `AUTOMATION.STARRAIL` 卡片、通知，`diag voice take ev=automation.starrail` + `rule=done line=做完了，真棒。 mode=speak` → PASS。
+  - 缺口：语音库 `assets/voice/seele/manifest.json` 无「锄大地完成啦」台词 → `AssistantService.starrailSpeak` 静默返回 false，所以后台（App 不在前台）的自动化事件**没有声音**，只有前台事件语音规则会出声。建议补台词或给 service 路径加兜底。
+- **B2 静音时段**：代码门控已在两条路径（`AssistantService.kt:473-479` 自动化、`MainActivity.kt:673/691` 事件语音）；1.9.7/1097 已装机。真机观测：静音时段内只有 `voice take`，无 `rule=... mode=speak` 播放证据；但规则冷却（`VoiceCenter.takeAction` 的 `at_<rule>` 10 分钟）会让同规则短时间复测直接返回 null，**未取得声学证据，标部分通过**。
+- 归档：`seele-agest-1.9.6-a12-0ce1a95d.apk`（125,360,874 B）+ manifest；PC 0.4.24 已发。
+- 文档：`docs/RELEASES.md` 顶部补 Android 1.9.6/1.9.7 与 PC 0.4.24 三段（版本号/构建号/灰度/回滚/负责人）。
+
+### 待办
+- B2 声学复验：先清 `at_done` 规则冷却（或换未冷却规则，如 `expedition`），再在静音时段 A/B 各触发一次，确认「有声/无声」。
+- 横屏改名对话框被输入法遮挡（B3 附带问题）。
+- 星铁自动化后台播报无声（缺台词资源）。
+- 整页右下移：Nova 3e 横屏时偶发整页右+下移约 90px（黑框）；下一次手段按 BRIEF：`LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS` + insets 计入 padding。
+- 1.9.7/1097 尚未归档到 `F:\SeeleAgest\apk-snapshots\`（现有 10 个 APK 已到保留上限，需先删最旧）。
+- C2 收尾：`RELEASES.md` 历史表（0.0.x 行）仍混在首段，可择机整表归档到 HISTORY。
+
+### 阻塞
+- `F:\SeeleAgest\apk-snapshots\` 中 `seele-agest-1.9.6-a12-0ce1a95d.apk` 与同名 manifest 现在**读取被拒**（ACL 与相邻文件相同、size 可读，Get-FileHash/FileStream 均 Access denied），导致无法复算 SHA-256；需下次排查（疑似文件被占用或 F: 卷过滤驱动）。
+
+### 下一步
+- 下一会话先做 B2 声学复验 + 归档 1.9.7，再按 backlog 推进「整页右下移」inset 收口。
+
 ## 状态板 2026-12-10 00:24 +08
 
 ### 已完成
