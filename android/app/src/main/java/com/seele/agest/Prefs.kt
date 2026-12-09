@@ -335,6 +335,10 @@ fun inQuietHours(): Boolean {
     else if (st < en) now in st until en
     else now >= st || now < en
 }
+    var gameMode: String
+        get() = sp.getString("game_mode", "genshin") ?: "genshin"
+        set(v) { sp.edit().putString("game_mode", v).apply() }
+
     companion object {
         const val DEFAULT_AGENT_BASE = "https://api.deepseek.com"
         const val DEFAULT_AGENT_MODEL = "deepseek-chat"
