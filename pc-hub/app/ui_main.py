@@ -2403,7 +2403,13 @@ class HubWindow(QMainWindow):
         from app import config as cfg_mod
 
         cfg_mod.save(self.cfg)
-        self._acct_hint("已加密保存（DPAPI），正在验证…（接口较慢时约 20 秒）", SUB)
+        left = int(float(self.cfg.get("miyoushe_cooldown_until") or 0) - time.time())
+        if left > 0:
+            self._acct_hint(
+                f"已加密保存，但米游社限流冷却中（{left // 60}:{left % 60:02d} 后再验证）", AMBER
+            )
+        else:
+            self._acct_hint("已加密保存（DPAPI），正在验证…（接口较慢时约 20 秒）", SUB)
         from PySide6.QtCore import QTimer
 
         QTimer.singleShot(25000, self._bind_timeout)
@@ -2411,8 +2417,14 @@ class HubWindow(QMainWindow):
         self._refresh_miyoushe()
 
     def _bind_timeout(self) -> None:
-        st = self.hub.snapshot().get("status") or {}
-        if st.get("miyoushe_ok_at") or st.get("miyoushe_error"):
+        snap = self.hub.snapshot()
+        m = snap.get("miyoushe") or {}
+        ok = m.get("ok_at") or snap.get("miyoushe_ok_at")
+        err = m.get("error") or snap.get("miyoushe_error")
+        if ok:
+            return
+        if err:
+            self._acct_hint(f"验证未通过：{err}", AMBER)
             return
         self._acct_hint("验证仍未返回：请检查网络/代理，或稍后点「保存并验证」重试", AMBER)
 
