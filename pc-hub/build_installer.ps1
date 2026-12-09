@@ -37,16 +37,19 @@ function Step($n, $text) { Write-Host ""; Write-Host "=== [$n] $text ===" -Foreg
 
 # 0. version
 Step 0 "read version"
-$initFile = Join-Path $Root "app\__init__.py"
-$m = [regex]::Match((Get-Content $initFile -Raw -Encoding UTF8), '__version__\s*=\s*"([^"]+)"')
-if (-not $m.Success) { throw "cannot read __version__ from app/__init__.py" }
+$verFile = Join-Path $Root "app\version.py"
+$m = [regex]::Match((Get-Content $verFile -Raw -Encoding UTF8), 'VERSION_NAME\s*=\s*"([^"]+)"')
+if (-not $m.Success) { throw "cannot read VERSION_NAME from app/version.py" }
 $Version = $m.Groups[1].Value
+$codeM = [regex]::Match((Get-Content $verFile -Raw -Encoding UTF8), 'VERSION_CODE\s*=\s*(\d+)')
+$BuildCode = if ($codeM.Success) { [int]$codeM.Groups[1].Value } else { 1 }
+Write-Host "versionName=$Version versionCode=$BuildCode"
 
 $instFile = Join-Path $Root "installer\gui\installer.py"
 $instText = Get-Content $instFile -Raw -Encoding UTF8
 $instText = [regex]::Replace($instText, 'APP_VER\s*=\s*"[^"]+"', "APP_VER = `"$Version`"")
 [System.IO.File]::WriteAllText($instFile, $instText, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "version: $Version (installer APP_VER synced)"
+Write-Host "installer APP_VER synced: $Version"
 
 # 1. stop running hub
 Step 1 "stop running hub"

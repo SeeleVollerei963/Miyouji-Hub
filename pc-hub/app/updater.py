@@ -1,0 +1,52 @@
+"""更新检查：GitHub Releases 作为 latestVersion 来源。
+
+服务端双阈值：minVersion（兜底常量，代码内置）+ latestVersion（release tag）。
+灰度/回滚由服务端改 latestVersion 指针完成，不改客户端版本号。
+"""
+from __future__ import annotations
+
+import time
+from typing import Any
+
+import requests
+
+from . import version
+
+
+def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
+    try:
+        r = requests.get(
+            version.latest_api(),
+            headers={"Accept": "application/vnd.github+json"},
+            timeout=timeout,
+        )
+        if r.status_code != 200:
+            return None
+        d = r.json()
+    except Exception:  # noqa: BLE001
+        return None
+    tag = str(d.get("tag_name") or "").lstrip("v")
+    if not tag:
+        return None
+    return {
+        "latest": tag,
+        "url": d.get("html_url") or version.release_page(),
+        "name": d.get("name") or tag,
+        "body": (d.get("body") or "").strip(),
+        "prerelease": bool(d.get("prerelease")) or version.is_prerelease(tag),
+    }
+
+
+def evaluate(local: str, info: dict[str, Any], snooze_until: float = 0, now: float | None = None) -> dict[str, Any]:
+    now = time.time() if now is None else now
+    min_v = version.MIN_SUPPORTED
+    latest = info["latest"]
+    if version.compare(local, min_v) < 0:
+        return {"action": "force", "latest": latest, "url": info["url"], "reason": f"本地 {local} 低于最低支持版本 {min_v}"}
+    if version.compare(local, latest) >= 0:
+        return {"action": "none", "latest": latest, "url": info["url"], "reason": "已是最新"}
+    if info.get("prerelease") and version.CHANNEL == "stable":
+        return {"action": "none", "latest": latest, "url": info["url"], "reason": "发现预发布版本，稳定通道不提示"}
+    if snooze_until and now < snooze_until:
+        return {"action": "none", "latest": latest, "url": info["url"], "reason": "已选择稍后"}
+    return {"action": "prompt", "latest": latest, "url": info["url"], "reason": f"发现新版本 {latest}"}

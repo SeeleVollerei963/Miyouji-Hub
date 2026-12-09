@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PySide6.QtCore import (
     QEasingCurve, QEvent, QPoint, QPointF, QPropertyAnimation, QRectF, Qt, QTimer, QUrl,
-    QVariantAnimation,
+    QVariantAnimation, Signal, QThread,
 )
 from PySide6.QtGui import (
     QColor,
@@ -64,6 +64,7 @@ from app.hotkey import MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN
 from app.qr import pairing_text, qr_png
 from app.modules.cookie import split_cookie
 from app import system as sysmod
+from app import updater, version
 
 # ---------- 主题 ----------
 BG = "#0a1019"
@@ -1131,7 +1132,86 @@ class TitleBar(QWidget):
         self._drag = None
 
 
+class UpdateDialog(QDialog):
+    """更新提示：双阈值（force/prompt）。与主窗同语言，不用 QMessageBox。"""
+
+    def __init__(self, parent, local: str, info: dict, force: bool = False) -> None:
+        super().__init__(parent)
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setModal(True)
+        self.setFixedSize(520, 360)
+        shell = QFrame(self)
+        shell.setObjectName("shell")
+        shell.setGeometry(0, 0, 520, 360)
+        v = QVBoxLayout(shell)
+        v.setContentsMargins(26, 24, 26, 22)
+        v.setSpacing(10)
+
+        head = QHBoxLayout()
+        title = QLabel("发现新版本" if not force else "需要更新后才能继续使用")
+        title.setStyleSheet(f"color:{TEXT};font-size:18px;font-weight:700;")
+        head.addWidget(title, 0)
+        head.addStretch(1)
+        if not force:
+            btn_x = XButton(shell)
+            btn_x.clicked.connect(self.reject)
+            head.addWidget(btn_x, 0, Qt.AlignTop)
+        v.addLayout(head)
+
+        ver_row = QHBoxLayout()
+        cur = QLabel(f"当前 {local}")
+        cur.setStyleSheet(f"color:{MUTED};font-size:12px;")
+        new = QLabel(f"最新 {info.get('latest','')}")
+        new.setStyleSheet(f"color:{ACCENT};font-size:12px;font-weight:600;")
+        ver_row.addWidget(cur, 0)
+        ver_row.addSpacing(14)
+        ver_row.addWidget(new, 0)
+        ver_row.addStretch(1)
+        v.addLayout(ver_row)
+
+        body = QTextEdit()
+        body.setReadOnly(True)
+        body.setFrameShape(QFrame.NoFrame)
+        body.setText((info.get("body") or "（本次更新未附带说明）").strip())
+        body.setStyleSheet(
+            f"QTextEdit {{ background: {SUNKEN}; color: {SUB}; border: none; border-radius: 8px;"
+            f" padding: 10px 12px; font-size: 12px; }}"
+        )
+        v.addWidget(body, 1)
+
+        foot = QHBoxLayout()
+        foot.addStretch(1)
+        if not force:
+            later = QPushButton("稍后提醒")
+            later.setObjectName("ghost")
+            later.clicked.connect(self._later)
+            foot.addWidget(later)
+        go = QPushButton("立即更新")
+        go.setObjectName("primary")
+        go.clicked.connect(self._open)
+        foot.addWidget(go)
+        v.addLayout(foot)
+
+        self._url = info.get("url") or version.release_page()
+
+    def _later(self) -> None:
+        self.done(2)
+
+    def _open(self) -> None:
+        QDesktopServices.openUrl(QUrl(self._url))
+        self.accept()
+
+    def paintEvent(self, e) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        p.setBrush(QColor(16, 22, 32, 250))
+        p.setPen(QPen(QColor(255, 255, 255, 26), 1))
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 16, 16)
+
+
 class HubWindow(QMainWindow):
+    update_result = Signal(object)
     W, H = 1080, 740
 
     def __init__(self, hub, cfg: dict, ico_path: Path) -> None:
@@ -1166,6 +1246,9 @@ class HubWindow(QMainWindow):
         self.bg.lower()
         self.setStyleSheet(QSS)
         self._build()
+        self.update_result.connect(self._on_update_result)
+        self._update_busy = False
+        QTimer.singleShot(20000, lambda: self._check_update(False))
         self._switch(0)
 
         self.timer = QTimer(self)
@@ -1781,13 +1864,13 @@ class HubWindow(QMainWindow):
         page = QWidget()
         pv = QVBoxLayout(page)
         pv.setContentsMargins(0, 0, 6, 8)  # 右侧给滚动条留位，底部留呼吸
-        pv.setSpacing(5)
+        pv.setSpacing(4)
 
         def section(title: str) -> QFrame:
             card = QFrame()
             card.setObjectName("card")
             cl = QVBoxLayout(card)
-            cl.setContentsMargins(16, 8, 16, 8)
+            cl.setContentsMargins(16, 6, 16, 6)
             cl.setSpacing(0)
             if title:
                 t = QLabel(title)
@@ -1796,19 +1879,21 @@ class HubWindow(QMainWindow):
                 cl.addSpacing(4)
             return card
 
-        def add_row(card: QFrame, title: str, desc: str, widget: QWidget, *, last: bool = False) -> None:
+        def add_row(card: QFrame, title: str, desc: str, widget: QWidget, *, last: bool = False) -> QLabel:
             h = QHBoxLayout()
-            h.setContentsMargins(0, 3, 0, 3)
+            h.setContentsMargins(0, 2, 0, 2)
             h.setSpacing(10)
             col = QVBoxLayout()
             col.setSpacing(1)
             t = QLabel(title)
             t.setStyleSheet(f"color: {TEXT}; font-size: 12.5px;")
             col.addWidget(t)
-            if desc:
-                d = QLabel(desc)
-                d.setStyleSheet(f"color: #7d8797; font-size: 9.5px;")
-                col.addWidget(d)
+            d = QLabel(desc)
+            d.setStyleSheet(f"color: #7d8797; font-size: 9.5px;")
+            d.setWordWrap(False)
+            if not desc:
+                d.hide()
+            col.addWidget(d)
             h.addLayout(col, 1)
             h.addWidget(widget, 0, Qt.AlignVCenter)
             card.layout().addLayout(h)
@@ -1817,6 +1902,7 @@ class HubWindow(QMainWindow):
                 line.setFixedHeight(1)
                 line.setStyleSheet("background: rgba(255,255,255,0.06); border: none;")
                 card.layout().addWidget(line)
+            return d
 
         def link_btn(text: str, slot) -> QPushButton:
             b = QPushButton(text)
@@ -1832,7 +1918,7 @@ class HubWindow(QMainWindow):
         qr_row.setContentsMargins(0, 0, 0, 4)
         qr_row.setSpacing(12)
         self.settings_qr = QLabel()
-        self.settings_qr.setFixedSize(76, 76)
+        self.settings_qr.setFixedSize(64, 64)
         self.settings_qr.setAlignment(Qt.AlignCenter)
         qr_row.addWidget(self.settings_qr, 0, Qt.AlignVCenter)
         qv = QVBoxLayout()
@@ -1884,7 +1970,18 @@ class HubWindow(QMainWindow):
         hk_row.setSpacing(8)
         hk_row.addWidget(self.hotkey_edit, 0, Qt.AlignVCenter)
         hk_row.addWidget(self.hotkey_box, 0, Qt.AlignVCenter)
-        add_row(c1, "全局热键", "显示 / 隐藏主窗口", hk_wrap, last=True)
+        add_row(c1, "全局热键", "显示 / 隐藏主窗口", hk_wrap)
+
+        self.update_btn = QPushButton("检查更新")
+        self.update_btn.setObjectName("ghost")
+        self.update_btn.clicked.connect(lambda: self._check_update(True))
+        self.update_lab = add_row(
+            c1,
+            f"版本 {version.VERSION_NAME}",
+            f"构建号 {version.VERSION_CODE} · GitHub Releases",
+            self.update_btn,
+            last=True,
+        )
         pv.addWidget(c1)
 
         # ---------- 分组 2：数据与网络 ----------
@@ -1929,7 +2026,7 @@ class HubWindow(QMainWindow):
 
         quit_btn = QPushButton("退出程序")
         quit_btn.setObjectName("outlineDanger")
-        quit_btn.setMinimumHeight(30)
+        quit_btn.setMinimumHeight(28)
         quit_btn.setCursor(Qt.PointingHandCursor)
         quit_btn.clicked.connect(self.quit_app)
         qrow = QHBoxLayout()
@@ -2287,37 +2384,47 @@ class HubWindow(QMainWindow):
         self.perf_ev.setText(f"事件  {ev}")
 
     def _check_update(self, manual: bool = False) -> None:
-        url = (self.cfg.get("update_url") or "").strip()
-        if not url:
-            if manual:
-                self.hub.log("未配置 update_url，无法检查更新", "warn")
-                self.tray_hint and self.tray_hint("未配置更新源")
+        """双阈值更新检查：latestVersion 来自 GitHub Releases；minVersion 为代码兜底。"""
+        if getattr(self, "_update_busy", False):
             return
+        self._update_busy = True
+        if manual:
+            self.update_btn.setEnabled(False)
+            self.update_btn.setText("检查中…")
+        threading.Thread(target=self._update_worker, args=(manual,), daemon=True).start()
 
-        def work():
+    def _update_worker(self, manual: bool) -> None:
+        info = updater.fetch_latest()
+        self.update_result.emit({"info": info, "manual": manual})
+
+    def _on_update_result(self, payload) -> None:
+        self._update_busy = False
+        self.update_btn.setEnabled(True)
+        self.update_btn.setText("检查更新")
+        info = (payload or {}).get("info")
+        manual = bool((payload or {}).get("manual"))
+        if not info:
+            if manual:
+                self.update_lab.setText("无法连接 GitHub（网络/代理），稍后再试")
+            return
+        res = updater.evaluate(
+            version.VERSION_NAME,
+            info,
+            float(self.cfg.get("update_snooze_until", 0) or 0),
+        )
+        self.hub.log(f"更新检查：{res['reason']}", "info")
+        if res["action"] == "none":
+            self.update_lab.setText(res["reason"])
+            return
+        dlg = UpdateDialog(self, version.VERSION_NAME, info, force=(res["action"] == "force"))
+        ret = dlg.exec()
+        if ret == 2:
+            self.cfg["update_snooze_until"] = time.time() + 3 * 86400
             try:
-                import json
-                import urllib.request
-
-                with urllib.request.urlopen(url, timeout=8) as r:
-                    data = json.loads(r.read().decode("utf-8"))
-                latest = str(data.get("version", "")).strip()
-                link = str(data.get("url", "")).strip()
-                from app import __version__ as cur
-
-                if latest and _ver_tuple(latest) > _ver_tuple(cur):
-                    self.hub.log(f"发现新版本 {latest}（当前 {cur}）", "info")
-                    self._update_url = link
-                    self.tray_hint and self.tray_hint(f"发现新版本 {latest}，可在托盘「检查更新」查看")
-                elif manual:
-                    self.hub.log(f"已是最新版本 {cur}", "info")
-                    self.tray_hint and self.tray_hint(f"已是最新版本 {cur}")
-            except Exception as e:  # noqa: BLE001
-                if manual:
-                    self.hub.log(f"检查更新失败：{e}", "warn")
-                    self.tray_hint and self.tray_hint("检查更新失败，请稍后重试")
-
-        threading.Thread(target=work, daemon=True).start()
+                config.save(self.cfg)
+            except Exception:  # noqa: BLE001
+                pass
+            self.update_lab.setText("已选择 3 天后再提醒")
 
     def tray_hint(self, msg: str) -> None:
         try:
