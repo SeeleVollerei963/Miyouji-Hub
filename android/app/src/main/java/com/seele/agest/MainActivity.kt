@@ -5492,6 +5492,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         win ?: return
         if (win !== window) {
             win.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x00000000))
+            win.decorView.setPadding(0, 0, 0, 0)
+            runCatching { win.attributes.layoutInDisplayCutoutMode = 1 }
         }
         fitTheme(win.decorView)
     }
