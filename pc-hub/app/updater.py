@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,16 @@ from . import version
 
 
 def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
+    sim = os.environ.get("MIYOUJI_UPDATE_SIM")
+    if sim and os.path.exists(sim):
+        try:
+            import json as _json
+            with open(sim, "r", encoding="utf-8") as fh:
+                data = _json.load(fh)
+            data.setdefault("source", "sim")
+            return data
+        except Exception:
+            pass
     """优先读 version.json（云控 latest/min/灰度），失败再回退 GitHub Releases。"""
     try:
         r = requests.get(version.CONFIG_RAW, timeout=timeout)
