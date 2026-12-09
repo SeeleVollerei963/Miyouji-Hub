@@ -21,3 +21,9 @@
 - 任务 A：game=starrail 切主题（tianqiong 背景、金色主色、爱莉希雅人物、主界面开拓力大卡/HUD 开拓力）；两条固定语音（体力溢出/模拟宇宙刷新）已入 seele+elysia 包。
 - APK：seele-agest-1.9.4-1094-8d2aabae.apk
 - 已知：星铁态左侧内容仍有裁切（cutout inset 问题未清），待下轮修。
+
+### 1.9.4 星铁双主题（2026-12-09）
+- 新背景：star_march（三月七粉）/star_firefly（流萤绿），主色粉 #FF9ECF / 绿 #7DE3A0；设置→对话与系统新增「星铁主题：三月七·粉/流萤·绿」切换。
+- 主界面删除开拓力大字卡；星铁态隐藏原神树脂/委托条（HUD 只留天气/电量/网速）。
+- APK：seele-agest-1.9.4-star2-3ad0a5f2.apk（1094）。
+- 待：窗口 inset 单独立项；Q版 spine/语音等 D:\\BaiduNetdiskDownload 模型就位。
