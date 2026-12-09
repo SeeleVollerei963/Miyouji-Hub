@@ -394,6 +394,30 @@ class AssistantService : Service() {
                 }
                 HubRuntime.bgi = st.optString("bgi", HubRuntime.bgi)
             }
+            "automation" -> {
+                val game = obj.optString("game", "starrail")
+                val title = obj.optString("title", "星铁自动化")
+                val content = obj.optString("content", "")
+                HubRuntime.hubLog("automation[$game] $title")
+                val ev = SeeleEvent(
+                    id = HubRuntime.nextEventId(),
+                    event = "automation.$game",
+                    message = if (content.isBlank()) title else "$title：$content",
+                    receivedAt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+                        .format(Date()),
+                    screenshotUrl = null,
+                    screenshotQuality = null,
+                    priority = null
+                )
+                EventRepository.add(listOf(ev))
+                if (!AppState.foreground) NotificationHelper.showEvent(this, ev)
+            }
+            "game" -> {
+                val game = obj.optString("game", "genshin")
+                prefs.gameMode = game
+                HubRuntime.hubLog("切换到游戏模式: $game")
+                NotificationHelper.showReminder(this, if (game == "starrail") "已切换到星铁主题" else "已切换到原神主题")
+            }
             "unlock_phone" -> {
                 SoakLog.log("hub", "unlock_phone")
                 AppState.kioskUnlockRequest?.invoke()

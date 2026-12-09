@@ -42,6 +42,8 @@ class Hub:
             "max_resin": None,
             "tasks": "",
             "expedition": "",
+            "starrail": {},
+            "automation": {},
         }
         self._dedupe: dict[str, float] = {}
 
@@ -187,6 +189,50 @@ class Hub:
             items = list(self.queue)
             self.queue.clear()
             return items
+
+
+    # ---------- 星铁 ----------
+    def starrail_state(self) -> dict:
+        return self.stats.get("starrail") or {}
+
+    def set_starrail(self, data: dict) -> None:
+        with self.lock:
+            self.stats["starrail"] = dict(data or {})
+            self.stats["starrail"]["at"] = time.time()
+        self.stats["starrail"] = self.stats["starrail"]
+        self.notify("starrail", self.stats["starrail"])
+
+    def refresh_starrail(self) -> None:
+        import threading
+
+        def work() -> None:
+            try:
+                from app import task_miyoushe
+
+                data = task_miyoushe.fetch_starrail(self.cfg)
+                if data.get("error"):
+                    self.log(f"星铁便笺拉取失败：{data['error']}", "warn")
+                    with self.lock:
+                        self.stats["starrail"] = {"error": data["error"], "at": time.time()}
+                else:
+                    self.set_starrail(data)
+                    self.log(
+                        f"星铁便笺已更新：开拓力 {data.get('power')}/{data.get('power_max')}",
+                        "info",
+                    )
+            except Exception as e:  # noqa: BLE001
+                self.log(f"星铁便笺异常：{e!r}", "error")
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def set_automation(self, game: str, title: str, content: str) -> None:
+        with self.lock:
+            self.stats.setdefault("automation", {})[game] = {
+                "title": title,
+                "content": content,
+                "at": time.time(),
+            }
+        self.notify("automation", {"game": game, "title": title, "content": content})
 
     # ---------- 客户端 ----------
     def touch_client(self, device: str) -> None:
