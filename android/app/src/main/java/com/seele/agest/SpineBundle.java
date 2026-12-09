@@ -11,6 +11,7 @@ import com.esotericsoftware.spine.Bone;
 import com.esotericsoftware.spine.Skeleton;
 import com.esotericsoftware.spine.SkeletonBinary;
 import com.esotericsoftware.spine.SkeletonData;
+import com.esotericsoftware.spine.SkeletonJson;
 import com.esotericsoftware.spine.SkeletonRenderer;
 import com.esotericsoftware.spine.Slot;
 import com.esotericsoftware.spine.attachments.Attachment;
@@ -31,9 +32,19 @@ public final class SpineBundle {
     private boolean listeningMode = false;
 
     public SpineBundle(FileHandle atlasFile, FileHandle skeletonFile) {
+        this(atlasFile, skeletonFile, false);
+    }
+
+    /** json=true 时用 SkeletonJson 读取编辑器导出 JSON（星铁 Q 版资产）。 */
+    public SpineBundle(FileHandle atlasFile, FileHandle skeletonFile, boolean json) {
         atlas = new TextureAtlas(atlasFile);
-        SkeletonBinary binary = new SkeletonBinary(atlas);
-        data = binary.readSkeletonData(skeletonFile);
+        if (json) {
+            SkeletonJson j = new SkeletonJson(atlas);
+            data = j.readSkeletonData(skeletonFile);
+        } else {
+            SkeletonBinary binary = new SkeletonBinary(atlas);
+            data = binary.readSkeletonData(skeletonFile);
+        }
         skeleton = new Skeleton(data);
         AnimationStateData stateData = new AnimationStateData(data);
         stateData.setDefaultMix(0.18f);
@@ -250,6 +261,24 @@ public final class SpineBundle {
      * 按“脚底 + 身体骨高”校准：所有皮肤脚底在同一屏幕位置、头部到脚底同高。
      * 头发/帽子/披风允许顶部不同，但不会再因为包围盒宽度不同而缩小身体。
      */
+    /** 按当前包围盒等比缩放，兼容没有“头/脚”骨骼命名的星铁 Q 版。 */
+    public void fitByBounds(float centerX, float bottomY, float targetHeight) {
+        skeleton.setPosition(0f, 0f);
+        skeleton.setScale(1f, 1f);
+        skeleton.setToSetupPose();
+        skeleton.updateWorldTransform();
+        float bW = data.getWidth();
+        float bH = data.getHeight();
+        if (bH <= 1f) return;
+        float scale = targetHeight / bH;
+        float x = centerX - bW * scale / 2f;
+        float y = bottomY;
+        skeleton.setScale(scale, scale);
+        skeleton.setPosition(x, y);
+        skeleton.updateWorldTransform();
+        Gdx.app.log("SeeleAgest", "fitBounds h=" + bH + " scale=" + scale);
+    }
+
     public void fitToBoneAtFeet(float centerX, float bottomY, float targetBodyHeight) {
         skeleton.setPosition(0f, 0f);
         skeleton.setScale(1f, 1f);
