@@ -1,3 +1,27 @@
+## 状态板 2026-12-10 01:18 +08
+
+### 已完成
+- **B3 附带问题已修并复核**（1.9.7/1097，commit `54e717b` 已推送）：点输入框→全屏输入法弹出后对话框上移，键盘上方直接可点「取消/保存」；点「保存」改名成功（`米游姬B · 192.168.1.10:54941`）→ PASS。
+- **A2 复核（1.9.7/1097）**：`本地记忆` 页滚动到底部，「长期记忆 N 条」下方可见红色「清空对话记忆」且居中 → PASS。
+- **A1 复核沿用**：`连接诊断` 弹窗「发送测试事件」在本轮 1.9.7 上再次触发成功（EventRepository 出现 `AUTOMATION.STARRAIL` 卡片）。
+- **静音时段门控复核（B2 前半）**：开关实测为「启用、23:00–08:00」，01:01 触发 `automation.starrail`（前台）→ logcat `voice take` + `rule=bettergi_dragon_end mode=speak`，但界面只出现 `事件：一条龙完成：quiet-test-D` 浮层（`lightOnly` 路径），未进入 `speak` → 静音时段拦截生效（无声侧 PASS）；后半「静音关闭→有声」因中枢离线未完成。
+- **修复 `pc-hub/app/version.py` 编码损坏**：文件被以 GBK 写出，`REPO` 行与上一条注释合并成一行（`NameError: name 'REPO' is not defined`，中枢无法启动）。已按 HEAD 原文重写为 UTF-8，保留兄弟会话的 `0.4.25 / 176 / BUILD_TIME 2026-12-10 01:05`；`python -c ast.parse` 通过。**该修复留在工作区未提交**（同工作区还有兄弟会话的 `ui_main.py` / `installer/gui/installer.py` / `version.json` 改动，避免混提交）。
+- 设置状态复原：静音时段开关已恢复「启用、23:00–08:00」（复测时曾临时关闭）。
+
+### 待办
+- B2 后半：中枢恢复后清 `at_<rule>` 冷却（或换未冷却规则）复测「静音关闭→有声」。
+- B4/B5：中枢稳定后复验（B4 后台播报仍缺 `锄大地` 台词资源；B5 桥在线率）。
+- 星铁自动化后台播报无声（缺台词资源，按 `StandbyVoiceBank` 契约不加 TTS 兜底）。
+- 整页右下移：Nova 3e 横屏偶发右+下移 ≈90px。
+- 1.9.7/1097 归档：`F:\SeeleAgest\apk-snapshots\` 已满 10 个，需先删最旧再写新 manifest。
+
+### 阻塞
+- **中枢离线**：另一会话正在重写仓库历史并重建 PC 中枢（PyInstaller 进程在跑），`pc-hub/config.json` 的 `webhook_port` 为 18103、`ws_port` 为 0（与本机 8088/54334 生产配置不一致），手机侧 `clients=0`，无法做 B2 音频 A/B、B4、B5。等兄弟会话完成中枢启动后再复验。
+- `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.6-a12-0ce1a95d.apk` 读取被拒（`Get-FileHash` Access denied，`icacls` 与相邻可读文件一致），无法复算 SHA-256。
+
+### 下一步
+- 中枢恢复后：B2 音频 A/B → B4/B5 → 归档 1.9.7 → 整页右下移 inset 收口。
+
 ## 状态板 2026-12-10 00:58 +08
 
 ### 已完成
