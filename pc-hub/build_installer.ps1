@@ -63,6 +63,13 @@ if ($LASTEXITCODE -ne 0) { throw "app build failed" }
 
 # 3. app payload
 Step 3 "pack app payload"
+# 敏感数据闸门：发布包内绝不允许携带本机配置/日志/凭据
+$bad = Get-ChildItem (Join-Path $Root "dist\MiYoujiHub") -Recurse -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '^(config\.json|uninstall\.ps1|miyoushe_cookie\.enc)$' -or $_.FullName -match '\\logs\\' -or $_.Extension -eq '.log' }
+if ($bad) {
+    $bad | ForEach-Object { Write-Host ("  [BLOCK] " + $_.FullName) -ForegroundColor Red }
+    throw "payload contains sensitive files; aborting release build"
+}
 & python (Join-Path $Root "scripts\zipdir.py") (Join-Path $Root "dist\MiyoujiHub") (Join-Path $Root "installer\gui\payload.zip")
 if ($LASTEXITCODE -ne 0) { throw "app payload failed" }
 
