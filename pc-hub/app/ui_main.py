@@ -2218,6 +2218,11 @@ class HubWindow(QMainWindow):
     def _page_starrail(self) -> QWidget:
         page = QWidget()
         page.setProperty("theme", "starrail")
+        page.setStyleSheet(
+            "QPushButton#primary { background:#2A5A8B; border:1px solid rgba(143,184,255,0.55);"
+            " color:#EAF3FF; border-radius:7px; padding:6px 14px; }"
+            "QPushButton#primary:hover { background:#356FA8; }"
+        )
         v = QVBoxLayout(page)
         v.setContentsMargins(0, 0, 6, 8)
         v.setSpacing(10)
@@ -2235,6 +2240,11 @@ class HubWindow(QMainWindow):
         h.setObjectName("cardhead")
         head.addWidget(h, 0)
         head.addStretch(1)
+        self.sr_refresh = QPushButton("刷新")
+        self.sr_refresh.setObjectName("primary")
+        self.sr_refresh.setMinimumHeight(26)
+        self.sr_refresh.clicked.connect(self._refresh_starrail)
+        head.addWidget(self.sr_refresh, 0)
         bl.addLayout(head)
 
         mid = QHBoxLayout()
@@ -2271,13 +2281,13 @@ class HubWindow(QMainWindow):
         ring_col.setSpacing(2)
         ring_col.addWidget(ring_wrap, 0, Qt.AlignHCenter)
         self.sr_recover.setAlignment(Qt.AlignHCenter)
-        ring_col.addWidget(self.sr_recover, 0)
+        self.sr_recover.hide()
         mid.addLayout(ring_col, 0)
 
         side = QVBoxLayout()
         side.setSpacing(4)
         side.addStretch(1)
-        self.sr_hint = QLabel("绑定星铁 UID 后自动同步\n开拓力 / 实训 / 模拟宇宙")
+        self.sr_hint = QLabel("绑定星铁 UID 后\n自动同步全部数据")
         self.sr_hint.setWordWrap(True)
         self.sr_hint.setStyleSheet("color:#7D8797;font-size:10px;")
         side.addWidget(self.sr_hint)
@@ -2290,11 +2300,6 @@ class HubWindow(QMainWindow):
         brows.setStyleSheet("color:#6F7A89;font-size:9px;")
         brow.addWidget(brows, 0)
         brow.addStretch(1)
-        self.sr_refresh = QPushButton("刷新")
-        self.sr_refresh.setObjectName("primary")
-        self.sr_refresh.setFixedHeight(24)
-        self.sr_refresh.clicked.connect(self._refresh_starrail)
-        brow.addWidget(self.sr_refresh, 0)
         bl.addLayout(brow)
 
         # 右两小卡
@@ -2308,7 +2313,7 @@ class HubWindow(QMainWindow):
             h = QLabel(title)
             h.setObjectName("cardhead")
             cl.addWidget(h)
-            cl.addWidget(StarIcon(color="#FFD700", size=20))
+            cl.addWidget(StarIcon(color="#8FB8FF", size=20))
             val = QLabel("未绑定账号")
             val.setStyleSheet("color:#9AA4B2;font-size:14px;font-weight:600;")
             cl.addWidget(val)
@@ -2319,7 +2324,7 @@ class HubWindow(QMainWindow):
             cl.addWidget(sub)
             go = QPushButton("去绑定")
             go.setObjectName("primary")
-            go.setFixedHeight(24)
+            go.setMinimumHeight(26)
             go.clicked.connect(lambda: self._switch(1))
             row = QHBoxLayout()
             row.addWidget(go, 0)
@@ -2361,7 +2366,7 @@ class HubWindow(QMainWindow):
 
         tip = QFrame()
         tip.setObjectName("card")
-        tip.setMaximumHeight(196)
+        tip.setMaximumHeight(150)
         tl = QVBoxLayout(tip)
         tl.setContentsMargins(14, 12, 14, 12)
         tl.setSpacing(6)
@@ -2379,11 +2384,23 @@ class HubWindow(QMainWindow):
             "background:#0B1220;border:1px solid rgba(255,255,255,0.10);border-radius:6px;"
             "padding:4px 8px;color:#8ED2FF;font-family:Consolas,monospace;font-size:10px;"
         )
-        tl.addWidget(addr)
+        addr_row = QHBoxLayout()
+        addr_row.setSpacing(6)
+        addr_row.addWidget(addr, 1)
+        cp = QPushButton("复制")
+        cp.setObjectName("ghost")
+        cp.setMinimumHeight(24)
+        cp.setFixedWidth(48)
+        cp.clicked.connect(lambda: (
+            QApplication.clipboard().setText("http://127.0.0.1:8088/automation/starrail"),
+            self.hub.log("已复制 WebHook 地址", "info"),
+        ))
+        addr_row.addWidget(cp, 0)
+        tl.addLayout(addr_row)
         tl.addStretch(1)
         dl = QPushButton("前往下载三月七小助手")
         dl.setObjectName("primary")
-        dl.setFixedHeight(26)
+        dl.setMinimumHeight(32)
         dl.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://github.com/moesnow/March7thAssistant/releases/latest")))
         from pathlib import Path as _P
         import subprocess as _sp
