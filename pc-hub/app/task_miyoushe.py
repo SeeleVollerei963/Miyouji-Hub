@@ -1,4 +1,4 @@
-"""兼容层：原神逻辑已迁移到 app.modules.genshin。"""
+"""兼容层：原神逻辑在 app.modules.genshin，星铁在 app.modules.starrail。"""
 from app.modules.genshin import (  # noqa: F401
     GAME,
     MODULE,
@@ -6,3 +6,4 @@ from app.modules.genshin import (  # noqa: F401
     MiyoushePoller,
     fetch_daily_note,
 )
+from app.modules.starrail import StarRailPoller, fetch_starrail  # noqa: F401

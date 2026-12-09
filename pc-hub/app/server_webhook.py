@@ -24,6 +24,23 @@ def create_app(hub, cfg):
         res = hub.ingest(data)
         return jsonify(ok=True, **res)
 
+    @app.route("/automation/<game>", methods=["POST", "GET"])
+    def automation(game: str):
+        """三月七小助手等自动化插件的通用 WebHook：任何 JSON/表单/纯文本都收。"""
+        raw_text = request.get_data(as_text=True) or ""
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            data = {k: v for k, v in request.form.items()} or {}
+        title = str(data.get("title") or data.get("subject") or data.get("message") or "").strip()
+        content = str(data.get("content") or data.get("body") or data.get("text") or "").strip()
+        if not title and not content:
+            title = "星铁自动化"
+            content = raw_text[:280].strip() or "（空推送）"
+        hub.set_automation(game, title, content[:280])
+        hub.log(f"自动化推送[{game}]：{title}", "info")
+        n = hub.broadcast({"type": "automation", "game": game, "title": title, "content": content[:280]})
+        return jsonify(ok=True, clients=n, game=game)
+
     def _proc_stats() -> dict:
         try:
             import psutil

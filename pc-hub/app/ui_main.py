@@ -15,6 +15,7 @@ from PySide6.QtCore import (
     QVariantAnimation, Signal, QThread,
 )
 from PySide6.QtGui import (
+    QPolygonF,
     QColor,
     QFont,
     QFontDatabase,
@@ -210,6 +211,15 @@ def pill(text: str, color: str, alpha: float = 0.14) -> QLabel:
     return lab
 
 
+
+
+def set_pill(lab: QLabel, text: str, color: str, alpha: float = 0.14) -> None:
+    lab.setText(text)
+    rgb = QColor(color)
+    lab.setStyleSheet(
+        f"background: rgba({rgb.red()},{rgb.green()},{rgb.blue()},{alpha});"
+        f"color: {color}; border-radius: 9px; padding: 2px 10px; font-size: 12px; font-weight: 600;"
+    )
 
 
 def parse_cookie(raw: str) -> tuple[dict, str]:
@@ -670,6 +680,31 @@ class Banner(QWidget):
                    "MIYOUJI HUB · 局域网数据路由器")
 
 
+
+class StarIcon(QWidget):
+    """灰色五角星（不依赖字体符号）。"""
+
+    def __init__(self, parent=None, color: str = "#6B7280", size: int = 18) -> None:
+        super().__init__(parent)
+        self._color = color
+        self.setFixedSize(size, size)
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        import math
+
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        cx, cy, r = self.width() / 2, self.height() / 2, min(self.width(), self.height()) / 2 - 1
+        pts = []
+        for i in range(10):
+            ang = -math.pi / 2 + i * math.pi / 5
+            rr = r if i % 2 == 0 else r * 0.45
+            pts.append(QPointF(cx + math.cos(ang) * rr, cy + math.sin(ang) * rr))
+        poly = QPolygonF(pts)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(self._color))
+        p.drawPolygon(poly)
+
 class Ring(QWidget):
     """树脂环形进度：粗描边 + 渐变端。"""
 
@@ -677,6 +712,8 @@ class Ring(QWidget):
         super().__init__(parent)
         self.value = 0
         self.maximum = 200
+        self.color1 = ACCENT
+        self.color2 = PINK
         self.setMinimumSize(96, 96)
         self.setMaximumSize(120, 120)
 
@@ -694,8 +731,8 @@ class Ring(QWidget):
         p.drawArc(rect, 0, 360 * 16)
         ratio = self.value / self.maximum if self.maximum else 0
         grad = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        grad.setColorAt(0, QColor(ACCENT))
-        grad.setColorAt(1, QColor(PINK))
+        grad.setColorAt(0, QColor(self.color1))
+        grad.setColorAt(1, QColor(self.color2))
         p.setPen(QPen(grad, 8, Qt.SolidLine, Qt.RoundCap))
         p.drawArc(rect, 90 * 16, -int(ratio * 360 * 16))
         if self.value <= 0:
@@ -1604,20 +1641,18 @@ class HubWindow(QMainWindow):
         cap.setObjectName("navtitle")
         nv.addWidget(cap)
         self._nav_buttons: list[NavButton] = []
-        for i, label in enumerate(("原神控制台", "账号绑定", "设置")):
+        self._nav_pages: list[int] = []
+        for page_idx, label in ((0, "原神控制台"), (3, "星铁控制台"), (1, "账号绑定"), (2, "设置")):
             b = NavButton(label)
-            b.clicked.connect(lambda _=False, idx=i: self._switch(idx))
+            b.clicked.connect(lambda _=False, idx=page_idx: self._switch(idx))  # noqa: B023
             nv.addWidget(b)
             self._nav_buttons.append(b)
+            self._nav_pages.append(page_idx)
 
         more = QLabel("其他游戏")
         more.setObjectName("navtitle")
-        nv.addSpacing(14)
+        nv.addSpacing(12)
         nv.addWidget(more)
-        star = NavButton("星铁控制台")
-        star.clicked.connect(lambda _=False: self._switch(3))
-        nv.addWidget(star)
-        self._nav_buttons.append(star)
         b = NavButton("绝区零 · 规划中")
         b.setEnabled(False)
         nv.addWidget(b)
@@ -2080,6 +2115,16 @@ class HubWindow(QMainWindow):
         uid_row.addStretch(1)
         cv.addLayout(uid_row)
 
+        sr_row = QHBoxLayout()
+        sr_row.setSpacing(8)
+        sr_lab = QLabel("星铁 UID")
+        sr_lab.setObjectName("key")
+        sr_lab.setFixedWidth(78)
+        self.sr_uid_in = QLineEdit(str(self.cfg.get("starrail_uid") or ""))
+        self.sr_uid_in.setPlaceholderText("与原神同号可复用 Cookie；不打星铁可留空")
+        sr_row.addWidget(sr_lab)
+        sr_row.addWidget(self.sr_uid_in, 1)
+        cv.addLayout(sr_row)
 
         brow = QHBoxLayout()
         brow.setSpacing(10)
@@ -2172,55 +2217,226 @@ class HubWindow(QMainWindow):
 
     def _page_starrail(self) -> QWidget:
         page = QWidget()
+        page.setProperty("theme", "starrail")
         v = QVBoxLayout(page)
         v.setContentsMargins(0, 0, 6, 8)
         v.setSpacing(10)
 
-        def mini_card(title: str, value: str, sub: str) -> QFrame:
+        # 左大卡：开拓力环形
+        big = QFrame()
+        big.setObjectName("card")
+        bl = QVBoxLayout(big)
+        bl.setContentsMargins(16, 12, 16, 12)
+        bl.setSpacing(8)
+
+        head = QHBoxLayout()
+        h = QLabel("开拓力")
+        h.setObjectName("cardhead")
+        head.addWidget(h, 0)
+        head.addStretch(1)
+        self.sr_pill = pill("未绑定", "warning")
+        head.addWidget(self.sr_pill, 0)
+        bl.addLayout(head)
+
+        mid = QHBoxLayout()
+        mid.setSpacing(16)
+        self.sr_ring = Ring()
+        self.sr_ring.color1 = "#E8C87A"
+        self.sr_ring.color2 = "#F0A6C8"
+        self.sr_ring.setFixedSize(132, 132)
+        ring_wrap = QWidget()
+        ring_wrap.setFixedSize(132, 132)
+        rg = QGridLayout(ring_wrap)
+        rg.setContentsMargins(0, 0, 0, 0)
+        rg.addWidget(self.sr_ring, 0, 0, Qt.AlignCenter)
+        self.sr_big = QLabel("—")
+        self.sr_big.setAlignment(Qt.AlignCenter)
+        self.sr_big.setStyleSheet("color:#F4E3C0;font-size:30px;font-weight:800;")
+        self.sr_max = QLabel("/ 240")
+        self.sr_max.setAlignment(Qt.AlignCenter)
+        self.sr_max.setStyleSheet("color:#8A94A6;font-size:10px;")
+        self.sr_recover = QLabel("未绑定星铁 UID")
+        self.sr_recover.setAlignment(Qt.AlignCenter)
+        self.sr_recover.setStyleSheet("color:#7D8797;font-size:10px;")
+        overlay = QWidget(ring_wrap)
+        overlay.setGeometry(0, 0, 132, 132)
+        overlay.setStyleSheet("background: transparent;")
+        ov = QVBoxLayout(overlay)
+        ov.setContentsMargins(0, 0, 0, 0)
+        ov.setSpacing(0)
+        ov.addStretch(1)
+        ov.addWidget(self.sr_big, 0, Qt.AlignHCenter)
+        ov.addWidget(self.sr_max, 0, Qt.AlignHCenter)
+        ov.addStretch(1)
+        ring_col = QVBoxLayout()
+        ring_col.setSpacing(2)
+        ring_col.addWidget(ring_wrap, 0, Qt.AlignHCenter)
+        self.sr_recover.setAlignment(Qt.AlignHCenter)
+        ring_col.addWidget(self.sr_recover, 0)
+        mid.addLayout(ring_col, 0)
+
+        side = QVBoxLayout()
+        side.setSpacing(4)
+        side.addStretch(1)
+        self.sr_hint = QLabel("绑定星铁 UID 后自动同步\n开拓力 / 实训 / 模拟宇宙")
+        self.sr_hint.setWordWrap(True)
+        self.sr_hint.setStyleSheet("color:#7D8797;font-size:10px;")
+        side.addWidget(self.sr_hint)
+        side.addStretch(1)
+        mid.addLayout(side, 1)
+        bl.addLayout(mid, 1)
+
+        brow = QHBoxLayout()
+        brows = QLabel("数据来自米游社便笺（星铁 UID）")
+        brows.setStyleSheet("color:#6F7A89;font-size:9px;")
+        brow.addWidget(brows, 0)
+        brow.addStretch(1)
+        self.sr_refresh = QPushButton("刷新")
+        self.sr_refresh.setObjectName("ghost")
+        self.sr_refresh.setFixedHeight(24)
+        self.sr_refresh.clicked.connect(self._refresh_starrail)
+        brow.addWidget(self.sr_refresh, 0)
+        bl.addLayout(brow)
+
+        # 右两小卡
+        def small(title: str, key: str) -> tuple[QFrame, QLabel, QLabel, QPushButton]:
             card = QFrame()
             card.setObjectName("card")
-            card.setFixedHeight(168)
             cl = QVBoxLayout(card)
-            cl.setContentsMargins(16, 12, 16, 12)
+            cl.setContentsMargins(14, 12, 14, 12)
             cl.setSpacing(4)
-            head = QLabel(title)
-            head.setObjectName("cardhead")
-            cl.addWidget(head)
-            big = QLabel(value)
-            big.setStyleSheet(f"color:{TEXT};font-size:26px;font-weight:700;")
-            cl.addWidget(big)
+            h = QLabel(title)
+            h.setObjectName("cardhead")
+            cl.addWidget(h)
+            cl.addWidget(StarIcon(color="#6B7280", size=20))
+            val = QLabel("未绑定账号")
+            val.setStyleSheet("color:#9AA4B2;font-size:14px;font-weight:600;")
+            cl.addWidget(val)
             cl.addStretch(1)
-            tip = QLabel(sub)
-            tip.setStyleSheet(f"color:{MUTED};font-size:10px;")
-            tip.setWordWrap(True)
-            cl.addWidget(tip)
-            return card
+            sub = QLabel("—")
+            sub.setStyleSheet("color:#6F7A89;font-size:10px;")
+            sub.setWordWrap(True)
+            cl.addWidget(sub)
+            go = QPushButton("去绑定")
+            go.setObjectName("ghost")
+            go.setFixedHeight(24)
+            go.clicked.connect(lambda: self._switch(1))
+            row = QHBoxLayout()
+            row.addWidget(go, 0)
+            row.addStretch(1)
+            cl.addLayout(row)
+            return card, val, sub, go
+
+        c1, self.sr_daily_val, self.sr_daily_sub, self.sr_daily_go = small("每日实训", "daily")
+        c2, self.sr_su_val, self.sr_su_sub, self.sr_su_go = small("模拟宇宙", "su")
 
         row = QHBoxLayout()
         row.setSpacing(12)
-        row.addWidget(mini_card("开拓力", "-- / 240", "接入后由星铁插件上报，当前未连接"), 2)
-        row.addWidget(mini_card("每日实训", "未接入", "实训进度、奖励领取状态"), 1)
-        row.addWidget(mini_card("模拟宇宙", "未接入", "本周积分与奖励"), 1)
-        v.addLayout(row)
+        row.addWidget(big, 2)
+        row.addWidget(c1, 1)
+        row.addWidget(c2, 1)
+        v.addLayout(row, 3)
 
-        note = QFrame()
-        note.setObjectName("card")
-        nl = QVBoxLayout(note)
-        nl.setContentsMargins(16, 12, 16, 12)
-        nl.setSpacing(4)
-        head = QLabel("接入说明")
-        head.setObjectName("cardhead")
-        nl.addWidget(head)
-        body = QLabel(
-            "BetterGI 目前只推送原神事件；星铁需要独立的游戏插件，通过同一中枢以 game=starrail 路由。\n"
-            "本页为 0.3.0 的界面框架：协议字段（开拓力/实训/模拟宇宙）与事件路由已预留，插件就绪后直接填充。"
-        )
-        body.setWordWrap(True)
-        body.setStyleSheet(f"color:{SUB};font-size:11px;")
-        nl.addWidget(body)
-        v.addWidget(note)
+        # 自动化 + 提示
+        row2 = QHBoxLayout()
+        row2.setSpacing(12)
+        auto = QFrame()
+        auto.setObjectName("card")
+        al = QVBoxLayout(auto)
+        al.setContentsMargins(14, 12, 14, 12)
+        al.setSpacing(4)
+        ah = QLabel("星铁自动化状态")
+        ah.setObjectName("cardhead")
+        al.addWidget(ah)
+        self.sr_auto = QLabel("未连接")
+        self.sr_auto.setStyleSheet("color:#9AA4B2;font-size:15px;font-weight:600;")
+        al.addWidget(self.sr_auto)
+        al.addStretch(1)
+        self.sr_auto_sub = QLabel("March7thAssistant → 设置 → 通知 → WebHook\nhttp://127.0.0.1:8088/automation/starrail")
+        self.sr_auto_sub.setWordWrap(True)
+        self.sr_auto_sub.setStyleSheet("color:#6F7A89;font-size:9px;")
+        al.addWidget(self.sr_auto_sub)
+        row2.addWidget(auto, 1)
+
+        tip = QFrame()
+        tip.setObjectName("card")
+        tl = QVBoxLayout(tip)
+        tl.setContentsMargins(14, 12, 14, 12)
+        tl.setSpacing(6)
+        th = QLabel("!  未检测到星铁自动化插件")
+        th.setStyleSheet("color:#E8C87A;font-size:12px;font-weight:700;")
+        tl.addWidget(th)
+        tb = QLabel("星铁没有 BetterGI；推荐用三月七小助手（March7thAssistant）完成日常，"
+                    "再把它的 WebHook 指向上面的地址，中枢即可收到推送并在手机上播报。")
+        tb.setWordWrap(True)
+        tb.setStyleSheet("color:#8A94A6;font-size:10px;")
+        tl.addWidget(tb)
+        tl.addStretch(1)
+        dl = QPushButton("前往下载三月七小助手")
+        dl.setObjectName("ghost")
+        dl.setFixedHeight(26)
+        dl.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://github.com/moesnow/March7thAssistant/releases/latest")))
+        r2 = QHBoxLayout()
+        r2.addWidget(dl, 0)
+        r2.addStretch(1)
+        tl.addLayout(r2)
+        row2.addWidget(tip, 2)
+        v.addLayout(row2, 2)
         v.addStretch(1)
         return self._scroll(page, bar=False)
+
+
+    def _render_starrail(self) -> None:
+        st = (self.hub.stats or {}).get("starrail") or {}
+        auto = ((self.hub.stats or {}).get("automation") or {}).get("starrail") or {}
+        bound = bool(st.get("uid"))
+        if st.get("error"):
+            set_pill(self.sr_pill, "读取失败", RED)
+            self.sr_big.setText("—")
+            self.sr_recover.setText(str(st.get("error"))[:18])
+        elif not bound:
+            set_pill(self.sr_pill, "未绑定", AMBER)
+            self.sr_big.setText("—")
+            self.sr_max.setText("/ 240")
+            self.sr_recover.setText("未绑定星铁 UID")
+        else:
+            set_pill(self.sr_pill, "已同步", GREEN)
+            power = int(st.get("power") or 0)
+            pmax = int(st.get("power_max") or 240)
+            self.sr_big.setText(str(power))
+            self.sr_max.setText(f"/ {pmax}")
+            secs = int(st.get("recover_sec") or 0)
+            if secs > 0:
+                hh, mm = divmod(secs // 60, 60)
+                self.sr_recover.setText(f"距离回满：{hh} 小时 {mm} 分" if hh else f"距离回满：{mm} 分")
+            else:
+                self.sr_recover.setText("未绑定星铁 UID")
+            self.sr_ring.set_value(power, pmax)
+
+        if bound:
+            self.sr_daily_val.setText(f"{int(st.get('daily_done') or 0)} / {int(st.get('daily_total') or 500)}")
+            self.sr_daily_sub.setText("已领取 / 今日上限")
+            self.sr_su_val.setText(f"{int(st.get('su_score') or 0)} / {int(st.get('su_max') or 14000)}")
+            self.sr_su_sub.setText(f"历战余响 {int(st.get('echoes_left') or 0)} 次 · 派遣 {int(st.get('dispatch_done') or 0)}/{int(st.get('dispatch_total') or 0)}")
+            for b in (self.sr_daily_go, self.sr_su_go):
+                b.setText("重新绑定")
+        else:
+            self.sr_daily_val.setText("未绑定账号")
+            self.sr_su_val.setText("未绑定账号")
+            self.sr_daily_sub.setText("绑定星铁 UID 后自动同步")
+            self.sr_su_sub.setText("每周积分上限 14000")
+
+        if auto:
+            self.sr_auto.setText(str(auto.get("title") or "已连接"))
+            sub = str(auto.get("content") or "")[:60]
+            self.sr_auto_sub.setText(sub or "已收到三月七小助手推送")
+        else:
+            self.sr_auto.setText("未连接")
+
+    def _refresh_starrail(self) -> None:
+        self.hub.refresh_starrail()
+        QTimer.singleShot(1200, self._render_starrail)
+        self.hub.log("正在拉取星铁便笺（开拓力/实训/模拟宇宙）…", "info")
 
     def _page_settings(self) -> QWidget:
         page = QWidget()
@@ -2415,13 +2631,15 @@ class HubWindow(QMainWindow):
 
     # ---------- 交互 ----------
     def _switch(self, idx: int) -> None:
-        for i, b in enumerate(self._nav_buttons):
-            b.setChecked(i == idx)
+        for b, page in zip(self._nav_buttons, self._nav_pages):
+            b.setChecked(page == idx)
         self.stack.setCurrentIndex(idx)
         if idx == 2:
             self._refresh_settings_qr()
         self._layout_qr()
         self._update_perf()
+        if hasattr(self, 'sr_big'):
+            self._render_starrail()
         titles = (("原神控制台", "树脂 · 委托 · 探索 · BetterGI 事件"),
                   ("账号绑定", "米游社 Cookie 与 UID"),
                   ("设置", "系统集成与维护"),
