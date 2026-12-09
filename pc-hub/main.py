@@ -23,6 +23,13 @@ for stream in (sys.stdout, sys.stderr):
     except Exception:
         pass
 sys.path.insert(0, str(HUB_DIR / "vendor"))
+
+try:  # 用 Windows 证书库（系统代理/MITM 证书），否则 requests 会 SSL 失败
+    import truststore
+
+    truststore.inject_into_ssl()
+except Exception:  # noqa: BLE001
+    pass
 sys.path.insert(0, str(HUB_DIR))
 
 import app as app_pkg  # noqa: E402
@@ -159,6 +166,7 @@ def main(argv=None) -> int:
     ap.add_argument("--silent", action="store_true", help="静默启动：不显示窗口，仅驻留托盘")
     ap.add_argument("--self-check", action="store_true")
     ap.add_argument("--quit", action="store_true", help="让已在运行的实例退出")
+    ap.add_argument("--simulate-update", action="store_true", help="联调：启动后直接弹出更新弹窗")
     args = ap.parse_args(argv)
 
     if args.self_check:

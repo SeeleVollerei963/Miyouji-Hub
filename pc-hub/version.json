@@ -1,10 +1,8 @@
 {
-  "versionName": "0.0.1",
-  "versionCode": 1,
+  "latestVersion": "0.2.0",
+  "minVersion": "0.0.1",
   "channel": "stable",
-  "lifecycle": "已发布",
-  "gray": 100,
-  "minSupported": "0.0.0",
-  "releasedAt": "2026-12-09",
-  "notes": "新版本规则起点：0.0.1"
+  "gradation": [],
+  "notes": "最低手机版本设置项；version.json 云控；更新链路联调",
+  "updatedAt": "2026-12-09T14:35:00+08:00"
 }
