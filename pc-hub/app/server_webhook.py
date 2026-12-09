@@ -75,6 +75,8 @@ def create_app(hub, cfg):
             proc=_proc_stats(),
             miyoushe={"ok_at": st.get("miyoushe_ok_at"), "error": st.get("miyoushe_error")},
             fatal=snap["fatal"],
+            automation=st.get("automation", {}),
+            starrail=st.get("starrail", {}),
         )
 
     @app.get("/pairing")
