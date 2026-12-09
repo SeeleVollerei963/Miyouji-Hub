@@ -681,6 +681,47 @@ class Banner(QWidget):
 
 
 
+
+class PamIcon(QWidget):
+    """帕姆头：圆脸 + 两只长耳 + 眼睛。"""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setFixedSize(22, 22)
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#8FB8FF"))
+        p.drawRoundedRect(QRectF(4, 2, 5, 9), 2.5, 2.5)
+        p.drawRoundedRect(QRectF(13, 2, 5, 9), 2.5, 2.5)
+        p.drawEllipse(QRectF(2, 6, 18, 15))
+        p.setBrush(QColor("#0B1220"))
+        p.drawEllipse(QRectF(7, 11, 3, 3))
+        p.drawEllipse(QRectF(12, 11, 3, 3))
+        p.setPen(QPen(QColor("#0B1220"), 1.4))
+        p.drawArc(QRectF(8, 13, 6, 4), 200 * 16, 140 * 16)
+
+
+class DiceIcon(QWidget):
+    """模拟宇宙骰子：圆角方 + 三点。"""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setFixedSize(22, 22)
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        p.setPen(QPen(QColor("#8FB8FF"), 1.6))
+        p.setBrush(QColor(143, 184, 255, 30))
+        p.drawRoundedRect(QRectF(3, 3, 16, 16), 4, 4)
+        p.setBrush(QColor("#8FB8FF"))
+        p.setPen(Qt.NoPen)
+        for x, y in ((7, 7), (11, 11), (15, 15)):
+            p.drawEllipse(QRectF(x - 1.4, y - 1.4, 2.8, 2.8))
+
 class StarIcon(QWidget):
     """灰色五角星（不依赖字体符号）。"""
 
@@ -2303,7 +2344,7 @@ class HubWindow(QMainWindow):
         bl.addLayout(brow)
 
         # 右两小卡
-        def small(title: str, key: str) -> tuple[QFrame, QLabel, QLabel, QPushButton]:
+        def small(title: str, key: str):
             card = QFrame()
             card.setObjectName("card")
             card.setMaximumHeight(252)
@@ -2313,15 +2354,19 @@ class HubWindow(QMainWindow):
             h = QLabel(title)
             h.setObjectName("cardhead")
             cl.addWidget(h)
-            cl.addWidget(StarIcon(color="#8FB8FF", size=20))
+            cl.addStretch(1)
+            cl.addWidget(PamIcon() if key == "daily" else DiceIcon())
             val = QLabel("未绑定账号")
             val.setStyleSheet("color:#9AA4B2;font-size:14px;font-weight:600;")
             cl.addWidget(val)
-            cl.addStretch(1)
             sub = QLabel("—")
             sub.setStyleSheet("color:#6F7A89;font-size:10px;")
             sub.setWordWrap(True)
             cl.addWidget(sub)
+            cl.addStretch(1)
+            note = QLabel("实训奖励：未领取" if key == "daily" else "积分每周一 04:00 刷新")
+            note.setStyleSheet("color:#5F6978;font-size:9px;")
+            cl.addWidget(note)
             go = QPushButton("去绑定")
             go.setObjectName("primary")
             go.setMinimumHeight(26)
@@ -2342,42 +2387,38 @@ class HubWindow(QMainWindow):
         row.addWidget(c2, 2)
         v.addLayout(row, 3)
 
-        # 自动化 + 提示
-        row2 = QHBoxLayout()
-        row2.setSpacing(12)
-        auto = QFrame()
-        auto.setObjectName("card")
-        al = QVBoxLayout(auto)
-        al.setContentsMargins(14, 12, 14, 12)
-        al.setSpacing(4)
-        ah = QLabel("星铁自动化状态")
-        ah.setObjectName("cardhead")
-        al.addWidget(ah)
-        self.sr_auto = QLabel("未连接")
-        self.sr_auto.setStyleSheet("color:#9AA4B2;font-size:15px;font-weight:600;")
-        al.addWidget(self.sr_auto)
-        al.addStretch(1)
-        self.sr_auto_sub = QLabel("March7thAssistant → 设置 → 通知 → WebHook\nhttp://127.0.0.1:8088/automation/starrail")
-        self.sr_auto_sub.setWordWrap(True)
-        self.sr_auto_sub.setStyleSheet("color:#6F7A89;font-size:9px;")
-        al.addWidget(self.sr_auto_sub)
-        row2.addWidget(auto, 4)
-        auto.hide()
-
         tip = QFrame()
         tip.setObjectName("card")
         tip.setMaximumHeight(150)
-        tl = QVBoxLayout(tip)
+        tl = QHBoxLayout(tip)
         tl.setContentsMargins(14, 12, 14, 12)
-        tl.setSpacing(6)
-        th = QLabel("!  未检测到星铁自动化插件")
-        th.setStyleSheet("color:#E8C87A;font-size:12px;font-weight:700;")
-        tl.addWidget(th)
-        tb = QLabel("星铁没有 BetterGI；推荐用三月七小助手（March7thAssistant）完成日常，"
-                    "再把它的 WebHook 指向上面的地址，中枢即可收到推送并在手机上播报。")
-        tb.setWordWrap(True)
-        tb.setStyleSheet("color:#8A94A6;font-size:10px;")
-        tl.addWidget(tb)
+        tl.setSpacing(14)
+
+        left = QVBoxLayout()
+        left.setSpacing(6)
+        dl = QPushButton("前往下载三月七小助手")
+        dl.setObjectName("primary")
+        dl.setMinimumHeight(34)
+        dl.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://github.com/moesnow/March7thAssistant/releases/latest")))
+        left.addWidget(dl, 0, Qt.AlignTop)
+        left.addStretch(1)
+        self.sr_state_addr = QLabel("WebHook 地址")
+        self.sr_state_addr.setStyleSheet("color:#5F6978;font-size:9px;")
+        left.addWidget(self.sr_state_addr)
+        tl.addLayout(left, 0)
+
+        right = QVBoxLayout()
+        right.setSpacing(4)
+        self.sr_state_title = QLabel("!  未检测到星铁自动化插件")
+        self.sr_state_title.setStyleSheet("color:#E8C87A;font-size:12px;font-weight:700;")
+        right.addWidget(self.sr_state_title)
+        self.sr_state_body = QLabel(
+            "星铁没有 BetterGI；推荐用三月七小助手（March7thAssistant）完成日常，"
+            "再把它的 WebHook 指向上面的地址，中枢即可收到推送并在手机上播报。"
+        )
+        self.sr_state_body.setWordWrap(True)
+        self.sr_state_body.setStyleSheet("color:#8A94A6;font-size:10px;")
+        right.addWidget(self.sr_state_body)
         addr = QLabel("http://127.0.0.1:8088/automation/starrail")
         addr.setTextInteractionFlags(Qt.TextSelectableByMouse)
         addr.setStyleSheet(
@@ -2396,29 +2437,11 @@ class HubWindow(QMainWindow):
             self.hub.log("已复制 WebHook 地址", "info"),
         ))
         addr_row.addWidget(cp, 0)
-        tl.addLayout(addr_row)
-        tl.addStretch(1)
-        dl = QPushButton("前往下载三月七小助手")
-        dl.setObjectName("primary")
-        dl.setMinimumHeight(32)
-        dl.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://github.com/moesnow/March7thAssistant/releases/latest")))
-        from pathlib import Path as _P
-        import subprocess as _sp
+        right.addLayout(addr_row)
+        right.addStretch(1)
+        tl.addLayout(right, 1)
 
-        cands = [
-            _P(r"C:\March7thAssistant\March7thAssistant.exe"),
-            _P(r"D:\March7thAssistant\March7thAssistant.exe"),
-            _P.home() / "March7thAssistant" / "March7thAssistant.exe",
-        ]
-        m7 = next((c for c in cands if c.exists()), None)
-        if m7 is not None:
-            dl.setText("启动三月七小助手")
-            dl.clicked.disconnect()
-            dl.clicked.connect(lambda: _sp.Popen([str(m7)], cwd=str(m7.parent)))
-        r2 = QHBoxLayout()
-        r2.addWidget(dl, 0)
-        r2.addStretch(1)
-        tl.addLayout(r2)
+        row2 = QHBoxLayout()
         row2.addWidget(tip, 1)
         v.addLayout(row2, 2)
         v.addStretch(1)
@@ -2465,11 +2488,14 @@ class HubWindow(QMainWindow):
             self.sr_su_sub.setText("每周积分上限 14000")
 
         if auto:
-            self.sr_auto.setText(str(auto.get("title") or "已连接"))
-            sub = str(auto.get("content") or "")[:60]
-            self.sr_auto_sub.setText(sub or "已收到三月七小助手推送")
-        else:
-            self.sr_auto.setText("未连接")
+            title = str(auto.get("title") or "已连接")
+            if hasattr(self, "sr_state_title"):
+                self.sr_state_title.setText("● 星铁自动化已连接 · " + title)
+                self.sr_state_title.setStyleSheet("color:#7EE2A8;font-size:12px;font-weight:700;")
+                self.sr_state_body.setText(str(auto.get("content") or "已收到三月七小助手推送"))
+        elif hasattr(self, "sr_state_title"):
+            self.sr_state_title.setText("!  未检测到星铁自动化插件")
+            self.sr_state_title.setStyleSheet("color:#E8C87A;font-size:12px;font-weight:700;")
 
     def _refresh_starrail(self) -> None:
         self.hub.refresh_starrail()

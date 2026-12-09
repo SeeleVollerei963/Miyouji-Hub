@@ -21,6 +21,12 @@ object HubRuntime {
     @Volatile var reconnectCount: Int = 0
     @Volatile var backfillUntil: Long = 0L
     @Volatile var bgi: String = ""
+    @Volatile var starPower: Int = -1
+    @Volatile var starMax: Int = -1
+    @Volatile var starRecoverSec: Int = -1
+    @Volatile var starUid: String = ""
+    @Volatile var starServer: String = ""
+    @Volatile var starAt: Long = 0L
     @Volatile var hubName: String = ""
     @Volatile var proto: Int = 0
     @Volatile var lastMsgAt: Long = 0L
