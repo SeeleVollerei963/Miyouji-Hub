@@ -1,4 +1,4 @@
-﻿## 状态板 2026-12-10 00:24 +08
+## 状态板 2026-12-10 00:24 +08
 
 ### 已完成
 - PC 0.4.24（175）托盘菜单补齐，已走完单条目流程：
@@ -6,6 +6,8 @@
   - `tmp_test_tray.py` 4 项断言通过（菜单 7 项、状态行 disabled、星铁/米游社文本、剪贴板、空 `_path` warn 分支）。
   - 构建 `MiyoujiHub.Install.0.4.24.exe`（121,373,184 B，SHA-256 `E53F29824982A218A2FDDE33E1885C915E48A9580D62AAF0338871FF1F505B65`）；部署到 `D:\MiYouJi` 后 `v0.4.24 启动`、`手机已连接: ANE-AL00`。
   - 归档 `F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.24 + `MANIFEST-0.4.24.md` + `INDEX.md` 0.4.24 行，ACL 拒写）。
+- 发布：commit `1b3cd55` 已推送；GitHub Release v0.4.24 建好（<https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v0.4.24>），asset digest `sha256:e53f2982…505b65` 与本地一致；raw `version.json` → 200 latestVersion 0.4.24，
+`releases/latest` = v0.4.24。
 - 文档：`docs/RELEASES.md` 增 0.4.24 段（含「实时托盘菜单截图未取到」的已知限制）。
 
 ### 待办
@@ -18,7 +20,7 @@
 - 无。
 
 ### 下一步
-- 提交推送 + Release `v0.4.24`；随后如需继续，按 backlog 做「M4 性能自检页」。
+- 0.4.24 已收口（提交/Release/归档/文档齐）。下一项按 backlog 做「M4 性能自检页」。
 ## 状态板 2026-12-10 00:10 +08
 
 ### 已完成
