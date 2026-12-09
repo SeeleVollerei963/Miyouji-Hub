@@ -1,6 +1,26 @@
 # 发布记录
 
-## 0.0.1 — 2026-12-09
+## Android 1.9.7 / 1097 — 2026-12-10
+- 类型：补丁（功能修复） · versionCode 1097 · 生命周期：内部灰度（仅验收机）
+- 变更：星铁自动化播报接静音时段闸门 `AssistantService.kt:473-479`（`prefs.inQuietHours()` 命中时只记 `quiet hours: skip starrail voice`，不播报）；`2d71045` 清除稳定性/手表/ESP32 实验材料与历史字样。
+- 实测：`1.9.7 (1097)` 已装机（HUAWEI ANE-AL00 / `8GP7N18627002566`），设置页「本机版本」一致。
+- 回滚：`adb install -r` 回 1.9.6/1096（`seele-agest-1.9.6-a12-0ce1a95d.apk`）。
+- 负责人：lead
+
+## Android 1.9.6 / 1096 — 2026-12-10
+- 类型：次版本（新功能 + UI 收口） · versionCode 1096
+- 变更：全屏沉浸、`fitsSystemWindows=false`、内边距 8/2/8/12dp；返回键改为退后台（避免退出崩溃）；「测试事件」移入 设置→中枢与网络→连接诊断（抽屉 `rowTest` 保持隐藏）；「清空对话记忆」移到 本地记忆页底部（设置页 actionDanger 删除）；星铁播报模板 + 10 分钟去重。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.9.6-a12-0ce1a95d.apk`（125,360,874 B，文件名后缀取 SHA-256 前 8 位 `0CE1A95D`）+ `MANIFEST-1.9.6-a12-0ce1a95d.json`。
+- 验收：A1/A2/B1/B3/B4 通过；B2 仅代码门控 + 部分运行时证据（见 `docs/SESSION_STATE.md` 2026-12-10 00:50 状态板）。
+
+## 0.4.24 / 175 — 2026-12-10
+- 类型：次版本（PC 托盘菜单补齐）
+- versionCode：175 · 生命周期：已发布（gray 100） · asset `MiyoujiHub.Install.0.4.24.exe`（121,373,184 B，SHA-256 `E53F2982…505B65`）
+- 变更：托盘状态行「星铁：开拓力 x/y · 实训 a/b」「米游社：已更新 · UID / 读取失败 / 限流冷却 MM:SS」；菜单新增「打开配置目录」「复制 Webhook 地址」。
+- 回滚预案：`pc-hub/version.json` 的 `latestVersion` 指回 0.4.23，客户端不降 versionCode。
+- 负责人：lead
+
+## 0.0.1（新规则起点，历史条目）— 2026-12-09
 - 类型：新规则起点（补丁级，重置基线）
 - versionCode：1
 - 生命周期：已发布（gray 100）
