@@ -925,17 +925,21 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     private fun buildSpine(index: Int): SpineBundle {
         val skin = SpineSkins.byIndex(index)
-        val json = Gdx.files.internal("spine/${skin.assetBase}.json")
-        val bundle = if (json.exists()) {
-            SpineBundle(
-                Gdx.files.internal("spine/${skin.assetBase}.atlas"),
-                json, true
-            )
-        } else {
-            SpineBundle(
-                Gdx.files.internal("spine/${skin.assetBase}.atlas"),
-                Gdx.files.internal("spine/${skin.assetBase}.skel")
-            )
+        val bundle = try {
+            val json = Gdx.files.internal("spine/${skin.assetBase}.json")
+            if (json.exists()) {
+                SpineBundle(Gdx.files.internal("spine/${skin.assetBase}.atlas"), json, true)
+            } else {
+                SpineBundle(
+                    Gdx.files.internal("spine/${skin.assetBase}.atlas"),
+                    Gdx.files.internal("spine/${skin.assetBase}.skel")
+                )
+            }
+        } catch (t: Throwable) {
+            SoakLog.log("spine", "build fail skin=$index ${skin.assetBase}: ${t.message}")
+            if (index == 4) throw t
+            prefs.skinIndex = 4
+            return buildSpine(4)
         }
         bundle.playIdle()
         bundle.advance(0f)
@@ -1926,7 +1930,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             )
         }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
     }
 
     private fun editProfileName() {
@@ -1974,7 +1978,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 window?.setLayout(minOf(dp(560), (resources.displayMetrics.widthPixels * 0.62f).toInt()), ViewGroup.LayoutParams.WRAP_CONTENT)
             }
             show()
-            fitTheme(window?.decorView)
+            fitTheme(window)
         }
     }
 
@@ -2020,7 +2024,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 window?.setLayout(minOf(dp(560), (resources.displayMetrics.widthPixels * 0.62f).toInt()), ViewGroup.LayoutParams.WRAP_CONTENT)
             }
             show()
-            fitTheme(window?.decorView)
+            fitTheme(window)
         }
     }
 
@@ -2149,7 +2153,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             )
         }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
     }
 
     private var dismissAvatarDialog: Dialog? = null
@@ -2297,7 +2301,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         dlg.window?.setLayout((resources.displayMetrics.widthPixels * 0.72f).toInt(), (resources.displayMetrics.heightPixels * 0.72f).toInt())
         dlg.window?.setDimAmount(0.5f)
         dlg.show()
-        fitTheme(dlg.window?.decorView)
+        fitTheme(dlg.window)
     }
 
     private fun solidBgLocal(): android.graphics.drawable.GradientDrawable =
@@ -3915,7 +3919,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         dialog.setOnDismissListener { scenePulse?.cancel() }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
     }
 
     /** 供工具页调用：想一想到歪头。 */
@@ -4178,7 +4182,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         dialog.setOnDismissListener { uiHandler.removeCallbacks(tick) }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
     }
 
     private fun startFocus(minutes: Int) {
@@ -4479,7 +4483,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 input.setSelection(input.text.length)
             }
             editor.show()
-            fitTheme(editor.window?.decorView)
+            fitTheme(editor.window)
         }
 
         fun makeCard(key: String, title: String, iconRes: Int, wide: Boolean): LinearLayout {
@@ -4669,7 +4673,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         dialog.setOnDismissListener { subtitle.removeCallbacks(typer) }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
         subtitle.postDelayed(typer, 160)
         refreshProgress()
 
@@ -4904,7 +4908,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         dialog.setOnDismissListener { handler.removeCallbacksAndMessages(null) }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
     }
 
     private fun fetchWeatherAndSpeak(city: String) {
@@ -5013,7 +5017,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             dlg.window?.setLayout(dp(480), ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         dlg.show()
-        fitTheme(dlg.window?.decorView)
+        fitTheme(dlg.window)
     }
 
     private fun showReminderDialog() {
@@ -5079,7 +5083,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             dialog.window?.setLayout(dp(460), ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
     }
 
     private fun eventAnnouncement(event: SeeleEvent): String {
@@ -5445,7 +5449,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             dialog.window?.setLayout(dp(480), ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
     }
 
     fun openConnectionSettings() {
@@ -5483,6 +5487,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         return canDraw || appOpOk
     }
 
+
+    private fun fitTheme(win: android.view.Window?) {
+        win ?: return
+        if (win !== window) {
+            win.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x00000000))
+        }
+        fitTheme(win.decorView)
+    }
 
     private fun fitTheme(root: android.view.View?) {
         if (Theme.dark || root == null) return
@@ -6263,7 +6275,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             )
         }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
     }
 
     private fun fadeMask(): View = View(this).apply {
@@ -6956,7 +6968,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             )
         }
         dialog.show()
-        fitTheme(dialog.window?.decorView)
+        fitTheme(dialog.window)
     }
 
     private fun kioskAdminComponent() =
@@ -7320,7 +7332,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         hideKioskOverlay()
         dlg.show()
-        fitTheme(dlg.window?.decorView)
+        fitTheme(dlg.window)
     }
 
 }
