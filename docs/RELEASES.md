@@ -50,3 +50,4 @@
 - 修复：所有 Dialog window 透明（去二级卡片黑框，fitTheme(Window) 重载）；Spine 构建失败自动回退爱莉皮肤，不再 GLThread 闪退；星铁动画 idle 回退到第一个动画。APK：seele-agest-1.9.5-fix-6f274236.apk。待办：星铁 Q 版包围盒定标。
 
 - 星铁 Q 版按当前动画姿态的 slot 包围盒定标（getBounds(Vector2,Vector2,FloatArray)），未重置 setup pose；二级卡片 window 透明+decorView padding=0+cutout ALWAYS。APK：seele-agest-1.9.5-bbox-a28d92ed.apk（待装机验证）。
+| 0.4.17 | 168 | 2026-12-09 | 全量 | 星铁页：顶部 Banner v2（更强左侧暗化）、环形内开拓力闪电图标、数据卡拉高到 300 | 云控 latestVersion=0.4.17 |

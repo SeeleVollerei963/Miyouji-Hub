@@ -270,6 +270,27 @@ class Hub:
         self.log(f"手机已连接: {device}")
         self._update_online()
 
+    def set_game(self, game: str) -> int:
+        """切换当前游戏并向在线手机广播 game 帧（手机端据此切主题）。"""
+        self.game = game
+        msg = json.dumps({"type": "game", "game": game, "ts": time.time()}, ensure_ascii=False)
+        with self.lock:
+            items = list(self.clients.items())
+        n = 0
+        for device, meta in items:
+            ws, loop = meta.get("ws"), meta.get("loop")
+            if ws is None or loop is None:
+                continue
+            try:
+                async def _send(_ws=ws, _m=msg) -> None:
+                    await _ws.send(_m)
+
+                asyncio.run_coroutine_threadsafe(_send(), loop)
+                n += 1
+            except Exception:  # noqa: BLE001
+                pass
+        return n
+
     def request_phone_status(self) -> int:
         """向在线手机请求一次状态快照（电量/网络/树脂/BGI）。"""
         with self.lock:
