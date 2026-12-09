@@ -252,3 +252,13 @@
 - 4.43：卸载按 `miyouji*` 清理防火墙规则（含旧版 `miyoujihub` 命名）；普通权限删不掉时请求一次 UAC 提权删除，拒绝不报错。彻底删除模式实测：目录/卸载键/Run/GPU 偏好/桌面快捷方式/防火墙规则全部清空。sha256 `707414E9183473CE9AD5568B03E61D536E09DDE8AF5D753EB3E60FDA6C5012EE`。
 - 4.45：卸载进度页 [取消][卸载] 置灰禁用；完成页隐藏取消、红色卸载换单一蓝色「完成」，点击即关闭；沙盒全流程验证（fake uninstall.ps1 → 进度禁用到 100% → done 页，目录仅剩 config.json）。sha256 `FD6487B78EE2CF136F4F67C506942A30B143A3A8D110734124630538FB797F07`，121,128,448 B。
 - 4.46：账号绑定页新增「扫码登录米游社」（`app/miyoushe_qr.py`：POST /web/createQRLogin + /web/queryQRLoginStatus(token_types=4)，确认后自动填 ltoken/cookie_token/ltuid 并保存验证）；实测 create 返回 url/ticket、query 返回 `status=Created`。sha256 `12BAEE418C61AF243C7918EF6CCAB5ED8560CC37B0F5D00400AAB1E8E2DF0A5D`，121,136,128 B。
+
+## 状态板 2026-12-09 17:04 +08
+
+### 已完成
+- 1.9.4 星铁双主题（三月七/流萤背景、皮肤驱动主色、导航栏色、删主题入口）已提交，APK 待装机。
+
+### 待办
+- 星铁：窗口 inset 重做；Q 版 spine/语音模型接入。
+- 原神方案剩余模块（手表 BLE、Agent 工具、PET、更新入口）。
+
