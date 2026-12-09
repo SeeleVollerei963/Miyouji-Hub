@@ -30,3 +30,6 @@
 
 - 星铁背景/主题色改为跟 Q 版 spine 皮肤走：ssetBase 以 march/irefly 开头时分别切 star_march/star_firefly 与粉/绿；导航栏色随 Theme.accentDeep。
 - APK：seele-agest-1.9.4-skin-theme-eded8513.apk（1094）。
+
+- 删除 设置→对话与系统 的「星铁主题」切换入口；星铁背景/主色仅由 Q 版皮肤 assetBase（march/firefly）决定。
+- APK：seele-agest-1.9.4-nostaropt-aa3c3ddb.apk。
