@@ -36,3 +36,6 @@
 
 - 星铁 HUD：恢复资源条「开拓力 x/240 · 实训 d/t」，数据来自 HubRuntime.starPower/starDaily*；原神仍树脂/委托。
 - APK：seele-agest-1.9.4-starhud-0f0cbe14.apk。
+
+- 米游社：手机端不再登录/保存 Cookie，账号绑定页只读；PC 中枢配置已 DPAPI 加密保存 Cookie 并提供扫码登录，status 新增 miyoushe{uid,server,ok,error} 下发，手机只展示。
+- APK：seele-agest-1.9.4-cookiepc-12e5038a.apk。
