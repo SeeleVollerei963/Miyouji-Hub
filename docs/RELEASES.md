@@ -22,6 +22,19 @@
 - 回滚预案：`pc-hub/version.json` 的 `latestVersion` 指回 0.4.24。
 - 负责人：lead
 
+## Android 1.9.9 / 1099 — 2026-12-10
+- 类型：功能（主页信息层级 + 事件卡视觉） · versionCode 1099 · 生命周期：内部灰度（仅验收机）
+- 变更：
+  - 左侧安全区：`applyContentInsets()` 沉浸态 `contentPanel` 左内边距 `maxOf(cutout.left, 26dp)`，非沉浸态叠加状态栏/挖孔 inset；`layout-land/activity_main.xml` 静态 26dp。
+  - HUD 降噪：`终端` 22sp；天气/电量/网速/提醒/树脂改 muted + alpha 0.72~0.78；`待机·轻触唤醒` 10sp 灰化；`tvDialog` 11sp muted 两行。
+  - 事件卡：`bg_event_glass.xml` 半透明玻璃底 + 顶部高光 + 1dp 粉色描边 + 16dp 圆角；`item_event.xml` 重排芯片行/中文标题/代码行；`EventAdapter.kt` 去代码化映射与温度化文案（含原神/星铁区分）。
+  - 瞬时提示：新增 `transient()` 底部胶囊（2.6s 淡出），`lightOnly()`、空对话结束、事件到达提示全部迁移。
+  - 动态反馈：事件到达触发 `spine.cheer()`（`4_Cheer`）。
+- 构建：`assembleRelease` 通过；APK 125,362,134 B，SHA-256 `025805BF91C1C243035DDA0587804DE9639D91D1C9B76A7A996B43992AF19DC3`；归档 `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.9-homeglass-025805bf.apk` + `MANIFEST-1.9.9-homeglass-025805bf.json`（内容写保护：`icacls /deny Yang\Yang:(WD,AD)`）。首版构建 289caaa8 在 02:00:52 被并发会话的 `git reset --hard origin/main` 丢失源码，已从 `stash@{0}`（pre-reset）恢复后重建，UI 一致。
+- 验证：`adb install -r` 成功，`versionName=1.9.9 versionCode=1099`；`ui199_home_glass.png` / `ui199_card.png` 实机截图。
+- 回滚：`adb install -r` 回 1.9.7/1097（`seele-agest-1.9.7-8241e8d5.apk`）。
+- 负责人：lead
+
 ## Android 1.9.7 / 1097 — 2026-12-10
 - 类型：补丁（功能修复） · versionCode 1097 · 生命周期：内部灰度（仅验收机）
 - 变更：星铁自动化播报接静音时段闸门 `AssistantService.kt:473-479`（`prefs.inQuietHours()` 命中时只记 `quiet hours: skip starrail voice`，不播报）；`2d71045` 清除稳定性/手表/ESP32 实验材料与历史字样；`renameHub()`（`MainActivity.kt:3163`）修横屏输入法遮挡（编辑框 IME_ACTION_DONE 提交 + 对话框 `SOFT_INPUT_ADJUST_RESIZE`）。

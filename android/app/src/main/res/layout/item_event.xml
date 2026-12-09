@@ -2,88 +2,91 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_card"
-    android:clipToOutline="true"
-    android:orientation="horizontal">
-
-    <View
-        android:id="@+id/priorityBar"
-        android:layout_width="3dp"
-        android:layout_height="match_parent"
-        android:background="@color/gold" />
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_event_glass"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="13dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="13dp">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:padding="14dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvEvent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge"
-                android:letterSpacing="0.08"
-                android:paddingStart="10dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="4dp"
-                android:text="EVENT"
-                android:textColor="@color/ice"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvTime"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="monospace"
-                android:gravity="end"
-                android:text="--:--:--"
-                android:textColor="@color/muted"
-                android:textSize="9sp" />
-        </LinearLayout>
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/tvMessage"
-            android:layout_width="match_parent"
+            android:id="@+id/tvEvent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:lineSpacingExtra="3dp"
-            android:text="message"
+            android:background="@drawable/bg_badge"
+            android:paddingStart="9dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="3dp"
+            android:text="🌸 星铁日常"
+            android:textColor="@color/ice"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:alpha="0.55"
+            android:fontFamily="monospace"
+            android:gravity="end"
+            android:text="--:--"
             android:textColor="@color/ink"
-            android:textSize="14sp" />
-
-        <ImageView
-            android:id="@+id/imageShot"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:adjustViewBounds="true"
-            android:background="@drawable/bg_media"
-            android:clipToOutline="true"
-            android:contentDescription="游戏截图"
-            android:maxHeight="240dp"
-            android:scaleType="centerCrop"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/tvShotNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text=""
-            android:textColor="@color/muted"
-            android:textSize="10sp"
-            android:visibility="gone" />
+            android:textSize="10sp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvHeadline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="9dp"
+        android:lineSpacingExtra="3dp"
+        android:text="日常已经完成啦！"
+        android:textColor="@color/ink"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvCode"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:alpha="0.7"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="任务代码 · quiet-test-D"
+        android:textColor="@color/muted"
+        android:textSize="10sp"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/imageShot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:adjustViewBounds="true"
+        android:background="@drawable/bg_media"
+        android:clipToOutline="true"
+        android:contentDescription="游戏截图"
+        android:maxHeight="240dp"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvShotNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:alpha="0.7"
+        android:text=""
+        android:textColor="@color/muted"
+        android:textSize="10sp"
+        android:visibility="gone" />
 </LinearLayout>

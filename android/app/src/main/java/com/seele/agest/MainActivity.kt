@@ -613,8 +613,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 }
                 if (newest != null && newest.id != lastAnimatedId && uiState == "STANDBY" && !prefs.petMode) {
                     lastAnimatedId = newest.id
-                    binding.tvDialog.text = "事件：${newest.message}"
-                    binding.tvDialog.visibility = View.VISIBLE
+                    transient("事件：${newest.message}", 2800L)
+                    // 卡片到达时角色做一个开心的动作（睁眼/微笑的 cheer 动作），与语音播报同步。
+                    Gdx.app?.postRunnable { runCatching { spine.cheer() } }
                     DiagLog.log("voice", "evt gate id=" + newest.id + " state=" + uiState + " pet=" + prefs.petMode)
                     if (VoiceCenter.isDuplicate(newest.event, newest.message)) {
                         return@collect
@@ -1477,14 +1478,16 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             val immersive = immersiveOn
             binding.root.setPadding(0, 0, 0, 0)
             if (immersiveOn) {
+                // 沉浸态下也要避让挖孔：左侧安全边距至少 26dp，不能贴物理边缘。
                 binding.contentPanel?.setPaddingRelative(
-                    (8 * d).toInt(), (2 * d).toInt(), (8 * d).toInt(), (12 * d).toInt())
+                    maxOf(cut.left, (26 * d).toInt()), (10 * d).toInt(),
+                    maxOf(cut.right, (12 * d).toInt()), (12 * d).toInt())
             } else {
                 binding.contentPanel?.setPaddingRelative(
-                    bars.left + (16 * d).toInt(),
-                    bars.top + (6 * d).toInt(),
-                    bars.right + (12 * d).toInt(),
-                    bars.bottom + (16 * d).toInt())
+                    bars.left + cut.left + (26 * d).toInt(),
+                    bars.top + cut.top + (10 * d).toInt(),
+                    bars.right + cut.right + (12 * d).toInt(),
+                    bars.bottom + cut.bottom + (16 * d).toInt())
             }
             insets
         }
@@ -5234,11 +5237,48 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (now - qingDengAt < 300) return
         qingDengAt = now
         if (uiState == "STANDBY") {
-            binding.tvDialog.text = text
-            binding.tvDialog.visibility = View.VISIBLE
+            transient(text.replaceFirst("事件：", ""), 3000L)
             setMood("WAVE")
             scheduleStandby(3500L)
         }
+    }
+
+    /** 屏幕底部的瞬时提示胶囊：几秒后自动淡出，不再常驻左上角。 */
+    private var transientView: TextView? = null
+
+    private fun transient(text: String, ms: Long = 2600L) {
+        val root = (binding.root as? ViewGroup) ?: return
+        transientView?.let { old -> root.removeView(old) }
+        val tv = TextView(this).apply {
+            this.text = text
+            textSize = 11.5f
+            setTextColor(0xEEF6E9F2.toInt())
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            maxLines = 2
+            gravity = Gravity.CENTER
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_transient_caption)
+            alpha = 0f
+        }
+        val lp = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(26)
+            marginStart = dp(24)
+            marginEnd = dp(24)
+        }
+        root.addView(tv, lp)
+        transientView = tv
+        tv.animate().alpha(1f).setDuration(160).start()
+        uiHandler.postDelayed({
+            if (transientView === tv) {
+                tv.animate().alpha(0f).setDuration(240).withEndAction {
+                    runCatching { root.removeView(tv) }
+                    if (transientView === tv) transientView = null
+                }.start()
+            }
+        }, ms)
     }
 
     private fun enqueueAnnounce(text: String) {
@@ -5434,8 +5474,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         listenAfterSpeech = false
         if (conversationEmptyTurns >= 2) {
             conversationActive = false
-            binding.tvDialog.text = "没有听到声音，已结束。"
-            binding.tvDialog.visibility = View.VISIBLE
+            transient("没有听到声音，已结束。", 2400L)
             binding.tvMode?.text = "对话结束 · 需要再叫我"
             scheduleStandby(1200L)
         } else {

@@ -1,3 +1,26 @@
+## 状态板 2026-12-10 02:06 +08
+
+### 已完成
+- **主页信息层级 + 事件卡毛玻璃改造（Android 1.9.9 / 1099）**：左侧安全边距 26dp（沉浸态叠加挖孔 inset）、`终端` 22sp、环境 HUD 缩小变灰（muted + alpha 0.72~0.78）、`待机·轻触唤醒` 10sp 灰化；事件卡改 `bg_event_glass`（半透明 #73281E32 + 顶部高光 + 1dp 粉描边 + 16dp 圆角），标签去代码化（🌸 星铁日常 / 🌾 原神日常 / 📱 设备 / ⏰ 提醒 / ⚠️ 异常…），标题改温度化中文，任务代码缩到次行、时间戳变淡；瞬时提示统一走底部胶囊 `transient()`（2.6s 淡出），不再常驻左上角；事件到达加 `spine.cheer()`。
+- 构建/装机：`assembleRelease` 通过；`adb install -r` 成功，`versionName=1.9.9 versionCode=1099`（ANE-AL00 / `8GP7N18627002566`）。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.9.9-homeglass-025805bf.apk`（125,362,134 B，SHA-256 `025805BF91C1C243035DDA0587804DE9639D91D1C9B76A7A996B43992AF19DC3`）+ `MANIFEST-1.9.9-homeglass-025805bf.json`（`icacls /deny Yang\Yang:(WD,AD)` 内容写保护）；按 10 个上限删除了首版 1.9.9（289caaa8）与最旧的 `1.9.6-inset`、`1.9.6-starvoice` 两个 APK。
+- 事故与恢复（02:00:52）：并发会话按仓库约定执行 `git fetch + git reset --hard origin/main`，把本轮尚未提交的 android 源码清空（reflog `reset: moving to origin/main`，同时留下 `stash@{0}: pre-reset`）；已 `git stash apply stash@{0}` 恢复全部 7 个文件（含未跟踪的两个 drawable），重建后 APK 哈希由 289caaa8 变为 025805bf，UI 实机复验一致。
+- 证据截图：`android/screenshots/ui199_home_glass.png`、`android/screenshots/ui199_card.png`；细节文档 `docs/UI_HOME_GLASS_1.9.9.md`。
+
+### 进行中
+- 无（本轮 UI 条目已交付；下一步提交推送并等中枢恢复后补真事件卡验证）。
+
+### 待办
+- 中枢恢复在线后，用真实 `automation.starrail` 事件验证「🌸 星铁日常 + 任务代码 · notify-test-C」两行卡片。
+- 沿用 backlog：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移（用户已取消 D 项）、C2 历史表归档、长 soak。
+- 提交并推送本轮 Android 1.9.9 改动（先 `git fetch --all --tags --force` 再 `git reset --hard origin/main`，遵守 pre-push 防呆）。
+
+### 阻塞
+- 中枢进程当前未运行（兄弟会话正在重打包安装器），`clients=0`；本轮验收不依赖中枢，已用本地测试事件完成。
+
+### 下一步
+- 提交推送 1.9.9 改动，然后回归 backlog 下一项。
+
 ## 状态板 2026-12-10 02:04 +08
 
 ### 已完成
