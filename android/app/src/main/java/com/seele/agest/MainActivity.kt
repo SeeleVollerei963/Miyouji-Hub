@@ -5851,12 +5851,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             v.addView(toggleRow("连续对话", prefs.continuousMode) { prefs.continuousMode = it })
             v.addView(toggleRow("本地语音", prefs.localTts) { prefs.localTts = it })
         v.addView(toggleRow("事件语音播报", prefs.eventVoice) { prefs.eventVoice = it })
-        if (Theme.star) {
-            v.addView(action("星铁主题：" + (if (prefs.starTheme == "firefly") "流萤·绿" else "三月七·粉"), false) {
-                prefs.starTheme = if (prefs.starTheme == "firefly") "march" else "firefly"
-                recreate()
-            })
-        }
+
         v.addView(toggleRow("待机动作", prefs.standbyActions) { prefs.standbyActions = it })
         v.addView(toggleRow("待机语音", prefs.standbyVoice) { prefs.standbyVoice = it })
         v.addView(toggleRow("深夜分级语音", prefs.nightVoice) { prefs.nightVoice = it })
