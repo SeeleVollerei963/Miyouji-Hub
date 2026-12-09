@@ -96,3 +96,15 @@
 - 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.23 + `MANIFEST-0.4.23.md` + `INDEX.md`）；APK 平铺 `F:\SeeleAgest\apk-snapshots\`；ACL `Everyone:(WD,AD)` 拒写，读取校验通过。
 - 事故记录：本轮调试中一次 `config.json` 经 PowerShell `ConvertFrom-Json` 重写后以异常状态被读取，中枢重新生成令牌，手机连续 `拒绝连接（Token 错误）`；恢复广播令牌后手机自动重连同新令牌（00:07 日志 `手机已连接: ANE-AL00`）。教训：改运行中的 config.json 必须先停进程，用 python json 写，且不要用 PSCustomObject 追加属性。
 - 负责人：lead
+# 0.4.24 / 175 — 2026-12-10 00:15（托盘菜单补齐）
+- 类型：新功能（补丁级）
+- versionCode：175
+- 变更：
+  - `pc-hub/app/tray.py`：托盘状态行新增「星铁：开拓力 x/y · 实训 a/b」「米游社：已更新 · UID … / 读取失败 / 限流冷却 MM:SS」，随 `refresh()` 实时刷新；菜单新增「打开配置目录」「复制 Webhook 地址」（写剪贴板并写日志）。
+  - 米游社状态行直接读 `cfg["miyoushe_cooldown_until"]` 做倒计时，冷却期间显示 MM:SS，结束自动回到「已更新 UID」；星铁行在 `daily_total` 存在时追加「实训 done/total」。
+- 验证：`tmp_test_tray.py` 4 项断言通过（菜单 7 项、状态行 disabled、星铁/米游社文本、复制剪贴板、空 `_path` 走 warn 分支）；部署到 `D:\MiYouJi` 后日志 `v0.4.24 启动`、`手机已连接: ANE-AL00`（00:19:27）。实时托盘菜单截图未取到（图标在 Windows 溢出区，UIA/SendInput 未能稳定命中），以 headless 单测为准。
+- 安装包：`MiyoujiHub.Install.0.4.24.exe` 121,373,184 B，SHA-256 `E53F29824982A218A2FDDE33E1885C915E48A9580D62AAF0338871FF1F505B65`。
+- 回滚预案：`latestVersion` 指回 0.4.23。
+- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.24 + `MANIFEST-0.4.24.md` + `INDEX.md` 新行）；ACL 拒写。
+- 已知限制：Windows 关闭「显示所有系统托盘图标」时图标在溢出区，本会话未能自动点开菜单做运行验证。
+- 负责人：lead
