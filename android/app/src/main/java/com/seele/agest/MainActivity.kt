@@ -3009,9 +3009,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     private fun refreshHubBanner() {
         val banner = findViewById<android.widget.TextView>(R.id.tvHubBanner) ?: return
-        val minHub = HubRuntime.minHub.ifBlank { "3.11" }
+        val minHub = HubRuntime.minHub.ifBlank { "0.0.1" }
         val hv = HubRuntime.hubVersion
-        val oldHub = hv.isNotBlank() && cmpVersion(hv, minHub) < 0
+        val code = HubRuntime.hubVersionCode
+        val oldHub = if (code > 0L) {
+            HubRuntime.minHubCode > 0L && code < HubRuntime.minHubCode
+        } else {
+            hv.isNotBlank() && cmpVersion(hv, minHub) < 0
+        }
         val show = oldHub || (!BridgeLink.online && !prefs.petMode)
         banner.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE
         if (show) {
