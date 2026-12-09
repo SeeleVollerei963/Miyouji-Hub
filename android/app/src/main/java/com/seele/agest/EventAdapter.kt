@@ -26,6 +26,8 @@ class EventAdapter : ListAdapter<SeeleEvent, EventAdapter.VH>(DIFF) {
     inner class VH(private val binding: ItemEventBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(ev: SeeleEvent) {
             val ctx = binding.root.context
+            // 卡片材质跟随当前角色皮肤：希儿＝蓝青微光，爱莉希雅＝粉色微光。
+            binding.root.background = EventCardDrawable.of(Theme.character)
             val game = gameOf(ev.event)
             binding.tvEvent.text = game.label
             binding.tvEvent.letterSpacing = 0f

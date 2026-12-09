@@ -26,6 +26,9 @@ object SpineSkins {
 
     fun byIndex(index: Int): SpineSkin = all.getOrElse(index) { all[0] }
 
+    /** 旧版本可能把 skinIndex 写成越界的 10（星铁模式遗留），启动时归一到合法皮肤。 */
+    fun normalize(index: Int): Int = if (index in all.indices) index else 0
+
     fun currentCharacter(prefs: Prefs): String = byIndex(prefs.skinIndex).character
 
     fun characterName(prefs: Prefs): String = when (currentCharacter(prefs)) {

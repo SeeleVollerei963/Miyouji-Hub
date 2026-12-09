@@ -2,6 +2,21 @@
 
 > 更早的历史条目（Android 1.9.4/1.9.5 迭代、旧版本表）已归档到 `docs/HISTORY_RELEASES.md`；本文件只保留最近版本。
 
+## Android 1.11.1 / 1104 — 2026-12-10 02:47
+- 类型：补丁（修复皮肤切换 + 事件卡随角色换色） · versionCode 1104 · 生命周期：内部灰度（仅验收机）
+- 根因（皮肤切换不了）：`MainActivity.onCreate` 的星铁模式分支 `if (!cur.assetBase.startsWith("star_")) prefs.skinIndex = 10`。`SpineSkins.all` 只有 0..9（assets 里也没有任何 `star_*`），索引 10 越界后 `byIndex(10)` 回落 `all[0]`，任何皮肤点选都被重置成「愈生佑翎」，表现为「希儿皮肤切换不了」。
+- 修复：
+  - 删除该强制重置分支，星铁模式下也按所选皮肤设置 `Theme.character`；删除 `fitSpine()` 里 `skinIndex == 10` 的死分支。
+  - `SpineSkins.normalize(index)` + `onCreate` 中 `prefs.skinIndex = SpineSkins.normalize(prefs.skinIndex)`，兼容旧安装残留的 10。
+  - 新增 `EventCardDrawable`（`android/app/src/main/java/com/seele/agest/EventCardDrawable.kt`）：圆角 16dp、半透明渐变毛玻璃、顶部高光、1dp 描边 + 3.4dp 柔光，随 `Theme.character` 走希儿（深蓝填充 `0xB32B3B5E→0x9E22304D`、蓝青描边 `0x8C8FD6FF`、柔光 `0x2E7CC8FF`）或爱莉希雅（深紫填充、粉色描边/柔光）。`EventAdapter.VH.bind()` 首行 `binding.root.background = EventCardDrawable.of(Theme.character)`。
+  - 坑：`elysia` 必须声明在 Paint 之前求值，否则 Kotlin 属性初始化顺序让它恒为 false，卡片永远是蓝的（1.11.0 首发即此问题，1.11.1 修正）；`0x9E…`/`0x4D…` 这类颜色字面量在 Kotlin 里要 `.toInt()`。
+- 构建：`assembleRelease` 通过；APK 125,362,778 B，SHA-256 `1308A3F240B913486D5C8B5FC14663B16270C210E35BA206CE234198BDE15702`。
+- 验证（Q3 真机 8GP7N18627002566，`versionName=1.11.1`）：
+  - 抽屉→角色与外观→皮肤：爱莉希雅「女仆皮肤」→ 希儿「彼岸双生·白希」→ 爱莉希雅「嗨♪爱愿妖精」→ 再回「彼岸双生·白希」，模型/背景/「使用中」标注都随之切换，重启后保持。
+  - 事件卡：希儿皮肤下为蓝青描边 + 深蓝毛玻璃；爱莉希雅皮肤下为粉色描边 + 深紫毛玻璃。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.11.1-skinandcard-1308a3f2.apk` + `MANIFEST-1.11.1-skinandcard-1308a3f2.json`（`icacls /deny Yang\Yang:(WD,AD)`）。
+- 回滚：`adb install -r` 回 1.11.0/1103（不降 versionCode 时需先卸载，或用 latestVersion 配置回滚）。
+- 负责人：lead
 ## Android 1.10.2 / 1102 — 2026-12-10
 - 类型：补丁（中枢离线重连退避，止住「正在重连（第 N 次）」刷屏） · versionCode 1102 · 生命周期：内部灰度（仅验收机）
 - 变更（`AssistantService.kt` / `HubClient.kt` / `MainActivity.kt`）：

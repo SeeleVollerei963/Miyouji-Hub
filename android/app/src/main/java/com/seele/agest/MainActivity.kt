@@ -401,6 +401,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        prefs.skinIndex = SpineSkins.normalize(prefs.skinIndex)
         Theme.character = SpineSkins.currentCharacter(prefs)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -426,10 +427,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             Theme.starTheme = prefs.starTheme
         }
         if (Theme.star) {
-            val cur = SpineSkins.byIndex(prefs.skinIndex)
-            if (!cur.assetBase.startsWith("star_")) {
-                prefs.skinIndex = 10
-            }
+            // 星铁模式下也允许自由切皮肤：以前这里把非 star_ 皮肤强制改成不存在的 10，
+            // 导致点任何希儿/爱莉希雅皮肤都被重置（表现为“皮肤切换不了”）。
             Theme.character = SpineSkins.currentCharacter(prefs)
         }
         runCatching {
@@ -951,10 +950,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     /** 所有角色/皮肤统一按“头骨—脚骨”身体高度与脚底锚点定位。 */
     /** 所有皮肤统一按可见包围盒：同一顶部、同一高度、同一水平中心。 */
     private fun fitSpine(bundle: SpineBundle) {
-        if (prefs.skinIndex == 10) {
-            bundle.fitByBounds(viewport.worldWidth * 0.84f, VIEW_H * 0.10f, VIEW_H * 0.46f)
-            return
-        }
         // 脚底统一；Elysia 的头部骨骼离头顶更远，按同一身体骨高会显得偏小，单独补 18%。
         val bodyScale = if (isElysia()) {
             // 爱愿妖精的裙摆/头饰更宽，单独缩一档

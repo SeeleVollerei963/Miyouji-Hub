@@ -1,3 +1,19 @@
+## 状态板 2026-12-10 02:52 +08（lead / 皮肤切换修复 + 主题化事件卡）
+
+### 已完成
+- **1.11.1 / 1104 已构建、装机、验证、归档**（用户反馈：希儿皮肤切换不了 + 通知卡适配角色蓝/粉）。
+- 皮肤切换根因：`MainActivity.onCreate` 星铁分支把非 `star_*` 皮肤强制写成 `skinIndex = 10`；`SpineSkins.all` 只有 0..9 且 assets 无 `star_*`，越界后回落 `all[0]`，任何点选都被重置成「愈生佑翎」。已删除该分支与 `fitSpine` 的 `index == 10` 死分支，新增 `SpineSkins.normalize()` 并在 `onCreate` 归一化旧值。
+- 新增 `EventCardDrawable`：半透明毛玻璃 + 顶部高光 + 1dp 描边 + 柔光，按 `Theme.character` 取希儿（蓝青）/爱莉希雅（粉色）；`EventAdapter.VH.bind()` 绑定。
+- 真机实测（Q3 8GP7N18627002566，`versionName=1.11.1`）：爱莉希雅「女仆皮肤」→希儿「彼岸双生·白希」→爱莉希雅「嗨♪爱愿妖精」→希儿，模型/背景/「使用中」均正确切换且重启保持；事件卡随之蓝/粉（截图 `.shots/k9.png` 蓝、`k16.png` 粉、`k17.png` 蓝）。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.11.1-skinandcard-1308a3f2.apk`（125,362,778 B，SHA-256 `1308A3F2…`）+ `MANIFEST-1.11.1-skinandcard-1308a3f2.json`。
+- 顺带确认 1.10.2 的离线模式文案真机生效：`离线模式 · 请检查电脑端中枢是否已启动（每 30 秒自动重试）`（截图 `.shots/k12.png` 的可访问性文本）。
+
+### 待办
+- 1.11.1 是否发 GitHub Release / 灰度范围待用户定。
+- 事件卡在「星铁日常」以外事件（DRAGON.END、MEELE 等）下的配色未逐一截图，逻辑同一条路径。
+
+### 下一步
+- 等用户验收皮肤切换与蓝/粉事件卡；之后按 `docs/UI_BACKLOG.md` 继续下一项。
 ## 状态板 2026-12-10 02:50 +08（session-8eec34fd / lead）
 
 ### 已完成
