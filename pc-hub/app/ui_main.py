@@ -31,6 +31,8 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QGraphicsOpacityEffect,
     QApplication,
+    QTextBrowser,
+    QProgressBar,
     QGridLayout,
     QGraphicsDropShadowEffect,
     QStyle,
@@ -1133,23 +1135,26 @@ class TitleBar(QWidget):
 
 
 class UpdateDialog(QDialog):
-    """更新提示：双阈值（force/prompt）。与主窗同语言，不用 QMessageBox。"""
+    """更新提示：双阈值（force/prompt），支持应用内下载。"""
+
+    progress_sig = Signal(int, int, int)   # done, total, elapsed_ms
+    done_sig = Signal(bool, str)           # ok, path
 
     def __init__(self, parent, local: str, info: dict, force: bool = False) -> None:
         super().__init__(parent)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
         self.setModal(True)
-        self.setFixedSize(520, 360)
+        self.setFixedSize(520, 392)
         shell = QFrame(self)
         shell.setObjectName("shell")
-        shell.setGeometry(0, 0, 520, 360)
+        shell.setGeometry(0, 0, 520, 392)
         v = QVBoxLayout(shell)
-        v.setContentsMargins(26, 24, 26, 22)
+        v.setContentsMargins(26, 22, 26, 20)
         v.setSpacing(10)
 
         head = QHBoxLayout()
-        title = QLabel("发现新版本" if not force else "需要更新后才能继续使用")
+        title = QLabel("✨ 发现米游姬中枢新版本" if not force else "✨ 需要更新后才能继续使用")
         title.setStyleSheet(f"color:{TEXT};font-size:18px;font-weight:700;")
         head.addWidget(title, 0)
         head.addStretch(1)
@@ -1159,48 +1164,187 @@ class UpdateDialog(QDialog):
             head.addWidget(btn_x, 0, Qt.AlignTop)
         v.addLayout(head)
 
-        ver_row = QHBoxLayout()
-        cur = QLabel(f"当前 {local}")
-        cur.setStyleSheet(f"color:{MUTED};font-size:12px;")
-        new = QLabel(f"最新 {info.get('latest','')}")
-        new.setStyleSheet(f"color:{ACCENT};font-size:12px;font-weight:600;")
-        ver_row.addWidget(cur, 0)
-        ver_row.addSpacing(14)
-        ver_row.addWidget(new, 0)
-        ver_row.addStretch(1)
-        v.addLayout(ver_row)
+        badges = QHBoxLayout()
+        badges.setSpacing(8)
+        badges.addWidget(self._badge(f"v{local}", False), 0)
+        arrow = QLabel("→")
+        arrow.setStyleSheet(f"color:{MUTED};font-size:13px;")
+        badges.addWidget(arrow, 0)
+        badges.addWidget(self._badge(f"v{info.get('latest','')}", True), 0)
+        badges.addStretch(1)
+        v.addLayout(badges)
 
-        body = QTextEdit()
-        body.setReadOnly(True)
-        body.setFrameShape(QFrame.NoFrame)
-        body.setText((info.get("body") or "（本次更新未附带说明）").strip())
-        body.setStyleSheet(
-            f"QTextEdit {{ background: {SUNKEN}; color: {SUB}; border: none; border-radius: 8px;"
-            f" padding: 10px 12px; font-size: 12px; }}"
+        self.body = QTextBrowser()
+        self.body.setOpenExternalLinks(True)
+        self.body.setFrameShape(QFrame.NoFrame)
+        self.body.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.body.setStyleSheet(
+            "QTextBrowser { background: rgba(0,0,0,0.30); border: 1px solid rgba(255,255,255,0.08);"
+            " border-radius: 10px; padding: 10px 12px; color: #B8C4D2; font-size: 12px; }"
+            "QScrollBar:vertical { background: transparent; width: 4px; margin: 2px; }"
+            "QScrollBar::handle:vertical { background: rgba(255,255,255,0.18); border-radius: 2px; min-height: 24px; }"
+            "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }"
         )
-        v.addWidget(body, 1)
+        self.body.setHtml(self._notes_html(info.get("body") or ""))
+        v.addWidget(self.body, 1)
+        self._fit_body()
+
+        self.progress = QWidget()
+        pv = QVBoxLayout(self.progress)
+        pv.setContentsMargins(2, 10, 2, 6)
+        pv.setSpacing(8)
+        self.pbar = QProgressBar()
+        self.pbar.setRange(0, 100)
+        self.pbar.setTextVisible(False)
+        self.pbar.setFixedHeight(8)
+        self.pbar.setStyleSheet(
+            "QProgressBar { background: rgba(255,255,255,0.08); border: none; border-radius: 4px; }"
+            "QProgressBar::chunk { border-radius: 4px;"
+            " background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
+            " stop:0 #FFB6C1, stop:0.55 #B9A7FF, stop:1 #5DB8FF); }"
+        )
+        pv.addWidget(self.pbar)
+        self.plabel = QLabel("正在连接下载…")
+        self.plabel.setStyleSheet(f"color:{SUB};font-size:11px;")
+        pv.addWidget(self.plabel)
+        pv.addStretch(1)
+        v.addWidget(self.progress, 1)
+        self.progress.hide()
 
         foot = QHBoxLayout()
+        foot.setSpacing(10)
         foot.addStretch(1)
         if not force:
             later = QPushButton("稍后提醒")
             later.setObjectName("ghost")
+            later.setFixedHeight(32)
+            later.setMinimumWidth(92)
             later.clicked.connect(self._later)
             foot.addWidget(later)
-        go = QPushButton("立即更新")
-        go.setObjectName("primary")
-        go.clicked.connect(self._open)
-        foot.addWidget(go)
+        self.go = QPushButton("立即更新")
+        self.go.setObjectName("primary")
+        self.go.setStyleSheet(
+            "QPushButton { background:#5DB8FF; color:#06121F; border:none; border-radius:7px;"
+            " font-weight:700; padding:0 18px; }"
+            "QPushButton:hover { background:#7FC8FF; }"
+            "QPushButton:pressed { background:#3FA6F0; }"
+        )
+        self.go.setFixedHeight(32)
+        self.go.setMinimumWidth(150)
+        self.go.clicked.connect(self._start)
+        foot.addWidget(self.go)
         v.addLayout(foot)
 
         self._url = info.get("url") or version.release_page()
+        self._latest = info.get("latest") or ""
+        self._asset = ""
+        self._t0 = 0
+        self.progress_sig.connect(self._on_progress)
+        self.done_sig.connect(self._on_done)
 
+    # ---------- 视觉 ----------
+    def _badge(self, text: str, accent: bool) -> QLabel:
+        lab = QLabel(text)
+        lab.setAlignment(Qt.AlignCenter)
+        lab.setFixedHeight(24)
+        lab.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        if accent:
+            lab.setStyleSheet(
+                "color:#EAF6FF;background:rgba(93,184,255,0.22);"
+                "border:1px solid rgba(93,184,255,0.75);border-radius:9px;"
+                "padding:2px 9px;font-size:11px;font-weight:600;"
+            )
+        else:
+            lab.setStyleSheet(
+                "color:#9AA6B4;background:rgba(255,255,255,0.06);"
+                "border:1px solid rgba(255,255,255,0.10);border-radius:9px;"
+                "padding:2px 9px;font-size:11px;"
+            )
+        return lab
+
+    def _notes_html(self, text: str) -> str:
+        import html as _html
+
+        lines = []
+        for raw in (text or "（本次更新未附带说明）").splitlines():
+            line = raw.strip()
+            if not line:
+                lines.append("")
+                continue
+            low = line.lower()
+            if line.startswith(("🟢", "✨")) or "新增" in line[:6]:
+                color = "#7EE2A8"
+            elif line.startswith(("🔧", "🛠")) or "修复" in line[:6]:
+                color = "#FFD08A"
+            elif "优化" in line[:6] or "改进" in line[:6]:
+                color = "#8ED2FF"
+            else:
+                color = "#B8C4D2"
+            lines.append(f'<div style="color:{color};margin:2px 0">{_html.escape(line)}</div>')
+        return "".join(lines)
+
+    def _fit_body(self) -> None:
+        doc = self.body.document()
+        doc.setTextWidth(440)
+        h = doc.size().height()
+        self.body.setFixedHeight(max(96, min(int(h) + 22, 200)))
+
+    # ---------- 行为 ----------
     def _later(self) -> None:
         self.done(2)
 
-    def _open(self) -> None:
-        QDesktopServices.openUrl(QUrl(self._url))
-        self.accept()
+    def _start(self) -> None:
+        self.go.setEnabled(False)
+        self.go.setText("正在准备…")
+        threading.Thread(target=self._resolve_and_download, daemon=True).start()
+
+    def _resolve_and_download(self) -> None:
+        import os
+        import tempfile
+
+        assets = updater.fetch_assets(self._latest)
+        url = ""
+        for a in assets:
+            if str(a.get("name", "")).lower().endswith(".exe"):
+                url = a.get("browser_download_url") or ""
+                break
+        if not url:
+            QTimer.singleShot(0, lambda: QDesktopServices.openUrl(QUrl(self._url)))
+            QTimer.singleShot(0, self.accept)
+            return
+        dest = os.path.join(tempfile.gettempdir(), f"MiyoujiHub.Install.{self._latest}.exe")
+        self._t0 = int(time.time() * 1000)
+        ok = updater.download(url, dest, on_progress=lambda d, t: self.progress_sig.emit(d, t, 0))
+        self.done_sig.emit(ok, dest)
+
+    def _on_progress(self, done: int, total: int, _ms: int) -> None:
+        if self.body.isVisible():
+            self.body.hide()
+            self.progress.show()
+        pct = int(done * 100 / total) if total else min(99, done // (3 * 1024 * 1024))
+        self.pbar.setValue(pct)
+        elapsed = max(0.4, (time.time() * 1000 - self._t0) / 1000)
+        speed = done / elapsed / (1024 * 1024)
+        self.plabel.setText(f"正在极速下载 {pct}%（{speed:.1f} MB/s）")
+
+    def _on_done(self, ok: bool, path: str) -> None:
+        import os
+        import subprocess
+
+        if not ok:
+            self.progress.hide()
+            self.body.show()
+            self.go.setEnabled(True)
+            self.go.setText("重试")
+            self.plabel.setText("下载失败，请检查网络")
+            return
+        self.plabel.setText("下载完成，正在启动安装程序…")
+        self.pbar.setValue(100)
+        try:
+            subprocess.Popen([path])
+        except Exception:  # noqa: BLE001
+            QDesktopServices.openUrl(QUrl(self._url))
+        QTimer.singleShot(1200, lambda: os._exit(0))
 
     def paintEvent(self, e) -> None:  # noqa: N802
         p = QPainter(self)
@@ -1918,7 +2062,7 @@ class HubWindow(QMainWindow):
         qr_row.setContentsMargins(0, 0, 0, 4)
         qr_row.setSpacing(12)
         self.settings_qr = QLabel()
-        self.settings_qr.setFixedSize(64, 64)
+        self.settings_qr.setFixedSize(88, 88)
         self.settings_qr.setAlignment(Qt.AlignCenter)
         qr_row.addWidget(self.settings_qr, 0, Qt.AlignVCenter)
         qv = QVBoxLayout()
@@ -1936,6 +2080,15 @@ class HubWindow(QMainWindow):
         qv.addWidget(qt)
         qv.addWidget(qhint)
         qv.addLayout(qlinks)
+        qmeta = QHBoxLayout()
+        qmeta.setSpacing(10)
+        self.update_lab = QLabel(f"v{version.VERSION_NAME} · 构建号 {version.VERSION_CODE}")
+        self.update_lab.setStyleSheet(f"color: {MUTED}; font-size: 10px;")
+        self.update_btn = link_btn("检查更新", lambda: self._check_update(True))
+        qmeta.addWidget(self.update_lab, 0)
+        qmeta.addWidget(self.update_btn, 0)
+        qmeta.addStretch(1)
+        qv.addLayout(qmeta)
         qr_row.addLayout(qv, 1)
         c1.layout().addLayout(qr_row)
         line0 = QFrame()
@@ -1970,18 +2123,7 @@ class HubWindow(QMainWindow):
         hk_row.setSpacing(8)
         hk_row.addWidget(self.hotkey_edit, 0, Qt.AlignVCenter)
         hk_row.addWidget(self.hotkey_box, 0, Qt.AlignVCenter)
-        add_row(c1, "全局热键", "显示 / 隐藏主窗口", hk_wrap)
-
-        self.update_btn = QPushButton("检查更新")
-        self.update_btn.setObjectName("ghost")
-        self.update_btn.clicked.connect(lambda: self._check_update(True))
-        self.update_lab = add_row(
-            c1,
-            f"版本 {version.VERSION_NAME}",
-            f"构建号 {version.VERSION_CODE} · GitHub Releases",
-            self.update_btn,
-            last=True,
-        )
+        add_row(c1, "全局热键", "显示 / 隐藏主窗口", hk_wrap, last=True)
         pv.addWidget(c1)
 
         # ---------- 分组 2：数据与网络 ----------
