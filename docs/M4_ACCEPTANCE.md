@@ -11,7 +11,7 @@
   $h = Invoke-RestMethod http://127.0.0.1:8088/health
   "{0:HH:mm} rss={1}MB cpu={2}% threads={3}" -f (Get-Date), $h.proc.rss_mb, $h.proc.cpu, $h.proc.threads
   Start-Sleep 360
-} | Tee-Object -FilePath D:\MiYouJi\soak-24h.log
+} | Tee-Object -FilePath D:\MiYouJi\hub-24h.log
 ```
 
 判定：CPU 常驻 ≤0.1%，内存 30–80MB 区间且 24h 内无单向增长（偶发 GC 波动正常）。

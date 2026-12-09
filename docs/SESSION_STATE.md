@@ -50,7 +50,7 @@
 - PC 0.4.22（173）：米游社 1034 限流修复——探测请求间隔 1.2s、角色反查后只打返回区服、1034 阶梯冷却 5/10/20/30 分钟并记 `miyoushe_cooldown_hits`、冷却结束自动补验证、`tick()` 非阻塞互斥、星铁便笺冷却期暂停；账号页倒计时/长提示自动换行、设置页「立即拉取」冷却期置灰。
 - 实测：22:41:24 / 22:46:41 / 22:56:41 / 23:16:55 四个冷却点均无人工操作自动探测，1034 阶梯 10→20→30 分钟封顶（第 4 次）；截图 `pc-hub/tools/shots/acct_pending_0.4.22.png`、`acct_0.4.22_after_verify.png`、`settings_cooldown_0.4.22.png`。
 - 发布：GitHub Release `v0.4.22`（private）asset 121,372,672 B / `9BC02F33…86313A1`；归档 `F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.21/0.4.22 + MANIFEST + INDEX.md，ACL `Everyone:(WD,AD)` 拒写）；`git push origin main` 完成。
-- 决定翻转：23:25 定的「保持 private 自用」已于 23:55 改为 **public**；`soak/`、`watch/`、`esp_test/` 从全部历史清除（`filter-branch` 重写 97 提交 + force-push + tag 重指，备份 bundle `D:\MiYouJi\_releases\seele-agest-pre-purge.bundle`），匿名 raw `version.json` 与 `releases/latest` 均 200 → 更新检查恢复可用。
+- 决定翻转：23:25 定的「保持 private 自用」已于 23:55 改为 **public**；早期实验目录从全部历史清除，匿名 raw `version.json` 与 `releases/latest` 均 200 → 更新检查恢复可用。
 - 全局热键：用户已修复注册，`Ctrl+Alt+M` 可用（原 `系统拒绝（code 0）` 项关闭）。
 
 ### 待办
@@ -325,7 +325,7 @@
 
 ### 待办
 - 星铁：窗口 inset 重做；Q 版 spine/语音模型接入。
-- 原神方案剩余模块（手表 BLE、Agent 工具、PET、更新入口）。
+- 原神方案剩余模块（Agent 工具、PET、更新入口）。
 
 ## 状态板 2026-12-09 23:00 +08
 

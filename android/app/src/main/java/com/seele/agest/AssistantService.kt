@@ -28,7 +28,7 @@ class AssistantService : Service() {
     private val mihoyo = MihoyoClient()
     private lateinit var prefs: Prefs
     private var wakeLock: PowerManager.WakeLock? = null
-    private var soakJob: Job? = null
+    private var diagJob: Job? = null
     private var hubJob: Job? = null
     @Volatile private var hubClient: HubClient? = null
     @Volatile private var hubEncrypted = false
@@ -67,22 +67,22 @@ class AssistantService : Service() {
         NotificationHelper.createChannels(this)
         startForeground(1, NotificationHelper.serviceNotification(this))
         chargeHandler.postDelayed(chargeTick, 8_000L)
-        SoakLog.log("service", "create version=${AppInfo.shortVersion}")
+        DiagLog.log("service", "create version=${AppInfo.shortVersion}")
         val pm = getSystemService(PowerManager::class.java)
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SeeleAgest::poll").apply {
             setReferenceCounted(false)
             acquire()
         }
         val ignoring = pm.isIgnoringBatteryOptimizations(packageName)
-        SoakLog.log("service", "batteryOptIgnored=$ignoring")
-        SoakAlarm.schedule(this)
+        DiagLog.log("service", "batteryOptIgnored=$ignoring")
+        DiagAlarm.schedule(this)
         ChargeNotifier.register(this)
         pollJob = scope.launch { pollLoop() }
         mihoyoJob = scope.launch { mihoyoLoop() }
-        soakJob = scope.launch {
+        diagJob = scope.launch {
             while (scope.isActive) {
                 delay(5 * 60 * 1000L)
-                SoakLog.snapshot(this@AssistantService, "heartbeat")
+                DiagLog.snapshot(this@AssistantService, "heartbeat")
             }
         }
         hubJob = scope.launch { hubLoop() }
@@ -238,7 +238,7 @@ class AssistantService : Service() {
                 val found = HubDiscovery.discover(6000L)
                 if (found == null) {
                     BridgeLink.note(false, "hub discovery timeout")
-                    SoakLog.log("hub", "discovery timeout, 等待中枢广播")
+                    DiagLog.log("hub", "discovery timeout, 等待中枢广播")
                     delay(1200L)
                     continue
                 }
@@ -251,7 +251,7 @@ class AssistantService : Service() {
             if (!ok && failures >= 3 && prefs.hubEndpoint.isNotBlank()) {
                 // 中枢重启后 WebSocket 端口会变，旧地址失效时回到广播发现
                 prefs.hubEndpoint = ""
-                SoakLog.log("hub", "endpoint 失效，重新广播发现")
+                DiagLog.log("hub", "endpoint 失效，重新广播发现")
             }
             if (failures == 0) {
                 delay(600L)
@@ -293,7 +293,7 @@ class AssistantService : Service() {
                 BridgeLink.note(true)
                 prefs.hubLastSeenAt = System.currentTimeMillis()
                 HubRuntime.lastMsgAt = System.currentTimeMillis()
-                SoakLog.log("hub", "ws open ${ep.host}:${ep.port}")
+                DiagLog.log("hub", "ws open ${ep.host}:${ep.port}")
                 sendPhoneStatus()
             }
 
@@ -310,7 +310,7 @@ class AssistantService : Service() {
                 HubRuntime.connected = false
                 HubRuntime.reconnectCount = (HubRuntime.reconnectCount + 1).coerceAtMost(99)
                 BridgeLink.note(false, "hub closed $code")
-                SoakLog.log("hub", "closed code=$code reason=$reason")
+                DiagLog.log("hub", "closed code=$code reason=$reason")
                 HubRuntime.hubLog("closed code=$code")
                 done.complete(code == 1000)
             }
@@ -319,7 +319,7 @@ class AssistantService : Service() {
                 HubRuntime.connected = false
                 HubRuntime.reconnectCount = (HubRuntime.reconnectCount + 1).coerceAtMost(99)
                 BridgeLink.note(false, t.javaClass.simpleName)
-                SoakLog.log("hub", "fail ${t.javaClass.simpleName}")
+                DiagLog.log("hub", "fail ${t.javaClass.simpleName}")
                 HubRuntime.hubLog("fail ${t.javaClass.simpleName}")
                 done.complete(false)
             }
@@ -334,7 +334,7 @@ class AssistantService : Service() {
                     HubRuntime.forceRediscover = false
                     prefs.hubEndpoint = ""
                     HubRuntime.hubLog("manual rediscover")
-                    SoakLog.log("hub", "manual rediscover")
+                    DiagLog.log("hub", "manual rediscover")
                     runCatching { c.close() }
                     break
                 }
@@ -343,7 +343,7 @@ class AssistantService : Service() {
                 val idle = System.currentTimeMillis() - HubRuntime.lastMsgAt
                 if (HubRuntime.lastMsgAt > 0 && idle > 45_000L) {
                     // 半开连接看门狗：45s 无任何下行就主动重连
-                    SoakLog.log("hub", "watchdog idle ${idle / 1000}s，主动重连")
+                    DiagLog.log("hub", "watchdog idle ${idle / 1000}s，主动重连")
                     HubRuntime.hubLog("watchdog idle ${idle / 1000}s")
                     runCatching { c.close() }
                     break
@@ -470,7 +470,13 @@ class AssistantService : Service() {
                     prefs.sp.edit().putLong(dedupeKey, nowMs).apply()
                     EventRepository.add(listOf(ev))
                     if (!AppState.foreground) NotificationHelper.showEvent(this, ev)
-                    if (game == "starrail" && !prefs.dnd) starrailSpeak(title, content)
+                    if (game == "starrail" && !prefs.dnd) {
+                        if (prefs.inQuietHours()) {
+                            HubRuntime.hubLog("quiet hours: skip starrail voice ${title.take(12)}")
+                        } else {
+                            starrailSpeak(title, content)
+                        }
+                    }
                 } else {
                     HubRuntime.hubLog("automation dedupe ${title.take(20)}")
                 }
@@ -490,7 +496,7 @@ class AssistantService : Service() {
                 }
             }
             "unlock_phone" -> {
-                SoakLog.log("hub", "unlock_phone")
+                DiagLog.log("hub", "unlock_phone")
                 AppState.kioskUnlockRequest?.invoke()
             }
         }
@@ -525,17 +531,17 @@ class AssistantService : Service() {
         if (!AppState.foreground || screenOff) {
             NotificationHelper.showEvent(this, ev)
             when {
-                !prefs.eventVoice -> SoakLog.log("hub", "announce 跳过：播报开关关闭")
-                prefs.inQuietHours() -> SoakLog.log("hub", "announce 跳过：静音时段")
-                prefs.dnd -> SoakLog.log("hub", "announce 跳过：勿扰模式")
+                !prefs.eventVoice -> DiagLog.log("hub", "announce 跳过：播报开关关闭")
+                prefs.inQuietHours() -> DiagLog.log("hub", "announce 跳过：静音时段")
+                prefs.dnd -> DiagLog.log("hub", "announce 跳过：勿扰模式")
                 else -> {
                     runCatching { ChargeVoice.announce(this, msg) }
-                    SoakLog.log("hub", "voice announce: " + msg.take(40))
+                    DiagLog.log("hub", "voice announce: " + msg.take(40))
                 }
             }
         }
         if (kind == "bgi") HubRuntime.bgi = body.ifBlank { title }
-        SoakLog.log("hub", "event kind=$kind msg=${msg.take(60)}")
+        DiagLog.log("hub", "event kind=$kind msg=${msg.take(60)}")
         HubRuntime.hubLog("event $kind: " + msg.take(28))
     }
 
@@ -575,11 +581,11 @@ class AssistantService : Service() {
     }
 
     override fun onDestroy() {
-        SoakLog.log("service", "destroy")
+        DiagLog.log("service", "destroy")
         ChargeNotifier.unregister(this)
         pollJob?.cancel()
         mihoyoJob?.cancel()
-        soakJob?.cancel()
+        diagJob?.cancel()
         hubJob?.cancel()
         runCatching { hubClient?.close() }
         hubClient = null

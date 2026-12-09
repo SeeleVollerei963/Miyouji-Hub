@@ -48,7 +48,6 @@ android/**/*.keystore
 
 # ---- åª’ä½“ / æ¨¡åž‹ / ä¸´æ—¶äº§ç‰© ----
 voice/
-soak/**/*.wav
 tmp_tts/
 tmp_tts_v2/
 .tmp/
@@ -62,9 +61,6 @@ desktop.ini
 # ---- æœ¬åœ°å®žéªŒä¸Žå·¥å…·ç¼“å­˜ ----
 .tools/
 .tmp/
-esp_test/**/build/
-watch/**/build/
-watch/**/.pio/
 *.zip
 *.7z
 *.mp4
@@ -81,7 +77,4 @@ docs/session*.jsonl
 pc-hub/installer/hashed/
 android/tools/sherpa_aar/
 
-# ÊµÑé¼ÇÂ¼£¨2026-12-09 Æð²»ÔÙÈë¿â£¬½ö±¾µØ±£Áô£©
-/soak/
-/watch/
-/esp_test/
+# ÊµÂ¼2026-12-09 â£¬Ø±

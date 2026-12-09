@@ -87,7 +87,7 @@
             android:exported="false" />
 
         <receiver
-            android:name=".SoakAlarmReceiver"
+            android:name=".DiagAlarmReceiver"
             android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"

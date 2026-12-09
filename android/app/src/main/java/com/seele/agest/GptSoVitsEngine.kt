@@ -99,12 +99,12 @@ class GptSoVitsEngine(
             return
         }
         if (offline || (BridgeLink.known && !BridgeLink.online)) {
-            SoakLog.log("tts", "fallback offline=$offline bridgeKnown=${BridgeLink.known}")
+            DiagLog.log("tts", "fallback offline=$offline bridgeKnown=${BridgeLink.known}")
             fallback.speak(text, onStart, onDone)
             return
         }
         if (System.currentTimeMillis() < ttsDownUntil.get()) {
-            SoakLog.log("tts", "cooldown fallback")
+            DiagLog.log("tts", "cooldown fallback")
             fallback.speak(text, onStart, onDone)
             return
         }
@@ -131,7 +131,7 @@ class GptSoVitsEngine(
                 ttsDownUntil.set(System.currentTimeMillis() + 5 * 60 * 1000L)
                 handler.post {
                     if (generation.get() == gen) {
-                        SoakLog.log("tts", "http failed fallback: ${e.javaClass.simpleName}")
+                        DiagLog.log("tts", "http failed fallback: ${e.javaClass.simpleName}")
                         fallback.speak(text, onStart, onDone)
                     }
                 }

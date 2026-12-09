@@ -41,8 +41,8 @@ object ChargeNotifier {
                 addAction(Intent.ACTION_POWER_DISCONNECTED)
             })
             dyn = r
-            SoakLog.log("charge", "dynamic receiver registered")
-        }.onFailure { SoakLog.log("charge", "dynamic register failed " + it.message) }
+            DiagLog.log("charge", "dynamic receiver registered")
+        }.onFailure { DiagLog.log("charge", "dynamic register failed " + it.message) }
     }
 
     fun unregister(context: Context) {}
@@ -57,7 +57,7 @@ object ChargeNotifier {
         val line = if (elysia) "电量在慢慢回来，别着急" else "那就休息一下吧，我守着你"
         val played = StandbyVoiceBank.playText(app, character, line)
         if (!played) ChargeVoice.announce(app, line)
-        SoakLog.log("charge", "preview played=$played character=$character text=$line")
+        DiagLog.log("charge", "preview played=$played character=$character text=$line")
     }
 
     fun check(context: Context) {
@@ -77,24 +77,24 @@ object ChargeNotifier {
         val lastCurrent = sp.getInt("current_now", 0)
         probeTicks++
         if (plugged != wasPlugged || probeTicks % 8 == 0) {
-            SoakLog.log("charge", "probe plugged=$plugged current=${currentNow}uA prev=${lastCurrent}uA")
+            DiagLog.log("charge", "probe plugged=$plugged current=${currentNow}uA prev=${lastCurrent}uA")
         }
         sp.edit().putInt("current_now", currentNow).apply()
         if (plugged != wasPlugged) {
-            SoakLog.log("charge", "plugged change " + wasPlugged + " -> " + plugged)
+            DiagLog.log("charge", "plugged change " + wasPlugged + " -> " + plugged)
             sp.edit().putInt("plugged", plugged).apply()
             if (chargerNow && !chargerWas) {
                 onConnected(app)
             } else if (!chargerNow && chargerWas) {
                 lastCharging = false
-                SoakLog.log("charge", "power disconnected")
+                DiagLog.log("charge", "power disconnected")
             }
             return
         }
         if (!chargerNow) {
             val jump = currentNow - lastCurrent
             if (jump >= 400_000) {
-                SoakLog.log("charge", "current jump ${jump}uA -> treat as charger")
+                DiagLog.log("charge", "current jump ${jump}uA -> treat as charger")
                 onConnected(app)
             }
         }
@@ -108,7 +108,7 @@ object ChargeNotifier {
             lastCharging = false
             pendingPrompt?.let { handler.removeCallbacks(it) }
             pendingPrompt = null
-            SoakLog.log("charge", "power disconnected")
+            DiagLog.log("charge", "power disconnected")
             return
         }
         onConnected(app)
@@ -123,7 +123,7 @@ object ChargeNotifier {
         val lastAt = sp.getLong("last_at", 0L)
         // 只对同一次插电做去重：10 秒内重复广播视为同一事件；拔插一次就算新事件，必须播。
         if (nowMs - lastAt in 1..1_500L) {
-            SoakLog.log("charge", "skip duplicate broadcast (last=${nowMs-lastAt}ms)")
+            DiagLog.log("charge", "skip duplicate broadcast (last=${nowMs-lastAt}ms)")
             return
         }
         sp.edit().putLong("last_at", nowMs).apply()
@@ -132,7 +132,7 @@ object ChargeNotifier {
             SpineSkins.currentCharacter(prefs) == "elysia"
         }.getOrDefault(false)
         val black = !elysia && prefs.skinIndex == 2
-        SoakLog.log("charge", "power connected isElysia=$elysia isBlack=$black pet=${prefs.petMode}")
+        DiagLog.log("charge", "power connected isElysia=$elysia isBlack=$black pet=${prefs.petMode}")
 
         // 充电提示只用角色语音包，不调用在线 TTS，也不播本地提示音。
         val character = when {
@@ -146,7 +146,7 @@ object ChargeNotifier {
             "那就休息一下吧，我守着你"
         }
         val prompt = Runnable {
-            SoakLog.log("charge", "prompt=$line character=$character")
+            DiagLog.log("charge", "prompt=$line character=$character")
             runCatching {
             app.startForegroundService(android.content.Intent(app, AssistantService::class.java))
             val pm = app.getSystemService(android.os.PowerManager::class.java)
@@ -155,7 +155,7 @@ object ChargeNotifier {
         runCatching { }
             val played = StandbyVoiceBank.playText(app, character, line)
             if (!played) ChargeVoice.announce(app, line)
-            SoakLog.log("charge", "voice pack played=$played character=$character")
+            DiagLog.log("charge", "voice pack played=$played character=$character")
         }
         pendingPrompt?.let { handler.removeCallbacks(it) }
         pendingPrompt = prompt

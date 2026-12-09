@@ -1,4 +1,0 @@
-2026-11-20 01:21:35.979 app onCreate version=v0.5.32
-2026-11-20 01:21:36.548 service create version=v0.5.32
-2026-11-20 01:21:36.650 bridge online
-2026-11-20 01:21:36.932 tts http failed fallback: IllegalStateException

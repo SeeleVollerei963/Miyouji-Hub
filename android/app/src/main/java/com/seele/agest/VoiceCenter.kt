@@ -79,7 +79,7 @@ object VoiceCenter {
             )
         }
         rules = out
-        SoakLog.log("voice", "rules loaded n=" + out.size)
+        DiagLog.log("voice", "rules loaded n=" + out.size)
         normalized = out.map { r -> r to r.match }
     }
 
@@ -101,7 +101,7 @@ object VoiceCenter {
     fun takeAction(ctx: Context, event: String, message: String): Action? {
         ensureLoaded(ctx)
         val list = rules ?: return null
-        SoakLog.log("voice", "take ev=" + event.take(20) + " msg=" + message.take(12))
+        DiagLog.log("voice", "take ev=" + event.take(20) + " msg=" + message.take(12))
         val hay = (event + " " + message).lowercase()
         var matched: Rule? = null
         for (r in list) {
@@ -119,14 +119,14 @@ object VoiceCenter {
         }
         sp.edit().putLong("at_" + rule.id, now).apply()
         if (rule.mode == "silent" || rule.lines.isEmpty()) {
-            SoakLog.log("voice", "rule=" + rule.id + " mode=" + rule.mode)
+            DiagLog.log("voice", "rule=" + rule.id + " mode=" + rule.mode)
             return Action(rule.id, null, rule.mode, rule.gesture, rule.vibrate, rule.beep)
         }
         val idx = sp.getInt("idx_" + rule.id, 0)
         val line = rule.lines[idx % rule.lines.size]
         val text = if (line.contains("%s")) line.replace("%s", message) else line
         sp.edit().putInt("idx_" + rule.id, (idx + 1) % rule.lines.size).apply()
-        SoakLog.log("voice", "rule=" + rule.id + " line=" + text.take(24) + " mode=" + rule.mode)
+        DiagLog.log("voice", "rule=" + rule.id + " line=" + text.take(24) + " mode=" + rule.mode)
         return Action(rule.id, text.ifBlank { null }, rule.mode, rule.gesture, rule.vibrate, rule.beep)
     }
     /** 短音效：高频提示用 SoundPool，长语音仍走 MediaPlayer（StandbyVoiceBank）。 */

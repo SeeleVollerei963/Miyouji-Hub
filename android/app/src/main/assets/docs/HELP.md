@@ -8,7 +8,7 @@
 语音识别 · 9881 · 可选，电脑端识别长句
 通知桥启动方式：
 python seele-agest\p0\bridge\server.py
-语音合成和语音识别的启动命令见 voice/README.md、p0/README.md。
+语音合成/识别命令见 `pc-hub/README.md`。
 2. 手机连接
 1. 打开应用，点左上角菜单，进入设置。
 2. 填写桥接地址，例如 http://192.168.1.13:8088。

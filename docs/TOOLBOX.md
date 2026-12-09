@@ -9,7 +9,7 @@
 | 今日原神驾驶舱 | 已验证 | 米游社便笺（树脂/委托/探索/洞天宝钱）+ 桥接事件 + 下一条提醒；未登录时提示去连接设置扫码 |
 | PC 桥管家 | 已验证 | 探测 8088/9880/9881 `/health`，显示延迟与最近错误；实测 8088 在线、9880/9881 离线 |
 | 语音待办 | UI 已验证 | 支持“N 分钟后 / N 小时后 / 今天 18:30 / 明天 8 点”，写入 `ReminderCenter` |
-| 每周终端周报 | 已验证 | 近 7 天启动、桥接在线/离线、alarm、语音、提醒、异常统计；只读本机 `SoakLog` |
+| 每周终端周报 | 已验证 | 近 7 天启动、桥接在线/离线、alarm、语音、提醒、异常统计；只读本机 `DiagLog` |
 | 语音剧场·好感度 | 已验证 | 按当前角色/黑希选择 300 条语音包；随机待机台词 + 送花 +3，好感度存本地 |
 | 圣遗物截图评分器 | 已验证（OCR） | ML Kit 中文 OCR；按暴击/爆伤/攻击/精通/充能/生命/防御加权，35 分起算，最高 100 |
 | 截图问答 | UI 已验证 | 选图 → OCR → 把文字和问题交给 DeepSeek Agent；无 Key 时只显示 OCR 文本 |
@@ -42,10 +42,3 @@ seele-agest\.tools\gradle-8.7\bin\gradle.bat assembleRelease
 - APK：`android/app/build/outputs/apk/release/app-release.apk`
 - 0.5.89：187,046,837 B，SHA-256 `13C8A90C7558FFB4F810FE2689671ECFD6181800A9C7ECE33650FB2108E7D821`
 - F 盘快照：`F:\SeeleAgest\apk-snapshots\seele-agest-0.5.89-13c8a90c.apk`
-
-## 手表 BLE 说明
-
-- Android 9（targetSdk 28）扫描 BLE 需要 `ACCESS_FINE_LOCATION`；旧代码只在 API 31+ 申请 `BLUETOOTH_SCAN/CONNECT`，在 Nova 3e 上永远不会弹权限，表现为“未识别到”。
-- 现在非 API 31 设备会申请定位权限，并检查定位开关；扫描不再强制过滤 `SERVICE` UUID，先尝试已配对的 `Seele-Watch`。
-- 若仍停在“连接中/未连接”，说明手表端未上电、未广播或 GATT 服务未启动，属于手表固件侧。
-

@@ -70,7 +70,7 @@ object StandbyVoiceBank {
         val lines = load(context, character)
         if (lines.isEmpty()) {
             if (missingLogged.add(character)) {
-                SoakLog.log("standby", "pack missing character=$character")
+                DiagLog.log("standby", "pack missing character=$character")
                 Log.i(TAG, "standby pack missing character=$character")
             }
             return false
@@ -88,7 +88,7 @@ object StandbyVoiceBank {
         if (ready.isEmpty()) {
             val total = prefs.getInt(KEY_SKIP, 0) + standby.size
             prefs.edit().putInt(KEY_SKIP, total).apply()
-            SoakLog.log(
+            DiagLog.log(
                 "standby",
                 "skip cooldown count=$total ready=0/${standby.size} character=$character"
             )
@@ -107,7 +107,7 @@ object StandbyVoiceBank {
 
         prefs.edit().putLong("last_${line.id}", now).apply()
         pushRecent(prefs, line.id)
-        SoakLog.log(
+        DiagLog.log(
             "standby",
             "play id=${line.id} category=${line.category} char=$character " +
                 "dur=${line.durationMs}ms skipped=${standby.size - ready.size}"
@@ -149,7 +149,7 @@ object StandbyVoiceBank {
         if (!ok) return false
         prefs.edit().putLong("last_${line.id}", now).apply()
         pushRecent(prefs, line.id)
-        SoakLog.log(
+        DiagLog.log(
             "companion",
             "play id=${line.id} category=${line.category} char=$character dur=${line.durationMs}ms"
         )
@@ -181,7 +181,7 @@ object StandbyVoiceBank {
             false
         }
         if (ok) {
-            SoakLog.log(
+            DiagLog.log(
                 "voice",
                 "play fixed id=${line.id} category=${line.category} char=$character " +
                     "dur=${line.durationMs}ms text=${text.take(20)}"
