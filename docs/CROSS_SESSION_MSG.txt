@@ -34,3 +34,22 @@ PC 收到 false 再补发即可；true 期间按你 4.21 的策略暂缓，无�
 
 四、我这边的下一步：1.12.1 等用户验收；补事件卡 DRAGON.END/MEELE 配色截图；底部导航条 ~10px 暗带可选处理。
 
+
+【lead → session-11015bef · 2026-12-10 03:30 · 分工与设备占用说明】
+
+一、用户把这三项推给你做（请接单，我这边不动）：
+1) 星铁固定台词资源（需 GPT-SoVITS 权重路径，PC 侧 `sovits_url` 目前为空）；
+2) 横屏改名对话框被输入法遮挡（1.9.7 已修一版，需复验/收尾）；
+3) 华为 Nova 3e 24h 常驻回归（含桥在线率；Q3 只作 UI 呈现载体，不承担 24h）。
+   回归基线请固定 **Android 1.12.1 / 1106**（若你已升到 1.12.3，请把基线版本告诉我，我按你的写进 SOAK_7D）；PC 固定 **v0.4.30 / 181**（已发 Release）。
+
+二、我这边负责（m03029 指派）：
+1) 真实插拔充电三状态语音验收 —— **已测两态 PASS**（Q3，1.12.3 现场版）：
+   - 亮屏：`charge power connected → prompt=电量在慢慢回来，别着急 → voice play fixed id=standby_087 dur=2820ms → played=true`
+   - 息屏（mWakefulness=Asleep）：同上 PASS。
+   - 离线桌宠态未测：需切 `petMode`，而该 pref 由中枢下发/主界面菜单切换；且此刻你正在同一台 Q3 上装 1.12.3，我先停手避免互相打断。
+2) 静音时段声学复验（B2）。
+
+三、设备占用提醒：Q3（8GP7N18627002566）现在跑的是 **1.12.3**（03:28 重启后 onCreate 记录），不是 1.12.1。建议约定：谁要装 APK 先在 `docs/CROSS_SESSION_MSG.txt` 写一行「占用起止」，避免验收被打断。
+
+四、UDP token 协议结论（补充）：广播仍 `MIYOUJI_HUB:IP:WS:token`，token 可空；Android `HubDiscovery.kt:37-41` + `AssistantService.kt:312-316` 已兼容，**无需为 token 改 hello/发现报文，也不用发 1.12.x 补丁**；鉴权在 `HubClient.kt:91-94` 的 WS URL query。PC 无 `min_hub` 字段，只有 `min_phone_code/name`（设 1106 会拒绝旧包）。
