@@ -15,6 +15,26 @@ from . import version
 
 
 def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
+    """优先读 version.json（云控 latest/min/灰度），失败再回退 GitHub Releases。"""
+    try:
+        r = requests.get(version.CONFIG_RAW, timeout=timeout)
+        if r.status_code == 200:
+            cfg = r.json() or {}
+            latest = str(cfg.get("latestVersion") or "").strip()
+            if latest:
+                return {
+                    "latest": latest,
+                    "min": str(cfg.get("minVersion") or version.MIN_SUPPORTED),
+                    "channel": str(cfg.get("channel") or "stable"),
+                    "gradation": list(cfg.get("gradation") or []),
+                    "notes": (cfg.get("notes") or "").strip(),
+                    "url": version.release_page(),
+                    "name": f"Miyouji Hub {latest}",
+                    "body": (cfg.get("notes") or "").strip(),
+                    "prerelease": version.is_prerelease(latest),
+                }
+    except Exception:  # noqa: BLE001
+        pass
     try:
         r = requests.get(
             version.latest_api(),
@@ -31,6 +51,7 @@ def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
         return None
     return {
         "latest": tag,
+        "min": version.MIN_SUPPORTED,
         "url": d.get("html_url") or version.release_page(),
         "name": d.get("name") or tag,
         "body": (d.get("body") or "").strip(),
@@ -40,7 +61,7 @@ def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
 
 def evaluate(local: str, info: dict[str, Any], snooze_until: float = 0, now: float | None = None) -> dict[str, Any]:
     now = time.time() if now is None else now
-    min_v = version.MIN_SUPPORTED
+    min_v = info.get("min") or version.MIN_SUPPORTED
     latest = info["latest"]
     if version.compare(local, min_v) < 0:
         return {"action": "force", "latest": latest, "url": info["url"], "reason": f"本地 {local} 低于最低支持版本 {min_v}"}
