@@ -1398,6 +1398,124 @@ class UpdateDialog(QDialog):
         p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 16, 16)
 
 
+
+class MinPhoneDialog(QDialog):
+    """最低手机版本：版本名 + versionCode，二次点击确认。"""
+
+    def __init__(self, parent, cfg: dict) -> None:
+        super().__init__(parent)
+        self.cfg = cfg
+        self.armed = False
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setFixedSize(430, 300)
+        self.setStyleSheet(
+            "QDialog { background: transparent; }"
+            "QFrame#shell { background: #0D1219; border: 1px solid rgba(255,255,255,0.12);"
+            " border-radius: 14px; }"
+            "QLabel { color: #E9F1FA; }"
+            "QLabel#key { color: #8A94A6; }"
+            "QLineEdit { background: #20273A; border: 1px solid rgba(255,255,255,0.14);"
+            " border-radius: 7px; padding: 4px 9px; color: #FFFFFF; }"
+            "QLineEdit:focus { border: 1px solid #5DB8FF; }"
+            "QPushButton#ghost { background: rgba(255,255,255,0.08); color: #D8E8F8;"
+            " border: 1px solid rgba(255,255,255,0.18); border-radius: 7px; padding: 5px 14px; }"
+            "QPushButton#ghost:hover { background: rgba(255,255,255,0.18); }"
+            "QPushButton#primary { background: #5DB8FF; color: #06121F; border: none;"
+            " border-radius: 7px; padding: 5px 14px; font-weight: 700; }"
+            "QPushButton#primary:hover { background: #7FC8FF; }"
+        )
+        shell = QFrame(self)
+        shell.setObjectName("shell")
+        shell.setGeometry(0, 0, 430, 300)
+        v = QVBoxLayout(shell)
+        v.setContentsMargins(24, 20, 24, 18)
+        v.setSpacing(10)
+        title = QLabel("最低手机版本")
+        title.setStyleSheet(f"color:{TEXT};font-size:17px;font-weight:700;")
+        v.addWidget(title)
+        sub = QLabel("低于该版本的手机连接时会被断开并提示更新；版本号填 0 表示不限制。")
+        sub.setWordWrap(True)
+        sub.setStyleSheet(f"color:{MUTED};font-size:11px;")
+        v.addWidget(sub)
+
+        row1 = QHBoxLayout()
+        lab1 = QLabel("版本名")
+        lab1.setFixedWidth(72)
+        lab1.setObjectName("key")
+        self.name = QLineEdit(str(cfg.get("min_phone_name") or ""))
+        self.name.setPlaceholderText("如 1.9.2")
+        row1.addWidget(lab1)
+        row1.addWidget(self.name, 1)
+        v.addLayout(row1)
+
+        row2 = QHBoxLayout()
+        lab2 = QLabel("versionCode")
+        lab2.setFixedWidth(72)
+        lab2.setObjectName("key")
+        self.code = QLineEdit(str(int(cfg.get("min_phone_code") or 0)))
+        self.code.setPlaceholderText("如 1092；0 = 不限制")
+        row2.addWidget(lab2)
+        row2.addWidget(self.code, 1)
+        v.addLayout(row2)
+
+        self.warn = QLabel("")
+        self.warn.setWordWrap(True)
+        self.warn.setStyleSheet("color:#FF8F9A;font-size:11px;")
+        v.addWidget(self.warn)
+        v.addStretch(1)
+
+        foot = QHBoxLayout()
+        foot.addStretch(1)
+        cancel = QPushButton("取消")
+        cancel.setObjectName("ghost")
+        cancel.clicked.connect(self.reject)
+        self.ok = QPushButton("保存")
+        self.ok.setObjectName("primary")
+        self.ok.setFixedWidth(104)
+        self.ok.clicked.connect(self._ok_clicked)
+        foot.addWidget(cancel)
+        foot.addWidget(self.ok)
+        v.addLayout(foot)
+
+        self.name.textChanged.connect(self._sync_code)
+
+    def _sync_code(self, text: str) -> None:
+        parts = text.strip().split(".")
+        if len(parts) >= 2 and all(x.isdigit() for x in parts[:3]):
+            major = int(parts[0])
+            minor = int(parts[1])
+            patch = int(parts[2]) if len(parts) > 2 else 0
+            self.code.setText(str(major * 1000 + minor * 10 + patch))
+
+    def _ok_clicked(self) -> None:
+        name = self.name.text().strip()
+        try:
+            code = int(self.code.text().strip() or 0)
+        except ValueError:
+            self.warn.setText("versionCode 必须是数字")
+            return
+        if not self.armed:
+            self.armed = True
+            self.ok.setText("再次点击确认")
+            self.warn.setText(
+                f"确认后：低版本手机将被立即断开并要求更新（目标 {name or '未命名'} / code={code}）"
+            )
+            QTimer.singleShot(4000, self._disarm)
+            return
+        self.cfg["min_phone_code"] = max(0, code)
+        self.cfg["min_phone_name"] = name
+        from app import config as cfg_mod
+
+        cfg_mod.save(self.cfg)
+        self.accept()
+
+    def _disarm(self) -> None:
+        self.armed = False
+        if self.isVisible():
+            self.ok.setText("保存")
+            self.warn.setText("")
+
 class HubWindow(QMainWindow):
     update_result = Signal(object)
     W, H = 1080, 740
@@ -2198,7 +2316,13 @@ class HubWindow(QMainWindow):
         self.auto_status_box = Toggle(
             bool(self.cfg.get("auto_status", True)), on_change=self._toggle_auto_status
         )
-        add_row(c2, "设备状态自动刷新", "", self.auto_status_box, last=True)
+        add_row(c2, "设备状态自动刷新", "", self.auto_status_box)
+
+        self.min_phone_btn = QPushButton("")
+        self.min_phone_btn.setObjectName("ghost")
+        self.min_phone_btn.clicked.connect(self._edit_min_phone)
+        add_row(c2, "最低手机版本", "低于此版本会被断开并提示更新", self.min_phone_btn, last=True)
+        self._refresh_min_phone_btn()
         pv.addWidget(c2)
 
         # ---------- 分组 3：性能与危险操作 ----------
@@ -2477,6 +2601,23 @@ class HubWindow(QMainWindow):
             self.hub.log("已开启开机自启；想要登录不弹窗，请再打开「静默启动」", "info")
             self.hub.log("已同时开启静默启动（开机不弹主窗）", "info")
 
+    def _refresh_min_phone_btn(self) -> None:
+        if not hasattr(self, "min_phone_btn"):
+            return
+        code = int(self.cfg.get("min_phone_code") or 0)
+        name = str(self.cfg.get("min_phone_name") or "")
+        self.min_phone_btn.setText("不限制" if code <= 0 else f"当前 {name or code}")
+
+    def _edit_min_phone(self) -> None:
+        d = MinPhoneDialog(self, self.cfg)
+        if d.exec() == QDialog.Accepted:
+            self._refresh_min_phone_btn()
+            code = int(self.cfg.get("min_phone_code") or 0)
+            self.hub.log(
+                f"最低手机版本已设为 {self.cfg.get('min_phone_name') or '未命名'}（code={code}）",
+                "warn" if code else "info",
+            )
+
     def _toggle_gpu(self, on: bool) -> None:
         sysmod.set_gpu_low_power(bool(on))
         self.hub.log(("已启用" if on else "已取消") + "核显节能偏好", "info")
@@ -2583,19 +2724,19 @@ class HubWindow(QMainWindow):
         self.perf_up.setText(f"运行  {up_s}")
         self.perf_ev.setText(f"事件  {ev}")
 
-    def _check_update(self, manual: bool = False) -> None:
-        """双阈值更新检查：latestVersion 来自 GitHub Releases；minVersion 为代码兜底。"""
+    def _check_update(self, manual: bool = False, force: bool = False) -> None:
+        """双阈值更新检查：latestVersion 来自 version.json（回退 Releases）。"""
         if getattr(self, "_update_busy", False):
             return
         self._update_busy = True
         if manual:
             self.update_btn.setEnabled(False)
             self.update_btn.setText("检查中…")
-        threading.Thread(target=self._update_worker, args=(manual,), daemon=True).start()
+        threading.Thread(target=self._update_worker, args=(manual, force), daemon=True).start()
 
-    def _update_worker(self, manual: bool) -> None:
+    def _update_worker(self, manual: bool, force: bool = False) -> None:
         info = updater.fetch_latest()
-        self.update_result.emit({"info": info, "manual": manual})
+        self.update_result.emit({"info": info, "manual": manual, "force": force})
 
     def _on_update_result(self, payload) -> None:
         self._update_busy = False
@@ -2612,6 +2753,8 @@ class HubWindow(QMainWindow):
             info,
             float(self.cfg.get("update_snooze_until", 0) or 0),
         )
+        if (payload or {}).get("force"):
+            res = {"action": "prompt", "latest": info["latest"], "url": info["url"], "reason": "手动联调"}
         self.hub.log(f"更新检查：{res['reason']}", "info")
         if res["action"] == "none":
             self.update_lab.setText(res["reason"])
