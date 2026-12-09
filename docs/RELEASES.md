@@ -51,3 +51,4 @@
 
 - 星铁 Q 版按当前动画姿态的 slot 包围盒定标（getBounds(Vector2,Vector2,FloatArray)），未重置 setup pose；二级卡片 window 透明+decorView padding=0+cutout ALWAYS。APK：seele-agest-1.9.5-bbox-a28d92ed.apk（待装机验证）。
 | 0.4.17 | 168 | 2026-12-09 | 全量 | 星铁页：顶部 Banner v2（更强左侧暗化）、环形内开拓力闪电图标、数据卡拉高到 300 | 云控 latestVersion=0.4.17 |
+| 0.4.18 | 169 | 2026-12-09 | 全量 | 星铁顶栏换用新绘 Banner（左暗化渐变） | 云控 latestVersion=0.4.18 |
