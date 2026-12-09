@@ -8,12 +8,12 @@
 - 证据截图：`android/screenshots/ui199_home_glass.png`、`android/screenshots/ui199_card.png`；细节文档 `docs/UI_HOME_GLASS_1.9.9.md`。
 
 ### 进行中
-- 无（本轮 UI 条目已交付；下一步提交推送并等中枢恢复后补真事件卡验证）。
+- 无（本轮 UI 条目已交付并推送 `3af2791`；下一步等中枢恢复后补真事件卡验证）。
 
 ### 待办
 - 中枢恢复在线后，用真实 `automation.starrail` 事件验证「🌸 星铁日常 + 任务代码 · notify-test-C」两行卡片。
 - 沿用 backlog：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移（用户已取消 D 项）、C2 历史表归档、长 soak。
-- 提交并推送本轮 Android 1.9.9 改动（先 `git fetch --all --tags --force` 再 `git reset --hard origin/main`，遵守 pre-push 防呆）。
+- `git reset --hard` 并发冲突已恢复：本轮改动已提交推送（`3af2791`），`stash@{0}: pre-reset` 仍保留可删。
 
 ### 阻塞
 - 中枢进程当前未运行（兄弟会话正在重打包安装器），`clients=0`；本轮验收不依赖中枢，已用本地测试事件完成。
