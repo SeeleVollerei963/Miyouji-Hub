@@ -1114,7 +1114,7 @@ object ToolboxUi {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(activity, 16), dp(activity, 8), dp(activity, 16), dp(activity, 12))
         }
-        val status = label(activity, "统计近 7 天 soak.log…", 12f, ink(activity))
+        val status = label(activity, "统计近 7 天 diag.log…", 12f, ink(activity))
         root.addView(status)
         root.addView(label(activity, "周报只统计本机日志，不上传。", 9f).apply {
             setPadding(0, dp(activity, 5), 0, 0)
@@ -1127,8 +1127,8 @@ object ToolboxUi {
     }
 
     private fun buildWeekly(): String {
-        val f = SoakLog.file()
-        if (!f.exists()) return "还没有 soak.log。\n运行一天后再来看周报。"
+        val f = DiagLog.file()
+        if (!f.exists()) return "还没有 diag.log。\n运行一天后再来看周报。"
         val since = System.currentTimeMillis() - 7L * 24 * 3600 * 1000
         var total = 0
         var appStarts = 0

@@ -13,7 +13,6 @@
 | [`docs/UI_BACKLOG.md`](docs/UI_BACKLOG.md) | UI 待办与验收记录 |
 | [`LEGAL.md`](LEGAL.md) | 法律与版权说明 |
 | [`PRIVACY.md`](PRIVACY.md) | 隐私说明 |
-| [`docs/README-seele-agest-history.md`](docs/README-seele-agest-history.md) | 早期「希儿 Agest」完整方案（手表 + 手机 + PC 桥） |
 
 ## 一句话结论
 
@@ -91,4 +90,3 @@ BetterGI ──HTTP POST──▶ 中枢 :8088 ──┐
 | [`android/`](android/) | 安卓终端（Kotlin + Jetpack） |
 | [`pc-hub/installer/`](pc-hub/installer/) | 自绘安装器与自解压引导 |
 | [`docs/`](docs/) | 方案、状态板、UI backlog、历史文档 |
-| `soak/`、`watch/`、`esp_test/` | 稳定性 / 手表 / ESP32 实验记录 |

@@ -53,7 +53,7 @@ object CompanionEngine {
             .putInt(key, if (score >= 20) score else score + 1)
             .putLong("${key}_last", now)
             .apply()
-        if (score < 20) SoakLog.log("companion", "learn pool=$last score=${score + 1}")
+        if (score < 20) DiagLog.log("companion", "learn pool=$last score=${score + 1}")
     }
 
     /** 连续 3 天不增长，就每 3 天空闲回落 1 点；升级后首次运行不会突然掉分。 */
@@ -78,7 +78,7 @@ object CompanionEngine {
             val today = dayKey()
             val lastDecayDay = sp.getString("decay_day_$pool", "")
             if (lastDecayDay == today) {
-                SoakLog.log("companion", "decay skip pool=$pool daily cap quietDays=$quietDays")
+                DiagLog.log("companion", "decay skip pool=$pool daily cap quietDays=$quietDays")
                 continue
             }
             val next = (score - 1).coerceAtLeast(0)
@@ -87,7 +87,7 @@ object CompanionEngine {
                 .putLong("${key}_last", last + 3 * day)
                 .putString("decay_day_$pool", today)
                 .apply()
-            SoakLog.log("companion", "decay pool=$pool score=$score -> $next quietDays=$quietDays applied=1 backlog=${steps - 1}")
+            DiagLog.log("companion", "decay pool=$pool score=$score -> $next quietDays=$quietDays applied=1 backlog=${steps - 1}")
         }
     }
 
@@ -120,7 +120,7 @@ object CompanionEngine {
         val day = dayKey()
         val count = if (sp.getString(KEY_DAY, "") == day) sp.getInt(KEY_COUNT, 0) else 0
         val cap = ((if (night) 2 else 4) - (if (low >= 5) 1 else 0) - (if (low >= 10) 1 else 0)).coerceAtLeast(1)
-        SoakLog.log("companion", "idle gate night=$night low=$low gapMin=${gap / 60000} cap=$cap")
+        DiagLog.log("companion", "idle gate night=$night low=$low gapMin=${gap / 60000} cap=$cap")
         if (now - sp.getLong(KEY_LAST, 0L) < gap) return false
         if (count >= cap) return false
         return speak(context, character, onMood, categoryFor(hour), if (night) "idle-night" else "idle", count, night)
@@ -160,7 +160,7 @@ object CompanionEngine {
             .putString(KEY_LAST_POOL, if (night) POOL_NIGHT else pool)
             .putLong(KEY_LAST_SPOKEN, now)
             .apply()
-        SoakLog.log("companion", "spoken reason=$reason category=$category pool=$pool count=$newCount")
+        DiagLog.log("companion", "spoken reason=$reason category=$category pool=$pool count=$newCount")
         return true
     }
 
@@ -191,12 +191,12 @@ object CompanionEngine {
         }
         if (chosen == lastPool && POOLS.size > 1) {
             val next = POOLS[(POOLS.indexOf(chosen) + 1) % POOLS.size]
-            SoakLog.log("companion", "pool repeat avoided $chosen -> $next")
+            DiagLog.log("companion", "pool repeat avoided $chosen -> $next")
             lastPool = next
             return next
         }
         lastPool = chosen
-        SoakLog.log("companion", "pool picked $chosen weights=$weighted")
+        DiagLog.log("companion", "pool picked $chosen weights=$weighted")
         return chosen
     }
 

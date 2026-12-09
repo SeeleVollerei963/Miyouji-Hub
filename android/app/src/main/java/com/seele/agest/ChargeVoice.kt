@@ -34,10 +34,10 @@ object ChargeVoice {
         if (ready && t != null) {
             speakNow(app, text)
         } else {
-            SoakLog.log("charge", "tts warming up, will speak when ready")
+            DiagLog.log("charge", "tts warming up, will speak when ready")
             handler.postDelayed({
                 if (!speaking) {
-                    SoakLog.log("charge", "tts still not ready, fallback")
+                    DiagLog.log("charge", "tts still not ready, fallback")
                     fallback(app, text)
                 }
             }, 2200L)
@@ -51,12 +51,12 @@ object ChargeVoice {
             t.setPitch(1.04f)
             t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "seele-charge")
         }
-        SoakLog.log("charge", "tts speak=$text")
+        DiagLog.log("charge", "tts speak=$text")
         speaking = true
         handler.postDelayed({
             val ok = runCatching { t.isSpeaking }.getOrDefault(false)
             speaking = ok
-            SoakLog.log("charge", "tts speaking=$ok")
+            DiagLog.log("charge", "tts speaking=$ok")
             if (!ok) fallback(app, text)
         }, 1800L)
     }
@@ -67,11 +67,11 @@ object ChargeVoice {
             if (status == TextToSpeech.SUCCESS) {
                 val r = runCatching { tts?.setLanguage(Locale.SIMPLIFIED_CHINESE) }.getOrDefault(-1)
                 ready = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
-                SoakLog.log("charge", "tts init status=$status ready=$ready lang=$r")
+                DiagLog.log("charge", "tts init status=$status ready=$ready lang=$r")
                 pendingText?.let { if (ready) speakNow(app, it) }
             } else {
                 ready = false
-                SoakLog.log("charge", "tts init failed status=$status")
+                DiagLog.log("charge", "tts init failed status=$status")
             }
         }
     }
@@ -95,7 +95,7 @@ object ChargeVoice {
     }
 
     fun fallback(app: Context, text: String) {
-        SoakLog.log("charge", "fallback notification")
+        DiagLog.log("charge", "fallback notification")
         val nm = app.getSystemService(NotificationManager::class.java) ?: return
         val pi = PendingIntent.getActivity(
             app, 0, Intent(app, MainActivity::class.java),

@@ -58,7 +58,7 @@ adb install -r app\build\outputs\apk\debug\app-debug.apk
 
 ## 首次配置
 
-1. 手机和 PC 同一 Wi-Fi；P0 桥已启动（`p0/start_bridge.bat`）。
+1. 手机和 PC 同一 Wi-Fi；PC 中枢已启动（安装版或 `pc-hub/run_hub.bat`）。
 2. 打开 App → “连接设置”：
    - 桥地址：`http://192.168.1.13:8088`（按你的 PC IP 改）
    - Token：`seele-p0-9x7k2m`（或你改过的）
@@ -120,7 +120,7 @@ adb logcat -s AndroidRuntime:E SeeleAgest:V
 | 已有 | 还没有 |
 | --- | --- |
 | 前台服务 + 轮询 | 手机端 GPT-SoVITS ONNX（当前走 PC HTTP） |
-| 事件列表 / 截图 | 手表 BLE |
+| 事件列表 / 截图 | — |
 | 高优先级通知 | 米游社登录 |
 | 开机自启 | 离线桌宠 |
 | Kiosk 入口 | 动作状态机的完整打断逻辑 |

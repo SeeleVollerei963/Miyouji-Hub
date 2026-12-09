@@ -148,7 +148,7 @@ public final class WeatherRefresh {
                 .putString("weather_code", r.code)
                 .apply();
         String line = r.desc + " " + r.temp + "°C";
-        SoakLog.INSTANCE.log("weather", "refresh " + summary + " icon=" + iconNameByRes(r.icon));
+        DiagLog.INSTANCE.log("weather", "refresh " + summary + " icon=" + iconNameByRes(r.icon));
         // 语音/气泡里的实时摘要也保持新鲜
         sp.edit().putString("weather_line", line).apply();
     }

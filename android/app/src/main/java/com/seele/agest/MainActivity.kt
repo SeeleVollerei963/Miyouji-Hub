@@ -298,8 +298,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private fun runCliImport(path: String) {
         uiHandler.postDelayed({
             runCatching { applyBackup(org.json.JSONObject(java.io.File(path).readText())) }
-                .onSuccess { msg -> SoakLog.log("restore", "cli applied " + msg); SeeleToast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show() }
-                .onFailure { e -> SoakLog.log("restore", "cli failed " + e.message) }
+                .onSuccess { msg -> DiagLog.log("restore", "cli applied " + msg); SeeleToast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show() }
+                .onFailure { e -> DiagLog.log("restore", "cli failed " + e.message) }
         }, 1200L)
     }
 
@@ -309,7 +309,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 ?: throw RuntimeException("读不到文件")
             applyBackup(org.json.JSONObject(text))
         }.onSuccess { msg ->
-            SoakLog.log("restore", "applied " + msg)
+            DiagLog.log("restore", "applied " + msg)
             SeeleToast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show()
             recreate()
         }.onFailure { e ->
@@ -332,19 +332,19 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             if (autoSp.getBoolean("done", false)) return@postDelayed
             val empty = prefs.memoryCity.isBlank() && prefs.memoryDrink.isBlank() &&
                 prefs.memorySleep.isBlank() && prefs.memoryFocus.isBlank() && prefs.memoryNote.isBlank()
-            SoakLog.log("restore", "check empty=" + empty + " city=" + prefs.memoryCity + " mem=" + memory.snapshot().size)
+            DiagLog.log("restore", "check empty=" + empty + " city=" + prefs.memoryCity + " mem=" + memory.snapshot().size)
             if (!empty) return@postDelayed
             val dir = getExternalFilesDir(null) ?: return@postDelayed
             val f = dir.listFiles { x -> x.name.startsWith("seele-backup-") && x.name.endsWith(".json") }
-                ?.maxByOrNull { it.lastModified() } ?: run { SoakLog.log("restore", "no backup file"); return@postDelayed }
-            SoakLog.log("restore", "prompt " + f.name)
+                ?.maxByOrNull { it.lastModified() } ?: run { DiagLog.log("restore", "no backup file"); return@postDelayed }
+            DiagLog.log("restore", "prompt " + f.name)
             android.app.AlertDialog.Builder(this)
                 .setTitle("发现备份")
                 .setMessage("检测到 " + f.name + "，要恢复记忆与设置吗？")
                 .setPositiveButton("恢复") { _, _ ->
                     runCatching { applyBackup(org.json.JSONObject(f.readText())) }
                         .onSuccess { msg ->
-                            SoakLog.log("restore", "auto applied " + msg)
+                            DiagLog.log("restore", "auto applied " + msg)
                             getSharedPreferences("seele_auto_restore", MODE_PRIVATE).edit().putBoolean("done", true).apply()
                             SeeleToast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show(); recreate()
                         }
@@ -461,7 +461,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         // 精简顶部 HUD：只保留天气、电量、网速；设备温度不再展示。
         (binding.tvDeviceTemp?.parent as? View)?.visibility = View.GONE
         AppContextHolder.init(this)
-        SoakLog.log("app", "onCreate version=${AppInfo.shortVersion}")
+        DiagLog.log("app", "onCreate version=${AppInfo.shortVersion}")
         AgentTools.attach(this)
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             window.attributes = window.attributes.apply {
@@ -491,7 +491,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                     val bytes = runCatching { f.readBytes() }.getOrNull()
                     val t = if (bytes == null) null else SherpaAsrEngine.transcribe(this, bytes)
                     val fixed = t?.let { SpeechTextNormalizer.fix(it) }
-                    SoakLog.log("asr", "test file=" + f.name + " raw=" + (t ?: "<null>") + " fixed=" + (fixed ?: "<null>"))
+                    DiagLog.log("asr", "test file=" + f.name + " raw=" + (t ?: "<null>") + " fixed=" + (fixed ?: "<null>"))
                 }
                 runOnUiThread { SeeleToast.makeText(this, "ASR test done: " + files.size, android.widget.Toast.LENGTH_LONG).show() }
             }.start()
@@ -499,8 +499,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         intent?.getStringExtra("exportPath")?.let { ep ->
             uiHandler.postDelayed({
                 runCatching { java.io.File(ep).writeText(exportJson().toString(2)) }
-                    .onSuccess { SoakLog.log("restore", "cli exported " + ep) }
-                    .onFailure { e -> SoakLog.log("restore", "cli export failed " + e.message) }
+                    .onSuccess { DiagLog.log("restore", "cli exported " + ep) }
+                    .onFailure { e -> DiagLog.log("restore", "cli export failed " + e.message) }
             }, 1600L)
         }
         if (intent?.getBooleanExtra("clearAdmin", false) == true) {
@@ -508,8 +508,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 val dpm = getSystemService(android.app.admin.DevicePolicyManager::class.java)
                 dpm.clearDeviceOwnerApp(packageName)
                 dpm.removeActiveAdmin(android.content.ComponentName(this, SeeleDeviceAdminReceiver::class.java))
-                SoakLog.log("kiosk", "admin cleared by hook")
-            }.onFailure { e -> SoakLog.log("kiosk", "clear admin failed: " + e.message) }
+                DiagLog.log("kiosk", "admin cleared by hook")
+            }.onFailure { e -> DiagLog.log("kiosk", "clear admin failed: " + e.message) }
         }
         maybeAutoRestore()
 
@@ -550,14 +550,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
         AppState.kioskUnlockRequest = {
             runOnUiThread {
-                SoakLog.log("hub", "收到 unlock_phone，kioskLocked=${prefs.kioskLocked}")
+                DiagLog.log("hub", "收到 unlock_phone，kioskLocked=${prefs.kioskLocked}")
                 if (prefs.kioskLocked) runCatching { unlockKiosk("hub") }
             }
         }
         // 自动化测试入口：adb shell am start -n com.seele.agest/.MainActivity --ez kiosk_lock true
         if (intent?.getBooleanExtra("kiosk_lock", false) == true && !prefs.kioskLocked) {
             prefs.kioskLocked = true
-            SoakLog.log("hub", "kiosk_lock extra: 进入锁定")
+            DiagLog.log("hub", "kiosk_lock extra: 进入锁定")
         }
         initOfflineCompanion()
         if (prefs.kioskLocked) binding.root.post { showKioskOverlay() }
@@ -615,7 +615,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                     lastAnimatedId = newest.id
                     binding.tvDialog.text = "事件：${newest.message}"
                     binding.tvDialog.visibility = View.VISIBLE
-                    SoakLog.log("voice", "evt gate id=" + newest.id + " state=" + uiState + " pet=" + prefs.petMode)
+                    DiagLog.log("voice", "evt gate id=" + newest.id + " state=" + uiState + " pet=" + prefs.petMode)
                     if (VoiceCenter.isDuplicate(newest.event, newest.message)) {
                         return@collect
                     }
@@ -626,7 +626,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                         if (newest.message.trim() == "$did:seele-kiosk") {
                             unlockKiosk("pc")
                         } else {
-                            SoakLog.log("kiosk", "pc unlock rejected did=" + did.take(6))
+                            DiagLog.log("kiosk", "pc unlock rejected did=" + did.take(6))
                         }
                         return@collect
                     }
@@ -652,7 +652,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                     }
                     val act = VoiceCenter.takeAction(this@MainActivity, newest.event, newest.message)
                     if (act != null) {
-                        SoakLog.log(
+                        DiagLog.log(
                             "notify",
                             "id=" + act.ruleId + " mode=" + act.mode + " ev=" + newest.event.take(20)
                         )
@@ -936,7 +936,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 )
             }
         } catch (t: Throwable) {
-            SoakLog.log("spine", "build fail skin=$index ${skin.assetBase}: ${t.message}")
+            DiagLog.log("spine", "build fail skin=$index ${skin.assetBase}: ${t.message}")
             if (index == 4) throw t
             prefs.skinIndex = 4
             return buildSpine(4)
@@ -2566,7 +2566,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (intent.getBooleanExtra("kiosk_lock", false) && !prefs.kioskLocked) {
             intent.removeExtra("kiosk_lock")
             prefs.kioskLocked = true
-            SoakLog.log("hub", "kiosk_lock intent: 进入锁定")
+            DiagLog.log("hub", "kiosk_lock intent: 进入锁定")
             binding.root.post { showKioskOverlay() }
         }
         intent.getStringExtra("importPath")?.let { runCliImport(it) }
@@ -2575,7 +2575,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             Thread {
                 val bytes = runCatching { java.io.File(wp).readBytes() }.getOrNull()
                 val t = if (bytes == null) null else SherpaAsrEngine.transcribe(this, bytes)
-                SoakLog.log("asr", "test file=" + wp + " bytes=" + (bytes?.size ?: 0) + " text=" + (t ?: "<null>"))
+                DiagLog.log("asr", "test file=" + wp + " bytes=" + (bytes?.size ?: 0) + " text=" + (t ?: "<null>"))
                 runOnUiThread { SeeleToast.makeText(this, "ASR: " + (t ?: "null"), android.widget.Toast.LENGTH_LONG).show() }
             }.start()
         }
@@ -3553,7 +3553,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 "SeeleAgest",
                 "asr source=local raw=${heard?.take(40)} fixed=${text?.take(40)}"
             )
-            SoakLog.log(
+            DiagLog.log(
                 "asr",
                 "source=local heardLen=${heard?.length ?: 0} fixedLen=${text?.length ?: 0}"
             )
@@ -5274,7 +5274,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (unlocked.isEmpty()) return
         val line = unlocked.random()
         lastDeepNight = now
-        android.util.Log.i("seele-soak", "deepnight lv=" + lv + " say=" + line.take(12))
+        android.util.Log.i("seele-diag", "deepnight lv=" + lv + " say=" + line.take(12))
         runOnUiThread { setMood("deepnight") }
         speak(line)
     }
@@ -5307,7 +5307,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (played) return
 
         // Elysia 固定台词必须有语音包；缺失时只显示文字，绝不回退 Huihui。
-        SoakLog.log("voice", "pack missing char=$character text=${text.take(30)}")
+        DiagLog.log("voice", "pack missing char=$character text=${text.take(30)}")
         if (character == "seele" && ::voice.isInitialized) {
             voice.speak(
                 text,
@@ -7107,7 +7107,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 if (volSample >= 0 && cur > volSample) volUpWatchAt = now
                 if (cur < volSample || cur < max) volUpWatchAt = 0L
                 if (max > 0 && cur == max && volUpWatchAt > 0L && now - volUpWatchAt >= 5000L) {
-                    SoakLog.log("kiosk", "volume max held 5s -> unlock")
+                    DiagLog.log("kiosk", "volume max held 5s -> unlock")
                     unlockKiosk("volume")
                     return
                 }
@@ -7293,7 +7293,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (kioskOn) {
-            SoakLog.log("kiosk", "key down=$keyCode repeat=${event?.repeatCount}")
+            DiagLog.log("kiosk", "key down=$keyCode repeat=${event?.repeatCount}")
             val now = android.os.SystemClock.uptimeMillis()
             when (keyCode) {
                 KeyEvent.KEYCODE_VOLUME_UP -> {

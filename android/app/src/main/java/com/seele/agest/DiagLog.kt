@@ -11,10 +11,10 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 24h soak 日志：所有关键状态落到外部私有目录，PC 关机/重启后仍可 adb pull。
- * 路径：/sdcard/Android/data/com.seele.agest/files/soak.log
+ * 24h 诊断日志：所有关键状态落到外部私有目录，PC 关机/重启后仍可 adb pull。
+ * 路径：/sdcard/Android/data/com.seele.agest/files/diag.log
  */
-object SoakLog {
+object DiagLog {
     private const val TAG = "SeeleAgest"
     private const val MAX_BYTES = 2L * 1024 * 1024
     private val lock = Any()
@@ -22,12 +22,12 @@ object SoakLog {
 
     fun log(event: String, detail: String = "") {
         val line = "${stamp.format(Date())} $event ${detail.trim()}"
-        runCatching { Log.i(TAG, "soak $line") }
+        runCatching { Log.i(TAG, "diag $line") }
         synchronized(lock) {
             runCatching {
                 val f = file()
                 if (f.length() > MAX_BYTES) {
-                    val old = File(f.parentFile, "soak.log.1")
+                    val old = File(f.parentFile, "diag.log.1")
                     if (old.exists()) old.delete()
                     f.renameTo(old)
                 }
@@ -59,11 +59,11 @@ object SoakLog {
 
     fun file(): File {
         val ext = AppContextHolder.get()?.getExternalFilesDir(null)
-        return if (ext != null) File(ext, "soak.log") else File("/sdcard/soak.log")
+        return if (ext != null) File(ext, "diag.log") else File("/sdcard/diag.log")
     }
 }
 
-/** 轻量全局 Context，供 SoakLog 使用；在 Application/首个 Activity 初始化。 */
+/** 轻量全局 Context，供 DiagLog 使用；在 Application/首个 Activity 初始化。 */
 object AppContextHolder {
     @Volatile private var app: Context? = null
     fun init(context: Context) { app = context.applicationContext }
@@ -86,7 +86,7 @@ object BridgeLink {
             known = true
             failures = 0
             lastOkAt = System.currentTimeMillis()
-            if (!before) SoakLog.log("bridge", "online")
+            if (!before) DiagLog.log("bridge", "online")
         } else {
             online = false
             known = true
@@ -94,7 +94,7 @@ object BridgeLink {
             lastFailAt = System.currentTimeMillis()
             lastError = error.take(160)
             if (before || failures == 1) {
-                SoakLog.log("bridge", "offline failures=$failures error=$lastError")
+                DiagLog.log("bridge", "offline failures=$failures error=$lastError")
             }
         }
     }

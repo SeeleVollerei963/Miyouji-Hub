@@ -11,17 +11,10 @@
 Release 与 Debug 签名不同，不能覆盖安装
 安装 Release 前需要卸载 Debug，会清空本机设置、Cookie、对话记忆
 keystore.properties` 和 `seele-release.jks` 必须一起备份，丢失后无法升级已安装版本
-24 小时稳定性压测
+稳定性验证
 
-脚本：`android/tools/soak_test.ps1`
-当前实例：Debug 0.5.0
-采样：每 60 秒
-记录：PID、电量、电池温度、充电状态、崩溃、PSS、桥健康
-输出：`soak/soak-YYYYMMDD-HHMMSS.csv` 和 `.log`
-压测期间：
-设备保持充电
-屏幕保持常亮
-不手动重启 App
+- PC 端 24h 驻留验收见 [`docs/M4_ACCEPTANCE.md`](docs/M4_ACCEPTANCE.md)。
+- 手机长稳由 App 内 `DiagLog` 记录（`adb pull` 可导出诊断日志），不再提供独立压测脚本。
 每 30 分钟记录一次汇总
 24 小时结束后检查：
 

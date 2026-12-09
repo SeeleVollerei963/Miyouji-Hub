@@ -1,4 +1,4 @@
-## UI 2.53 · 关于页与帮助入口
+﻿## UI 2.53 · 关于页与帮助入口
 
 - 抽屉「使用说明」改为「关于」页：希儿/米游姬·本地终端/非官方声明/签名/v1.01，连续点击 5 次（或长按标题）进入原有 4 页帮助。
 - 锁定页支持长按 2 秒直接唤醒密码框，提示文案同步；音量键在 LockTask 下系统不派发给 App，故保留 5 连点/长按作为主入口 + PC 解锁。
@@ -50,21 +50,21 @@
 ## UI 2.29 · 充电轮询独立于界面生命周期
 
 - 新增 Activity 独立 `chargeTick`（10s）与 AssistantService 独立 `chargeTick`（8s，前台服务+WakeLock），不随 onPause/息屏停表。
-- 验证：前台、按 Home 回桌面、息屏 三种场景模拟拔插，soak 均出现 `charge power disconnected → power connected → prompt → voice pack played=true`（22:10 前后两轮）。
+- 验证：前台、按 Home 回桌面、息屏 三种场景模拟拔插，诊断日志均出现 `charge power disconnected → power connected → prompt → voice pack played=true`（22:10 前后两轮）。
 - 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.01-ui2.29-1c2d1c5f.apk`。
 
 ## UI 2.28 · 充电检测双保险
 
 - 部分场景下静态广播仍收不到（强制停止/被系统回收/后台限制），新增 15 秒轮询兜底：`ChargeNotifier.check()` 在 Activity statusTick 与 AssistantService 循环里按 `DeviceStatus` 充电状态变化触发。
 - 静态 `ChargeReceiver` 保留；广播和轮询共用同一套“按插电事件去重 10 秒”逻辑，保证一次插电只响一次。
-- 验证：`dumpsys battery set ac/usb 0→1` 两轮，soak 均出现 `charge power connected → prompt → voice pack played=true`；第二轮照常播报。
+- 验证：`dumpsys battery set ac/usb 0→1` 两轮，诊断日志均出现 `charge power connected → prompt → voice pack played=true`；第二轮照常播报。
 - 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.01-ui2.28-6335bb0b.apk`。
 
 ## UI 2.27 · 充电提示改静态接收
 
 - 根因：充电广播只在 Activity/Service 动态注册，进程被系统回收后收不到广播，表现为三次插电都没声音。
 - 新增 `ChargeReceiver`（`AndroidManifest` 静态注册 `ACTION_POWER_CONNECTED/DISCONNECTED`，exported=false），进程不在也能触发；`ChargeNotifier.handlePower()` 统一处理，按插电事件去重 10 秒，拔插一次必播一次。
-- 验证：`dumpsys package` 可见 `com.seele.agest/.ChargeReceiver` 绑定 POWER_CONNECTED；测试入口 `--ez chargeTest true` 触发后 soak 记录 `charge prompt=…`、`voice pack played=true`。
+- 验证：`dumpsys package` 可见 `com.seele.agest/.ChargeReceiver` 绑定 POWER_CONNECTED；测试入口 `--ez chargeTest true` 触发后诊断日志记录 `charge prompt=…`、`voice pack played=true`。
 - 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.01-ui2.27-c5a92c47.apk`。
 
 ## UI 2.26 · 充电语音按次播报

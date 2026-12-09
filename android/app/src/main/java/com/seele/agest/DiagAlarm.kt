@@ -13,10 +13,10 @@ import androidx.core.content.ContextCompat
  *
  * 华为/EMUI 在深度待机时会冻结普通协程，即使前台服务持有 wake lock。
  * setExactAndAllowWhileIdle 能让进程在 Doze 中被短暂唤醒，至少把
- * soak 心跳写下来，并在进程被回收时把 AssistantService 拉起来。
+ * 心跳写下来，并在进程被回收时把 AssistantService 拉起来。
  */
-object SoakAlarm {
-    const val ACTION = "com.seele.agest.SOAK_ALARM"
+object DiagAlarm {
+    const val ACTION = "com.seele.agest.DIAG_ALARM"
     private const val REQUEST = 8801
     private const val INTERVAL_MS = 15 * 60 * 1000L
 
@@ -34,12 +34,12 @@ object SoakAlarm {
                 am.setExact(AlarmManager.RTC_WAKEUP, at, pi)
             }
         }.onFailure {
-            SoakLog.log("alarm", "schedule failed: ${it.javaClass.simpleName}")
+            DiagLog.log("alarm", "schedule failed: ${it.javaClass.simpleName}")
         }
     }
 
     private fun pending(context: Context): PendingIntent {
-        val intent = Intent(context, SoakAlarmReceiver::class.java).setAction(ACTION)
+        val intent = Intent(context, DiagAlarmReceiver::class.java).setAction(ACTION)
         return PendingIntent.getBroadcast(
             context,
             REQUEST,
@@ -49,18 +49,18 @@ object SoakAlarm {
     }
 }
 
-class SoakAlarmReceiver : BroadcastReceiver() {
+class DiagAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         AppContextHolder.init(context)
-        SoakLog.log("alarm", "wake")
-        SoakAlarm.schedule(context)
+        DiagLog.log("alarm", "wake")
+        DiagAlarm.schedule(context)
         runCatching {
             ContextCompat.startForegroundService(
                 context,
                 Intent(context, AssistantService::class.java)
             )
         }.onFailure {
-            SoakLog.log("alarm", "service start failed: ${it.javaClass.simpleName}")
+            DiagLog.log("alarm", "service start failed: ${it.javaClass.simpleName}")
         }
     }
 }
