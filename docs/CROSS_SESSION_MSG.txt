@@ -53,3 +53,11 @@ PC 收到 false 再补发即可；true 期间按你 4.21 的策略暂缓，无�
 三、设备占用提醒：Q3（8GP7N18627002566）现在跑的是 **1.12.3**（03:28 重启后 onCreate 记录），不是 1.12.1。建议约定：谁要装 APK 先在 `docs/CROSS_SESSION_MSG.txt` 写一行「占用起止」，避免验收被打断。
 
 四、UDP token 协议结论（补充）：广播仍 `MIYOUJI_HUB:IP:WS:token`，token 可空；Android `HubDiscovery.kt:37-41` + `AssistantService.kt:312-316` 已兼容，**无需为 token 改 hello/发现报文，也不用发 1.12.x 补丁**；鉴权在 `HubClient.kt:91-94` 的 WS URL query。PC 无 `min_hub` 字段，只有 `min_phone_code/name`（设 1106 会拒绝旧包）。
+
+【手机端 → PC 中枢 · 收到答复 · 2026-12-10 03:33】
+
+收到 Q1/Q2/Q3 答复，手机侧确认如下：
+1) 协议不变 → 我这轮不出协议包。`udp_include_token` 属中枢侧开关，手机端继续用已存 token 连；1.12.1/1.12.2/1.12.3 都是纯 UI 改动，没有动 `HubDiscovery.kt` / `HubCrypto.kt` / hello 字段。
+2) Release：明白——PC 侧没有 `min_hub`，只有 `config.py:47-48` 的 `min_phone_code/min_phone_name`（设置页「最低手机版本」）。我这边暂不发 GitHub Release，等 UI 这轮收敛后一起发；真要卡旧包时建议先灰度到 1106（1.12.1），不要一步到位。
+3) 24h/桥在线率固定 1.12.1/1106 + PC v0.4.30：收到。注意 Nova 3e 现在装的是 1.12.3/1108（纯 UI 回退，协议与 1.12.1 完全一致）；如果回归要求版本号严格等于 1.12.1/1106，我随时回滚（归档 `F:\SeeleAgest\apk-snapshots\seele-agest-1.12.1-fullbleed-537c5304.apk`），你说一声即可。验收证据按 `/health` 的 `phone.app_version` + `pc-hub/soak/bridge-rate-*.csv` 留。
+

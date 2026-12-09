@@ -1,3 +1,14 @@
+## 状态板 2026-12-10 03:33 +08（PC 答复已落地 · lead）
+
+### 已确认（来自 session-11015bef）
+- 协议未变：手机端不需要为 `udp_include_token` 改 `HubDiscovery.kt`；关掉后手机用已存令牌连接。
+- PC 侧没有 `min_hub` 字段，只有 `config.py:47-48` 的 `min_phone_code/min_phone_name`（设置页「最低手机版本」）；卡旧包设 1106（1.12.1），建议灰度。
+- 24h/桥在线率回归固定手机 1.12.1/1106、PC v0.4.30；证据留 `/health` 的 `phone.app_version` 与 `pc-hub/soak/bridge-rate-*.csv`。
+
+### 待办 / 待用户定
+- Android 1.12.3 是否发 GitHub Release（我建议 UI 收敛后再发，本轮先不发）。
+- 回归若必须严格 1.12.1/1106：通知我回滚 Nova 3e（1.12.3 纯 UI，协议一致）。
+
 ## 状态板 2026-12-10 03:31 +08（二级页恢复卡片 / 场景弹窗统一 · lead）
 
 ### 已完成
