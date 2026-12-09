@@ -1,3 +1,26 @@
+## 状态板 2026-12-10 00:10 +08
+
+### 已完成
+- PC 0.4.23（174）+ Android 1.9.4（1094）：本轮三项待办全部落地。
+  - UDP 明文令牌 → 可选：新配置 `udp_include_token`（默认 true），设置 → 数据与网络 新增「广播携带配对令牌」开关；关闭后广播为 `MIYOUJI_HUB:<ip>:<port>:`（3 段，无令牌）。
+  - 低电量 P1 / 状态刷新：`Hub.add_client()` 重连不再冲掉 `low_power` 等字段；`update_phone()` 的补发仅在确有客户端时执行，离线时事件留在队列等 hello 补发；控制台设备卡片显示「低电量·暂缓推送（队列 n）」。
+  - 进程降权：真实桌面复测 `GetPriorityClass=0x40`，启动日志「进程优先级：IDLE(最低)」，确认生效。
+  - Android 配套：`HubDiscovery` 接受 2 段广播、`saveHub` 空 token 不覆盖已配对令牌（关令牌后手机不掉线）。
+- 验证：`tmp_test_power_udp.py` 4 项断言通过；真机 UDP 抓包两态正确（`…:54182:0D4304` / `…:50939:`）；Android `assembleRelease` 通过并 `adb install -r` 到 Q3；PC 截图 `pc-hub/tools/shots/settings_0.4.23.png`（新开关、v0.4.23 (174)）。
+- 事故与恢复：调试中 `config.json` 被 PowerShell `ConvertFrom-Json` 重写异常，中枢重新生成令牌，手机连续 `拒绝连接（Token 错误）`；恢复广播令牌后手机 00:07:03 自动重连（`手机已连接: ANE-AL00`），无需扫码。教训：先停进程、用 python json 写、勿给 PSCustomObject 追加属性。
+- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.23.exe`（SHA-256 `B86E8814…F433A`）+ `MANIFEST-0.4.23.md`；APK `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.4-1094-f2366347.apk`（`F2366347…5A819`）；`INDEX.md` 补 0.4.23 与 Android 表；ACL `Everyone:(WD,AD)` 拒写、读取校验通过。
+
+### 待办
+- 观察 1034 是否自愈（对外部风控，代码侧已收口；冷却阶梯现为 5→10→20→30 封顶）。
+- PC 端其余待办：`minVersion` 恒 0.0.1 与灰度配置源、M4 性能自检页、24h 稳定性验收、星铁真实事件/未知事件兼容、托盘菜单补齐、安装器全流程实跑、PC_PIVOT_PLAN 文档同步、CI 注入 versionCode。
+- Android 待办：星铁态左侧内容仍有裁切（cutout inset）待修。
+
+### 阻塞
+- 无（外部风控只影响米游社数据刷新，不阻断构建/发布）。
+
+### 下一步
+- 收口 0.4.23/1.9.4：提交推送；下一个 PC 待办建议做「托盘菜单补齐」或「M4 性能自检页」。
+
 ## 状态板 2026-12-09 23:25 +08
 
 ### 已完成

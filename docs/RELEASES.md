@@ -56,6 +56,7 @@
 | 0.4.20 | 171 | 2026-12-09 | 全量 | 性能面板新增「更新 HH:MM:SS」与秒级运行时长 | 云控 latestVersion=0.4.20 |
 | 0.4.21 | 172 | 2026-12-09 | 全量 | 米游社限流（1034）修复：冷却阶梯 5/10/20/30 分钟、探测 1.2s 间隔且不再扫多区服、冷却结束自动验证、账号页倒计时、星铁便笺冷却期暂停 | 配置回滚：latestVersion=0.4.20 |
 | 0.4.22 | 173 | 2026-12-09 | 全量 | 0.4.21 的 UI 收尾：账号页长提示自动换行，不再把卡片顶出窗口 | 配置回滚：latestVersion=0.4.20 |
+| 0.4.23 | 174 | 2026-12-10 | 全量 | UDP 广播可选不携带配对令牌（设置页开关）；低电量暂缓事件离线保留、重连补发；断线重连不再冲掉 low_power 状态 | 配置回滚：latestVersion=0.4.22 |
 
 ## 0.4.21 / 0.4.22 — 2026-12-09 22:50（米游社限流冷却）
 - 类型：修复（补丁级），0.4.22 为同日 UI 收尾
@@ -79,3 +80,19 @@
 - 负责人：lead
 
 - 资源清理：删除星铁/三月七/流萤/昔涟相关 spine 与背景（star_march、star_firefly、1310、loading_Mar_7th、UI_Spine_PlayerReturnRecall*、bg/tianqiong、bg/cocoon），SpineSkins 仅保留 0–9（希儿 4 + 爱莉 6）；APK：seele-agest-1.9.5-leeonly-8d9475a7.apk。
+
+## 0.4.23 / 174 — 2026-12-10 00:00（安全与可靠性补丁）
+- 类型：修复 + 小功能（补丁级）
+- versionCode：174
+- 变更：
+  - `pc-hub/app/udp_broadcast.py` + `config.py`：新增 `udp_include_token`（默认 true）。关闭后广播只发 `MIYOUJI_HUB:<ip>:<port>:`，不再把配对令牌明文投到 18000 端口；`ui_main.py` 设置 → 数据与网络 新增「广播携带配对令牌」开关，切换即存盘并写日志。
+  - `pc-hub/app/hub.py`：`add_client()` 保留既有 `stats["phone"]` 字段（原来重连瞬间会把 `low_power` 冲掉）；`update_phone()` 的“电量恢复补发”仅在确有客户端时执行，手机离线时把事件留在队列等 hello 补发，不再静默丢弃。
+  - `pc-hub/app/ui_main.py`：控制台设备卡片在低电量时显示“低电量·暂缓推送（队列 n）”。
+  - `android`：`HubDiscovery.kt` 接受 2 段广播（无令牌）；`AssistantService.saveHub()` 空 token 不再覆盖已保存令牌 —— 与 PC 开关两侧配套，已配对设备不因关令牌掉线。
+- 验证：`tmp_test_power_udp.py` 4 项断言通过（UDP 两态 / 低电量 defer / 白名单直通 / 恢复补发与离线保留）；真机 UDP 抓包两态正确（开：`MIYOUJI_HUB:192.168.1.10:54182:0D4304`；关：`MIYOUJI_HUB:192.168.1.10:50939:`）；Android `assembleRelease` 通过并装回 Q3（1.9.4/1094），装完后手机自动重连；PC 截图 `pc-hub/tools/shots/settings_0.4.23.png`。
+- 安装包：`MiyoujiHub.Install.0.4.23.exe` 121,373,184 B，SHA-256 `B86E88140354FA29C4FF091F7D7984D1BDB26A109138D4C4315B54A7E32F433A`。
+- Android 包：`seele-agest-1.9.4-1094-f2366347.apk`，125,360,874 B，SHA-256 `F2366347414D9B3C6865DC9EB6578C07E036736AC0DB9AED606275314315A819`。
+- 回滚预案：`latestVersion` 指回 0.4.22。
+- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.23 + `MANIFEST-0.4.23.md` + `INDEX.md`）；APK 平铺 `F:\SeeleAgest\apk-snapshots\`；ACL `Everyone:(WD,AD)` 拒写，读取校验通过。
+- 事故记录：本轮调试中一次 `config.json` 经 PowerShell `ConvertFrom-Json` 重写后以异常状态被读取，中枢重新生成令牌，手机连续 `拒绝连接（Token 错误）`；恢复广播令牌后手机自动重连同新令牌（00:07 日志 `手机已连接: ANE-AL00`）。教训：改运行中的 config.json 必须先停进程，用 python json 写，且不要用 PSCustomObject 追加属性。
+- 负责人：lead
