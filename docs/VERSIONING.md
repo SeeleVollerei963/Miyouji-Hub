@@ -83,3 +83,24 @@
 - Android 不追溯历史，从 **1.9.0** 起算；`versionCode=1090`（高于已装 1002/1009，可覆盖升级）。
 - 旧 APK 全部移入 `F:\SeeleAgest\apk-snapshots\_legacy-2026-12-09\`，正式归档仅保留 `seele-agest-1.9.0.apk`。
 - 后续 Android：修复 +1（1.9.1），功能 +0.1（1.10.0），不兼容 +1.0（2.0.0）；versionCode 只增。
+
+## 双端版本锁（0.1.0 起）
+
+- PC `config.json`：`min_phone_code`（手机端最低 versionCode，0=不限制）、`min_phone_name`（提示用版本名）。
+- WS hello（PC→手机）：`version_code`、`min_hub`、`min_phone_code`、`min_phone_name`。
+- 手机连接后上报 `phone_status`（含 `app_version_code`）；PC 若低于 `min_phone_code`：
+  - 下发 `{"type":"need_update","min_code":…,"min_name":…,"reason":…}`；
+  - 关闭连接（code 4001）；日志记「手机端版本过低」。
+- 手机收到 `need_update`：本地通知 + 暂停重连 10 分钟（避免风暴）。
+- 客户端另有硬编码兜底：手机 `HubRuntime.minHub`（默认 "0.0.1"）比较 PC 的 `version_code`，过低则横幅提示升级 PC。
+- 升级流程（强更）：先把新 PC 包发到 `minVersion` 网关 → 云控 `latestVersion` → 旧客户端启动即提示；确认升级率后再提单端 `min_phone_code`。
+
+## 灰度与回滚
+
+- 白名单 10 人 → 日志无异常 → 逐步 1%/5%/20%/50%/100%。
+- 回滚 1 分钟：云端 `latestVersion` 指回上一稳定版（客户端不降级）；紧急修 bug 走补丁号（如 0.1.1）并设为 `minVersion` 强更。
+
+## Webhook 兼容与多游戏
+
+- 新增事件类型：小版本（如 0.1.0）；`code` 字段必须可缺省、未知事件 PC 只记日志并透传，不崩溃。
+- 星铁/多游戏：主版本（1.0.0），UI 分区（`原神控制台 / 星铁控制台 / 绝区零`），协议按 game 前缀路由。

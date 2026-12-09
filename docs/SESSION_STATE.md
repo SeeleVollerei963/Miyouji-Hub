@@ -1,3 +1,21 @@
+## 状态板 2026-12-09 14:10 +08
+
+### 已完成
+- PC `0.1.0`（147）：双端版本锁上线（WS hello 带 version_code/min_hub/min_phone_code；PC 对低于 `min_phone_code` 的手机下发 `need_update` 并断开；手机 1.9.1 接收后通知+10 分钟退避）。
+- 验证：`min_phone_code=1092` → 日志「手机端版本过低（1091 < 1092），已断开并提示更新」，手机被踢；恢复 1091 → `/health` `clients=1 ver=1.9.1 code=1091`。
+- Android `1.9.1`（1091）：上报 `app_version_code`、处理 `need_update`、banner 按 code 比较；归档 `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.1.apk`（sha256 `017978E6…1187`），1.9.0 移入 `_legacy-2026-12-09`。
+- 安装器 `MiyoujiHub.Install.0.1.0.exe` 121,183,232 B / `85B126AA…8814`；D:\MiYouJi 已部署。
+
+### 待办
+- 普通发版走补丁（0.1.1），版本号永不复用；下次 APK 归档 1.9.2。
+- 灰度白名单/云控 minVersion 的「配置源」尚未接到 settings，先手工改 config/云端 JSON。
+- 多游戏 0.2.0 规划：星铁控制台页面框架（UI 分区已在侧栏占位）。
+
+### 阻塞
+- 无。
+
+### 下一步
+- 发布 v0.1.0 Release（exe + APK 1.9.1）并推送；观察一周日志再动 `min_phone_code`。
 ## 状态板 2026-12-09 12:20 +08
 
 ### 已完成
