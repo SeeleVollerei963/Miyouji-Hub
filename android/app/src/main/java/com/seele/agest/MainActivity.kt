@@ -419,6 +419,12 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         Theme.starTheme = prefs.starTheme
         Theme.star = prefs.gameMode == "starrail"
         if (Theme.star) {
+            val skin = SpineSkins.byIndex(prefs.skinIndex)
+            if (skin.assetBase.startsWith("march")) prefs.starTheme = "march"
+            if (skin.assetBase.startsWith("firefly")) prefs.starTheme = "firefly"
+            Theme.starTheme = prefs.starTheme
+        }
+        if (Theme.star) {
             Theme.character = "elysia"
             prefs.skinIndex = 4
         }
@@ -1401,6 +1407,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         WindowCompat.setDecorFitsSystemWindows(window, true)
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
         window.decorView.systemUiVisibility = 0
+        window.navigationBarColor = Theme.accentDeep.toInt()
+        window.navigationBarDividerColor = Theme.accentDeep.toInt()
         WindowCompat.getInsetsController(window, window.decorView).apply {
             show(WindowInsetsCompat.Type.statusBars())
             show(WindowInsetsCompat.Type.navigationBars())

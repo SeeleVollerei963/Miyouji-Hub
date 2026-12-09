@@ -27,3 +27,6 @@
 - 主界面删除开拓力大字卡；星铁态隐藏原神树脂/委托条（HUD 只留天气/电量/网速）。
 - APK：seele-agest-1.9.4-star2-3ad0a5f2.apk（1094）。
 - 待：窗口 inset 单独立项；Q版 spine/语音等 D:\\BaiduNetdiskDownload 模型就位。
+
+- 星铁背景/主题色改为跟 Q 版 spine 皮肤走：ssetBase 以 march/irefly 开头时分别切 star_march/star_firefly 与粉/绿；导航栏色随 Theme.accentDeep。
+- APK：seele-agest-1.9.4-skin-theme-eded8513.apk（1094）。
