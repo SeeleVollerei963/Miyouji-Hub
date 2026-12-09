@@ -45,7 +45,6 @@ class AssistantService : Service() {
 
 
     private fun starrailSpeak(title: String, content: String) {
-        if (prefs.dnd || prefs.inQuietHours()) return
         val t = title + " " + content
         val line = when {
             t.contains("锄大地") -> "锄大地完成啦，辛苦啦"
