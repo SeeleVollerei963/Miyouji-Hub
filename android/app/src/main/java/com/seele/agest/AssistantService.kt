@@ -32,6 +32,7 @@ class AssistantService : Service() {
     private var hubJob: Job? = null
     @Volatile private var hubClient: HubClient? = null
     @Volatile private var hubEncrypted = false
+    @Volatile private var hubUpdateBlockedUntil = 0L
     @Volatile private var hubToken = ""
 
     private val chargeHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -201,6 +202,10 @@ class AssistantService : Service() {
     private suspend fun hubLoop() {
         var failures = 0
         while (scope.isActive) {
+            if (System.currentTimeMillis() < hubUpdateBlockedUntil) {
+                delay(60_000)
+                continue
+            }
             var ep = currentHub()
             if (ep == null) {
                 val found = HubDiscovery.discover(6000L)
@@ -339,6 +344,8 @@ class AssistantService : Service() {
                 HubRuntime.proto = obj.optInt("proto", HubRuntime.proto)
                 HubRuntime.hubVersion = obj.optString("version", HubRuntime.hubVersion)
             HubRuntime.minHub = obj.optString("min_hub", HubRuntime.minHub)
+                HubRuntime.hubVersionCode = obj.optLong("version_code", 0L)
+                HubRuntime.minHubCode = obj.optLong("min_hub_code", 0L)
                 HubRuntime.hubLog("hello hub=${HubRuntime.hubName} proto=${HubRuntime.proto} ver=${HubRuntime.hubVersion}")
                 BridgeLink.note(true)
                 prefs.hubLastSeenAt = System.currentTimeMillis()
@@ -347,6 +354,16 @@ class AssistantService : Service() {
             "status_query" -> {
                 HubRuntime.hubLog("hub 请求状态刷新")
                 sendPhoneStatus()
+            }
+            "need_update" -> {
+                val minName = obj.optString("min_name", "")
+                val reason = obj.optString("reason", "通信协议已升级")
+                HubRuntime.hubLog("hub 要求更新手机端: $reason (min=$minName)")
+                hubUpdateBlockedUntil = System.currentTimeMillis() + 10 * 60_000L
+                NotificationHelper.showReminder(
+                    this,
+                    "$reason → 请更新手机端至 ${minName.ifBlank { "最新版" }}",
+                )
             }
             "event" -> obj.optJSONObject("event")?.let { dispatchHubEvent(it) }
             "status" -> obj.optJSONObject("status")?.let { st ->
@@ -446,6 +463,9 @@ class AssistantService : Service() {
             if (battery in 1..100) lowPowerLatched = latched
             put("low_power", latched)
             put("app_version", runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "")
+            put("app_version_code", runCatching {
+                packageManager.getPackageInfo(packageName, 0).longVersionCode
+            }.getOrNull() ?: 0L)
         }
         val payload = JSONObject().apply {
             put("type", "phone_status")

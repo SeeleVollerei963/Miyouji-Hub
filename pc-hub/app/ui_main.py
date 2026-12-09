@@ -2128,7 +2128,7 @@ class HubWindow(QMainWindow):
         qv.addLayout(qlinks)
         qmeta = QHBoxLayout()
         qmeta.setSpacing(10)
-        self.update_lab = QLabel(f"v{version.VERSION_NAME} · 构建号 {version.VERSION_CODE}")
+        self.update_lab = QLabel(f"v{version.VERSION_NAME} ({version.VERSION_CODE}) · {version.BUILD_TIME}")
         self.update_lab.setStyleSheet(f"color: {MUTED}; font-size: 10px;")
         self.update_btn = link_btn("检查更新", lambda: self._check_update(True))
         qmeta.addWidget(self.update_lab, 0)

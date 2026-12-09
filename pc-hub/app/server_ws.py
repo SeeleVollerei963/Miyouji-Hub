@@ -11,6 +11,7 @@ from websockets.asyncio.server import serve
 
 from . import config as config_mod
 from . import __version__
+from .version import VERSION_CODE as version_code, MIN_SUPPORTED as min_supported
 
 
 class _EncConn:
@@ -165,6 +166,7 @@ class WSServer:
         q: asyncio.Queue = asyncio.Queue(maxsize=64)
         self.hub.bind_device(device)
         self.hub.add_client(device, asyncio.get_running_loop(), q, conn)
+
         try:
             await conn.send(json.dumps(self.hub.envelope({
                 "type": "hello",
@@ -172,7 +174,10 @@ class WSServer:
                 "enc": "aes-gcm" if enc_on else "",
                 "hub": self.cfg.get("hub_name", "米游姬"),
                 "version": __version__,
-                "min_hub": "3.11",
+                "version_code": version_code,
+                "min_hub": min_supported,
+                "min_phone_code": int(self.cfg.get("min_phone_code") or 0),
+                "min_phone_name": str(self.cfg.get("min_phone_name") or ""),
                 "server_time": time.time(),
             }), ensure_ascii=False))
 
@@ -199,6 +204,31 @@ class WSServer:
                     if isinstance(msg, dict):
                         self.hub.touch_client(device)
                         self._on_message(device, msg)
+                        if msg.get("type") in ("phone_status", "status"):
+                            try:
+                                raw_code = msg.get("app_version_code")
+                                if raw_code in (None, ""):
+                                    phone_obj = msg.get("phone") or {}
+                                    raw_code = phone_obj.get("app_version_code") if isinstance(phone_obj, dict) else None
+                                code = int(raw_code or 0)
+                            except (TypeError, ValueError):
+                                code = 0
+                            min_code = int(self.cfg.get("min_phone_code") or 0)
+                            if min_code and code and code < min_code:
+                                self.hub.log(
+                                    f"手机端版本过低（{code} < {min_code}），已断开并提示更新", "warn"
+                                )
+                                try:
+                                    await conn.send(json.dumps({
+                                        "type": "need_update",
+                                        "min_code": min_code,
+                                        "min_name": str(self.cfg.get("min_phone_name") or ""),
+                                        "reason": "通信协议已升级，请更新手机端后再连接",
+                                    }, ensure_ascii=False))
+                                    await conn.close(code=4001, reason="phone version too old")
+                                except Exception:  # noqa: BLE001
+                                    pass
+                                break
 
             tasks = [asyncio.create_task(sender()), asyncio.create_task(receiver())]
             try:
