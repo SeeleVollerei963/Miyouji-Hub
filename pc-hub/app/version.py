@@ -5,8 +5,8 @@
 """
 from __future__ import annotations
 
-VERSION_NAME = "0.4.11"
-VERSION_CODE = 162
+VERSION_NAME = "0.4.12"
+VERSION_CODE = 163
 CHANNEL = "stable"          # stable | beta | rc
 BUILD_TIME = "2026-12-09 15:30"
 MIN_SUPPORTED = "0.0.1"     # 断网兜底：低于此值强制更新
