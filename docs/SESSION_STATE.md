@@ -1,3 +1,19 @@
+## 状态板 2026-12-10 01:36 +08
+
+### 已完成
+- **历史深度清理完成并已强推**：`filter-branch`（范围修正为「根 `tools/`、根 `p0/` + 任意路径 soak/watch/esp_test/esp32，大小写不敏感」，不再误伤 `android/tools`、`pc-hub/tools`、`theme/tools`）→ `refs/original` 删除 + reflog expire + `gc --prune=now` → `git push --force-with-lease main` + `--force --tags`。远端 `main` 现为 `694e379`（109 commits），远端可达历史扫描 0 条命中；`android/tools` 59 个、`pc-hub/tools` 28 个、`theme/tools` 2 个文件仍在树中。
+- 备份：`F:\SeeleAgest\apk-snapshots\mirror-backup-pre-purge-2d71045.bundle`（366,386,855 B）、`mirror-backup-pre-purge-f52db4f.bundle`（366,839,234 B）。
+
+### 待办
+- 兄弟会话若还在旧历史上，需要 `git fetch --all && git reset --hard origin/main`（或重新 clone），否则会再次把旧历史推回来。
+- 其余沿用上一板：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移、C2 历史表归档。
+
+### 阻塞
+- 无（清理已完成；仅需确认没有其他会话持有旧 HEAD 后继续 push）。
+
+### 下一步
+- 确认兄弟会话已同步新历史 → 继续 backlog。
+
 ## 状态板 2026-12-10 01:25 +08
 
 ### 已完成
