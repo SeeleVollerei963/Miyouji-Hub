@@ -1443,15 +1443,19 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private var immersiveOn = true
 
     private fun enterFullImmersive() {
-        immersiveOn = false
+        immersiveOn = true
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
         window.attributes = window.attributes.apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-        val c = WindowCompat.getInsetsController(window, window.decorView)
-        c.show(WindowInsetsCompat.Type.systemBars())
+        window.decorView.setPadding(0, 0, 0, 0)
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            )
         applyContentInsets()
     }
 
@@ -1471,16 +1475,17 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val cut = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
             val immersive = immersiveOn
-            val padL = if (immersive) cut.left else bars.left + cut.left
-            val padT = if (immersive) cut.top else bars.top + cut.top
-            val padR = if (immersive) cut.right else bars.right + cut.right
-            val padB = if (immersive) 0 else bars.bottom
             binding.root.setPadding(0, 0, 0, 0)
-            binding.contentPanel?.setPaddingRelative(
-                padL + (16 * d).toInt(),
-                padT + (6 * d).toInt(),
-                padR + (12 * d).toInt(),
-                padB + (16 * d).toInt())
+            if (immersiveOn) {
+                binding.contentPanel?.setPaddingRelative(
+                    (16 * d).toInt(), (6 * d).toInt(), (12 * d).toInt(), (16 * d).toInt())
+            } else {
+                binding.contentPanel?.setPaddingRelative(
+                    bars.left + (16 * d).toInt(),
+                    bars.top + (6 * d).toInt(),
+                    bars.right + (12 * d).toInt(),
+                    bars.bottom + (16 * d).toInt())
+            }
             insets
         }
         ViewCompat.requestApplyInsets(binding.root)
@@ -1549,7 +1554,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 uiHandler.postDelayed({ ToolboxUi.show(this) }, 120L)
             }
         }
-        b.rowTest.visibility = android.view.View.GONE
         b.rowTest.setOnClickListener {
             dismissMenuThen { sendTest() }
         }
@@ -1585,7 +1589,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         b.tvDnd.isChecked = prefs.dnd
         b.tvNightVoice.isChecked = prefs.nightVoice
-        b.rowDnd.setOnLongClickListener { dismissMenuThen { showQuietDialog() }; true }
         b.rowDnd.setOnClickListener {
             val on = !prefs.dnd
             prefs.dnd = on
@@ -1594,13 +1597,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             if (on) SeeleToast.makeText(this, "终端已静音，只点亮不发声", Toast.LENGTH_SHORT).show()
         }
 
-        b.rowNightVoice.visibility = android.view.View.GONE
-        b.rowStandbyVoice.setOnLongClickListener {
-            prefs.nightVoice = !prefs.nightVoice
-            b.tvNightVoice.isChecked = prefs.nightVoice
-            SeeleToast.makeText(this, if (prefs.nightVoice) "深夜分级语音已开" else "深夜分级语音已关", Toast.LENGTH_SHORT).show()
-            true
-        }
         b.rowNightVoice.setOnClickListener {
             prefs.nightVoice = !prefs.nightVoice
             b.tvNightVoice.isChecked = prefs.nightVoice
@@ -1618,7 +1614,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             togglePetMode()
             b.tvPet.isChecked = prefs.petMode
         }
-        b.rowMemory.visibility = android.view.View.GONE
         b.rowMemory.setOnClickListener {
             dismissMenuThen {
                 confirmDanger("清空对话记忆", "清空后希儿将忘记最近的对话上下文，但不会清除本地记忆与设置。", "清空记忆") {
@@ -5907,6 +5902,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         v.addView(toggleRow("待机语音", prefs.standbyVoice) { prefs.standbyVoice = it })
         v.addView(toggleRow("深夜分级语音", prefs.nightVoice) { prefs.nightVoice = it })
         val talkActs = listOf(
+            action("静音时段 " + prefs.quietStart + "–" + prefs.quietEnd, false) { showQuietDialog() },
             action("导出记忆与设置", false) { exportNow() },
             action("导入记忆与设置", false) { pickImport() }
         )
