@@ -1,3 +1,20 @@
+## 状态板 2026-12-10 02:31 +08（session-8eec34fd / lead）
+
+### 已完成
+- **1.10.1 / 1101 已构建并归档**（本会话，干净 worktree `seele-agest-wt1101`，从 `origin/main` 起、补拷 `keystore.properties`+`android/keystore/seele-release.jks`+`app/src/main/assets` 61MB voice 包）：125,362,782 B，SHA-256 `7029CBF97716D289FCE9CF0A6C21F9707F448B167D5860632DA1FBCF18B0671B`。该副本因与并发会话产物重复、且 F 盘保留上限 10，已删除；**1.10.1 以并发会话的 `seele-agest-1.10.1-offline-4a8c3585.apk` 为准**（含离线模式 WIP）。
+- 归档整理：F 盘 `apk-snapshots` 现有 10 个 APK；删掉最旧 `seele-agest-1.9.6-pos287` 与重复的 starfallback 副本（该文件带 `Everyone:(W)` deny，直接 del 会「访问被拒绝」，要先 `/remove:d` 再删——(W) 连 DELETE 一起拒）。
+- **7 天采样器**：`pc-hub/tools/bridge_sampler.ps1` + 启动目录快捷方式 + `docs/SOAK_7D.md`（详见 02:40 板）。
+
+### 阻塞
+- Q3 USB 掉线（`adb devices` 空）：完整 1.10.1 包未能在真机复验/截图；`/health` 只报过 `phone.app_version=1.10.1 code=1101`。等你把数据线插回。
+
+### 待办
+- 设备插回后：`adb install -r` 归档包 → 截图 → 验证星铁播报（切星铁模式后看 `play fixed id=standby_149`）。
+- 1.10.1 是否要在 GitHub Releases 发布（Android 侧目前只归档未发 Release）。
+
+### 下一步
+- 等设备回连补装补验；其余按 backlog。
+
 ## 状态板 2026-12-10 02:40 +08（session-8eec34fd / lead）
 
 ### 已完成

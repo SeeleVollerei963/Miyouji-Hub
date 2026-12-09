@@ -2,6 +2,17 @@
 
 > 更早的历史条目（Android 1.9.4/1.9.5 迭代、旧版本表）已归档到 `docs/HISTORY_RELEASES.md`；本文件只保留最近版本。
 
+## 1.10.1 / 1101 — 2026-12-10
+- 类型：补丁（星铁播报回退 + 中枢离线模式）
+- versionCode：1101 · 生命周期：已构建归档（两台会话各出一版，最终以 offline 版为准）
+- 变更：
+  - 星铁播报缺台词时回退通用句：`StandbyVoiceBank.playAny()` 逐条尝试，`AssistantService.starrailSpeak` 回退到 `standby_095`（elysia）/`standby_149`（seele）；commit `ba2d2e6`。
+  - 中枢离线模式（并发会话）：连续失败 ≥3 次进入 offline（慢速 30s 重试、省电广播发现、横幅只改一次避免闪烁）+ 退避 1/2/5/10/20/30s；涉及 `AssistantService.kt`、`HubClient.kt`、`MainActivity.kt`。
+- 构建（本会话，干净 worktree + 补拷 61MB voice assets）：125,362,782 B，SHA-256 `7029CBF97716D289FCE9CF0A6C21F9707F448B167D5860632DA1FBCF18B0671B`；归档后因与并发会话产物重复、且保留上限 10 个，已删除该副本。
+- 构建（并发会话，含离线模式 WIP）：`seele-agest-1.10.1-offline-4a8c3585.apk`，125,362,782 B，SHA-256 `4A8C3585…`（归档保留，作为 1.10.1 最终产物）。
+- 构建坑：干净 worktree 里 `keystore.properties`、`android/keystore/seele-release.jks`、`app/src/main/assets`（voice 包，61MB，未入 git）都是本地文件，必须从主工作区拷入，否则报 `SigningConfig "release" is missing required property "storeFile"` 或 APK 缩水到 88MB。
+- 验证（未闭环）：安装后 `/health` 报 `phone.app_version=1.10.1 code=1101`；随后 USB 掉线（`adb devices` 空），完整 125MB 包未能在 Q3 复验、截图未取。待设备插回后补装补验。
+
 ## 0.4.29 / 180 — 2026-12-10
 - 类型：补丁（M4 性能自检 + 更新检查修复 + 托盘取证）
 - versionCode：180 · 生命周期：已发布（gray 100，公开仓库）
