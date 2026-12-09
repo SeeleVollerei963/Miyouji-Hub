@@ -996,7 +996,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(this@MainActivity)
-            setPadding(dp(14), dp(12), dp(12), dp(12))
+            setPadding(dp(26), dp(12), dp(16), dp(12))
             isClickable = true
         }
 
@@ -1144,8 +1144,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        overlay.addView(root, FrameLayout.LayoutParams(panelW - dp(8), (screenH * 0.86f).toInt(), Gravity.START or Gravity.TOP).apply {
-            leftMargin = dp(8)
+        overlay.addView(root, FrameLayout.LayoutParams(-1, (screenH * 0.92f).toInt(), Gravity.START or Gravity.TOP).apply {
+            leftMargin = 0
             topMargin = dp(38)
             bottomMargin = dp(16)
         })
@@ -1161,6 +1161,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         skinOverlay = null
         binding.tvStatus.visibility = View.VISIBLE
         binding.tvBase.visibility = View.VISIBLE
+        resetRootGeometry()
     }
 
     /** 亮度跟随系统，不再覆盖用户设置。 */
@@ -1446,13 +1447,19 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         window.decorView.setPadding(0, 0, 0, 0)
+        // 必须带 LAYOUT_FULLSCREEN / LAYOUT_HIDE_NAVIGATION，否则会覆盖掉 setDecorFitsSystemWindows(false)
+        // 写入的布局标志，窗口又按系统栏内缩，表现为整屏向右下偏移一个状态栏高度。
         window.decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
             View.SYSTEM_UI_FLAG_FULLSCREEN or
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             )
         applyContentInsets()
+        // Android 8.1 从系统栏可见态切回沉浸态时不一定立刻重排，补一次强制布局。
+        window.decorView.post { runCatching { window.decorView.requestLayout(); window.decorView.requestApplyInsets() } }
     }
 
     private fun exitToNormal() {
@@ -1798,6 +1805,22 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
     }
 
+    /**
+     * 二级页退出后强制复位主界面几何：Android 8.1 上窗口 inset/焦点切换偶尔会残留 translation 或 padding，
+     * 表现为整屏向右下偏移约一个状态栏/导航栏的宽度；这里统一清零并重新下发 insets。
+     */
+    fun resetRootGeometry() {
+        val r = binding.root
+        if (r.translationX != 0f) r.translationX = 0f
+        if (r.translationY != 0f) r.translationY = 0f
+        binding.contentPanel?.let { p ->
+            if (p.translationX != 0f) p.translationX = 0f
+            if (p.translationY != 0f) p.translationY = 0f
+        }
+        applyImmersive()
+        androidx.core.view.ViewCompat.requestApplyInsets(r)
+
+    }
     private fun dismissMenu() {
         val overlay = menuOverlay ?: return
         menuOverlay = null
@@ -1815,6 +1838,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             .start()
         overlay.getChildAt(0)?.animate()?.alpha(0f)?.setDuration(170L)?.start()
         uiHandler.postDelayed({ if (overlay.parent != null) root.removeView(overlay) }, 190L)
+        uiHandler.postDelayed({ resetRootGeometry() }, 210L)
     }
 
     private inline fun dismissMenuThen(action: () -> Unit) {
@@ -2538,6 +2562,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     override fun onResume() {
         applyImmersive()
         super.onResume()
+        resetRootGeometry()
         // 清理可能残留的全屏透明覆盖层，避免吞掉菜单/返回点击
         runCatching {
             val r = binding.root as ViewGroup
@@ -4750,12 +4775,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             dialog.window?.setBackgroundDrawable(HoloMemoryPanelDrawable(this))
             dialog.window?.setDimAmount(0.74f)
             val dm = resources.displayMetrics
-            val w = minOf(dp(640), (dm.widthPixels * 0.88f).toInt())
+            // 本地记忆页同样铺满屏宽（背景贴边、内容靠 root 内边距缩进）。
+            val w = dm.widthPixels
             val wSpec = View.MeasureSpec.makeMeasureSpec(w - dp(32), View.MeasureSpec.AT_MOST)
             val hSpec = View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.AT_MOST)
             root.measure(wSpec, hSpec)
             val desired = root.measuredHeight + dp(28)
-            val h = minOf(desired, (dm.heightPixels * 0.88f).toInt())
+            val h = minOf(desired, (dm.heightPixels * 0.96f).toInt())
+            dialog.window?.setGravity(android.view.Gravity.START or android.view.Gravity.TOP)
             dialog.window?.setLayout(w, h)
         }
         dialog.setOnDismissListener { subtitle.removeCallbacks(typer) }
@@ -5694,7 +5721,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(this@MainActivity)
-            setPadding(dp(18), dp(14), dp(18), dp(12))
+            setPadding(dp(26), dp(14), dp(22), dp(12))
             isClickable = true
         }
 
@@ -6300,9 +6327,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         body.addView(content, LinearLayout.LayoutParams(0, -1, 0.70f))
         root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        val panelW = (screenW * 0.86f).toInt()
-        val panelH = (screenH * 0.86f).toInt()
-        overlay.addView(root, FrameLayout.LayoutParams(panelW, panelH, Gravity.CENTER))
+        // 铺满屏宽：毛玻璃背景贴住左右边缘，内容由 root 内边距缩进，避免左侧黑边。
+        overlay.addView(root, FrameLayout.LayoutParams(-1, -1, Gravity.START or Gravity.TOP))
         overlay.layoutParams = FrameLayout.LayoutParams(-1, -1)
         binding.tvStatus.visibility = View.GONE
         binding.tvBase.visibility = View.GONE
@@ -6318,6 +6344,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         settingsOverlay = null
         binding.tvStatus.visibility = View.VISIBLE
         binding.tvBase.visibility = View.VISIBLE
+        resetRootGeometry()
     }
 
     private fun applySettings(edits: HashMap<String, EditText>) {

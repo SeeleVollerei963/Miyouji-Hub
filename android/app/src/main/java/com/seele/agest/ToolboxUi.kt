@@ -194,7 +194,7 @@ object ToolboxUi {
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(context)
-            setPadding(dp(context, 20), dp(context, 16), dp(context, 20), dp(context, 18))
+            setPadding(dp(context, 26), dp(context, 16), dp(context, 22), dp(context, 18))
         }
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -287,22 +287,26 @@ object ToolboxUi {
         d.setOnShowListener {
             d.window?.setBackgroundDrawableResource(android.R.color.transparent)
             d.window?.setDimAmount(0.5f)
+            // 背景铺到物理边缘：Nova 3e 横屏左侧是挖孔区，默认安全边距会留一条空隙。
+            runCatching {
+                d.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+                d.window?.attributes = d.window?.attributes?.apply {
+                    layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
             val dm = context.resources.displayMetrics
-            val rootPage = title == "工具箱"
-            val ww = if (title == "今日陪伴") (dm.widthPixels * 0.5f).toInt()
-            else minOf(dp(context, 720), (dm.widthPixels * 0.86f).toInt())
+            // 二级页铺满屏宽：毛玻璃背景贴住屏幕左右边缘，内容靠 root 的内边距缩进 26dp，
+            // 避免左侧露出一条“黑边”（旧版是 720dp 卡片居中，两边留空）。
+            val ww = dm.widthPixels
             val ws = View.MeasureSpec.makeMeasureSpec(ww, View.MeasureSpec.AT_MOST)
             val hs = View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.AT_MOST)
             root.measure(ws, hs)
             val desired = root.measuredHeight + dp(context, 24)
-            d.window?.setGravity(
-                if (title == "今日陪伴") Gravity.START or Gravity.TOP
-                else Gravity.CENTER
-            )
-            if (title == "今日陪伴") {
-                d.window?.setLayout(ww, (dm.heightPixels * 0.95f).toInt())
-            } else {
-                d.window?.setLayout(ww, minOf(desired + dp(context, 48), (dm.heightPixels * 0.9f).toInt()))
+            d.window?.setGravity(Gravity.START or Gravity.TOP)
+            val fullH = if (title == "工具箱") (dm.heightPixels * 0.98f).toInt()
+            else minOf(desired + dp(context, 48), (dm.heightPixels * 0.92f).toInt())
+            d.window?.setLayout(ww, fullH)
+            if (title != "工具箱") {
                 d.window?.decorView?.post {
                     val h = root.height + dp(context, 72)
                     if (h > 0) d.window?.setLayout(ww, minOf(h, (dm.heightPixels * 0.92f).toInt()))
@@ -477,6 +481,8 @@ object ToolboxUi {
         toolboxDialog = d
         d.setOnDismissListener {
             if (toolboxDialog === d) toolboxDialog = null
+            // 退出二级页后复位主界面几何，避免整屏向右下偏移。
+            runCatching { activity.resetRootGeometry() }
         }
     }
 

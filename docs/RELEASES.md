@@ -2,6 +2,17 @@
 
 > 更早的历史条目（Android 1.9.4/1.9.5 迭代、旧版本表）已归档到 `docs/HISTORY_RELEASES.md`；本文件只保留最近版本。
 
+## Android 1.12.1 / 1106 — 2026-12-10 03:09
+- 类型：补丁（布局） · versionCode 1106 · 生命周期：内部灰度（仅验收机）
+- 需求：用户 02:50 反馈「进入所有二级卡片左侧留白黑边」「退出二级卡片主屏幕有概率向右下移动」，并给出 PySide6 风格的排查建议（背景铺满内容缩进、退出时强制复位 margin / 动画）。
+- 根因 A（左侧黑边）：工具箱页面是 `AlertDialog`，窗口宽度被限制为 `min(720dp, 86% 屏宽)` 且用 `Gravity.CENTER`；设置页/本地记忆/皮肤页也是 86%~88% 居中的面板，左右自然留出背景条，看起来就是黑边。
+- 根因 B（向右下偏移）：`enterFullImmersive()` 里 `window.decorView.systemUiVisibility = LAYOUT_STABLE|FULLSCREEN|HIDE_NAVIGATION|IMMERSIVE_STICKY` **覆盖**掉了 `WindowCompat.setDecorFitsSystemWindows(window,false)` 写入的 `LAYOUT_FULLSCREEN|LAYOUT_HIDE_NAVIGATION`。窗口重新按系统栏内缩，decor 加了 (90,90) padding；`dumpsys`/日志实测 root 的 `getLocationOnScreen()` 从 (0,0) 变成 (90,90)，正好是一个状态栏高度（90px）。
+- 修复 A：`ToolboxUi.dialog()` 宽度改为整屏宽、`Gravity.START|TOP`，`root` 内边距 26dp/26dp/16dp；`showSettings` / `showLocalMemoryDialog` / 皮肤选择器改 `FrameLayout.LayoutParams(-1, -1)` 或整宽 + TOP，左右 `leftMargin=0`。事件卡与卡片内容不变。
+- 修复 B：沉浸式 flags 补回 `SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN` 与 `SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION`；新增 `MainActivity.resetRootGeometry()`（清零 root/contentPanel 的 translationX/Y、重放 `applyImmersive()`、重新 `requestApplyInsets`），在 `onResume`、`dismissSettings`、`dismissSkinPicker`、`dismissMenu`（动画后 210ms）、`ToolboxUi` 对话框 dismiss 时调用。
+- 验证（Nova 3e 实机，1.12.1/1106）：工具箱页背景贴到 x=0（`.shots/w1.png`），设置页同样贴边（`.shots/w2.png`）；连续 3 次「打开设置 → 返回」，首页标题 bounds 恒为 `[198,47][370,162]`，此前会变成 `[288,137][460,252]`（+90,+90）。
+- 构建：`JAVA_HOME=D:\android\androidsteudio\jbr` + `.tools\gradle-8.7\bin\gradle.bat -p seele-agest\android assembleRelease`。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.12.1-fullbleed-537c5304.apk`（125,362,778 B，SHA-256 `537C5304E708ACDB6CDEB3EC0E425003347A8420A3F6F2B58AC2F738D52FA389`）+ `MANIFEST-1.12.1-fullbleed-537c5304.json`，`icacls /deny Yang\Yang:(WD,AD)`。
+- 回滚：`latestVersion` 指回 1.11.1；布局改动集中在 `ToolboxUi.dialog()`、`showSettings`、`showLocalMemoryDialog`、皮肤选择器与 `enterFullImmersive`，可单独 revert。
 ## Android 1.11.1 / 1104 — 2026-12-10 02:47
 - 类型：补丁（修复皮肤切换 + 事件卡随角色换色） · versionCode 1104 · 生命周期：内部灰度（仅验收机）
 - 根因（皮肤切换不了）：`MainActivity.onCreate` 的星铁模式分支 `if (!cur.assetBase.startsWith("star_")) prefs.skinIndex = 10`。`SpineSkins.all` 只有 0..9（assets 里也没有任何 `star_*`），索引 10 越界后 `byIndex(10)` 回落 `all[0]`，任何皮肤点选都被重置成「愈生佑翎」，表现为「希儿皮肤切换不了」。
