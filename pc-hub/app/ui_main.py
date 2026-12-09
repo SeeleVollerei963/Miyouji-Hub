@@ -2106,8 +2106,10 @@ class HubWindow(QMainWindow):
         qr_row.setContentsMargins(0, 0, 0, 4)
         qr_row.setSpacing(12)
         self.settings_qr = QLabel()
-        self.settings_qr.setFixedSize(60, 60)
+        self.settings_qr.setFixedSize(66, 66)
+        self.settings_qr.setContentsMargins(9, 9, 9, 9)
         self.settings_qr.setAlignment(Qt.AlignCenter)
+        self.settings_qr.setStyleSheet("background:#ffffff; border-radius:10px;")
         qr_row.addWidget(self.settings_qr, 0, Qt.AlignVCenter)
         qv = QVBoxLayout()
         qv.setSpacing(3)
@@ -2541,7 +2543,7 @@ class HubWindow(QMainWindow):
 
             pix = QPixmap()
             pix.loadFromData(qr_png(text, box_size=6))
-            pix = pix.scaled(104, 104, Qt.KeepAspectRatio, Qt.FastTransformation)
+            pix = pix.scaled(46, 46, Qt.KeepAspectRatio, Qt.FastTransformation)
             self.settings_qr.setPixmap(pix)
         except Exception:  # noqa: BLE001
             self.settings_qr.setText("二维码生成失败")
