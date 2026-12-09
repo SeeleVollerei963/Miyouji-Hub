@@ -568,7 +568,7 @@ class MiyousheQRDialog(QDialog):
         if not self._ticket:
             return
         try:
-            data = miyoushe_qr.query_status(self._device, self._ticket, _http())
+            data, set_cookies = miyoushe_qr.query_status(self._device, self._ticket, _http())
         except Exception as e:  # noqa: BLE001
             self.state_lab.setText(f"查询失败：{e}")
             return
@@ -576,10 +576,10 @@ class MiyousheQRDialog(QDialog):
         if st == "scanned":
             self.state_lab.setText("已扫码，请在手机上确认")
         elif st == "confirmed":
-            cookie, uid, debug = miyoushe_qr.extract_cookie(data, self._device)
+            cookie, uid, debug = miyoushe_qr.extract_cookie(data, self._device, set_cookies)
             self._poll.stop()
             if not cookie:
-                self.state_lab.setText(f"确认了，但缺少令牌：{debug}")
+                self.state_lab.setText(f"确认了，但米游社没下发 Cookie（{debug}）；请改用整串 Cookie")
                 return
             self.result_cookie = cookie
             self.result_uid = uid

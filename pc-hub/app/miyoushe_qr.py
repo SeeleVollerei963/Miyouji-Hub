@@ -58,7 +58,7 @@ def create_qr(device_id: str, http) -> dict[str, Any]:
     return {"url": d["url"], "ticket": d["ticket"], "device_id": device_id}
 
 
-def query_status(device_id: str, ticket: str, http) -> dict[str, Any]:
+def query_status(device_id: str, ticket: str, http) -> tuple[dict[str, Any], list[str]]:
     r = http.request(
         "POST",
         f"{API}/web/queryQRLoginStatus",
@@ -66,34 +66,80 @@ def query_status(device_id: str, ticket: str, http) -> dict[str, Any]:
         headers=_headers(device_id),
         timeout=15,
     )
-    return r.json()
+    cookies: list[str] = []
+    try:
+        raw = getattr(r, "raw", None)
+        if raw is not None and hasattr(raw, "headers") and hasattr(raw.headers, "getlist"):
+            cookies = raw.headers.getlist("Set-Cookie")
+    except Exception:  # noqa: BLE001
+        cookies = []
+    if not cookies:
+        sc = r.headers.get("Set-Cookie") if hasattr(r, "headers") else ""
+        if sc:
+            cookies = [sc]
+    return r.json(), cookies
 
 
-def extract_cookie(data: dict[str, Any], device_id: str) -> tuple[str | None, str | None, str | None]:
+def _cookie_pairs(set_cookies: list[str]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for line in set_cookies:
+        first = (line or "").split(";", 1)[0]
+        if "=" in first:
+            k, v = first.split("=", 1)
+            k = k.strip()
+            v = v.strip()
+            if k and v:
+                out[k] = v
+    return out
+
+
+def extract_cookie(
+    data: dict[str, Any], device_id: str, set_cookies: list[str] | None = None
+) -> tuple[str | None, str | None, str | None]:
     """把 Confirmed 返回转成 cookie 串。
 
+    网页通道的 tokens[] 恒为空（mihoyo-api-collect 明确注明），真正的凭据在
+    Confirmed 响应的 Set-Cookie 里：ltoken_v2 / ltuid_v2 / cookie_token_v2 / ltmid_v2。
     返回 (cookie, uid, debug)。
     """
     d = data.get("data") or {}
     info = d.get("user_info") or {}
-    aid = str(info.get("aid") or info.get("mid") or (d.get("user_info") or {}).get("account_id") or "")
+    jar = _cookie_pairs(set_cookies or [])
+    aid = str(
+        jar.get("ltuid_v2")
+        or jar.get("ltuid")
+        or jar.get("account_id_v2")
+        or jar.get("account_id")
+        or info.get("aid")
+        or info.get("mid")
+        or ""
+    )
     tokens = {int(t.get("token_type", 0)): str(t.get("token", "")) for t in (d.get("tokens") or [])}
-    debug = json.dumps({k: (v[:10] + "…") for k, v in tokens.items()}, ensure_ascii=False)
-    cookie_token = tokens.get(4) or ""
-    ltoken = tokens.get(2) or ""
+    cookie_token = jar.get("cookie_token_v2") or jar.get("cookie_token") or tokens.get(4) or ""
+    ltoken = jar.get("ltoken_v2") or jar.get("ltoken") or tokens.get(2) or ""
+    ltmid = jar.get("ltmid_v2") or jar.get("ltmid") or jar.get("account_mid_v2") or ""
+    debug = json.dumps(
+        {
+            "tokens": list(tokens.keys()),
+            "setcookie": sorted(jar.keys()),
+            "aid": aid,
+            "status": d.get("status"),
+        },
+        ensure_ascii=False,
+    )
     if not (cookie_token and ltoken and aid):
-        return None, None, f"tokens={debug} aid={aid} status={d.get('status')}"
+        return None, None, debug
     names = [
-        ("cookie_token", cookie_token),
-        ("ltoken", ltoken),
         ("cookie_token_v2", cookie_token),
         ("ltoken_v2", ltoken),
-        ("ltuid", aid),
         ("ltuid_v2", aid),
-        ("account_id", aid),
         ("account_id_v2", aid),
-        ("login_ticket", ""),
-        ("mid", aid),
+        ("ltmid_v2", ltmid),
+        ("cookie_token", cookie_token),
+        ("ltoken", ltoken),
+        ("ltuid", aid),
+        ("account_id", aid),
+        ("account_mid", ltmid),
     ]
     cookie = "; ".join(f"{k}={v}" for k, v in names if v)
     return cookie, aid, debug
