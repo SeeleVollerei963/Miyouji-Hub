@@ -1156,6 +1156,7 @@ class UpdateDialog(QDialog):
         head = QHBoxLayout()
         title = QLabel("✨ 发现米游姬中枢新版本" if not force else "✨ 需要更新后才能继续使用")
         title.setStyleSheet(f"color:{TEXT};font-size:18px;font-weight:700;")
+        title.setFixedHeight(26)
         head.addWidget(title, 0)
         head.addStretch(1)
         if not force:
@@ -1186,13 +1187,15 @@ class UpdateDialog(QDialog):
             "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }"
         )
         self.body.setHtml(self._notes_html(info.get("body") or ""))
-        v.addWidget(self.body, 1)
+        QTimer.singleShot(0, self._fit_body)
+        v.addWidget(self.body, 0)
         self._fit_body()
 
         self.progress = QWidget()
         pv = QVBoxLayout(self.progress)
         pv.setContentsMargins(2, 10, 2, 6)
         pv.setSpacing(8)
+        pv.addStretch(1)
         self.pbar = QProgressBar()
         self.pbar.setRange(0, 100)
         self.pbar.setTextVisible(False)
@@ -1207,7 +1210,7 @@ class UpdateDialog(QDialog):
         self.plabel = QLabel("正在连接下载…")
         self.plabel.setStyleSheet(f"color:{SUB};font-size:11px;")
         pv.addWidget(self.plabel)
-        pv.addStretch(1)
+        pv.addStretch(2)
         v.addWidget(self.progress, 1)
         self.progress.hide()
 
@@ -1221,6 +1224,7 @@ class UpdateDialog(QDialog):
             later.setMinimumWidth(92)
             later.clicked.connect(self._later)
             foot.addWidget(later)
+            self.later_btn = later
         self.go = QPushButton("立即更新")
         self.go.setObjectName("primary")
         self.go.setStyleSheet(
