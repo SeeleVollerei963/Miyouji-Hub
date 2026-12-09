@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 from typing import Any
 
 import requests
@@ -50,3 +51,39 @@ def evaluate(local: str, info: dict[str, Any], snooze_until: float = 0, now: flo
     if snooze_until and now < snooze_until:
         return {"action": "none", "latest": latest, "url": info["url"], "reason": "已选择稍后"}
     return {"action": "prompt", "latest": latest, "url": info["url"], "reason": f"发现新版本 {latest}"}
+
+
+def fetch_assets(tag: str, timeout: float = 10.0) -> list[dict[str, Any]]:
+    """列出某个 release 的资产（用于应用内下载安装包）。"""
+    try:
+        r = requests.get(
+            f"https://api.github.com/repos/{version.REPO}/releases/tags/{tag}",
+            headers={"Accept": "application/vnd.github+json"},
+            timeout=timeout,
+        )
+        if r.status_code != 200:
+            return []
+        return list(r.json().get("assets") or [])
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def download(url: str, dest: str, on_progress=None, timeout: float = 60.0) -> bool:
+    """流式下载，on_progress(done_bytes, total_bytes)。"""
+    try:
+        with requests.get(url, stream=True, timeout=timeout) as r:
+            r.raise_for_status()
+            total = int(r.headers.get("Content-Length") or 0)
+            done = 0
+            Path(dest).parent.mkdir(parents=True, exist_ok=True)
+            with open(dest, "wb") as f:
+                for chunk in r.iter_content(256 * 1024):
+                    if not chunk:
+                        continue
+                    f.write(chunk)
+                    done += len(chunk)
+                    if on_progress:
+                        on_progress(done, total)
+        return True
+    except Exception:  # noqa: BLE001
+        return False

@@ -1,3 +1,17 @@
+## 状态板 2026-12-09 11:48 +08
+
+### 已完成（版本体系重置 0.0.1）
+- 旧版本规则（4.x / UI x.yy）整体废止；语义化版本 + versionCode 先行落地。
+- `app/version.py` 单一来源（0.0.1 / code 1 / MIN_SUPPORTED / compare 分段数值比较）；`pc-hub/version.json`；`docs/VERSIONING.md`、`docs/RELEASES.md`；`AGENTS.md` 第 5 节改写。
+- 更新检查：`app/updater.py` 读 GitHub `releases/latest`；`UpdateDialog`（立即更新/稍后 3 天）；设置页「版本 / 检查更新」。
+- `build_installer.ps1` 改读 `app/version.py`，安装包命名随 versionName；0.0.1 安装包已构建并部署 `D:\MiYouJi`。
+- Release `v0.0.1` 发布中。
+
+### 待办
+- Android 侧迁移：versionName 语义化（建议 0.0.1）、versionCode 保持单调递增（现 1002+，不可回退）。
+- 灰度分桶与 minVersion 服务端配置源（当前 latest 来自 GitHub，min 为代码兜底）。
+- CI 注入 versionCode（当前单一来源 + 手动改）。
+- 4.70 的扫码登录修复随 0.0.1 一并生效，待用户复测。
 ## 状态板 2026-12-09 03:52 +08
 
 ### 已完成（4.64 → 4.69）
