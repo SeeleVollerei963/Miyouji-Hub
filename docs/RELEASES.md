@@ -41,13 +41,14 @@
 
 ## 0.4.30 / 181 — 2026-12-10
 - 类型：补丁（修复「性能与系统」卡片长期空白）
-- versionCode：181 · 生命周期：本地部署（未发 Release，待验收）
+- versionCode：181 · 生命周期：已发布（gray 100，公开仓库）
 - 变更：
   - 根因：`pc-hub/app/ui_main.py` 中 `_update_perf` 被定义两次（控制台卡片 ~3265 行 / M4 自检卡 ~3361 行），后定义覆盖前者；且 M4 卡在 `_build()` 里用 `self.perf_cpu = QLabel(...)` 复用了控制台同名属性。结果控制台性能卡永远不刷新，日志也无从判断。
   - 修复：M4 标签改名 `m4_uptime/m4_cpu/m4_threads/m4_link/m4_poll/m4_disk`；M4 更新函数改名 `_update_perf_m4()`；控制台 `_update_perf()` 保留 psutil/运行时长/事件数并追加调用 `_update_perf_m4()`；保留一次性诊断日志（`性能卡片：psutil 已加载` / `psutil 不可用` / `性能卡片更新失败：…`）。
 - 构建：`MiyoujiHub.Install.0.4.30.exe` 121,382,400 B，SHA-256 `AB7D5A09276A9AD9419D3D04C9AC595A578DD1BB5E010A3D226E867F931BA0C6`；已部署 `D:\MiYouJi`（exe 02:43:41）并启动。
 - 验证：启动日志出现 `[info] 性能卡片：psutil 已加载`；首页「性能与系统」显示 `更新 02:45:33 / CPU 0% / 内存 188 MB / 运行 11s / 事件 0`，截图 `pc-hub/tools/shots/perf_fixed_0.4.30.png`。
 - 说明：Q3 当前已装 1.11.0 / 1103（并发会话安装），本会话尝试回装归档的 1.10.2 被 `INSTALL_FAILED_VERSION_DOWNGRADE` 拒绝，故不再回装。
+- 发布：GitHub Release `v0.4.30`（2026-12-10 02:5x）<https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v0.4.30>，asset `MiyoujiHub.Install.0.4.30.exe` 121,382,400 B，digest `sha256:ab7d5a09276a9ad9419d3d04c9ac595a578dd1bb5e010a3d226e867f931ba0c6`（与本地一致）。
 - 回滚：`latestVersion` 指回 0.4.29。
 
 ## 0.4.29 / 180 — 2026-12-10
