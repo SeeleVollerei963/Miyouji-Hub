@@ -2794,24 +2794,24 @@ class HubWindow(QMainWindow):
         # ---------- 分组 2.5：性能自检（M4） ----------
         c25 = section("性能自检")
         perf_css = f"color: {TEXT}; font-size: 12px; font-family: Consolas, 'Cascadia Mono', monospace;"
-        self.perf_uptime = QLabel("—")
-        self.perf_uptime.setStyleSheet(perf_css)
-        add_row(c25, "运行时长", "进程启动至今，每 2 秒刷新", self.perf_uptime)
-        self.perf_cpu = QLabel("—")
-        self.perf_cpu.setStyleSheet(perf_css)
-        add_row(c25, "CPU · 内存", "中枢进程瞬时占用", self.perf_cpu)
-        self.perf_threads = QLabel("—")
-        self.perf_threads.setStyleSheet(perf_css)
-        add_row(c25, "线程 · 句柄", "", self.perf_threads)
-        self.perf_link = QLabel("—")
-        self.perf_link.setStyleSheet(perf_css)
-        add_row(c25, "在线设备 · 待发队列", "WebSocket 客户端 / 离线事件缓存", self.perf_link)
-        self.perf_poll = QLabel("—")
-        self.perf_poll.setStyleSheet(perf_css)
-        add_row(c25, "米游社轮询", "冷却期间不发请求", self.perf_poll)
-        self.perf_disk = QLabel("—")
-        self.perf_disk.setStyleSheet(perf_css)
-        add_row(c25, "日志目录", "", self.perf_disk)
+        self.m4_uptime = QLabel("—")
+        self.m4_uptime.setStyleSheet(perf_css)
+        add_row(c25, "运行时长", "进程启动至今，每 2 秒刷新", self.m4_uptime)
+        self.m4_cpu = QLabel("—")
+        self.m4_cpu.setStyleSheet(perf_css)
+        add_row(c25, "CPU · 内存", "中枢进程瞬时占用", self.m4_cpu)
+        self.m4_threads = QLabel("—")
+        self.m4_threads.setStyleSheet(perf_css)
+        add_row(c25, "线程 · 句柄", "", self.m4_threads)
+        self.m4_link = QLabel("—")
+        self.m4_link.setStyleSheet(perf_css)
+        add_row(c25, "在线设备 · 待发队列", "WebSocket 客户端 / 离线事件缓存", self.m4_link)
+        self.m4_poll = QLabel("—")
+        self.m4_poll.setStyleSheet(perf_css)
+        add_row(c25, "米游社轮询", "冷却期间不发请求", self.m4_poll)
+        self.m4_disk = QLabel("—")
+        self.m4_disk.setStyleSheet(perf_css)
+        add_row(c25, "日志目录", "", self.m4_disk)
         perf_btns = QWidget()
         pbh = QHBoxLayout(perf_btns)
         pbh.setContentsMargins(0, 0, 0, 0)
@@ -3270,21 +3270,33 @@ class HubWindow(QMainWindow):
             proc = psutil.Process()
             cpu = proc.cpu_percent(interval=None)
             rss = proc.memory_info().rss / (1024 * 1024)
-        except Exception:  # noqa: BLE001
-            pass
+            if not getattr(self, "_perf_psutil_ok", False):
+                self._perf_psutil_ok = True
+                self.hub.log("性能卡片：psutil 已加载", "info")
+        except Exception as exc:  # noqa: BLE001
+            if not getattr(self, "_perf_psutil_warned", False):
+                self._perf_psutil_warned = True
+                self.hub.log(f"性能卡片：psutil 不可用（{type(exc).__name__}），CPU/内存降级", "warn")
         cpu_s = "—" if cpu is None else f"{cpu:.0f}%"
         mem_s = "—" if rss is None else f"{rss:.0f} MB"
-        up = max(0, int(time.time() - self._t0))
-        h, rem = divmod(up, 3600)
-        m, sec = divmod(rem, 60)
-        up_s = f"{h}h{m:02d}m" if h else (f"{m}m{sec:02d}s" if m else f"{sec}s")
-        if hasattr(self, "perf_tick"):
-            self.perf_tick.setText("更新 " + time.strftime("%H:%M:%S"))
-        ev = int(self.hub.stats.get("recv", 0))
-        self.perf_cpu.setText(f"CPU  {cpu_s}")
-        self.perf_mem.setText(f"内存  {mem_s}")
-        self.perf_up.setText(f"运行  {up_s}")
-        self.perf_ev.setText(f"事件  {ev}")
+        try:
+            up = max(0, int(time.time() - self._t0))
+            h, rem = divmod(up, 3600)
+            m, sec = divmod(rem, 60)
+            up_s = f"{h}h{m:02d}m" if h else (f"{m}m{sec:02d}s" if m else f"{sec}s")
+            if hasattr(self, "perf_tick"):
+                self.perf_tick.setText("更新 " + time.strftime("%H:%M:%S"))
+            ev = int(self.hub.stats.get("recv", 0))
+            self.perf_cpu.setText(f"CPU  {cpu_s}")
+            self.perf_mem.setText(f"内存  {mem_s}")
+            self.perf_up.setText(f"运行  {up_s}")
+            self.perf_ev.setText(f"事件  {ev}")
+            self._update_perf_m4()
+        except Exception as exc:  # noqa: BLE001
+            # 只记一次，避免 2 秒一次刷日志
+            if not getattr(self, "_perf_ui_warned", False):
+                self._perf_ui_warned = True
+                self.hub.log(f"性能卡片更新失败：{type(exc).__name__}: {exc}", "warn")
 
     def _perf_snapshot(self) -> dict:
         """性能自检数据：只读采样，任何异常都降级为占位符，不影响主循环。"""
@@ -3347,15 +3359,15 @@ class HubWindow(QMainWindow):
             pass
         return data
 
-    def _update_perf(self) -> None:
+    def _update_perf_m4(self) -> None:
         try:
             d = self._perf_snapshot()
-            self.perf_uptime.setText(d["uptime"])
-            self.perf_cpu.setText(d["cpu"])
-            self.perf_threads.setText(d["threads"])
-            self.perf_link.setText(d["link"])
-            self.perf_poll.setText(d["poll"])
-            self.perf_disk.setText(d["disk"])
+            self.m4_uptime.setText(d["uptime"])
+            self.m4_cpu.setText(d["cpu"])
+            self.m4_threads.setText(d["threads"])
+            self.m4_link.setText(d["link"])
+            self.m4_poll.setText(d["poll"])
+            self.m4_disk.setText(d["disk"])
         except Exception:  # noqa: BLE001
             pass
 

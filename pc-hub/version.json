@@ -1,8 +1,8 @@
 {
-  "latestVersion": "0.4.29",
+  "latestVersion": "0.4.30",
   "minVersion": "0.0.1",
   "channel": "stable",
   "gradation": [],
-  "notes": "修复「检查更新」点不动（ui_main 缺 threading 导入导致 NameError，按钮卡在检查中）；设置页新增「性能自检」卡片（运行时长/CPU·内存/线程·句柄/在线设备·待发队列/米游社轮询/日志目录，可复制报告）；更新检查支持本地代理自签证书降级重试 + 20 秒看门狗；托盘 BetterGI 为空时显示 —",
+  "notes": "性能卡片数据修复：psutil 加载/失败与 UI 异常写日志；其余同 0.4.29",
   "updatedAt": "2026-12-10T02:00:00+08:00"
 }

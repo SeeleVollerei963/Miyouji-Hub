@@ -1,3 +1,19 @@
+## 状态板 2026-12-10 02:50 +08（session-8eec34fd / lead）
+
+### 已完成
+- **0.4.30 / 181 已构建、部署、验证**：修复「性能与系统」卡片空白（`_update_perf` 重复定义 + M4 卡抢占同名属性）；启动日志 `性能卡片：psutil 已加载`，首页显示 `CPU 0% / 内存 188 MB / 运行 11s / 事件 0`（`pc-hub/tools/shots/perf_fixed_0.4.30.png`）。
+- 归档 `F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.30.exe`（121,382,400 B，SHA-256 `AB7D5A09276A9AD9419D3D04C9AC595A578DD1BB5E010A3D226E867F931BA0C6`）+ `MANIFEST-0.4.30.md` + `INDEX.md` 行；pc-hub 归档共 7 份（≤10）。
+
+### 阻塞
+- Android 1.10.2 回装验证：Q3 已是 **1.11.0 / 1103**（并发会话安装），`adb install -r` 1.10.2 归档包报 `INSTALL_FAILED_VERSION_DOWNGRADE`；如需复验需先卸载或由并发会话提供 1.11.0 截图。
+
+### 待办
+- 0.4.30 是否发 GitHub Release 待用户验收后再定。
+- Q3 端 1.11.0 的验收截图不在本会话范围。
+
+### 下一步
+- 用户验收首页性能卡；确认后发布 0.4.30 或继续下一项。
+
 ## 状态板 2026-12-10 02:33 +08（lead / 离线重连退避）
 
 ### 已完成
