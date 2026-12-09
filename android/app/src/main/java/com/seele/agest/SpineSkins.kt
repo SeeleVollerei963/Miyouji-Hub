@@ -22,8 +22,7 @@ object SpineSkins {
         SpineSkin(7, "\u6b7b\u751f\u4e4b\u5f8b\u8005", "elvisa_4", fitFactor = 0.80f, voicePitch = 1.10f, voiceSpeed = 1.02f, character = "elysia"),
         SpineSkin(8, "\u590f\u65e5\u4f11\u95f2\u5957\u88c5", "elvisa_3", fitFactor = 0.80f, voicePitch = 1.10f, voiceSpeed = 1.00f, character = "elysia"),
         SpineSkin(9, "\u5973\u4ec6\u76ae\u80a4", "elvisa_2", fitFactor = 0.80f, voicePitch = 1.08f, voiceSpeed = 0.98f, character = "elysia"),
-        SpineSkin(10, "\u4e09\u6708\u4e03", "star_march", fitFactor = 1.0f, voicePitch = 1.05f, voiceSpeed = 1.02f),
-        SpineSkin(11, "\u6d41\u8424", "star_firefly", fitFactor = 1.0f, voicePitch = 1.02f, voiceSpeed = 1.0f)
+        SpineSkin(10, "\u6614\u6d9f", "xilian", fitFactor = 1.0f, voicePitch = 1.05f, voiceSpeed = 1.02f)
     )
 
     fun byIndex(index: Int): SpineSkin = all.getOrElse(index) { all[0] }
@@ -32,8 +31,7 @@ object SpineSkins {
 
     fun characterName(prefs: Prefs): String = when (currentCharacter(prefs)) {
         "elysia" -> "\u7231\u8389\u5e0c\u96c5"
-        "march" -> "\u4e09\u6708\u4e03"
-        "firefly" -> "\u6d41\u8424"
+        "xilian" -> "\u6614\u6d9f"
         else -> "\u5e0c\u513f"
     }
 }
