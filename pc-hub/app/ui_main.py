@@ -2321,18 +2321,32 @@ class HubWindow(QMainWindow):
         page = QWidget()
         page.setProperty("theme", "starrail")
         page.setStyleSheet(
-            "QPushButton#primary { background:#2A5A8B; border:1px solid rgba(143,184,255,0.55);"
+            "QPushButton#primary { background:#1E3A5F; border:1px solid rgba(90,170,240,0.55);"
             " color:#EAF3FF; border-radius:7px; padding:6px 14px; }"
-            "QPushButton#primary:hover { background:#356FA8; }"
+            "QPushButton#primary:hover { background:#274B73; }"
         )
         v = QVBoxLayout(page)
         v.setContentsMargins(0, 0, 6, 8)
         v.setSpacing(10)
 
+        banner = ArtCard("starrail_banner.jpg", 84)
+        banner.setFixedHeight(128)
+        bv = QVBoxLayout(banner)
+        bv.setContentsMargins(24, 14, 24, 14)
+        bv.addStretch(1)
+        bt = QLabel("接下来想如何度过美妙的双人时间呢？")
+        bt.setStyleSheet("color:#FFFFFF;font-size:20px;font-weight:800;")
+        bv.addWidget(bt)
+        self.sr_banner_sub = QLabel("当前设备连接正常 · 等待星铁数据同步")
+        self.sr_banner_sub.setStyleSheet("color:#C9D6E5;font-size:11px;")
+        bv.addWidget(self.sr_banner_sub)
+        bv.addStretch(1)
+        v.addWidget(banner)
+
         # 左大卡：开拓力环形
         big = QFrame()
         big.setObjectName("card")
-        big.setMaximumHeight(252)
+        big.setMaximumHeight(300)
         bl = QVBoxLayout(big)
         bl.setContentsMargins(16, 12, 16, 12)
         bl.setSpacing(8)
@@ -2354,9 +2368,9 @@ class HubWindow(QMainWindow):
         self.sr_ring = Ring()
         self.sr_ring.color1 = "#E8C87A"
         self.sr_ring.color2 = "#F0A6C8"
-        self.sr_ring.setFixedSize(132, 132)
+        self.sr_ring.setFixedSize(168, 168)
         ring_wrap = QWidget()
-        ring_wrap.setFixedSize(132, 132)
+        ring_wrap.setFixedSize(168, 168)
         rg = QGridLayout(ring_wrap)
         rg.setContentsMargins(0, 0, 0, 0)
         rg.addWidget(self.sr_ring, 0, 0, Qt.AlignCenter)
@@ -2410,7 +2424,7 @@ class HubWindow(QMainWindow):
             card = ArtCard(art, 214) if art else QFrame()
             if not art:
                 card.setObjectName("card")
-            card.setMaximumHeight(252)
+            card.setMaximumHeight(300)
             cl = QVBoxLayout(card)
             cl.setContentsMargins(14, 12, 14, 12)
             cl.setSpacing(4)
@@ -2451,7 +2465,7 @@ class HubWindow(QMainWindow):
 
         tip = QFrame()
         tip.setObjectName("card")
-        tip.setMaximumHeight(150)
+        tip.setMaximumHeight(140)
         tl = QHBoxLayout(tip)
         tl.setContentsMargins(14, 12, 14, 12)
         tl.setSpacing(14)
@@ -2468,7 +2482,7 @@ class HubWindow(QMainWindow):
             dl.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://github.com/moesnow/March7thAssistant/releases/latest")))
         left.addWidget(dl, 0, Qt.AlignTop)
         left.addStretch(1)
-        self.sr_state_addr = QLabel("WebHook 地址")
+        self.sr_state_addr = QLabel("")
         self.sr_state_addr.setStyleSheet("color:#5F6978;font-size:9px;")
         left.addWidget(self.sr_state_addr)
         tl.addLayout(left, 0)
@@ -2577,7 +2591,7 @@ class HubWindow(QMainWindow):
         def section(title: str) -> QFrame:
             card = QFrame()
             card.setObjectName("card")
-            card.setMaximumHeight(252)
+            card.setMaximumHeight(300)
             cl = QVBoxLayout(card)
             cl.setContentsMargins(16, 6, 16, 6)
             cl.setSpacing(0)
