@@ -405,6 +405,8 @@ class AssistantService : Service() {
                     HubRuntime.starRecoverSec = sr.optInt("recover_sec", HubRuntime.starRecoverSec)
                     HubRuntime.starUid = sr.optString("uid", HubRuntime.starUid)
                     HubRuntime.starServer = sr.optString("server", HubRuntime.starServer)
+            HubRuntime.starDailyDone = sr.optInt("daily_done", HubRuntime.starDailyDone)
+            HubRuntime.starDailyTotal = sr.optInt("daily_total", HubRuntime.starDailyTotal)
                     HubRuntime.starAt = System.currentTimeMillis()
                     if (HubRuntime.starMax > 0 && HubRuntime.starPower >= HubRuntime.starMax) {
                         val now = System.currentTimeMillis()

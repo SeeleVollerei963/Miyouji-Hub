@@ -33,3 +33,6 @@
 
 - 删除 设置→对话与系统 的「星铁主题」切换入口；星铁背景/主色仅由 Q 版皮肤 assetBase（march/firefly）决定。
 - APK：seele-agest-1.9.4-nostaropt-aa3c3ddb.apk。
+
+- 星铁 HUD：恢复资源条「开拓力 x/240 · 实训 d/t」，数据来自 HubRuntime.starPower/starDaily*；原神仍树脂/委托。
+- APK：seele-agest-1.9.4-starhud-0f0cbe14.apk。

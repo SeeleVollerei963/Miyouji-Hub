@@ -27,6 +27,8 @@ object HubRuntime {
     @Volatile var starUid: String = ""
     @Volatile var starServer: String = ""
     @Volatile var starAt: Long = 0L
+    @Volatile var starDailyDone: Int = -1
+    @Volatile var starDailyTotal: Int = -1
     @Volatile var hubName: String = ""
     @Volatile var proto: Int = 0
     @Volatile var lastMsgAt: Long = 0L
