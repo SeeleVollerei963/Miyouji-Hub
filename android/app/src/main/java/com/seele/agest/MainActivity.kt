@@ -3213,7 +3213,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             }
             setPadding(dp(22), dp(9), dp(22), dp(9))
         }
-        save.setOnClickListener {
+        // 横屏全屏输入法会盖住对话框底部的「取消/保存」，键盘上的「完成」也要能提交，
+        // 否则用户只能先按返回键收起输入法才点得到按钮（B3 真机复现）。
+        val commit = {
             val nm = et.text.toString().trim().ifBlank { "中枢" }
             val out = list.map { if (it.second == ep) Triple(nm, it.second, it.third) else it }
             prefs.hubRecent = out.joinToString("\n") { it.first + "\t" + it.second + "\t" + it.third }
@@ -3222,11 +3224,23 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             dismissSettings()
             uiHandler.postDelayed({ showSettings() }, 150)
         }
+        save.setOnClickListener { commit() }
+        et.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        et.setOnEditorActionListener { _, actionId, ev ->
+            val done = actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE ||
+                (actionId == android.view.inputmethod.EditorInfo.IME_NULL &&
+                    ev?.action == android.view.KeyEvent.ACTION_DOWN)
+            if (done) { commit(); true } else false
+        }
         row.addView(cancel, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(10) })
         row.addView(save, LinearLayout.LayoutParams(-2, -2))
         root.addView(row, LinearLayout.LayoutParams(-1, -2))
         dlg.setContentView(root)
         dlg.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dlg.window?.setSoftInputMode(
+            android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        )
         dlg.show()
         dlg.window?.setLayout((resources.displayMetrics.widthPixels * 0.62f).toInt(), -2)
     }
