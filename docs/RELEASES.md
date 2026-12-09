@@ -73,6 +73,9 @@
 - 验证：headless 单测 4 项通过（冷却阶梯 / 探测请求数=2 且间隔 1.2s / tick 合并 / UI 状态机）；装机实测日志：22:41:24 冷却点自动验证、22:46:41 与 22:56:41 无人工操作自动探测，1034 阶梯 10→20→30 分钟（`miyoushe_cooldown_hits=3`）；账号页截图见 `pc-hub/tools/shots/acct_pending_0.4.22.png`（已加密保存 · 限流冷却 08:04，结束后自动验证）与 `acct_0.4.22_after_verify.png`（冷却 19:27 倒计时）。
 - 安装包：`MiyoujiHub.Install.0.4.21.exe` SHA-256 `B60E23379246831A23B67BB8CED3ECA0BA867D816C2FA1CB67C8CD501E8653E0`；`MiyoujiHub.Install.0.4.22.exe` SHA-256 `9BC02F33A83EFC953FE6AD3D7742AD5001DEB988AB4DF381185F9E85D86313A1`（均在 `D:\MiYouJi\_releases\`，manifest 同名）。
 - 回滚预案：`latestVersion` 指回 0.4.20。
+- 发布：GitHub Release `v0.4.22`（2026-12-09 23:20）<https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v0.4.22>，asset `MiyoujiHub.Install.0.4.22.exe` 121,372,672 B，digest `sha256:9bc02f33a83efc953fe6ad3d7742ad5001deb988ab4df381185f9e85d86313a1`。
+- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.21/0.4.22 安装包 + `MANIFEST-*.md` + `INDEX.md`），已校验 SHA-256 与源一致；ACL 为 `Everyone:(WD,AD)` 拒绝写入（注意：`/deny Everyone:(W)` 连 Synchronize 一并拒，`Get-FileHash` 都会失败，不要再用）。
+- 已知限制：仓库目前是 **private**，客户端更新检查（`version.CONFIG_RAW` = raw.githubusercontent 的 `pc-hub/version.json`，回退 `api.github.com/releases/latest`）不带 token 均返回 404 → 自动更新/「检查更新」对最终用户不可用。需将仓库转 public，或把 `version.json` 与安装包迁到公共托管后再宣称“双阈值生效”。
 - 负责人：lead
 
 - 资源清理：删除星铁/三月七/流萤/昔涟相关 spine 与背景（star_march、star_firefly、1310、loading_Mar_7th、UI_Spine_PlayerReturnRecall*、bg/tianqiong、bg/cocoon），SpineSkins 仅保留 0–9（希儿 4 + 爱莉 6）；APK：seele-agest-1.9.5-leeonly-8d9475a7.apk。
