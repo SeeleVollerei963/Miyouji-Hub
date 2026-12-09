@@ -2970,7 +2970,7 @@ class HubWindow(QMainWindow):
         if err:
             self._acct_hint(f"验证未通过：{err}", AMBER)
             return
-        self._acct_hint("验证仍未返回：请检查网络/代理，或稍后点「保存并验证」重试", AMBER)
+        self._acct_hint("米游社限流或网络异常：请 1–2 分钟后再试（反复点会延长冷却）", AMBER)
 
     def _acct_hint(self, text: str, color: str) -> None:
         if hasattr(self, "acct_status"):

@@ -232,6 +232,13 @@ class Hub:
                 "content": content,
                 "at": time.time(),
             }
+            try:
+                last = self.cfg.setdefault("automation_last", {})
+                last[game] = dict(self.stats["automation"][game])
+                from . import config as _config
+                _config.save(self.cfg)
+            except Exception:
+                pass
         self.notify("automation", {"game": game, "title": title, "content": content})
 
     # ---------- 客户端 ----------
