@@ -42,3 +42,5 @@
 
 - 星铁 Q 版：新增 Spine JSON 加载回退（SpineBundle 3 参构造）、皮肤 10/11（star_march/star_firefly），资产来自 BaiduNetdisk；fitByBounds 用 SkeletonData 尺寸缩放，**尺寸/锚点仍需按实测校准**。APK：seele-agest-1.9.5-starspine-1b76d8f7.apk。
 - 米游社 Cookie：PC 保存/扫码，手机账号页只读；status 下发 miyoushe{uid,server,ok,error}。
+
+- 星铁背景纠正：三月七=列车星空、流萤=匹诺康尼；prefs.starTheme 随皮肤切换并 recreate；原神背景按角色恢复（希儿=sea，爱莉=hall）。APK：seele-agest-1.9.5-bgswap-c1fdd44b.apk。已知：星铁 Q 版缩放仍偏小，下一步按 slot 包围盒修。
