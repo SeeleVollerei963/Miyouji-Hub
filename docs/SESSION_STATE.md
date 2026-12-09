@@ -274,7 +274,7 @@
 - PC 端截图/点击小工具：`pc-hub/tools/shot.ps1`（DPI aware + PrintWindow，不抢焦点）、`tools/uia_click.ps1`（UIA Invoke）、`tools/set_demo_cooldown.py`。
 
 ### 进行中
-- 观察 1034 阶梯冷却能否自愈：当前 `miyoushe_cooldown_hits=2`，下一档 20 分钟，再 30 分钟封顶。
+- 观察 1034 阶梯冷却能否自愈：22:56:43 连续第 3 次 1034 → 冷却 20 分钟（`miyoushe_cooldown_hits=3`），下一档 30 分钟封顶；下次自动探测约 23:16。账号页已恢复“米游社限流冷却中：19:27 后恢复”倒计时（`pc-hub/tools/shots/acct_0.4.22_after_verify.png`）。
 
 ### 待办
 - 1034 若长时间不退：把探测间隔拉长到 30–60 分钟单独保底，或提示换网络/IP 后重存 Cookie；星铁便笺恢复条件复核。

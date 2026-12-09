@@ -70,7 +70,7 @@
   - `pc-hub/app/modules/genshin.py`：`PROBE_GAP=1.2`、`COOLDOWN_STEPS=(300,600,1200,1800)`；探测逐请求间隔 1.2s；角色反查成功后只打返回区服；1034 按阶梯冷却并写 `miyoushe_cooldown_hits` + 日志；成功后清零冷却计数；`tick()` 非阻塞互斥（手动/轮询/补验证不叠加）；轮询在冷却结束点醒来（日志带“冷却结束即验证”）。
   - `pc-hub/app/modules/starrail.py`：米游社冷却期间跳过星铁便笺请求，冷却结束自动恢复（日志各一行）。
   - `pc-hub/app/ui_main.py`：`_refresh` 接入 `_update_cooldown_ui`；冷却期“立即拉取”（设置页）禁用并显示 `冷却中 MM:SS`，“保存并验证”始终可用；保存时若在冷却，提示“已加密保存 · 限流冷却 MM:SS，结束后自动验证”，冷却结束自动补一次验证；`_bind_timeout` 冷却期不再误报“验证未通过”，成功转绿；账号页状态文本自动换行（0.4.22）。
-- 验证：headless 单测 4 项通过（冷却阶梯 / 探测请求数=2 且间隔 1.2s / tick 合并 / UI 状态机）；装机实测日志：冷却点 22:46:41 无人工操作自动探测、1034 后冷却从 10 分钟阶梯到下次 20 分钟；账号页截图见 `pc-hub/tools/shots/acct_pending_0.4.22.png`。
+- 验证：headless 单测 4 项通过（冷却阶梯 / 探测请求数=2 且间隔 1.2s / tick 合并 / UI 状态机）；装机实测日志：22:41:24 冷却点自动验证、22:46:41 与 22:56:41 无人工操作自动探测，1034 阶梯 10→20→30 分钟（`miyoushe_cooldown_hits=3`）；账号页截图见 `pc-hub/tools/shots/acct_pending_0.4.22.png`（已加密保存 · 限流冷却 08:04，结束后自动验证）与 `acct_0.4.22_after_verify.png`（冷却 19:27 倒计时）。
 - 安装包：`MiyoujiHub.Install.0.4.21.exe` SHA-256 `B60E23379246831A23B67BB8CED3ECA0BA867D816C2FA1CB67C8CD501E8653E0`；`MiyoujiHub.Install.0.4.22.exe` SHA-256 `9BC02F33A83EFC953FE6AD3D7742AD5001DEB988AB4DF381185F9E85D86313A1`（均在 `D:\MiYouJi\_releases\`，manifest 同名）。
 - 回滚预案：`latestVersion` 指回 0.4.20。
 - 负责人：lead
