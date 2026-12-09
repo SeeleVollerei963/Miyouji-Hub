@@ -996,7 +996,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(this@MainActivity)
-            setPadding(dp(26), dp(12), dp(16), dp(12))
+            setPadding(dp(14), dp(12), dp(12), dp(12))
             isClickable = true
         }
 
@@ -1144,8 +1144,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        overlay.addView(root, FrameLayout.LayoutParams(-1, (screenH * 0.92f).toInt(), Gravity.START or Gravity.TOP).apply {
-            leftMargin = 0
+        overlay.addView(root, FrameLayout.LayoutParams((screenW * 0.86f).toInt() - dp(8), (screenH * 0.86f).toInt(), Gravity.START or Gravity.TOP).apply { leftMargin = dp(8)
             topMargin = dp(38)
             bottomMargin = dp(16)
         })
@@ -2213,8 +2212,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         dialog.setContentView(rootLayout)
         dismissAvatarDialog = dialog
         dialog.setOnShowListener {
-            dialog.window?.setBackgroundDrawable(CyberPanelDrawable(this))
-            dialog.window?.setDimAmount(0.72f)
+            // 与工具箱/本地记忆等二级页统一：透明窗口 + 同一块全息毛玻璃底板。
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setDimAmount(0.5f)
             val w = minOf(
                 (470 * resources.displayMetrics.density).toInt(),
                 resources.displayMetrics.widthPixels - dp(40)
@@ -3882,7 +3882,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         fun dp(v: Int) = (v * density).toInt()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(12), dp(18), dp(14))
+            background = HoloMemoryPanelDrawable(this@MainActivity)
+            setPadding(dp(20), dp(16), dp(20), dp(18))
         }
         val dialog = Dialog(this)
         val header = LinearLayout(this).apply {
@@ -3925,11 +3926,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 setPadding(dp(8), dp(4), dp(8), dp(4))
                 background = GradientDrawable().apply {
                     cornerRadius = dp(12).toFloat()
-                    setColor(Color.parseColor(if (!Theme.dark) (if (selected) "#E3EFF7" else "#F4F8FB") else (if (selected) "#1B2A46" else "#121A2B")))
-                    setStroke(
-                        dp(if (selected) 2 else 1),
-                        Color.parseColor(if (!Theme.dark) (if (selected) "#6FA9CB" else "#D5E2EC") else (if (selected) "#9CCBFF" else "#22304A"))
-                    )
+                    setColor(if (selected) Theme.navSel else Theme.cardBg)
+                    setStroke(dp(if (selected) 2 else 1), if (selected) Theme.accent else Theme.cardStroke)
                 }
                 isClickable = true
                 setOnClickListener {
@@ -3949,8 +3947,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             val iconBox = FrameLayout(this).apply {
                 background = GradientDrawable().apply {
                     cornerRadius = dp(8).toFloat()
-                    setColor(Color.parseColor(if (!Theme.dark) (if (selected) "#E3EFF7" else "#EFF5F9") else (if (selected) "#20304D" else "#0E1626")))
-                    setStroke(dp(1), Color.parseColor(if (!Theme.dark) (if (selected) "#6FA9CB" else "#CFDDE8") else (if (selected) "#5F9ED6" else "#22304A")))
+                    setColor(Theme.soft)
+                    setStroke(dp(1), Theme.divider)
                 }
             }
             iconBox.addView(ImageView(this).apply {
@@ -4010,8 +4008,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         root.addView(grid)
         dialog.setContentView(root)
         dialog.setOnShowListener {
-            dialog.window?.setBackgroundDrawable(CyberPanelDrawable(this))
-            dialog.window?.setDimAmount(0.72f)
+            // 与工具箱/本地记忆等二级页统一：透明窗口 + 同一块全息毛玻璃底板。
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setDimAmount(0.5f)
             val dm = resources.displayMetrics
             val w = minOf(dp(640), (dm.widthPixels * 0.76f).toInt())
             dialog.window?.setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -4268,8 +4267,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         dialog.setContentView(root)
         dialog.setOnShowListener {
-            dialog.window?.setBackgroundDrawable(CyberPanelDrawable(this))
-            dialog.window?.setDimAmount(0.72f)
+            // 与工具箱/本地记忆等二级页统一：透明窗口 + 同一块全息毛玻璃底板。
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setDimAmount(0.5f)
             dialog.window?.setLayout(dp(640), ViewGroup.LayoutParams.WRAP_CONTENT)
             if (active) {
                 if (focusTotalMs <= 0L) {
@@ -4784,14 +4784,12 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             dialog.window?.setBackgroundDrawable(HoloMemoryPanelDrawable(this))
             dialog.window?.setDimAmount(0.74f)
             val dm = resources.displayMetrics
-            // 本地记忆页同样铺满屏宽（背景贴边、内容靠 root 内边距缩进）。
-            val w = dm.widthPixels
+            val w = minOf(dp(640), (dm.widthPixels * 0.88f).toInt())
             val wSpec = View.MeasureSpec.makeMeasureSpec(w - dp(32), View.MeasureSpec.AT_MOST)
             val hSpec = View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.AT_MOST)
             root.measure(wSpec, hSpec)
             val desired = root.measuredHeight + dp(28)
-            val h = minOf(desired, (dm.heightPixels * 0.96f).toInt())
-            dialog.window?.setGravity(android.view.Gravity.START or android.view.Gravity.TOP)
+            val h = minOf(desired, (dm.heightPixels * 0.88f).toInt())
             dialog.window?.setLayout(w, h)
         }
         dialog.setOnDismissListener { subtitle.removeCallbacks(typer) }
@@ -5201,8 +5199,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             dialog.dismiss()
         }
         dialog.setOnShowListener {
-            dialog.window?.setBackgroundDrawable(CyberPanelDrawable(this))
-            dialog.window?.setDimAmount(0.72f)
+            // 与工具箱/本地记忆等二级页统一：透明窗口 + 同一块全息毛玻璃底板。
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setDimAmount(0.5f)
             dialog.window?.setLayout(dp(460), ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         dialog.show()
@@ -5603,8 +5602,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             }
         }
         dialog.setOnShowListener {
-            dialog.window?.setBackgroundDrawable(CyberPanelDrawable(this))
-            dialog.window?.setDimAmount(0.72f)
+            // 与工具箱/本地记忆等二级页统一：透明窗口 + 同一块全息毛玻璃底板。
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+            dialog.window?.setDimAmount(0.5f)
             dialog.window?.setLayout(dp(480), ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         dialog.show()
@@ -5652,11 +5652,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (win !== window) {
             win.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x00000000))
             win.decorView.setPadding(0, 0, 0, 0)
-            runCatching { win.attributes.layoutInDisplayCutoutMode = 1 }
+            // 2 = SHORT_EDGES：Nova 3e 横屏挖孔在左侧，用 1(NEVER) 会让对话框整窗右移，边缘露出黑条。
+            runCatching { win.attributes.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
             runCatching {
                 win.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
                 win.decorView.systemUiVisibility = (
                     android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
                     android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
                     android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
                     android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -5730,7 +5733,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(this@MainActivity)
-            setPadding(dp(26), dp(14), dp(22), dp(12))
+            setPadding(dp(18), dp(14), dp(18), dp(12))
             isClickable = true
         }
 
@@ -6336,8 +6339,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         body.addView(content, LinearLayout.LayoutParams(0, -1, 0.70f))
         root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        // 铺满屏宽：毛玻璃背景贴住左右边缘，内容由 root 内边距缩进，避免左侧黑边。
-        overlay.addView(root, FrameLayout.LayoutParams(-1, -1, Gravity.START or Gravity.TOP))
+                val panelW = (screenW * 0.86f).toInt()
+        val panelH = (screenH * 0.86f).toInt()
+        overlay.addView(root, FrameLayout.LayoutParams(panelW, panelH, Gravity.CENTER))
         overlay.layoutParams = FrameLayout.LayoutParams(-1, -1)
         binding.tvStatus.visibility = View.GONE
         binding.tvBase.visibility = View.GONE

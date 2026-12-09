@@ -1,3 +1,14 @@
+## 状态板 2026-12-10 03:31 +08（二级页恢复卡片 / 场景弹窗统一 · lead）
+
+### 已完成
+- 1.12.3/1108：撤销「背景铺满」，工具箱/设置/本地记忆/皮肤恢复居中卡片；场景弹窗改用同一块全息底板 + 主题色卡片。
+- 「闪黑边」根因修复：`fitTheme()` 的对话框窗口去掉 cutout=NEVER、补 LAYOUT_FULLSCREEN/HIDE_NAVIGATION，窗口不再整体内缩。
+- 抽屉保持 1.12.2 效果（贴顶贴左、右缘两个圆角微光）。归档 `seele-agest-1.12.3-restorecards-fe103a05.apk`。
+
+### 待办
+- 1.12.x 是否发 GitHub Release / 进 `latestVersion`。
+- 与 session-11015bef 的 UDP token 字段对齐（等回复）。
+
 ## 状态板 2026-12-10 03:30 +08（lead / 充电语音验收 + 分工）
 
 ### 已完成

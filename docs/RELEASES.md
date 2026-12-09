@@ -1,3 +1,14 @@
+## Android 1.12.3 / 1108 — 2026-12-10 03:31
+
+- 类型：补丁（UI 回退 + 统一样式）
+- 回退：撤销 1.12.1 的「二级页铺满屏宽」，工具箱 / 设置 / 本地记忆 / 皮肤选择器恢复原来的居中卡片（720dp 或 86%/88% 宽、居中/左上），内边距恢复 20/16/20/18、18/14/18/12、14/12/12/12。
+- 保留（不回退）：沉浸式 `LAYOUT_FULLSCREEN|LAYOUT_HIDE_NAVIGATION` 与 `resetRootGeometry()`，它们解决的是退出二级页后整屏 (90,90) 偏移，与铺满无关。
+- 修「闪黑边」根因：`fitTheme(window)` 原来把对话框窗口设成 `layoutInDisplayCutoutMode = 1`（NEVER）且 systemUiVisibility 缺 LAYOUT 标志，导致对话框窗口在横屏挖孔机上整体内缩，贴边瞬间露出黑色条；改为 `SHORT_EDGES` 并补 `LAYOUT_FULLSCREEN|LAYOUT_HIDE_NAVIGATION`。
+- 场景弹窗统一：`showSceneDialog()` 由 `CyberPanelDrawable` 换成 `HoloMemoryPanelDrawable`，窗口透明 + dim 0.5f，卡片改用 `Theme.cardBg / navSel / accent / cardStroke / soft / divider`，与工具箱、本地记忆同风格。
+- 验证（Nova 3e，1.12.3/1108）：抽屉仍贴顶贴左、右缘两个圆角有粉色微光；工具箱恢复居中卡片（`.shots/q2.png`）；场景弹窗全息底板 + 主题色卡片（`.shots/q9.png`）。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.12.3-restorecards-fe103a05.apk`，SHA-256 `FE103A0580EEBFD1F47F8B2B31478CF4629232F81DBFAC86F67FE0A7D04812BB`，manifest `MANIFEST-1.12.3-restorecards.json`。
+- 回滚：`latestVersion` 指回 1.12.2/1107（`seele-agest-1.12.2-drawerflush-622c3278.apk`）。
+
 ## Android 1.12.2 / 1107 — 2026-12-10 03:22
 
 - 类型：补丁（UI 视觉）
