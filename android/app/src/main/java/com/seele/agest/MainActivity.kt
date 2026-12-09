@@ -428,7 +428,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (Theme.star) {
             val cur = SpineSkins.byIndex(prefs.skinIndex)
             if (!cur.assetBase.startsWith("star_")) {
-                prefs.skinIndex = if (prefs.starTheme == "firefly") 11 else 10
+                prefs.skinIndex = 10
             }
             Theme.character = SpineSkins.currentCharacter(prefs)
         }
@@ -801,7 +801,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private var bgGen = 0
     private val bgExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
-    private fun bgCharKey(): String = if (Theme.star) "star_" + (if (Theme.starTheme == "firefly") "firefly" else "march") else when (SpineSkins.currentCharacter(prefs)) {
+    private fun bgCharKey(): String = if (Theme.star) "star_xilian" else when (SpineSkins.currentCharacter(prefs)) {
         "elysia" -> "hall"
         else -> "sea"
     }
@@ -950,8 +950,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     /** 所有角色/皮肤统一按“头骨—脚骨”身体高度与脚底锚点定位。 */
     /** 所有皮肤统一按可见包围盒：同一顶部、同一高度、同一水平中心。 */
     private fun fitSpine(bundle: SpineBundle) {
-        if (prefs.skinIndex == 10 || prefs.skinIndex == 11) {
-            bundle.fitByBounds(viewport.worldWidth * 0.84f, VIEW_H * 0.09f, VIEW_H * 0.40f)
+        if (prefs.skinIndex == 10) {
+            bundle.fitByBounds(viewport.worldWidth * 0.84f, VIEW_H * 0.10f, VIEW_H * 0.46f)
             return
         }
         // 脚底统一；Elysia 的头部骨骼离头顶更远，按同一身体骨高会显得偏小，单独补 18%。
