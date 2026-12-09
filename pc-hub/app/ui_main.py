@@ -772,6 +772,34 @@ class StarIcon(QWidget):
         p.setBrush(QColor(self._color))
         p.drawPolygon(poly)
 
+
+class Bolt(QWidget):
+    """开拓力图标：黄色闪电。"""
+
+    def __init__(self, size: int = 34, parent=None) -> None:
+        super().__init__(parent)
+        self.setFixedSize(size, size)
+
+    def paintEvent(self, ev) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        w, h = self.width(), self.height()
+        path = QPainterPath()
+        path.moveTo(w * 0.56, h * 0.04)
+        path.lineTo(w * 0.18, h * 0.56)
+        path.lineTo(w * 0.44, h * 0.56)
+        path.lineTo(w * 0.34, h * 0.96)
+        path.lineTo(w * 0.82, h * 0.42)
+        path.lineTo(w * 0.54, h * 0.42)
+        path.lineTo(w * 0.68, h * 0.04)
+        path.closeSubpath()
+        grad = QLinearGradient(0, 0, 0, h)
+        grad.setColorAt(0, QColor("#FFE9A8"))
+        grad.setColorAt(1, QColor("#F5B942"))
+        p.setPen(Qt.NoPen)
+        p.setBrush(grad)
+        p.drawPath(path)
+
 class Ring(QWidget):
     """树脂环形进度：粗描边 + 渐变端。"""
 
@@ -2390,6 +2418,8 @@ class HubWindow(QMainWindow):
         ov.setContentsMargins(0, 0, 0, 0)
         ov.setSpacing(0)
         ov.addStretch(1)
+        ov.addSpacing(4)
+        ov.addWidget(Bolt(34), 0, Qt.AlignHCenter)
         ov.addWidget(self.sr_big, 0, Qt.AlignHCenter)
         ov.addWidget(self.sr_max, 0, Qt.AlignHCenter)
         ov.addStretch(1)
