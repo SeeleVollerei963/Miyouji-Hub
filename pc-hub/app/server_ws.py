@@ -224,6 +224,7 @@ class WSServer:
                                         "min_code": min_code,
                                         "min_name": str(self.cfg.get("min_phone_name") or ""),
                                         "reason": "通信协议已升级，请更新手机端后再连接",
+                                    "url": "https://github.com/SeeleVollerei963/Miyouji-Hub/releases/latest",
                                     }, ensure_ascii=False))
                                     await conn.close(code=4001, reason="phone version too old")
                                 except Exception:  # noqa: BLE001

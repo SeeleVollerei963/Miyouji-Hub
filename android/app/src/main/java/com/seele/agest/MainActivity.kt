@@ -1421,7 +1421,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             b.rowConnect, b.rowTest, b.rowMemory, b.rowAbout, b.rowHelp, b.rowLegal,
             b.rowPrivacy, b.rowChangelog, b.rowLock
         ).forEach { it.background = HoloMemoryPanelDrawable(this) }
-        b.tvPopupVersion.text = "${AppInfo.shortVersion} · 查看更新"
+        b.tvPopupVersion.text = "${AppInfo.versionName} (${AppInfo.versionCode}) · 查看更新"
 
         b.tvHomepage.setOnClickListener {
             dismissMenuThen { showProfile() }
@@ -5614,6 +5614,13 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 text = hubStatusText()
             }
             v.addView(hubInfo, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
+            v.addView(TextView(this@MainActivity).apply {
+                text = "本机版本 " + AppInfo.versionName + " (" + AppInfo.versionCode + ")"
+                textSize = 9.5f
+                setTextColor(Theme.muted)
+                includeFontPadding = false
+                setPadding(dp(2), dp(2), dp(2), dp(4))
+            }, LinearLayout.LayoutParams(-1, -2))
             v.addView(input("中枢地址，如 192.168.1.10:49780（留空自动发现）", prefs.hubEndpoint).also { edits["hub"] = it },
                 LinearLayout.LayoutParams(-1, dp(40)).apply { topMargin = dp(3) })
             v.addView(input("中枢令牌（自动发现时自动填入）", prefs.hubToken).also { edits["hubToken"] = it },

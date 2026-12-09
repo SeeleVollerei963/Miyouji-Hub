@@ -1614,10 +1614,13 @@ class HubWindow(QMainWindow):
         more.setObjectName("navtitle")
         nv.addSpacing(14)
         nv.addWidget(more)
-        for label in ("星铁控制台 · 待开发", "绝区零 · 规划中"):
-            b = NavButton(label)
-            b.setEnabled(False)
-            nv.addWidget(b)
+        star = NavButton("星铁控制台")
+        star.clicked.connect(lambda _=False: self._switch(3))
+        nv.addWidget(star)
+        self._nav_buttons.append(star)
+        b = NavButton("绝区零 · 规划中")
+        b.setEnabled(False)
+        nv.addWidget(b)
 
         nv.addStretch(1)
         foot = QLabel("MIYOUJI HUB\n局域网数据路由器")
@@ -1649,6 +1652,7 @@ class HubWindow(QMainWindow):
         self.stack.addWidget(self._page_overview())
         self.stack.addWidget(self._page_account())
         self.stack.addWidget(self._page_settings())
+        self.stack.addWidget(self._page_starrail())
         rl.addWidget(self.stack, 1)
 
 
@@ -2166,6 +2170,58 @@ class HubWindow(QMainWindow):
             self.allow_close()
             QApplication.quit()
 
+    def _page_starrail(self) -> QWidget:
+        page = QWidget()
+        v = QVBoxLayout(page)
+        v.setContentsMargins(0, 0, 6, 8)
+        v.setSpacing(10)
+
+        def mini_card(title: str, value: str, sub: str) -> QFrame:
+            card = QFrame()
+            card.setObjectName("card")
+            card.setFixedHeight(168)
+            cl = QVBoxLayout(card)
+            cl.setContentsMargins(16, 12, 16, 12)
+            cl.setSpacing(4)
+            head = QLabel(title)
+            head.setObjectName("cardhead")
+            cl.addWidget(head)
+            big = QLabel(value)
+            big.setStyleSheet(f"color:{TEXT};font-size:26px;font-weight:700;")
+            cl.addWidget(big)
+            cl.addStretch(1)
+            tip = QLabel(sub)
+            tip.setStyleSheet(f"color:{MUTED};font-size:10px;")
+            tip.setWordWrap(True)
+            cl.addWidget(tip)
+            return card
+
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        row.addWidget(mini_card("开拓力", "-- / 240", "接入后由星铁插件上报，当前未连接"), 2)
+        row.addWidget(mini_card("每日实训", "未接入", "实训进度、奖励领取状态"), 1)
+        row.addWidget(mini_card("模拟宇宙", "未接入", "本周积分与奖励"), 1)
+        v.addLayout(row)
+
+        note = QFrame()
+        note.setObjectName("card")
+        nl = QVBoxLayout(note)
+        nl.setContentsMargins(16, 12, 16, 12)
+        nl.setSpacing(4)
+        head = QLabel("接入说明")
+        head.setObjectName("cardhead")
+        nl.addWidget(head)
+        body = QLabel(
+            "BetterGI 目前只推送原神事件；星铁需要独立的游戏插件，通过同一中枢以 game=starrail 路由。\n"
+            "本页为 0.3.0 的界面框架：协议字段（开拓力/实训/模拟宇宙）与事件路由已预留，插件就绪后直接填充。"
+        )
+        body.setWordWrap(True)
+        body.setStyleSheet(f"color:{SUB};font-size:11px;")
+        nl.addWidget(body)
+        v.addWidget(note)
+        v.addStretch(1)
+        return self._scroll(page, bar=False)
+
     def _page_settings(self) -> QWidget:
         page = QWidget()
         pv = QVBoxLayout(page)
@@ -2368,7 +2424,8 @@ class HubWindow(QMainWindow):
         self._update_perf()
         titles = (("原神控制台", "树脂 · 委托 · 探索 · BetterGI 事件"),
                   ("账号绑定", "米游社 Cookie 与 UID"),
-                  ("设置", "系统集成与维护"))
+                  ("设置", "系统集成与维护"),
+                  ("星铁控制台", "开拓力 · 每日实训 · 模拟宇宙 · 待接入"))
         self.page_title.setText(titles[idx][0])
         self.page_sub.setText(titles[idx][1])
 

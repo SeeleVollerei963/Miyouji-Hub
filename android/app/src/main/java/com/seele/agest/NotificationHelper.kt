@@ -65,6 +65,26 @@ object NotificationHelper {
         NotificationManagerCompat.from(context).notify(30001, builder.build())
     }
 
+    @SuppressLint("MissingPermission")
+    fun showUpdate(context: Context, minName: String, url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+        val pi = PendingIntent.getActivity(
+            context, 30002, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val text = "中枢协议已升级，请更新手机端至 " + minName + "（点此打开下载页）"
+        val builder = NotificationCompat.Builder(context, CHANNEL_REMINDER)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("米游姬中枢需要更新")
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .setVibrate(longArrayOf(150, 100, 150))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+        NotificationManagerCompat.from(context).notify(30002, builder.build())
+    }
+
     fun serviceNotification(context: Context): Notification {
         val intent = Intent(context, MainActivity::class.java)
         val pi = PendingIntent.getActivity(
