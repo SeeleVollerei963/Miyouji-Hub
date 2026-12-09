@@ -271,14 +271,17 @@
   - 账号页截图：`pc-hub/tools/shots/acct_pending_0.4.22.png`（“已加密保存 · 限流冷却 08:04，结束后自动验证”）、`acct_0.4.22_dpi.png`（冷却倒计时）。
   - headless 单测 4 项通过（冷却阶梯 / 探测请求数=2 且 1.2s 间隔 / tick 互斥 / UI 状态机）。
   - 文档：`docs/RELEASES.md` 已记 0.4.21/0.4.22；`pc-hub/version.json` latestVersion=0.4.22。
-- PC 端截图/点击小工具：`pc-hub/tools/shot.ps1`（DPI aware + PrintWindow，不抢焦点）、`tools/uia_click.ps1`（UIA Invoke）、`tools/set_demo_cooldown.py`。
+- PC 端截图/点击小工具：`pc-hub/tools/shot.ps1`（DPI aware + PrintWindow，不抢焦点）、`tools/uia_click.ps1`（UIA Invoke）、`tools/set_demo_cooldown.py`、`tools/appwin.ps1`（托盘状态下按 pid 找 HWND）、`tools/gh_release.py`（经 Steam++ 代理 + 证书库 token 建 release/传 asset）。
+- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\` 已建（0.4.21/0.4.22 + MANIFEST + INDEX.md，SHA 已复核，ACL 只读）。
+- 发版：GitHub Release `v0.4.22` 已发布并带 121 MB 安装包（sha256 `9bc02f33…`），`origin/main` 已推到 `537af5f`。
 
 ### 进行中
 - 观察 1034 阶梯冷却能否自愈：22:56:43 连续第 3 次 1034 → 冷却 20 分钟（`miyoushe_cooldown_hits=3`），下一档 30 分钟封顶；下次自动探测约 23:16。账号页已恢复“米游社限流冷却中：19:27 后恢复”倒计时（`pc-hub/tools/shots/acct_0.4.22_after_verify.png`）。
 
 ### 待办
 - 1034 若长时间不退：把探测间隔拉长到 30–60 分钟单独保底，或提示换网络/IP 后重存 Cookie；星铁便笺恢复条件复核。
-- F 盘快照目录当前不可用（`F:` 不存在），安装包暂留 `D:\MiYouJi\_releases`，F 盘恢复后再归档并沿用“保留最近 10 个版本”。
+- 更新通道：仓库是 private，`version.json`/`releases/latest` 无 token 均 404，客户端「检查更新」实际不可用；待定：repo 转 public 还是把 `version.json` + 安装包放公共托管。
+- 设置页「立即拉取」冷却期禁用已验证（`pc-hub/tools/shots/settings_cooldown_0.4.22.png`，按钮显示「冷却中 05:29」），账号页 pending 提示已有截图留档。
 
 ### 阻塞
 - 无（1034 解除时间取决于米游社风控窗口，非本机可控）。
