@@ -126,7 +126,7 @@ Copy-Item $outExe (Join-Path $deployDir $keepName) -Force
 
 # 8. archive
 Step 9 "archive to F:\SeeleAgest\apk-snapshots\pc-hub"
-$archiveDir = "F:\SeeleAgest\apk-snapshots\pc-hub"
+$archiveDir = "D:\MiYouJi\_releases"
 New-Item -ItemType Directory -Force -Path $archiveDir | Out-Null
 Copy-Item $outExe (Join-Path $archiveDir $keepName) -Force
 
