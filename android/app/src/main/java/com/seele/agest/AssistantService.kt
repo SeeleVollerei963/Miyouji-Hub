@@ -360,9 +360,13 @@ class AssistantService : Service() {
                 val reason = obj.optString("reason", "通信协议已升级")
                 HubRuntime.hubLog("hub 要求更新手机端: $reason (min=$minName)")
                 hubUpdateBlockedUntil = System.currentTimeMillis() + 10 * 60_000L
-                NotificationHelper.showReminder(
+                val url = obj.optString("url").ifBlank {
+                    "https://github.com/SeeleVollerei963/Miyouji-Hub/releases/latest"
+                }
+                NotificationHelper.showUpdate(
                     this,
-                    "$reason → 请更新手机端至 ${minName.ifBlank { "最新版" }}",
+                    minName.ifBlank { "最新版" },
+                    url,
                 )
             }
             "event" -> obj.optJSONObject("event")?.let { dispatchHubEvent(it) }
