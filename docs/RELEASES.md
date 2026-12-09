@@ -75,7 +75,7 @@
 - 回滚预案：`latestVersion` 指回 0.4.20。
 - 发布：GitHub Release `v0.4.22`（2026-12-09 23:20）<https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v0.4.22>，asset `MiyoujiHub.Install.0.4.22.exe` 121,372,672 B，digest `sha256:9bc02f33a83efc953fe6ad3d7742ad5001deb988ab4df381185f9e85d86313a1`。
 - 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.21/0.4.22 安装包 + `MANIFEST-*.md` + `INDEX.md`），已校验 SHA-256 与源一致；ACL 为 `Everyone:(WD,AD)` 拒绝写入（注意：`/deny Everyone:(W)` 连 Synchronize 一并拒，`Get-FileHash` 都会失败，不要再用）。
-- 已知限制：仓库目前是 **private**，客户端更新检查（`version.CONFIG_RAW` = raw.githubusercontent 的 `pc-hub/version.json`，回退 `api.github.com/releases/latest`）不带 token 均返回 404 → 自动更新/「检查更新」对最终用户不可用。**决定（2026-12-09 23:20，用户）：保持 private、暂自用**——不转 public、不迁公共托管；更新检查 404 记为预期行为，自用升级走 Releases/本地 `_releases` 手动安装。若日后需要分发给他人，再重新评估 public 或公共托管。
+- 仓库状态：2026-12-09 23:25 曾决定保持 private 自用；23:55 用户改为 **public**。`soak/`、`watch/`、`esp_test/`（稳定性/手表/ESP32 实验记录）已用 `git filter-branch` 从**全部历史**移除，97 个提交重写、tag 随 `--tag-name-filter cat` 重指，随后 `git push --force origin main --tags`。清理后匿名校验：`raw.githubusercontent.com/.../pc-hub/version.json` → 200（latestVersion 0.4.22），`api.github.com/repos/.../releases/latest` → 200（v0.4.22）→ 客户端「检查更新」恢复可用。备份 bundle：`D:\MiYouJi\_releases\seele-agest-pre-purge.bundle`（350.9 MB）。
 - 负责人：lead
 
 - 资源清理：删除星铁/三月七/流萤/昔涟相关 spine 与背景（star_march、star_firefly、1310、loading_Mar_7th、UI_Spine_PlayerReturnRecall*、bg/tianqiong、bg/cocoon），SpineSkins 仅保留 0–9（希儿 4 + 爱莉 6）；APK：seele-agest-1.9.5-leeonly-8d9475a7.apk。

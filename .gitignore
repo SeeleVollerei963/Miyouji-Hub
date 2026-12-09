@@ -80,3 +80,8 @@ tmp*
 docs/session*.jsonl
 pc-hub/installer/hashed/
 android/tools/sherpa_aar/
+
+# 实验记录（2026-12-09 起不再入库，仅本地保留）
+/soak/
+/watch/
+/esp_test/
