@@ -234,6 +234,20 @@ def icon_pix(name: str, size: int = 28) -> QLabel:
     lab.setStyleSheet("background: transparent;")
     return lab
 
+
+def _launch_m7(path) -> None:
+    import subprocess
+    try:
+        subprocess.Popen([str(path)], cwd=str(path.parent), close_fds=True)
+    except Exception:
+        pass
+
+
+def m7_exe() -> Path | None:
+    """只认 D:\March7thAssistant 的官方安装位置，其余位置一律不认。"""
+    cand = Path("D:/March7thAssistant/March7thAssistant.exe")
+    return cand if cand.exists() else None
+
 def parse_cookie(raw: str) -> tuple[dict, str]:
     """兼容旧调用：返回 (已知字段, 其余串)。"""
     return split_cookie(raw)
@@ -2411,10 +2425,14 @@ class HubWindow(QMainWindow):
 
         left = QVBoxLayout()
         left.setSpacing(6)
-        dl = QPushButton("前往下载三月七小助手")
+        _m7 = m7_exe()
+        dl = QPushButton("启动三月七小助手" if _m7 else "前往下载三月七小助手")
         dl.setObjectName("primary")
         dl.setMinimumHeight(34)
-        dl.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://github.com/moesnow/March7thAssistant/releases/latest")))
+        if _m7:
+            dl.clicked.connect(lambda: _launch_m7(_m7))
+        else:
+            dl.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://github.com/moesnow/March7thAssistant/releases/latest")))
         left.addWidget(dl, 0, Qt.AlignTop)
         left.addStretch(1)
         self.sr_state_addr = QLabel("WebHook 地址")
