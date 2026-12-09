@@ -1,3 +1,23 @@
+## 状态板 2026-12-10 00:58 +08
+
+### 已完成
+- **B3 附带问题已修（横屏改名对话框被输入法遮挡）**：`renameHub()`（`MainActivity.kt:3163`）把保存逻辑抽成 `commit`，给输入框加 `imeOptions=IME_ACTION_DONE` + `setOnEditorActionListener`，对话框窗口加 `SOFT_INPUT_STATE_VISIBLE or SOFT_INPUT_ADJUST_RESIZE`。真机复验：点输入框弹出全屏输入法后，对话框整体上移到键盘上方，「取消/保存」直接可点；点「保存」→ 改名 `米游姬B` 生效（`最近中枢` 显示 `米游姬B · 192.168.1.10:54941`）→ PASS。
+- **1.9.7/1097 重新构建（含上述修复）**：`android/app/build/outputs/apk/release/app-release.apk`，2026-12-10 00:56:55，125,360,870 B，SHA-256 `8241E8D5BA536F9F235FDCD83FC405DE7676366F2170A587A295B76E0FD2F65D`，已装机（`dumpsys package` = 1.9.7 / 1097）。
+- 其余 A1/A2/B1/B2/B4 结论见下一块状态板（00:50）。
+
+### 待办
+- B2 声学复验（换未冷却规则，如 `expedition`）。
+- 星铁自动化后台播报无声（缺台词资源，按 `StandbyVoiceBank` 契约不加 TTS 兜底）。
+- 整页右下移：Nova 3e 横屏偶发右+下移 ≈90px。
+- 1.9.7/1097 归档：`F:\SeeleAgest\apk-snapshots\` 已满 10 个，需先删最旧再写新 manifest。
+- C2：`RELEASES.md` 历史表择机归档到 HISTORY。
+
+### 阻塞
+- `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.6-a12-0ce1a95d.apk` 与同名 manifest 读取被拒（`Get-FileHash`/FileStream Access denied，`icacls` 与相邻可读文件一致），无法复算 SHA-256。
+
+### 下一步
+- 下一会话：B2 声学复验 → 归档 1.9.7 → 再按 backlog 推进整页右下移 inset 收口。
+
 ## 状态板 2026-12-10 00:50 +08
 
 ### 已完成

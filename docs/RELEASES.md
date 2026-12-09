@@ -2,8 +2,9 @@
 
 ## Android 1.9.7 / 1097 — 2026-12-10
 - 类型：补丁（功能修复） · versionCode 1097 · 生命周期：内部灰度（仅验收机）
-- 变更：星铁自动化播报接静音时段闸门 `AssistantService.kt:473-479`（`prefs.inQuietHours()` 命中时只记 `quiet hours: skip starrail voice`，不播报）；`2d71045` 清除稳定性/手表/ESP32 实验材料与历史字样。
+- 变更：星铁自动化播报接静音时段闸门 `AssistantService.kt:473-479`（`prefs.inQuietHours()` 命中时只记 `quiet hours: skip starrail voice`，不播报）；`2d71045` 清除稳定性/手表/ESP32 实验材料与历史字样；`renameHub()`（`MainActivity.kt:3163`）修横屏输入法遮挡（编辑框 IME_ACTION_DONE 提交 + 对话框 `SOFT_INPUT_ADJUST_RESIZE`）。
 - 实测：`1.9.7 (1097)` 已装机（HUAWEI ANE-AL00 / `8GP7N18627002566`），设置页「本机版本」一致。
+- 重建（2026-12-10 00:57）：补「横屏改名对话框被输入法遮挡」修复（`renameHub()` 增加 IME_ACTION_DONE 提交 + 对话框 `ADJUST_RESIZE`，真机复验保存可达）；APK 125,360,870 B，SHA-256 `8241E8D5BA536F9F235FDCD83FC405DE7676366F2170A587A295B76E0FD2F65D`，版本号仍为 1.9.7/1097（此前未对外分发）。
 - 回滚：`adb install -r` 回 1.9.6/1096（`seele-agest-1.9.6-a12-0ce1a95d.apk`）。
 - 负责人：lead
 
