@@ -28,6 +28,8 @@ object HubRuntime {
     @Volatile var pendingStatusAt: Long = 0L
     @Volatile var forceRediscover: Boolean = false
     @Volatile var hubVersion: String = ""
+    @Volatile var hubVersionCode: Long = 0L
+    @Volatile var minHubCode: Long = 0L
     @Volatile var minHub: String = ""
     val lastSpoken = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private val logRing = ArrayDeque<String>(20)

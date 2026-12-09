@@ -42,7 +42,9 @@ DEFAULTS: dict = {
     "status_interval_idle": 60,  # 前台全屏游戏时的轮询间隔（秒）
     "miyoushe_interval_min": 15,  # 米游社拉取间隔（分钟）
     "lan_allow": [],           # 可选：允许连接的 IP 前缀（如 "192.168.1."），空=不限制
-    "ws_encrypt": True,        # WebSocket 应用层 AES-GCM（手机 1.09+）
+    "ws_encrypt": True,
+        "min_phone_code": 0,      # 双端锁：手机 versionCode 低于此值将被拒连
+        "min_phone_name": "",     # 提示用语义版本，如 1.9.1        # WebSocket 应用层 AES-GCM（手机 1.09+）
     "ws_bad_tries": 5,         # 连续鉴权失败次数阈值
     "ws_ban_seconds": 600,     # 超阈值后的封禁时长
 }
