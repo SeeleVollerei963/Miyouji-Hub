@@ -7,7 +7,7 @@
 - 证据：`android/screenshots/ui1100_drawer_top.png`、`ui1100_drawer_scroll.png`；文档 `docs/UI_DRAWER_1.10.0.md`。
 
 ### 进行中
-- 无。
+- 无（1.10.0 抽屉改动已推送 `420edd3`）。
 
 ### 待办
 - 提交推送 1.10.0 抽屉改动（先 fetch 再 commit，避免再次被并发 reset 吞掉）。
