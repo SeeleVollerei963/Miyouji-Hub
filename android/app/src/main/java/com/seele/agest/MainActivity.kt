@@ -1,4 +1,4 @@
-﻿package com.seele.agest
+package com.seele.agest
 
 import android.Manifest
 import android.animation.ObjectAnimator
@@ -1554,6 +1554,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 uiHandler.postDelayed({ ToolboxUi.show(this) }, 120L)
             }
         }
+        b.rowTest.visibility = View.GONE
         b.rowTest.setOnClickListener {
             dismissMenuThen { sendTest() }
         }
@@ -2308,6 +2309,19 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             }
         }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        root.addView(TextView(this).apply {
+            text = "发送测试事件"
+            textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(Theme.accentSoft)
+            background = ghostBgLocal()
+            setPadding(dp(18), dp(9), dp(18), dp(9))
+            isClickable = true
+            setOnClickListener {
+                sendTest()
+                SeeleToast.makeText(this@MainActivity, "已生成测试事件，返回事件列表查看", Toast.LENGTH_SHORT).show()
+            }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         dlg.setContentView(root)
         dlg.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dlg.window?.setLayout((resources.displayMetrics.widthPixels * 0.72f).toInt(), (resources.displayMetrics.heightPixels * 0.72f).toInt())
@@ -4652,6 +4666,28 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             setPadding(0, dp(9), 0, dp(1))
         }, LinearLayout.LayoutParams(-1, -2))
 
+        root.addView(TextView(this).apply {
+            text = "清空对话记忆"
+            textSize = 10.5f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFE8798A.toInt())
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            isClickable = true
+            setOnClickListener {
+                confirmDanger(
+                    "清空对话记忆",
+                    "清空后希儿将忘记最近的对话上下文，但不会清除本地记忆与设置。",
+                    "清空记忆"
+                ) {
+                    memory.clear()
+                    SeeleToast.makeText(this@MainActivity, "对话记忆已清空", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }, LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = dp(6)
+        })
+
         onCloseSave = {
             if (dirty) SeeleToast.makeText(this, "本地记忆已更新", Toast.LENGTH_SHORT).show()
         }
@@ -5940,13 +5976,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                     SeeleToast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
                 }
             }, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(8) })
-            v.addView(View(this).apply { setBackgroundColor(0x1FA9C3E6) }, LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(8); bottomMargin = dp(8) })
-            v.addView(actionDanger("清空对话记忆") {
-                confirmDanger("清空对话记忆", "清空后希儿将忘记最近的对话上下文，但不会清除本地记忆与设置。", "清空记忆") {
-                    memory.clear()
-                    SeeleToast.makeText(this@MainActivity, "对话记忆已清空", Toast.LENGTH_SHORT).show()
-                }
-            }, LinearLayout.LayoutParams(-2, -2))
             return v
         }
 

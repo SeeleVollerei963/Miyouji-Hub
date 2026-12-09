@@ -60,7 +60,11 @@ class Tray(QObject):
         self.act_resin.setEnabled(False)
         self.act_bgi = QAction("BetterGI：—", m)
         self.act_bgi.setEnabled(False)
-        for a in (self.act_phone, self.act_resin, self.act_bgi):
+        self.act_star = QAction("星铁：—", m)
+        self.act_star.setEnabled(False)
+        self.act_myy = QAction("米游社：—", m)
+        self.act_myy.setEnabled(False)
+        for a in (self.act_phone, self.act_resin, self.act_bgi, self.act_star, self.act_myy):
             m.addAction(a)
 
         m.addSeparator()
@@ -79,6 +83,14 @@ class Tray(QObject):
         a_logs = QAction("打开日志目录", m)
         a_logs.triggered.connect(self._open_logs)
         m.addAction(a_logs)
+
+        a_cfg = QAction("打开配置目录", m)
+        a_cfg.triggered.connect(self._open_cfg)
+        m.addAction(a_cfg)
+
+        a_wh = QAction("复制 Webhook 地址", m)
+        a_wh.triggered.connect(self._copy_webhook)
+        m.addAction(a_wh)
 
         m.addSeparator()
         a_quit = QAction("退出", m)
@@ -116,6 +128,29 @@ class Tray(QObject):
             os.startfile(str(d))
         except Exception:  # noqa: BLE001
             self.hub.log("托盘：打开日志目录失败", "warn")
+
+    def _open_cfg(self) -> None:
+        try:
+            import os
+
+            path = str(self.cfg.get("_path", ""))
+            d = os.path.dirname(path) if path else ""
+            if not d or not os.path.isdir(d):
+                self.hub.log("托盘：找不到配置文件目录", "warn")
+                return
+            os.startfile(d)
+        except Exception:  # noqa: BLE001
+            self.hub.log("托盘：打开配置目录失败", "warn")
+
+    def _copy_webhook(self) -> None:
+        url = f"http://127.0.0.1:{int(self.cfg.get('webhook_port', 8088) or 8088)}/bettergi"
+        try:
+            from PySide6.QtWidgets import QApplication
+
+            QApplication.clipboard().setText(url)
+            self.hub.log(f"托盘：Webhook 地址已复制 {url}", "info")
+        except Exception:  # noqa: BLE001
+            self.hub.log("托盘：复制 Webhook 地址失败", "warn")
 
     # ---------- 生命周期 ----------
     def start(self) -> None:
@@ -161,6 +196,25 @@ class Tray(QObject):
             self.act_resin.setText(f"树脂：{resin}" if resin not in (None, "") else "树脂：—")
             bgi = s["stats"].get("bgi") or "—"
             self.act_bgi.setText(f"BetterGI：{bgi}")
+            sr = s["stats"].get("starrail") or {}
+            if sr.get("power") is None:
+                self.act_star.setText("星铁：—")
+            else:
+                star_txt = f"星铁：开拓力 {sr.get('power')}/{sr.get('max_power') or 240}"
+                if sr.get("daily_total"):
+                    star_txt += f" · 实训 {sr.get('daily_done') or 0}/{sr.get('daily_total')}"
+                self.act_star.setText(star_txt)
+            my = s["stats"].get("miyoushe") or {}
+            cd_left = int(float(self.cfg.get("miyoushe_cooldown_until") or 0) - time.time())
+            if cd_left > 0:
+                self.act_myy.setText(f"米游社：限流冷却 {cd_left // 60:02d}:{cd_left % 60:02d}")
+            elif not my:
+                self.act_myy.setText("米游社：—")
+            elif my.get("ok"):
+                uid = str(my.get("uid") or self.cfg.get("miyoushe_uid") or "")
+                self.act_myy.setText("米游社：已更新" + (f" · UID {uid}" if uid else ""))
+            else:
+                self.act_myy.setText("米游社：读取失败")
             if not self.icon.isVisible():
                 self.icon.show()
         except Exception:  # noqa: BLE001

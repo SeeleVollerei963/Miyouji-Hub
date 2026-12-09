@@ -1,6 +1,12 @@
-"""Create GitHub release v0.4.22 and upload the installer (through Steam++ proxy)."""
+"""Create a GitHub release and upload the installer (through Steam++ proxy).
+
+Usage: python tools/gh_release.py [--tag vX.Y.Z] [--exe PATH] [--name NAME] [--notes TEXT]
+Defaults come from app/version.py and D:\\MiYouJi\\_releases.
+"""
 from __future__ import annotations
 
+import argparse
+import importlib.util
 import json
 import os
 import subprocess
@@ -12,20 +18,27 @@ import urllib3
 urllib3.disable_warnings()
 
 REPO = "SeeleVollerei963/Miyouji-Hub"
-TAG = "v0.4.22"
-EXE = r"D:\MiYouJi\_releases\MiyoujiHub.Install.0.4.22.exe"
-NAME = "Miyouji Hub 0.4.22"
-BODY = """## 0.4.22（米游社限流修复）
 
-- 米游社 1034 冷却改为阶梯 5/10/20/30 分钟，并记录 `miyoushe_cooldown_hits`
-- 探测请求间隔 1.2s；角色反查成功后只请求实际区服（原来最多一次连发 ~14 个请求）
-- 冷却结束自动补一次验证（不再“冷却中，稍后再验证”后无下文）
-- 星铁便笺在米游社冷却期暂停，冷却结束自动恢复
-- 账号页：倒计时「已加密保存 · 限流冷却 MM:SS，结束后自动验证」；设置页「立即拉取」冷却期禁用并显示倒计时
-- 长提示自动换行，不再把卡片撑出窗口
 
-安装包 SHA-256：9BC02F33A83EFC953FE6AD3D7742AD5001DEB988AB4DF381185F9E85D86313A1
-"""
+def _version():
+    spec = importlib.util.spec_from_file_location("ver", os.path.join(os.path.dirname(__file__), "..", "app", "version.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.VERSION_NAME
+
+
+def _parse():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag")
+    ap.add_argument("--exe")
+    ap.add_argument("--name")
+    ap.add_argument("--notes", default="")
+    a = ap.parse_args()
+    ver = _version()
+    a.tag = a.tag or f"v{ver}"
+    a.exe = a.exe or rf"D:\MiYouJi\_releases\MiyoujiHub.Install.{ver}.exe"
+    a.name = a.name or f"Miyouji Hub {ver}"
+    return a
 
 
 def token() -> str:
@@ -44,6 +57,11 @@ def token() -> str:
 
 
 def main() -> int:
+    args = _parse()
+    TAG = args.tag
+    EXE = args.exe
+    NAME = args.name
+    BODY = args.notes or None
     tok = token()
     h = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "User-Agent": "dsh"}
     api = f"https://api.github.com/repos/{REPO}"
