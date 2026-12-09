@@ -80,7 +80,7 @@
 - Android 不追溯历史，新基线 **1.9.0** 起（`versionCode=1090`，保证高于已安装 1002）。
 
 ### Android 新基线（2026-12-09）
-- Android 不追溯历史，从 **1.9.0** 起算；`versionCode=1090`（高于已装 1002/1009，可覆盖升级）。
+- Android 不追溯历史，从 **1.9.0** 起算（1.9.2/1092 为当前基线）；`versionCode=1090`（高于已装 1002/1009，可覆盖升级）。
 - 旧 APK 全部移入 `F:\SeeleAgest\apk-snapshots\_legacy-2026-12-09\`，正式归档仅保留 `seele-agest-1.9.0.apk`。
 - 后续 Android：修复 +1（1.9.1），功能 +0.1（1.10.0），不兼容 +1.0（2.0.0）；versionCode 只增。
 
