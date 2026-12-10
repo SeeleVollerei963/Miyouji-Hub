@@ -61,7 +61,10 @@ def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
             pass
     """优先读 version.json（云控 latest/min/灰度），失败再回退 GitHub Releases。"""
     try:
-        r = _get(version.CONFIG_RAW, timeout)
+        # 加时间戳参数 + no-cache，穿透 raw.githubusercontent 的 5 分钟 CDN 缓存，
+        # 否则刚发布后「检查更新」会短暂读到旧 latestVersion。
+        r = _get(version.CONFIG_RAW, timeout, params={"_": int(time.time())},
+                 headers={"Cache-Control": "no-cache", "Pragma": "no-cache"})
         if r.status_code == 200:
             cfg = r.json() or {}
             latest = str(cfg.get("latestVersion") or "").strip()
@@ -83,7 +86,8 @@ def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
         r = _get(
             version.latest_api(),
             timeout,
-            headers={"Accept": "application/vnd.github+json"},
+            params={"_": int(time.time())},
+            headers={"Accept": "application/vnd.github+json", "Cache-Control": "no-cache"},
         )
         if r.status_code != 200:
             return None

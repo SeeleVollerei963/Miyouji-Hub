@@ -92,6 +92,17 @@
 - 构建坑：干净 worktree 里 `keystore.properties`、`android/keystore/seele-release.jks`、`app/src/main/assets`（voice 包，61MB，未入 git）都是本地文件，必须从主工作区拷入，否则报 `SigningConfig "release" is missing required property "storeFile"` 或 APK 缩水到 88MB。
 - 验证（未闭环）：安装后 `/health` 报 `phone.app_version=1.10.1 code=1101`；随后 USB 掉线（`adb devices` 空），完整 125MB 包未能在 Q3 复验、截图未取。待设备插回后补装补验。
 
+## 0.4.32
+
+| 项 | 值 |
+|---|---|
+| 版本 | **0.4.32 / 183**，BUILD_TIME `2026-12-10 22:20` |
+| 变更 | 更新检查穿透 CDN 缓存：`fetch_latest()` 请求 `version.json` 与 GitHub Releases API 时带 `?_=<时间戳>` + `Cache-Control: no-cache`，发布后立即能读到新 `latestVersion`（此前 raw.githubusercontent 有约 5 分钟 `max-age=300` 缓存，点「检查更新」会短暂显示「已是最新」） |
+| 安装包 | `dist/installer/MiyoujiHub.Install.0.4.32.exe`，122,201,600 B，SHA-256 `61FEA11599B801C2F3DF489D800AC761199A6FC7BA70FB0B1E5F7C9B10DC18DF` |
+| 验证 | 22:12 实测：裸 URL 返回 `0.4.30`（缓存），加时间戳返回 `0.4.31`（最新提交值）→ 穿透成立；部署 0.4.32 后 `检查更新` 返回「已是最新」 |
+| 部署 | robocopy `dist\MiyoujiHub` → `D:\MiYouji`，当前运行 0.4.32 |
+| 归档 | F: 盘脱机，待恢复后补归档 |
+
 ## 0.4.31
 
 | 项 | 值 |

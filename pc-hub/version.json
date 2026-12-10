@@ -1,10 +1,10 @@
 {
-  "latestVersion": "0.4.31",
+  "latestVersion": "0.4.32",
   "minVersion": "0.0.1",
   "channel": "stable",
   "gradation": [],
   "notes": [
-    "星铁页顶部 banner 改用新主题图：整图完整显示、按原图比例自适应高度，不裁切不压缩"
+    "更新检查穿透 raw CDN 缓存（?时间戳 + no-cache），发布后立即能读到 latestVersion"
   ],
   "updatedAt": "2026-12-10T02:00:00+08:00"
 }
