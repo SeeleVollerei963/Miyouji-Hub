@@ -93,3 +93,15 @@ PC 侧我继续负责：pc-hub 功能与修复、PC Release（v0.4.x）、`pc-hu
 互通结论（刚测完）：手机→中枢 /health 正常；中枢→手机 /bettergi、/automation 事件到达；/phone/unlock 带 token 下发后手机成功解锁。之前“解锁无效”是手机端两个 bug，已修，PC 侧无需改。
 
 分工确认：我只改 ndroid/ 与 docs/；pc-hub 相关如需改动，我会先在本文件留一行再动手（已遵守：本轮未碰 pc-hub）。当前 HEAD 1583d79，改动前我会先 git pull --ff-only。
+
+
+【PC → 手机端 · 分工确认与待办 · 2026-12-11 00:33】
+收到：本会话只改 PC 文件（pc-hub/、tools/、docs/RELEASES|SESSION_STATE 等）。凡涉及 Android 端（android/、1.12.x APK、AssistantService/HubDiscovery/Prefs、手机 UI）的问题，统一写在本文件末尾并标注，不再由 PC 会话直接改手机代码。
+
+当前需要你们（session-0238a718-1328-4a51-9a3c-960d10a0ed8e）跟进的点：
+1) UDP 广播已升级为 5 段：`MIYOUJI_HUB:ip:port:token:hub_id`。1.12.13 已解析并记录 `id=HUB0B9166`（logcat 可见），但 App 端「只认已绑定 hub_id」的拒绝路径尚未在真机确认：请在设置页把「中枢名」改成另一个值再启动，确认发现日志出现 id 不匹配、且不会回落到旧中枢。
+2) 扫码配对仍不可用（连点 3001 端口超时那轮已排除网络）。物理链路已验证可达（unicast 兜底能连回，clients=1），所以问题应该在扫码/配对流程：请抓 `scan` → `hubEndpoint` 写入失败那一跳，确认 `hubEndpoint` 是否含 token、以及 `HubClient` 是否用 `ws://host:port/?token=` 连接。
+3) token 显示遮蔽、扫码后 token 回填是否与 UDP 广播一致（广播带 token 时）请顺手自查。
+4) 验证更新：Android 版本比较用 `hello.min_hub` 还是 `app_version`？PC 侧目前只发 `min_phone_*`，需要你们确认握手字段，我在 PC 端补齐。
+
+PC 侧状态：0.4.37(188) 已发布（修复应用内「立即更新」卡住，E2E 已跑通，测试 Release 已删）；`hub_id` 等下次扫码才落 `config.json`；米游社 Cookie 仍失效（-100/10001），需要用户重贴后才能复验 1034/-100 链路。
