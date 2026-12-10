@@ -7,8 +7,13 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetSocketAddress
 
-/** 中枢广播里带出的连接参数（手册格式 MIYOUJI_HUB:IP:WS端口:Token）。 */
-data class HubEndpoint(val host: String, val port: Int, val token: String)
+/** 中枢广播里带出的连接参数（MIYOUJI_HUB:IP:WS端口:Token:中枢ID，旧版中枢可能没有第 5 段）。 */
+data class HubEndpoint(
+    val host: String,
+    val port: Int,
+    val token: String,
+    val hubId: String = "",
+)
 
 /**
  * 监听 PC 端 UDP 广播，自动发现米游姬中枢。
@@ -39,9 +44,10 @@ object HubDiscovery {
                 val host = parts[0].trim()
                 val port = parts[1].toIntOrNull() ?: continue
                 val token = parts.getOrElse(2) { "" }.trim()
+                val hubId = parts.getOrElse(3) { "" }.trim()
                 if (host.isBlank() || port !in 1..65535) continue
-                Log.i("SeeleAgest", "hub discovered $host:$port")
-                return@withContext HubEndpoint(host, port, token)
+                Log.i("SeeleAgest", "hub discovered $host:$port id=$hubId")
+                return@withContext HubEndpoint(host, port, token, hubId)
             }
             null
         } catch (e: Throwable) {

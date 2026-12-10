@@ -99,6 +99,23 @@
 - 构建坑：干净 worktree 里 `keystore.properties`、`android/keystore/seele-release.jks`、`app/src/main/assets`（voice 包，61MB，未入 git）都是本地文件，必须从主工作区拷入，否则报 `SigningConfig "release" is missing required property "storeFile"` 或 APK 缩水到 88MB。
 - 验证（未闭环）：安装后 `/health` 报 `phone.app_version=1.10.1 code=1101`；随后 USB 掉线（`adb devices` 空），完整 125MB 包未能在 Q3 复验、截图未取。待设备插回后补装补验。
 
+## v0.4.36 (187) — 2026-12-11
+
+**DS 签名收敛 + 防封控策略 + 中枢 ID 防串台 + 隐私小字**（按用户规格实现）
+
+| 规格项 | 落点 | 验证 |
+|---|---|---|
+| ① DS 签名部署在 `task_miyoushe.py`，salt / app_version 写 config.json，暗改只改配置 | 新增 `pc-hub/app/miyoushe_ds.py`（单一实现：`salt_of` / `ds_salt_of` / `app_version_of` / `ds_sign` / `ds_header`），`app/task_miyoushe.py` re-export；`GenshinPoller` 的 `_make_ds/_salt/_app_version/_ds` 全部委托；config 新增 `miyoushe_salt` / `miyoushe_ds_salt` / `miyoushe_app_version` | 自测 `test_ds`：配置覆盖生效、salt 影响签名摘要 |
+| ② 15 分钟 ±60 秒抖动 | `interval()` 改 `miyoushe_jitter_sec`（默认 60，`random.uniform(-N, +N)`） | 200 次采样区间 840–960 秒 |
+| ③ 1034 立刻暂停 10 分钟，UI 倒计时，期间不发请求 | `_cooldown_seconds()`：`miyoushe_cooldown_sec`（默认 600），连续触发 10/20/30 分钟封顶；冷却期间 `_tick_once` 直接返回；`_update_cooldown_ui` 已有倒计时 | 自测 600/1200/1800 |
+| ④ -100 Cookie 失效 → WebSocket 通知手机弹「请重新绑定」 | `GenshinPoller._notify_expired()`（置 `miyoushe_expired`、落盘、`on_expired` 回调），`main.py` 注入 `hub.broadcast({"type":"miyoushe_expired"})`；Android `AssistantService` 新增 `miyoushe_expired` 分支 → `NotificationHelper.showMihoyoExpired` | 自测：on_expired 被调用、标记置位；成功刷新后清除 |
+| ⑥ Webhook 保持 127.0.0.1；UDP 广播加中枢 ID，手机只认已绑定 ID | `udp_broadcast.payload()` → `MIYOUJI_HUB:IP:端口:Token:中枢ID`（config `hub_id` 首次自动生成）；`HubDiscovery`/`HubEndpoint` 解析第 5 段；`Prefs.hubId` 记住；发现结果与已存 ID 不一致时忽略（日志「忽略其他中枢」） | 抓到广播 `MIYOUJI_HUB:192.168.1.10:52814:0D4304:HUB0B9166`；手机 logcat `hub discovered … id=HUB0B9166` 并连上 |
+| ⑦ 隐私小字：Cookie+UID 仅本机、DPAPI、绝不上传 | 账号页说明改「Cookie 与 UID 仅存本机：Windows DPAPI 加密落盘，绝不上传任何服务器；不写日志，config.json 中只有密文。」 | 截图 `tools/shots/privacy_0.4.36.png` |
+
+配套：Android 1.12.13(1118) 带 hub-id 解析与 -100 通知（APK `DEB27134…CC8A`，装机验证 `clients=1`）。
+
+**未完成/注意**：DS 线上验证受阻——当前 `config.json` 里的米游社 Cookie 已失效（`fetch_daily_note` 返回 10001 Please login），需用户重新粘贴 Cookie 后再验 1034/-100 实链路；`hub_id` 目前只在内存生成，等下一次配置保存才落盘。
+
 ## 0.4.33 / 0.4.34 / 0.4.35（PC，2026-12-10 晚）
 - 0.4.33：UDP 单播兜底（`wsserver` 记录 last_phone_ip，`udp_broadcast` 广播后补单播），实测中枢启动 1 秒内手机自动连回。
 - 0.4.34：防火墙放行覆盖 public 网络（`app/system.py` profile=private,domain → private,domain,public），家庭/热点被判「公用」时也能连。

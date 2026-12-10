@@ -1,9 +1,15 @@
 {
-  "latestVersion": "0.4.35",
+  "latestVersion": "0.4.36",
   "minVersion": "0.0.1",
   "channel": "stable",
   "gradation": [],
-  "notes": "应用内更新可用了：修复 fetch_assets 未补 v 前缀导致「立即更新」永远打开浏览器的问题",
+  "notes": [
+    "DS 签名收敛到 task_miyoushe.py，salt/app_version 走 config.json",
+    "拉取 15 分钟 ±60 秒抖动",
+    "1034 限流立刻暂停 10 分钟（连续 10/20/30）",
+    "-100 Cookie 失效 → WebSocket 通知手机端重新绑定",
+    "UDP 广播追加中枢 ID，手机只认已绑定中枢"
+  ],
   "updatedAt": "2026-12-10T02:00:00+08:00",
   "latestCode": 186
 }

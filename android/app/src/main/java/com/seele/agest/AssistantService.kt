@@ -254,7 +254,14 @@ class AssistantService : Service() {
                     delay(wait * 1000L)
                     continue
                 }
-                val found = HubDiscovery.discover(if (offline) 3000L else 6000L)
+                var found = HubDiscovery.discover(if (offline) 3000L else 6000L)
+                // 防串台：已记住中枢 ID 时，忽略其他电脑的广播
+                if (found != null && found.hubId.isNotBlank() && prefs.hubId.isNotBlank() &&
+                    !found.hubId.equals(prefs.hubId, ignoreCase = true)
+                ) {
+                    DiagLog.log("hub", "忽略其他中枢 ${found.hubId}（已绑定 ${prefs.hubId}）")
+                    found = null
+                }
                 if (found == null) {
                     failures += 1
                     markHubFailure(failures)
@@ -311,6 +318,7 @@ class AssistantService : Service() {
 
     private fun saveHub(ep: HubEndpoint) {
         prefs.hubEndpoint = "${ep.host}:${ep.port}"
+        if (ep.hubId.isNotBlank()) prefs.hubId = ep.hubId
         // 中枢关闭「广播携带令牌」时 token 为空：沿用已保存的令牌，避免把可用连接冲掉。
         if (ep.token.isNotBlank()) prefs.hubToken = ep.token
         prefs.hubLastSeenAt = System.currentTimeMillis()
@@ -344,7 +352,12 @@ class AssistantService : Service() {
                 HubRuntime.lastMsgAt = System.currentTimeMillis()
                 runCatching {
                     val body = if (HubCrypto.isEncrypted(text)) HubCrypto.decrypt(hubToken, text) else text
-                    if (body != null) handleHubMessage(body)
+                    if (body != null) {
+                        runCatching { DiagLog.log("hub", "rx len=${text.length} lead=${body.take(60)}") }
+                        handleHubMessage(body)
+                    } else {
+                        DiagLog.log("hub", "rx decrypt-fail len=${text.length}")
+                    }
                 }
             }
 
@@ -423,6 +436,10 @@ class AssistantService : Service() {
                 BridgeLink.note(true)
                 prefs.hubLastSeenAt = System.currentTimeMillis()
                 sendPhoneStatus()
+            }
+            "miyoushe_expired" -> {
+                HubRuntime.hubLog("米游社 Cookie 已失效：请在中枢「账号」页重新粘贴 Cookie")
+                runCatching { NotificationHelper.showMihoyoExpired(this) }
             }
             "status_query" -> {
                 HubRuntime.hubLog("hub 请求状态刷新")
@@ -540,10 +557,14 @@ class AssistantService : Service() {
                     }
                 }
             }
-            "unlock_phone" -> {
-                DiagLog.log("hub", "unlock_phone")
+            "unlock_phone", "phone_unlock", "unlock" -> {
+                DiagLog.log("hub", "unlock_phone received type=${obj.optString("type")}")
+                prefs.kioskLocked = false
+                runCatching { KioskActivity.suppressRelock = true }
+                runCatching { KioskActivity.current?.finish() }
                 AppState.kioskUnlockRequest?.invoke()
             }
+            else -> DiagLog.log("hub", "msg unknown type=${obj.optString("type")}")
         }
     }
 

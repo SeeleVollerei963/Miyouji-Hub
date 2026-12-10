@@ -1,7 +1,10 @@
 """米游社实时便笺（dailyNote）拉取。
 
-- 签名参数（salt / app_version）可从 config.json 覆盖，米游社升级时无需重新打包。
-- 轮询带 ±1~3 分钟随机抖动，避免固定节拍被风控。
+- 签名参数（salt / app_version）统一由 app.miyoushe_ds 提供，可在 config.json 覆盖，
+  米哈游暗改时只改配置、无需重新打包（规格要求）。
+- 轮询 15 分钟 ± miyoushe_jitter_sec（默认 60 秒）随机抖动，避免固定节拍被风控。
+- 1034 限流：立刻暂停 miyoushe_cooldown_sec（默认 10 分钟，连续触发 10/20/30 分钟）；
+- -100 Cookie 失效：通过 WebSocket 通知手机端弹「请重新绑定」。
 - 网络类失败做 2 次短重试，再记错误状态。
 """
 from __future__ import annotations
@@ -20,46 +23,49 @@ import uuid
 
 from app.modules.cookie import parse_cookie
 
-DS_SALT_5 = "xV8v4Qu54lUKrEYFZkJhB8cuT6hJMBW9"
-DS_SALTS = (
-    "xV8v4Qu54lUKrEYFZkJhB8cuT6hJMBW9",
-    "xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs",
+from app.miyoushe_ds import (  # noqa: E402
+    DS_SALT_DEFAULT,
+    DS_SALTS,
+    app_version_of,
+    ds_header,
+    ds_salt_of,
+    ds_sign,
+    salt_of,
 )
-APP_VERSION = "2.92.0"
+
+DS_SALT_5 = DS_SALTS[0]
+APP_VERSION = app_version_of({})
 DAILY_NOTE_URL = "https://api-takumi-record.mihoyo.com/game_record/app/genshin/api/dailyNote"
-# 米游社网页端 DS 盐值（app 端取值不同，可在 config.json 覆盖 miyoushe_ds_salt）
-DS_SALT_DEFAULT = "xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs"
 
 
 def _make_ds(query: str, salt: str) -> str:
     """米游社 DS 签名：t,r 随机 + md5(salt&t&r&b&q)。"""
-    t = str(int(time.time()))
-    r = str(random.randint(100001, 200000))
-    payload = f"salt={salt}&t={t}&r={r}&b=&q={query}"
-    digest = hashlib.md5(payload.encode("utf-8")).hexdigest()
-    return f"{t},{r},{digest}"
+    return ds_sign(query, salt=salt)
 
 RETRIES = 2
 RETRY_DELAY = 5.0
 # 探测时相邻请求的最小间隔：米游社对突发请求很敏感，连续几个同源请求就可能回 1034
 PROBE_GAP = 1.2
-# 1034 冷却阶梯（秒）：首次 5 分钟，之后翻倍，最长 30 分钟
-COOLDOWN_STEPS = (300, 600, 1200, 1800)
+# 1034 冷却（秒）：规格要求"立刻暂停 10 分钟"；连续触发 10/20/30 分钟封顶
+COOLDOWN_BASE_SEC = 600
+
+
+def _cooldown_seconds(cfg, hits: int) -> float:
+    base = float((cfg or {}).get("miyoushe_cooldown_sec") or COOLDOWN_BASE_SEC)
+    factor = (1, 2, 3)[min(max(int(hits), 0), 2)]
+    return min(1800.0, base * factor)
 
 
 def _salt(cfg) -> str:
-    return (cfg.get("miyoushe_salt") or DS_SALT_DEFAULT).strip() or DS_SALT_DEFAULT
+    return salt_of(cfg)
 
 
 def _app_version(cfg) -> str:
-    return (cfg.get("miyoushe_app_version") or APP_VERSION).strip() or APP_VERSION
+    return app_version_of(cfg)
 
 
 def _ds(cfg) -> str:
-    t = str(int(time.time()))
-    r = "".join(random.choices(string.ascii_lowercase + string.digits, k=6))
-    raw = f"salt={_salt(cfg)}&t={t}&r={r}"
-    return f"{t},{r},{hashlib.md5(raw.encode('utf-8')).hexdigest()}"
+    return ds_header(cfg)
 
 
 def _headers(cfg) -> dict:
@@ -241,7 +247,8 @@ class GenshinPoller(threading.Thread):
     def interval(self) -> float:
         mins = float(self.cfg.get("miyoushe_interval_min", 15) or 15)
         base = max(300.0, mins * 60.0)
-        jitter = random.uniform(60.0, 180.0) * random.choice((-1, 1))
+        jitter_sec = float(self.cfg.get("miyoushe_jitter_sec") or 60)
+        jitter = random.uniform(-jitter_sec, jitter_sec)
         return max(120.0, base + jitter)
 
     def run(self) -> None:
@@ -318,6 +325,25 @@ class GenshinPoller(threading.Thread):
         self._set_status(f"{msg}（{int(delay)}s 后重试）")
         self.hub.log(f"{msg}，{int(delay)}s 后重试", "warn")
 
+    def _notify_expired(self) -> None:
+        """Cookie 失效（-100）：本机置灰 + WebSocket 通知手机端重新绑定。"""
+        self._set_status("Cookie 已失效：请在「账号」页重新粘贴 Cookie")
+        self.hub.log("米游社 Cookie 已失效（-100），已通知手机端重新绑定", "warn")
+        self.cfg["miyoushe_expired"] = True
+        try:
+            from app import config as _cfgmod
+            _cfgmod.save(self.cfg)
+        except Exception:  # noqa: BLE001
+            pass
+        hook = getattr(self, "on_expired", None)
+        try:
+            if callable(hook):
+                hook()
+            else:
+                self.hub.broadcast({"type": "miyoushe_expired", "ts": time.time()})
+        except Exception as exc:  # noqa: BLE001
+            self.hub.log(f"通知手机端失败：{type(exc).__name__}", "warn")
+
     def _tick_once(self) -> None:
         cfg = self.cfg
         if time.time() < self._next_retry:
@@ -340,7 +366,7 @@ class GenshinPoller(threading.Thread):
             if data is None:
                 if "1034" in (probe_err or ""):
                     hits = int(cfg.get("miyoushe_cooldown_hits") or 0)
-                    wait = COOLDOWN_STEPS[min(max(hits, 0), len(COOLDOWN_STEPS) - 1)]
+                    wait = _cooldown_seconds(cfg, hits)
                     cfg["miyoushe_cooldown_until"] = time.time() + wait
                     cfg["miyoushe_cooldown_hits"] = hits + 1
                     try:
@@ -355,6 +381,9 @@ class GenshinPoller(threading.Thread):
                     )
                     self._set_status(f"限流冷却中：约 {wait // 60} 分钟后自动重试")
                     return
+                if "-100" in (probe_err or ""):
+                    self._notify_expired()
+                    return
                 self._note_fail(probe_err or "拉取失败")
                 return
         except urllib.error.HTTPError as exc:
@@ -366,8 +395,7 @@ class GenshinPoller(threading.Thread):
 
         retcode = data.get("retcode")
         if retcode == -100:
-            self._set_status("Cookie 已过期，请重新获取")
-            self.hub.log("米游社 Cookie 已失效（-100），请在「账号」页重新粘贴 Cookie", "warn")
+            self._notify_expired()
             return
         if retcode == -1:
             self._set_status("签名校验失败（-1），需更新 salt/app_version")
@@ -387,6 +415,7 @@ class GenshinPoller(threading.Thread):
             self._note_fail(f"retcode={retcode} {data.get('message', '')}".strip())
             return
 
+        cfg["miyoushe_expired"] = False
         note = data.get("data") or {}
         try:
             resin = int(note.get("current_resin", 0))

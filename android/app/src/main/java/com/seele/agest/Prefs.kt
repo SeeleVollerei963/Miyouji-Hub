@@ -307,6 +307,11 @@ class Prefs(context: Context) {
         get() = sp.getString("hub_token", "") ?: ""
         set(value) = sp.edit().putString("hub_token", value.trim()).apply()
 
+    /** 中枢唯一标识：扫码/发现时记住，之后只认这个 ID，防止连到别人的电脑。 */
+    var hubId: String
+        get() = sp.getString("hub_id", "") ?: ""
+        set(value) = sp.edit().putString("hub_id", value.trim()).apply()
+
     /** 最近 3 个中枢，行格式 name\tendpoint\ttoken。 */
     var hubRecent: String
         get() = sp.getString("hub_recent", "") ?: ""

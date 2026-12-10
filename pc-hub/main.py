@@ -285,6 +285,12 @@ def main(argv=None) -> int:
         hub.log("WebSocket 未就绪，UDP 广播跳过", "warn")
 
     poller = GenshinPoller(hub, cfg)
+
+    def _notify_phone_expired() -> None:
+        hub.log("米游社 Cookie 已失效，已通过 WebSocket 通知手机端重新绑定", "warn")
+        hub.broadcast({"type": "miyoushe_expired", "ts": time.time()})
+
+    poller.on_expired = _notify_phone_expired
     poller.start()
     hub.poller = poller
     sr = StarRailPoller(hub, cfg)

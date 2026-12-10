@@ -81,7 +81,9 @@ class Broadcaster:
     def payload(self) -> bytes:
         include = bool(self.cfg.get("udp_include_token", True))
         token = str(self.cfg.get("token", "")) if include else ""
-        return f"{PREFIX}:{self.hub.local_ip}:{self.hub.ws_port}:{token}".encode("utf-8")
+        hub_id = str(self.cfg.get("hub_id") or "").strip()
+        # 5 段：MIYOUJI_HUB:IP:WS端口:Token:中枢ID（手机记住中枢 ID，防串台）
+        return f"{PREFIX}:{self.hub.local_ip}:{self.hub.ws_port}:{token}:{hub_id}".encode("utf-8")
 
     def _run(self) -> None:
         interval = float(self.cfg.get("udp_interval", 5.0))

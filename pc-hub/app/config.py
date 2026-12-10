@@ -42,10 +42,17 @@ DEFAULTS: dict = {
     "status_interval": 20,     # 设备状态轮询间隔（秒）
     "status_interval_idle": 60,  # 前台全屏游戏时的轮询间隔（秒）
     "miyoushe_interval_min": 15,  # 米游社拉取间隔（分钟）
+    "miyoushe_jitter_sec": 60,     # 拉取抖动（秒）：±N 秒，规格要求 60
+    "miyoushe_cooldown_sec": 600,  # 触发 1034 后暂停时长（秒）：规格要求 10 分钟
+    "miyoushe_salt": "",           # 账号接口 DS 盐值，留空=内置默认
+    "miyoushe_ds_salt": "",        # 便笺接口 DS 盐值，留空=与 miyoushe_salt 一致
+    "miyoushe_app_version": "",    # UA / x-rpc-app_version，留空=内置默认
+    "miyoushe_expired": False,     # Cookie 是否已失效（-100），UI/手机据此提示重新绑定
+    "hub_id": "",                  # 中枢唯一标识（写入 UDP 广播，手机只认它）
     "lan_allow": [],           # 可选：允许连接的 IP 前缀（如 "192.168.1."），空=不限制
-    "ws_encrypt": True,
-        "min_phone_code": 0,      # 双端锁：手机 versionCode 低于此值将被拒连
-        "min_phone_name": "",     # 提示用语义版本，如 1.9.1        # WebSocket 应用层 AES-GCM（手机 1.09+）
+    "ws_encrypt": True,        # WebSocket 应用层 AES-GCM（手机 1.09+）
+    "min_phone_code": 0,       # 双端锁：手机 versionCode 低于此值将被拒连
+    "min_phone_name": "",      # 提示用语义版本，如 1.9.1
     "ws_bad_tries": 5,         # 连续鉴权失败次数阈值
     "ws_ban_seconds": 600,     # 超阈值后的封禁时长
 }
@@ -87,6 +94,8 @@ def load() -> dict:
         cfg["miyoushe_raw_cookie"] = decrypt_secret(renc)
     if not cfg.get("token"):
         cfg["token"] = secrets.token_hex(3).upper()
+    if not str(cfg.get("hub_id") or "").strip():
+        cfg["hub_id"] = "HUB" + secrets.token_hex(3).upper()
     cfg["_path"] = str(CONFIG_PATH)
     # 首次运行 / 旧版明文 Token：立即迁移为加密落盘
     if (not CONFIG_PATH.exists()) or (not tenc and cfg.get("token")):

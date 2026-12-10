@@ -2338,7 +2338,7 @@ class HubWindow(QMainWindow):
         links.addStretch(1)
         cv.addLayout(links)
 
-        note = QLabel("Cookie 仅存本机，Windows DPAPI 加密落盘；不上传、不写日志，config.json 中只有密文。")
+        note = QLabel("Cookie 与 UID 仅存本机：Windows DPAPI 加密落盘，绝不上传任何服务器；不写日志，config.json 中只有密文。")
         note.setStyleSheet(f"color: {MUTED}; font-size: 10px;")
         note.setWordWrap(True)
         cv.addWidget(note)
