@@ -1,0 +1,316 @@
+﻿[
+  {
+    "id": "bridge_disconnect",
+    "match": [
+      "bridge_disconnect",
+      "桥断开",
+      "断连",
+      "断开连接"
+    ],
+    "cooldown_min": 5,
+    "lines": [
+      "连接断开了哦。",
+      "电脑桥断开了，我先本地陪着你。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "bettergi_fish_start",
+    "match": [
+      "fish_start",
+      "自动钓鱼",
+      "开始钓鱼"
+    ],
+    "cooldown_min": 2,
+    "lines": [
+      "钓鱼开始啦，交给我吧。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "bettergi_fish_done",
+    "match": [
+      "fish_done",
+      "钓鱼完成",
+      "钓鱼结束",
+      "收杆"
+    ],
+    "cooldown_min": 2,
+    "lines": [
+      "满载而归",
+      "任务完成啦"
+    ],
+    "beep": true,
+    "vibrate": true,
+    "mode": "vibrate"
+  },
+  {
+    "id": "bettergi_stuck",
+    "match": [
+      "stuck",
+      "卡住",
+      "卡死",
+      "无响应"
+    ],
+    "cooldown_min": 3,
+    "lines": [
+      "电脑端似乎卡住了"
+    ],
+    "beep": true,
+    "gesture": "sweat",
+    "mode": "stuck"
+  },
+  {
+    "id": "bettergi_dragon_end",
+    "match": [
+      "dragon",
+      "一条龙"
+    ],
+    "cooldown_min": 10,
+    "lines": [
+      "一条龙跑完啦，今天也辛苦了。",
+      "一条龙结束，去歇会儿吧。"
+    ],
+    "beep": true
+  },
+  {
+    "id": "bettergi_task_error",
+    "match": [
+      "task_error",
+      "脚本报错",
+      "任务报错",
+      "script error"
+    ],
+    "cooldown_min": 5,
+    "lines": [
+      "脚本报错了，我去看看日志。",
+      "这里出了点问题，先停一下好吗？"
+    ],
+    "beep": true
+  },
+  {
+    "id": "bettergi_heal_done",
+    "match": [
+      "heal_done",
+      "吃药结束",
+      "吃药完成"
+    ],
+    "cooldown_min": 5,
+    "lines": [
+      "药吃完了，别忘了补。",
+      "补给结束，继续出发吧。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "bettergi_domain_end",
+    "match": [
+      "domain_end",
+      "秘境结束",
+      "副本结束"
+    ],
+    "cooldown_min": 5,
+    "lines": [
+      "秘境打完啦，收获怎么样？",
+      "副本结束，辛苦啦。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "bettergi_domain_start",
+    "match": [
+      "domain_start",
+      "秘境启动",
+      "进入秘境"
+    ],
+    "cooldown_min": 3,
+    "lines": [],
+    "beep": false,
+    "mode": "silent"
+  },
+  {
+    "id": "bettergi_leyline_start",
+    "match": [
+      "leyline",
+      "地脉"
+    ],
+    "cooldown_min": 3,
+    "lines": [],
+    "beep": false,
+    "mode": "silent"
+  },
+  {
+    "id": "resin_full",
+    "match": [
+      "树脂",
+      "resin"
+    ],
+    "cooldown_min": 30,
+    "lines": [
+      "体力溢出来啦，快去清一下吧。",
+      "体力满了哦，再不清就浪费啦。",
+      "体力溢出来啦。"
+    ],
+    "beep": true
+  },
+  {
+    "id": "commission_done",
+    "match": [
+      "委托",
+      "commission"
+    ],
+    "cooldown_min": 20,
+    "lines": [
+      "今天的工作都做完了呢。",
+      "委托清完啦，辛苦你了。",
+      "今天的活都做完啦。"
+    ],
+    "beep": true
+  },
+  {
+    "id": "expedition_done",
+    "match": [
+      "派遣",
+      "expedition"
+    ],
+    "cooldown_min": 30,
+    "lines": [
+      "探索派遣完成了。",
+      "派遣回来了，记得重新派一趟。",
+      "探索派遣结束，可以收菜了。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "mihoyo_expire",
+    "match": [
+      "米游社",
+      "mihoyo"
+    ],
+    "cooldown_min": 120,
+    "lines": [
+      "米游社登录失效了，需要重新扫码。",
+      "通行证掉线了，去设置里重新扫一次吧。",
+      "米游社登录过期了，我暂时看不到你的数据。"
+    ],
+    "beep": true
+  },
+  {
+    "id": "error",
+    "match": [
+      "error",
+      "出错",
+      "失败",
+      "exception"
+    ],
+    "cooldown_min": 5,
+    "lines": [
+      "出错了，要看看吗？",
+      "好像有点不对劲，我看一下日志。",
+      "这一步没成功，我把详情留在事件里了。"
+    ],
+    "beep": true
+  },
+  {
+    "id": "done",
+    "match": [
+      "reward",
+      "end",
+      "完成",
+      "done"
+    ],
+    "cooldown_min": 5,
+    "lines": [
+      "完成了，辛苦了。",
+      "做完了，真棒。",
+      "结束啦，休息一下眼睛吧。",
+      "好了，这一步搞定了。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "start",
+    "match": [
+      "start",
+      "开始"
+    ],
+    "cooldown_min": 5,
+    "lines": [
+      "开始了，我陪你看着。",
+      "开始啦，我在这儿。",
+      "好，开始了。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "screenshot",
+    "match": [
+      "screenshot",
+      "shot",
+      "截图"
+    ],
+    "cooldown_min": 10,
+    "lines": [
+      "看到了。",
+      "截图收到，我看看。",
+      "画面我看到了。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "battery_low",
+    "match": [
+      "device.battery"
+    ],
+    "cooldown_min": 60,
+    "lines": [
+      "%s",
+      "电量不多了，记得充一下。",
+      "电池有点低，我先省着点用。"
+    ],
+    "beep": true
+  },
+  {
+    "id": "net_offline",
+    "match": [
+      "device.network"
+    ],
+    "cooldown_min": 10,
+    "lines": [
+      "%s",
+      "连接断开了哦。",
+      "网断开了，我先本地陪着你。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "game_start",
+    "match": [
+      "game.start",
+      "启动游戏",
+      "已打开原神"
+    ],
+    "cooldown_min": 30,
+    "lines": [
+      "原神启动了，我在旁边等你。",
+      "游戏开始，需要我提醒什么就叫我。",
+      "好，进游戏了。"
+    ],
+    "beep": false
+  },
+  {
+    "id": "game_exit",
+    "match": [
+      "game.exit",
+      "退出游戏",
+      "关闭游戏"
+    ],
+    "cooldown_min": 30,
+    "lines": [
+      "游戏关掉了，先歇一会儿吧。",
+      "退出来啦，眼睛也放松一下。",
+      "好，收工。"
+    ],
+    "beep": false
+  }
+]
