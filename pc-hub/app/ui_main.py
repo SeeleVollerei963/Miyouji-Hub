@@ -2916,8 +2916,12 @@ class HubWindow(QMainWindow):
         open_btn = QPushButton("打开日志")
         open_btn.setObjectName("ghost")
         open_btn.clicked.connect(self.open_logs)
+        diag_btn = QPushButton("导出诊断包")
+        diag_btn.setObjectName("ghost")
+        diag_btn.clicked.connect(self._export_diag)
         pbh.addWidget(copy_btn)
         pbh.addWidget(open_btn)
+        pbh.addWidget(diag_btn)
         add_row(c25, "自检操作", "复制一份可直接粘贴的文本报告", perf_btns, last=True)
         pv.addWidget(c25)
 
@@ -3482,6 +3486,32 @@ class HubWindow(QMainWindow):
             self.hub.log("性能自检报告已复制", "info")
         except Exception:  # noqa: BLE001
             pass
+
+    def _export_diag(self) -> None:
+        """把 config（脱敏）/ health / 日志尾部打成一个 zip，方便贴给排查的人。"""
+        try:
+            self.tray_hint("正在打包诊断包…")
+            threading.Thread(target=self._export_diag_worker, daemon=True).start()
+        except Exception as exc:  # noqa: BLE001
+            self.hub.log(f"导出诊断包失败：{exc}", "error")
+
+    def _export_diag_worker(self) -> None:
+        try:
+            from app import diagnostics
+
+            path = diagnostics.export(self.hub, self.cfg)
+            size = path.stat().st_size
+            self.hub.log(f"诊断包已导出：{path}（{size / 1024:.1f} KB）")
+            self.tray_hint(f"诊断包已导出到 {path.name}")
+            try:
+                import os
+
+                os.startfile(str(path.parent))  # noqa: S606
+            except Exception:  # noqa: BLE001
+                pass
+        except Exception as exc:  # noqa: BLE001
+            self.hub.log(f"导出诊断包失败：{exc}", "error")
+            self.tray_hint(f"诊断包导出失败：{exc}")
 
     def _check_update(self, manual: bool = False, force: bool = False) -> None:
         """双阈值更新检查：latestVersion 来自 version.json（回退 Releases）。"""

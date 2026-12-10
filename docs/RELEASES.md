@@ -116,6 +116,16 @@
 
 **未完成/注意**：DS 线上验证受阻——当前 `config.json` 里的米游社 Cookie 已失效（`fetch_daily_note` 返回 10001 Please login），需用户重新粘贴 Cookie 后再验 1034/-100 实链路；`hub_id` 目前只在内存生成，等下一次配置保存才落盘。
 
+## 0.4.42（PC 端 · 2026-12-11 01:47）
+
+- 版本：**0.4.42 / 193** · `MiyoujiHub.Install.0.4.42.exe` 122,216,960 B
+- SHA-256：`5CF526BC589B4103B245B3B929E23873176FC8D9B80D4EC3C58B666A32550616`
+- 变更：设置页「自检操作」新增 **导出诊断包**（`app/diagnostics.py` + UI 按钮）。
+  - 内容：`meta.json`（版本/构建时间/Python/系统/时区）、`config.json`（脱敏）、`health.json`（与 /health 同源）、`logs.txt`（当前日志尾 300 行）、`events.json`（最近动态 200 条）、`README.txt`。
+  - 脱敏规则：`token*` / `*cookie*` 等字符串只留 `<redacted len=N>`；布尔/数值开关原样保留（如 `udp_include_token: true`）。
+  - 输出：优先桌面、其次下载，文件名 `miyouji-diag-YYYYmmdd-HHMMSS.zip`；导出后托盘提示并打开所在目录。
+- 验证：设置页点「导出诊断包」→ 日志 `诊断包已导出：C:\Users\y2463\Downloads\miyouji-diag-20261211-014812.zip（6.7 KB）`；解包确认 6 个条目齐全、`token`/`miyoushe_cookie` 已脱敏、`udp_include_token` 保持 true。
+
 ## 0.4.41（PC 端 · 2026-12-11 01:32）
 
 - 版本：**0.4.41 / 192** · `MiyoujiHub.Install.0.4.41.exe` 122,210,816 B
