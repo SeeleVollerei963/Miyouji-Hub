@@ -116,6 +116,7 @@
 
 **未完成/注意**：DS 线上验证受阻——当前 `config.json` 里的米游社 Cookie 已失效（`fetch_daily_note` 返回 10001 Please login），需用户重新粘贴 Cookie 后再验 1034/-100 实链路；`hub_id` 目前只在内存生成，等下一次配置保存才落盘。
 
+- 观察期发现：还有一个 **2026-12-10 19:49 启动的旧采样器** 在跑（9 列旧格式），它和本轮新采样器同时写 `soak/bridge-rate-*.csv`，把 CSV 列搞混。已结束旧进程；`tools/sampler.ps1` 改成严格按 `soak_report.py` 的 9 列 schema 写（`ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`），并与 `/health` 实时值逐列核对一致；混入的 10 行旧格式已剔除（保留 111 行）。
 ## 0.4.42（PC 端 · 2026-12-11 01:47）
 
 - 版本：**0.4.42 / 193** · `MiyoujiHub.Install.0.4.42.exe` 122,216,960 B
