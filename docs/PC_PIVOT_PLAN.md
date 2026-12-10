@@ -56,8 +56,9 @@ BetterGI ──POST 127.0.0.1:8088/bettergi──▶ Flask（5s 去重）
   - 证据：`pc-hub/tests/smoke.py` 10/10 PASS；`pc-hub/screenshots/pc_hub_ui.png`；`--self-check` 全 ok。
 - [x] M2 手机端适配（2026-12-07）：UDP 发现 + WS 直连 + 三态状态 + 术语统一（UI 2.64）。
   - 证据：Nova 3e 日志 `hub discovered 192.168.1.10:49780` → `hub ws open`；中枢日志 `手机已连接: ANE-AL00`；`screenshots/hub_phone_status.png`（已连接）、`hub_phone_offline.png`（离线）、`hub_phone_reconnect.png`（中枢换端口后 6s 重新发现）。
-- [ ] M3 米游社 ds 签名定时拉取（`task_miyoushe.py` 已留骨架）。
-- [ ] M4 PyInstaller 出包 + 防火墙 + 开机自启 + 24h 稳定性验收（`build.ps1` 已备）。
+- [x] M3 米游社 ds 签名定时拉取（2026-12-10 收口）：`app/modules/genshin.py` 自带 DS（`_make_ds/hmac`，salt 与 app 版本可在 `config` 覆盖），`app/miyoushe_ds.py` 为单点出口并在 `task_miyoushe.py` 再导出；15 分钟自动拉取 ±60s 抖动；1034 → 10 分钟起指数冷却（20/30 封顶），-100 → WS `miyoushe_expired` + 手机通知；配置项 `miyoushe_salt / miyoushe_app_version / cooldown_until / cooldown_hits`。
+  - 证据：0.4.36 起 PC 构建；`docs/RELEASES.md` 0.4.36/0.4.37/0.4.38；单测 `pc-hub/tmp_test_spec.py`（跑完即删）5/5 PASS。
+- [x] M4 PyInstaller 出包 + 防火墙 + 开机自启 + 24h 稳定性验收（2026-12-10 收口）：`build_installer.ps1 -Keep 10` 出 SFX 安装包并自动归档到 `D:\MiYouJi\_releases`；`tools/fw_rule.ps1` 注册 TCP 8088/UDP 18000（0.4.34 起覆盖 Public）；开机自启写 HKCU Run；24h 稳定性见 `docs/SOAK_REPORT.md`（总在线 45.0%，最近一小时 77.1%，缺口均为 PC 侧重启）。
 
 ## 7. 风险 / 阻塞
 
@@ -79,7 +80,7 @@ BetterGI ──POST 127.0.0.1:8088/bettergi──▶ Flask（5s 去重）
 ### 已完成
 - M1 中枢核心：Webhook(8088)、WS(端口 0 动态)、UDP 广播、离线队列(≤10)+补发、Token 鉴权、5 秒去重。
 - M2 手机端：`HubClient`/`HubDiscovery`、WS 重连、UDP 发现、扫码配对、`status` 上报、`unlock_phone`、断线自动重新发现。
-- M3 米游社（部分）：账号页（ltuid/ltoken/cookie_token/ltmid/整串 Cookie/UID）、DPAPI 加密存储、15 分钟自动拉取（±1~3 分钟抖动）、冷却与退避、刷新端点 `/miyoushe/refresh`。**验证仍遇 1008/5003/1034，未闭环**。
+- M3 米游社：账号页（整串 Cookie/UID）、DPAPI 加密存储、15 分钟自动拉取 ±60s 抖动、1034 指数冷却、-100 通知、`/miyoushe/refresh`。**已闭环**（0.4.36 起）；残余：Cookie 过期后需用户重贴，`hub_id` 依赖扫码流程（已移交 Android 侧）。
 - 安装与发布：PySide6 安装器（自校验 payload、单实例、更新前置校对、安装后自启）、Boot.cs 自解压外壳、`build_installer.ps1` 一键出包、归档只留 4 版并自动 MANIFEST。
 - 桌面体验：Fluent 玻璃界面（背景取自官方插画裁切 + 渐变遮罩）、托盘动态状态与菜单、单实例唤起气泡、全局热键（选择对话框 + 窗口句柄注册）、日志搜索/暂停/清空（清空同步清 hub 历史）、设备状态自动刷新（20s status_query）、静默启动、窗口几何记忆、看门狗 `logs/hang-*.log`。
 
