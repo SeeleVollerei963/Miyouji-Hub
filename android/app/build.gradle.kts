@@ -34,8 +34,8 @@ android {
         applicationId = "com.seele.agest"
         minSdk = 26
         targetSdk = 28
-        versionCode = 1115
-        versionName = "1.12.10"
+        versionCode = 1116
+        versionName = "1.12.11"
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
         ndk {
             abiFilters += listOf("arm64-v8a")

@@ -1748,7 +1748,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     override fun onBackPressed() {
         if (kioskOn) return
         if (ToolboxUi.closeTopOverlay()) return
-        if (skinOverlay != null) {
+        if (settingsOverlay != null) {
+            dismissSettings()
+        } else if (skinOverlay != null) {
             dismissSkinPicker()
         } else if (menuOverlay != null) {
             dismissMenu()
