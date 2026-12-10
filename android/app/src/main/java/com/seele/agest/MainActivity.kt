@@ -679,7 +679,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                     when {
                         newest.event.startsWith("device.") || newest.event == "reminder" -> {
                             setMood("SPEAK")
-                            speak(eventAnnouncement(newest))
+                            val ann = eventAnnouncement(newest)
+                            // 优先用角色语音包播报；没有录音才退回系统 TTS。
+                            if (!StandbyVoiceBank.playAny(this@MainActivity, SpineSkins.currentCharacter(prefs), listOf(ann))) speak(ann)
                             scheduleStandby(4000L)
                         }
                         newest.event == "mihoyo.roster" -> {
@@ -5185,20 +5187,20 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             event.event == "reminder" -> event.message
             (s.contains("米游社") || s.contains("mihoyo")) &&
                 (s.contains("失效") || s.contains("登录")) ->
-                "米游社登录失效了，需要重新扫码。"
+                "通行证掉线了，去设置里重新扫一次吧。"
             (s.contains("树脂") || s.contains("resin")) &&
                 (s.contains("满") || s.contains("160") || s.contains("溢出")) ->
-                "树脂满了，要现在去清吗？"
+                "体力溢出来啦，快去清一下吧。"
             s.contains("委托") && (s.contains("完成") || s.contains("done")) ->
-                "委托完成了，记得去领奖励。"
+                "委托清完啦，辛苦你了。"
             s.contains("派遣") || s.contains("expedition") ->
-                "探索派遣完成了。"
+                "派遣回来了，记得重新派一趟。"
             event.priority == "high" ->
-                "出错了，要看看吗？"
+                "这里出了点问题，先停一下好吗？"
             s.contains("reward") || s.contains("end") ->
                 "完成了，辛苦了。"
             else ->
-                "有新的动静。"
+                lineFor("有新的动静。", "有新的动静呢～")
         }
     }
 

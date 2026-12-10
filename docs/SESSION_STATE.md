@@ -420,3 +420,12 @@
 - 语音**实机播放**复验：需先关「启用静音时段」（默认 true，23:00–08:00），再起中枢（63990 webhook / 63991 ws）并推 /automation/starrail，看 logcat oice play char=…。
 - ③ 事件卡 DRAGON.END / MEELE / 周本 三类配色截图。
 - ④ 充电三态第 3 态 petMode + 静音时段声学复验。
+
+## 状态板 2026-12-11 01:00 +08
+
+### 已完成
+- 系统播报角色化（1.12.24 / 1129，装机 + 归档 \e0d22a7…\）：
+  - eventAnnouncement() 的 7 条中性系统文案全部换成三角色语音包内**已有录音**的角色台词（米游社掉线/体力溢出/委托/派遣/出错/完成/新动静），设备与提醒消息仍原样播报。
+  - device./reminder 播报改为「先语音包 playAny，命中不到才退回 TTS」，即听到的是角色声音而不是系统合成音。
+  - ssets/voice/rules.json 全量核对：21 条规则的台词均已存在 seele/elysia/seele_black 三套清单中，无需改写。
+  - 修复 seele_black/manifest.json 被 PowerShell 写入的 BOM（会导致 Android 端解析失败）。
