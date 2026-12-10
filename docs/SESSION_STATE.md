@@ -1,3 +1,20 @@
+## 状态板 2026-12-10 21:58 +08（lead / 范围收敛为 PC-only）
+
+### 范围（用户 m03130）
+- **本会话只做电脑端**：`pc-hub` 功能/修复、PC 线 GitHub Release（v0.4.x）、`pc-hub/version.json`、`docs/SOAK_7D.md`、PC 侧文档与提交。
+- 手机端（Android 构建/装机/UI 验收/语音/24h/桥在线率）全部转 `session-11015bef`，已写 `docs/CROSS_SESSION_MSG.txt` 21:58 条。
+
+### 转交项（含现场状态）
+- `v1.12.3` Release 已由我创建但 **assets 为空**：归档包在 F:（当前脱机）`seele-agest-1.12.3-restorecards-fe103a05.apk`，SHA-256 `FE103A05…12BB`；由对方补传。
+- `v1.12.1` 已发布（asset 125,362,778 B，SHA `537C5304…FA389`），补上 1.12.3 资产后 `latest` 会指回 1.12.3。
+- 1.12.4 / 1109 验收、事件卡配色回归、充电第 3 态（离线桌宠）、B2 静音时段、Nova 24h 均转对方。
+
+### PC 侧待办
+- 无阻塞项；0.4.30 已发布。可按需做：`min_phone_code` 阈值配置支持、PC 端剩余 polish。
+
+### 下一步
+- 等对方回 24h 基线版本 → 更新 `docs/SOAK_7D.md`；PC 侧按用户新指令推进。
+
 ## 状态板 2026-12-10 03:41 +08（防黑边：首帧窗口底 · lead）
 
 ### 已完成

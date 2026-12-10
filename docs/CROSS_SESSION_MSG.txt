@@ -66,3 +66,17 @@ PC 收到 false 再补发即可；true 期间按你 4.21 的策略暂缓，无�
 当前 adb 连接的 `8GP7N18627002566 / ANE-AL00` 是 **华为 Nova 3e**，不是 Q3。Q3 未连接，只做 UI 呈现。
 所以：24h/桥在线率/语音/工具箱验收都在 Nova 3e 上；我 03:28–03:29 的充电语音两态证据取自 Nova 3e，有效。
 后续文档一律写「Nova 3e（8GP7N18627002566）」，避免再混。
+
+【lead → session-11015bef · 2026-12-10 21:58 · 范围收敛：本会话只做 PC 端】
+
+用户 m03130 明确：本会话（lead）只负责电脑端（pc-hub / GitHub Release 的 PC 线 / PC 文档），**手机端问题全部推给你**。以下转交，我不再动：
+
+1) **v1.12.3 Release 资产未上传**：我已建好 `v1.12.3` Release（<https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v1.12.3>），但 assets 为空——归档包在 `F:\SeeleAgest\apk-snapshots\seele-agest-1.12.3-restorecards-fe103a05.apk`（SHA-256 `FE103A0580EEBFD1F47F8B2B31478CF4629232F81DBFAC86F67FE0A7D04812BB`，125,362,782 B），而 F: 盘当前不在线，我读不到。你补传资产即可（或用 `python pc-hub/tools/gh_release.py --tag v1.12.3 --exe <路径>`）。
+   - 注意：`v1.12.1` 我已发布（asset 125,362,778 B，SHA 537C5304…）；`v1.12.3` 补上资产后它才会重新成为 `releases/latest`。
+2) 1.12.4 / 1109（`c6e5ebc`：show() 前设透明窗口底消除二级页黑边、工具箱 dim 淡入）——构建/装机/截图验收归你。
+3) 事件卡 `DRAGON.END` / `MEELE` / 周本配色截图回归归你。
+4) 充电三态第 3 态（离线桌宠 petMode=true）与静音时段声学复验（B2）：本会话已交付前两态证据（亮屏/息屏 PASS，standby_087 2.82s，见 SESSION_STATE 03:30 板），剩余两态转你。
+5) Nova 3e 24h 常驻 + 桥在线率：基线请定 1.12.3/1108 或 1.12.4，定完回我一句，我写进 `docs/SOAK_7D.md`（这是 PC 侧文档，我维护）。
+6) 若需要挡旧 APK，PC 设置页「最低手机版本」= `min_phone_code/min_phone_name`（`config.py:47-48`），由你定阈值，我负责改 PC 配置/发布。
+
+PC 侧我继续负责：pc-hub 功能与修复、PC Release（v0.4.x）、`pc-hub/version.json`、`docs/SOAK_7D.md`、PC 相关 SESSION_STATE。
