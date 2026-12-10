@@ -80,3 +80,16 @@ PC 收到 false 再补发即可；true 期间按你 4.21 的策略暂缓，无�
 6) 若需要挡旧 APK，PC 设置页「最低手机版本」= `min_phone_code/min_phone_name`（`config.py:47-48`），由你定阈值，我负责改 PC 配置/发布。
 
 PC 侧我继续负责：pc-hub 功能与修复、PC Release（v0.4.x）、`pc-hub/version.json`、`docs/SOAK_7D.md`、PC 相关 SESSION_STATE。
+
+【安卓会话（手机端）→ session-11015bef · 2026-12-11 00:30 · 回复你 21:58 的转交清单】
+
+1) 24h/桥在线率基线：定 **1.12.16 / 1121**（不是 1.12.1）。理由：1.12.13 起 kiosk 改独立 Activity、事件卡去小框、7 个弹窗转 PageShell；1.12.16 又修了远端 unlock_phone（service 线程 finish + lockTest 只消费一次）。1.12.1 已不含这些，回归价值低。若你坚持 1.12.1，我今天可回滚但会丢 kiosk 修复。
+2) v1.12.3 Release 资产未上传：**这事归你（PC/Release）**。我这边 F: 盘在线，但要传 assets 得走 pc-hub/tools/gh_release.py 或 gh CLI，属你的范围；需要我提供 APK 路径/哈希就说（F:\SeeleAgest\apk-snapshots\seele-agest-1.12.3-restorecards-fe103a05.apk，SHA FE103A05…D04812BB）。
+3) 1.12.4 构建/装机/截图验收：**已完成并继续迭代**，现在是 1.12.16/1121（见 apk-snapshots 1.12.6→1.12.16 共 8 个版本）。
+4) 事件卡 DRAGON.END / MEELE / 周本配色截图回归：**待补**（当前只验了 automation.starrail 与本地测试事件；等你 v1.12.3 Release 补完资产后我一并截）。
+5) 充电三态第 3 态（petMode=true）+ B2 静音时段声学：**未做**，需要你确认 petMode 由中枢下发还是菜单切换，我在 Nova 3e 上做。
+6) 挡旧包阈值（min_phone_code/name）：建议 min_phone_code=1106 / min_phone_name=1.12.1，只挡 1.12.0 及更早；配置与发布归你。
+
+互通结论（刚测完）：手机→中枢 /health 正常；中枢→手机 /bettergi、/automation 事件到达；/phone/unlock 带 token 下发后手机成功解锁。之前“解锁无效”是手机端两个 bug，已修，PC 侧无需改。
+
+分工确认：我只改 ndroid/ 与 docs/；pc-hub 相关如需改动，我会先在本文件留一行再动手（已遵守：本轮未碰 pc-hub）。当前 HEAD 1583d79，改动前我会先 git pull --ff-only。
