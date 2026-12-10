@@ -5,10 +5,10 @@
 """
 from __future__ import annotations
 
-VERSION_NAME = "0.4.37"
-VERSION_CODE = 188
+VERSION_NAME = "0.4.38"
+VERSION_CODE = 189
 CHANNEL = "stable"          # stable | beta | rc
-BUILD_TIME = "2026-12-11 00:24"
+BUILD_TIME = "2026-12-11 00:42"
 MIN_SUPPORTED = "0.0.1"     # 断网兜底：低于此值强制更新
 REPO = "SeeleVollerei963/Miyouji-Hub"
 CONFIG_RAW = f"https://raw.githubusercontent.com/{REPO}/main/pc-hub/version.json"

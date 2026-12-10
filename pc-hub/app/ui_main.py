@@ -1548,8 +1548,13 @@ class UpdateDialog(QDialog):
                     url = a.get("browser_download_url") or ""
                     break
             if not url:
-                self._ubg("更新：Release 里没有 .exe 附件（可能是上传中断）")
-                self.done_sig.emit(False, "ERR:Release 里没有安装包附件，请到网页手动下载")
+                gone = not assets
+                self._ubg("更新：Release 里没有 .exe 附件（可能是上传中断或已下架）")
+                self.done_sig.emit(
+                    False,
+                    "GONE:该版本的安装包已下架或上传缺失" if gone
+                    else "ERR:Release 里没有安装包附件，请到网页手动下载",
+                )
                 return
             dest = os.path.join(tempfile.gettempdir(), f"MiyoujiHub.Install.{self._latest}.exe")
             self._t0 = int(time.time() * 1000)
@@ -1588,6 +1593,14 @@ class UpdateDialog(QDialog):
         speed = done / elapsed / (1024 * 1024)
         self.plabel.setText(f"正在极速下载 {pct}%（{speed:.1f} MB/s）")
 
+    def _recheck(self) -> None:
+        parent = self.parent()
+        self.reject()
+        try:
+            parent._check_update(manual=True)
+        except Exception:  # noqa: BLE001
+            pass
+
     def _on_done(self, ok: bool, path: str) -> None:
         import os
         import subprocess
@@ -1595,10 +1608,27 @@ class UpdateDialog(QDialog):
         if not ok:
             self.progress.hide()
             self.body.show()
+            gone = path.startswith("GONE:")
+            reason = path.split(":", 1)[1] if path.startswith(("ERR:", "GONE:")) else "网络异常或超时"
+            if gone:
+                msg = ("该版本的安装包已下架或上传缺失（Release 被删 / 附件 404）。"
+                       "点「重新检查」获取当前最新版本。")
+            else:
+                msg = f"下载失败：{reason}（也可点「稍后提醒」后到网页手动下载）"
+            self.body.setHtml(
+                f'<div style="color:#ff9b9b;font-size:12px;line-height:1.8">{msg}</div>'
+            )
             self.go.setEnabled(True)
-            self.go.setText("重试")
-            reason = path[4:] if path.startswith("ERR:") else "网络异常或超时"
-            self.plabel.setText(f"下载失败：{reason}（也可点「稍后提醒」后到网页手动下载）")
+            if gone:
+                self.go.setText("重新检查")
+                try:
+                    self.go.clicked.disconnect()
+                except Exception:  # noqa: BLE001
+                    pass
+                self.go.clicked.connect(self._recheck)
+            else:
+                self.go.setText("重试")
+            self._ubg(f"更新失败：{reason}")
             return
         self.plabel.setText("下载完成，正在启动安装程序…")
         self.pbar.setValue(100)
