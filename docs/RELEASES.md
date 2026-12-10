@@ -116,6 +116,20 @@
 
 **未完成/注意**：DS 线上验证受阻——当前 `config.json` 里的米游社 Cookie 已失效（`fetch_daily_note` 返回 10001 Please login），需用户重新粘贴 Cookie 后再验 1034/-100 实链路；`hub_id` 目前只在内存生成，等下一次配置保存才落盘。
 
+## 0.4.41（PC 端 · 2026-12-11 01:32）
+
+- 版本：**0.4.41 / 192** · `MiyoujiHub.Install.0.4.41.exe` 122,210,816 B
+- SHA-256：`894E4D6AC9A1050A3776FC7336B545830A7E27B5DF3A3DC1FD78F75EE265A616`
+- 变更：
+  - `main.py`：`--headless` 默认把 `udp_port` 置 0（不抢主实例的 18000 广播），新增 `--no-poll`（采样器不重复轮询米游社/星铁）。
+  - 新增 `tools/sampler.ps1`：60s 采一次 `/health` 写 `soak/bridge-rate-*.csv`，默认 `--no-poll`。
+- 验证：
+  - 主实例（正常模式）日志仍为 `UDP 广播已启动（端口 18000，目标 6 个网段…）`。
+  - 采样器：`python main.py --headless --no-tray --no-poll --webhook-port 8089` →
+    `Webhook 已启动：http://127.0.0.1:8089/bettergi`、`UDP 广播已关闭（headless 采样模式，避免与主实例抢端口）`、
+    `轮询已关闭（--no-poll：采样/验证模式）`、`[hub] READY webhook=8089 ws=63991`。
+- 背景：01:21/01:24 日志里的「未填写 Cookie，9s 后重试」噪音来自一个漏掉的 headless 采样进程（用 pc-hub 本地空配置在跑轮询），已清理；此版本起不会再出现。
+
 ## 0.4.40（PC 端 · 2026-12-11 01:13）
 
 - 版本：**0.4.40 / 191** · `MiyoujiHub.Install.0.4.40.exe` 122,211,840 B

@@ -162,6 +162,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ws-port", type=int)
     ap.add_argument("--udp-port", type=int)
     ap.add_argument("--no-udp", action="store_true")
+    ap.add_argument("--no-poll", action="store_true", help="不启动米游社/星铁轮询（采样器用，避免撞主实例的冷却与日志）")
     ap.add_argument("--no-tray", action="store_true")
     ap.add_argument("--autostart", action="store_true", help="由开机自启拉起（配合 silent_start 决定是否显示主窗）")
     ap.add_argument("--silent", action="store_true", help="静默启动：不显示窗口，仅驻留托盘")
@@ -212,6 +213,11 @@ def main(argv=None) -> int:
         cfg["ws_port"] = args.ws_port
     if args.udp_port is not None:
         cfg["udp_port"] = args.udp_port
+    elif args.headless:
+        # 采样器常见用法：headless 再起一个进程探 /health。
+        # 它若沿用 18000 会跟主实例抢广播端口，导致手机发现忽好忽坏，
+        # 所以 headless 默认关掉 UDP 广播（需要时显式 --udp-port 18000）。
+        cfg["udp_port"] = 0
 
     # 成为唯一实例后，清掉旧路径残留的同名进程（更新后常见的「僵尸托盘」）
     if not args.headless:
@@ -278,9 +284,11 @@ def main(argv=None) -> int:
         hub.log("WebSocket 未能就绪", "error")
 
     bcast = None
-    if not args.no_udp and hub.ws_port:
+    if not args.no_udp and hub.ws_port and int(cfg.get("udp_port") or 0) > 0:
         bcast = Broadcaster(hub, cfg)
         bcast.start()
+    elif int(cfg.get("udp_port") or 0) <= 0:
+        hub.log("UDP 广播已关闭（headless 采样模式，避免与主实例抢端口）")
     elif not hub.ws_port:
         hub.log("WebSocket 未就绪，UDP 广播跳过", "warn")
 
@@ -303,11 +311,19 @@ def main(argv=None) -> int:
         hub.broadcast({"type": "miyoushe_expired", "ts": time.time()})
 
     poller.on_expired = _notify_phone_expired
-    poller.start()
-    hub.poller = poller
+    if getattr(args, "no_poll", False):
+        # 采样器只读 /health；再跑一套轮询会重复打接口、并在共享日志里刷「未填写 Cookie」
+        hub.log("轮询已关闭（--no-poll：采样/验证模式）")
+        hub.poller = poller
+    else:
+        poller.start()
+        hub.poller = poller
     sr = StarRailPoller(hub, cfg)
-    sr.start()
-    hub.starrail_poller = sr
+    if getattr(args, "no_poll", False):
+        hub.starrail_poller = sr
+    else:
+        sr.start()
+        hub.starrail_poller = sr
 
     # 系统级：把本程序登记为「节能（核显）」，避免占用独显
     try:
