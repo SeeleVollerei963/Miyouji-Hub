@@ -90,5 +90,6 @@ BetterGI ──POST 127.0.0.1:8088/bettergi──▶ Flask（5s 去重）
 ### 待办
 - 米游社闭环：整串 Cookie 复测；仍失败则评估「PC 网页扫码登录（WebView2 + 系统 Edge 内核，登录后取 Cookie）」。
 - 手机 1.08：`status_query` 应答已写代码未打包 + 断线重连提示音。
-- M4 性能自检页：CPU/内存/线程数、WS 延迟均值、24h 稳定报告。
+- M4 性能自检页：CPU/内存/线程数、WS 延迟均值、24h 稳定报告。**已实现**（设置页「性能自检」卡片，CPU/内存/线程/句柄/在线设备/日志大小/复制报告；24h 汇总见 `docs/SOAK_REPORT.md`）。
 - 文档：随版本更新本文件与 SESSION_STATE（已在做）。
+- M4 托盘菜单：显示主界面/复制配对信息/检查更新/打开日志/打开配置/复制 Webhook/退出。**已实现**（真实右键截图 `pc-hub/tools/shots/tray_menu_real_click.png`）。

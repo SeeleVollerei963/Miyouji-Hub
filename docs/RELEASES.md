@@ -99,6 +99,13 @@
 - 构建坑：干净 worktree 里 `keystore.properties`、`android/keystore/seele-release.jks`、`app/src/main/assets`（voice 包，61MB，未入 git）都是本地文件，必须从主工作区拷入，否则报 `SigningConfig "release" is missing required property "storeFile"` 或 APK 缩水到 88MB。
 - 验证（未闭环）：安装后 `/health` 报 `phone.app_version=1.10.1 code=1101`；随后 USB 掉线（`adb devices` 空），完整 125MB 包未能在 Q3 复验、截图未取。待设备插回后补装补验。
 
+## 0.4.33 / 0.4.34 / 0.4.35（PC，2026-12-10 晚）
+- 0.4.33：UDP 单播兜底（`wsserver` 记录 last_phone_ip，`udp_broadcast` 广播后补单播），实测中枢启动 1 秒内手机自动连回。
+- 0.4.34：防火墙放行覆盖 public 网络（`app/system.py` profile=private,domain → private,domain,public），家庭/热点被判「公用」时也能连。
+- 0.4.35：修 `updater.fetch_assets()` 裸版本号请求 `releases/tags/0.4.35` 恒 404 → 「立即更新」退化为打开浏览器；改为自动补 `v` 前缀重试。
+- 0.4.35 已知限制：应用内下载 122MB 在本地代理（Steam++）下 70s 未落盘，对话框停「正在准备…」；同一代码 CLI 65s 可下完（122,199,552 B）。
+- 0.4.35 SHA-256 `EBF0884F7CCBD11AABFB669063F82FB6600C2216506A1FDF8D37DE2AD01A9134`，Release `v0.4.35` 已发布。
+
 ## 0.4.32
 
 | 项 | 值 |
