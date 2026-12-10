@@ -1,0 +1,11 @@
+{
+  "latest": "0.4.35",
+  "min": "0.0.1",
+  "channel": "stable",
+  "gradation": [],
+  "notes": "E2E 升级链路验证（模拟 0.4.35）",
+  "url": "https://github.com/SeeleVollerei963/Miyouji-Hub/releases/latest",
+  "name": "Miyouji Hub 0.4.35",
+  "body": "E2E 升级链路验证（模拟 0.4.35）",
+  "prerelease": false
+}

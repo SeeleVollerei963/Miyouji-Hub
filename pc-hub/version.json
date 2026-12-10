@@ -1,9 +1,9 @@
 {
-  "latestVersion": "0.4.34",
+  "latestVersion": "0.4.35",
   "minVersion": "0.0.1",
   "channel": "stable",
   "gradation": [],
-  "notes": "防火墙放行覆盖 public 网络（家庭/热点常被判为公用），并绑定程序路径；手机发现连不上时先查这里",
+  "notes": "应用内更新可用了：修复 fetch_assets 未补 v 前缀导致「立即更新」永远打开浏览器的问题",
   "updatedAt": "2026-12-10T02:00:00+08:00",
-  "latestCode": 185
+  "latestCode": 186
 }

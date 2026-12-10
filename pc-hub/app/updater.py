@@ -123,18 +123,27 @@ def evaluate(local: str, info: dict[str, Any], snooze_until: float = 0, now: flo
 
 
 def fetch_assets(tag: str, timeout: float = 10.0) -> list[dict[str, Any]]:
-    """列出某个 release 的资产（用于应用内下载安装包）。"""
-    try:
-        r = _get(
-            f"https://api.github.com/repos/{version.REPO}/releases/tags/{tag}",
-            timeout,
-            headers={"Accept": "application/vnd.github+json"},
-        )
-        if r.status_code != 200:
-            return []
-        return list(r.json().get("assets") or [])
-    except Exception:  # noqa: BLE001
-        return []
+    """列出某个 release 的资产（用于应用内下载安装包）。
+
+    GitHub release 的 tag 一律带 `v` 前缀（v0.4.34），而 version.json 里的
+    latestVersion 是裸版本号（0.4.34）——直接拼 tags/{tag} 会 404，
+    导致「立即更新」永远退化成打开浏览器。这里两种写法都试。
+    """
+    candidates = [tag]
+    if not tag.startswith("v"):
+        candidates.append("v" + tag)
+    for t in candidates:
+        try:
+            r = _get(
+                f"https://api.github.com/repos/{version.REPO}/releases/tags/{t}",
+                timeout,
+                headers={"Accept": "application/vnd.github+json"},
+            )
+            if r.status_code == 200:
+                return list(r.json().get("assets") or [])
+        except Exception:  # noqa: BLE001
+            continue
+    return []
 
 
 def download(url: str, dest: str, on_progress=None, timeout: float = 60.0) -> bool:
