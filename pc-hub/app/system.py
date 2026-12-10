@@ -61,11 +61,17 @@ def _runas(cmd: str) -> bool:
 
 
 def allow_firewall(webhook_port: int, udp_port: int = 18000) -> bool:
+    """放行入站：TCP webhook + UDP 发现广播。
+
+    必须包含 public —— 家庭/手机热点常被 Windows 判定为「公用网络」，
+    旧版只写 private,domain 时规则对当前网卡不生效，表现为手机永远发现不了中枢。
+    """
+    prog = str(sys.executable)
     rules = [
         'netsh advfirewall firewall delete rule name="MiyoujiHub-Webhook" >nul 2>nul',
         'netsh advfirewall firewall delete rule name="MiyoujiHub-UDP" >nul 2>nul',
-        f'netsh advfirewall firewall add rule name="MiyoujiHub-Webhook" dir=in action=allow protocol=TCP localport={webhook_port} profile=private,domain',
-        f'netsh advfirewall firewall add rule name="MiyoujiHub-UDP" dir=in action=allow protocol=UDP localport={udp_port} profile=private,domain',
+        f'netsh advfirewall firewall add rule name="MiyoujiHub-Webhook" dir=in action=allow program="{prog}" protocol=TCP localport={webhook_port} profile=any',
+        f'netsh advfirewall firewall add rule name="MiyoujiHub-UDP" dir=in action=allow program="{prog}" protocol=UDP localport={udp_port} profile=any',
     ]
     return _runas(" & ".join(rules))
 

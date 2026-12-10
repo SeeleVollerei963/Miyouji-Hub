@@ -1,9 +1,9 @@
 {
-  "latestVersion": "0.4.33",
+  "latestVersion": "0.4.34",
   "minVersion": "0.0.1",
   "channel": "stable",
   "gradation": [],
-  "notes": "UDP 广播增加单播兜底：记住最近手机 IP（config.last_phone_ip），广播丢包时也能被发现",
+  "notes": "防火墙放行覆盖 public 网络（家庭/热点常被判为公用），并绑定程序路径；手机发现连不上时先查这里",
   "updatedAt": "2026-12-10T02:00:00+08:00",
-  "latestCode": 184
+  "latestCode": 185
 }
