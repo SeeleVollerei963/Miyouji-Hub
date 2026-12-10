@@ -2587,7 +2587,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         WeatherRefresh.attach(this)
         intent?.let { if (it.getBooleanExtra("chargeTest", false)) uiHandler.postDelayed({ ChargeNotifier.handlePower(this, true) }, 1500L) }
         intent?.let { if (it.getBooleanExtra("chargePreview", false)) uiHandler.postDelayed({ ChargeNotifier.preview(this) }, 1500L) }
-        intent?.let { if (it.getBooleanExtra("lockTest", false)) uiHandler.postDelayed({ if (!kioskOn) enterKiosk() }, 800L) }
+        if (consumeLockTest()) uiHandler.postDelayed({ if (!kioskOn) enterKiosk() }, 800L)
         AppState.foreground = true
         startAssistant()
         updateStatus()
@@ -7208,6 +7208,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         runCatching { um.setUserRestriction(android.os.UserManager.DISALLOW_ADD_USER, true) }
         runCatching { um.setUserRestriction(android.os.UserManager.DISALLOW_MODIFY_ACCOUNTS, true) }
         Log.d("seele-kiosk", "owner restrictions applied")
+    }
+
+    /** lockTest 只在首次启动消费一次；否则每次 onResume 都会重新锁屏，远端解锁失效。 */
+    private fun consumeLockTest(): Boolean {
+        val i = intent ?: return false
+        if (!i.getBooleanExtra("lockTest", false)) return false
+        i.removeExtra("lockTest")
+        return true
     }
 
     private fun enterKiosk() {

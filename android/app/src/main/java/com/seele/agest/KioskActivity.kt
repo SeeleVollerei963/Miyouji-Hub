@@ -27,6 +27,12 @@ class KioskActivity : Activity() {
     companion object {
         @Volatile var current: KioskActivity? = null
         @Volatile var suppressRelock = false
+        /** 跨线程安全收尾：Activity.finish() 必须在主线程调用。 */
+        fun finishSelf() {
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                runCatching { current?.finish() }
+            }
+        }
     }
 
     private var taps = 0

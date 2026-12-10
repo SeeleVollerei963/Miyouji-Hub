@@ -382,3 +382,13 @@
 - 「锁定终端」恢复：锁屏层改为独立全屏 `KioskActivity`（原先塞在 MainActivity 的 decorView，实测被 libGDX SurfaceView 盖住，锁了等于没锁）。长按 1 秒或连点 5 次唤 PIN（默认 2468），解锁回主界面；hub 的 unlock_phone 仍可远程解锁。
 - 事件卡去掉「上半部分小框」：`EventCardDrawable` 的 26dp 矩形描边换成 46dp 渐隐柔光。
 - 归档：`F:\SeeleAgest\apk-snapshots\1.12.13(1118)`，SHA-256 `E2A6CADA9E9B0FF3264103AAE6593E82494CCB065E28BC7F3BD79E32D614C974`。
+## 状态板 2026-12-11 00:25 +08
+
+### 已完成
+- 1.12.16(1121) 互通修复：unlock_phone 由 service 线程直接 inish() 改为主线程 KioskActivity.finishSelf()；lockTest 额外参数只消费一次（否则 onResume 重锁，远端解锁看起来无效）。
+- 互通实测：手机在线（/health clients=1、版本 1.12.16）→ hub POST /phone/unlock → 手机从「终端已锁定」回到主界面（.shots/u6.png）；PC 推送 utomation.starrail 事件手机弹卡（.shots/hx2.png）。
+- 归档 F:\SeeleAgest\apk-snapshots\1.12.16(1121)，SHA-256 76e4ffff70863818e45569b2191351b7fef1a89be14b4977c59c560d2e243a0f。
+
+### 待办
+- 事件卡「真实 automation.starrail」在 hub 在线时的截图（与测试事件同渲染，待补一张）。
+- 三项验收：华为 24h 常驻回归、三态插拔充电、整工具清单实机。

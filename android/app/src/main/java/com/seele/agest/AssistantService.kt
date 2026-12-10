@@ -561,7 +561,7 @@ class AssistantService : Service() {
                 DiagLog.log("hub", "unlock_phone received type=${obj.optString("type")}")
                 prefs.kioskLocked = false
                 runCatching { KioskActivity.suppressRelock = true }
-                runCatching { KioskActivity.current?.finish() }
+                KioskActivity.finishSelf()
                 AppState.kioskUnlockRequest?.invoke()
             }
             else -> DiagLog.log("hub", "msg unknown type=${obj.optString("type")}")
