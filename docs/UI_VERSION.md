@@ -205,3 +205,7 @@
 - 事件卡三色：🌸 星铁日常（PINK）/ 🌾 原神日常（GOLD）/ 🗡️ 周本（ICE）；EventAdapter.gameOf 把 weekly 判定提到 genshin 之前，修 GENSHIN.WEEKLY 被吞成「原神日常」。
 - 归档 F:\SeeleAgest\apk-snapshots\1.12.28(1133)，SHA-256 528edfa9253ecdd77ea63c42b6a2f1f9721a9381afec86b836b4198dfca60324。
 - 已知问题：同一进程里第 3 条起事件不再刷新到列表（logcat 有 hub event，UI 不更新），疑似 submitList 复用同一 list 实例导致 DiffUtil 无变化。
+## 1.12.29 (1134) — 2026-12-11 01:52
+- 修「第 3 条起事件不进列表」：根因不是列表不更新，而是 RecyclerView 插入 index 0 时保持“原首条”锚点，新卡被顶到视口上方。MainActivity 的 EventRepository collector 在 submitList 回调里，若当前 indFirstVisibleItemPosition() <= 1 则 scrollToPosition(0)。
+- 验证：连续推 3 条 /bettergi 事件，最新一条（01:48:22）出现在最上方（	op1.png）。
+- 归档 F:\SeeleAgest\apk-snapshots\1.12.29(1134)，SHA-256 13714614244cb16742434d228df4dd09fbcd95aa72efd1d0b9f4270be2549959。
