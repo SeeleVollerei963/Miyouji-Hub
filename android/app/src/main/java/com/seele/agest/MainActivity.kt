@@ -401,6 +401,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        prefs.migrateQuietDefaultOff()
         prefs.skinIndex = SpineSkins.normalize(prefs.skinIndex)
         Theme.character = SpineSkins.currentCharacter(prefs)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -522,6 +523,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
 
         prefs = Prefs(this)
+        prefs.migrateQuietDefaultOff()
 
         Theme.dark = prefs.uiDark
         // 离线桌宠模式不会启动 AssistantService；Activity 也注册一份，保证插电有角色提示音。

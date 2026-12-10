@@ -78,7 +78,7 @@ class Prefs(context: Context) {
         set(value) = sp.edit().putBoolean("event_voice", value).apply()
 
     var quietEnabled: Boolean
-        get() = sp.getBoolean("quiet_enabled", true)
+        get() = sp.getBoolean("quiet_enabled", false)
         set(value) = sp.edit().putBoolean("quiet_enabled", value).apply()
 
     var quietStart: String
@@ -89,6 +89,11 @@ class Prefs(context: Context) {
         get() = sp.getString("quiet_end", "08:00") ?: "08:00"
         set(value) = sp.edit().putString("quiet_end", value.trim()).apply()
 
+    /** 一次性迁移：把「默认开启静音时段」改成默认关闭（2026-12-11 用户要求）。 */
+    fun migrateQuietDefaultOff() {
+        if (sp.getBoolean("quiet_default_off_v1", false)) return
+        sp.edit().putBoolean("quiet_enabled", false).putBoolean("quiet_default_off_v1", true).apply()
+    }
     var dnd: Boolean
         get() = sp.getBoolean("dnd", false)
         set(value) = sp.edit().putBoolean("dnd", value).apply()
