@@ -1,980 +1,368 @@
-## 状态板 2026-12-10 23:30 +08
-
-### 已完成
-- 1.12.11 / 1116：设置页覆盖层打开时按返回键先 `dismissSettings()`，不再直接退出 App（`MainActivity.onBackPressed` 补分支，已实测）。
-- 逐页验收：`中枢与网络` 按钮行距（`.shots/vh.png`）、`关于`（`.shots/vo.png`）、`使用说明`（`.shots/vr.png`）、`法律与版权`（`.shots/vt.png`）均满屏无黑边；`隐私说明` 与法律同走 `showDoc()`。
-- 归档 `F:\SeeleAgest\apk-snapshots\1.12.11(1116)`，SHA-256 `C6DDE599CB07EE0E7FC0E312884C9E38AAB4DC78E8D06BA8AF78201802549E28`。
-
-### 进行中
-- 无。
-
-### 待办
-- 隐私说明已单独截图留档：`.shots/privacy-1.12.11.png`（无黑边）。
-- 把误混进 `a8d4c9e` 的 pc-hub 改动拆成独立提交（可选）。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 等下一轮 UI 反馈。
-
-## 状态板 2026-12-10 23:40 +08
-
-### 已完成
-- 1.12.10 / 1115：提醒新建页从 Dialog 改 `PageShell`，底板由 HoloMemoryPanelDrawable 兜底（`.shots/vd.png` 已验证有毛玻璃底板）。
-- 设置页深浅色分段控件：外框内缩 3dp、内块圆角 6dp、尺寸 44x24，与「保存」间隔 10dp，内外描边不再贴合（`.shots/vf.png`）。
-- 归档 `F:\SeeleAgest\apk-snapshots\1.12.10(1115)`，SHA-256 `01C81B26D1C5F7B94C3E0A3ED9452C8D174980A1DB0F804CB0FF50321954BEFB`。
-
-### 进行中
-- 中枢与网络页底部按钮行距复核（twoCol 已加 6dp，尚未截图）。
-
-### 待办
-- 关于/使用说明/法律与版权/隐私说明逐页截图验收。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 用 Q3 逐页截图验收剩余 4 个 overlay 页面。
-
-## 状态板 2026-12-10 23:25 +08
-
-### 已完成
-- 1.12.9 / 1114：提醒、关于、使用说明、法律与版权/隐私说明、清空对话二次确认全部从 Dialog 迁到 `PageShell`（挂 decorView），二级页不再有黑边/闪边。
-- `Theme.accent/accentSoft/accentDeep` 改为皮肤优先：爱莉希雅皮肤下星铁模式不再出现绿色按钮。
-- 连接设置 `twoCol` 行间补 6dp，按钮描边不再重叠。
-- 归档 `F:\SeeleAgest\apk-snapshots\1.12.9(1114)`，SHA-256 `C6D6836771C61705EF3D954D2893C5BD7C855F2F62BA8F55A40F7BFE67F1D686`。
-
-### 进行中
-- 提醒页/关于页视觉复核（面板底色偏淡，可能仍需加透明度）。
-
-### 待办
-- 使用说明、法律与版权、隐私说明页逐页截图验收。
-- `pc-hub/version.json` 与 Android 版本号通道区分说明补齐到 docs/RELEASES.md。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 用 Q3 逐页截图验收新增 5 个 overlay 页面，再决定是否调 HoloMemoryPanelDrawable 不透明度。
-
-## 状态板 2026-12-10 22:52 +08（1.12.8 剩余二级页 overlay 化 · lead）
-
-### 已完成
-- `1.12.8 / 1113`：新增 `MainActivity.PageShell`（模拟旧 `seeleDialog()` 的最小接口），把 `showSceneDialog()` / `showFocusDialog()` / `showLocalMemoryDialog()`（含字段编辑子弹窗）从 Dialog 换成 `ToolboxUi.PageOverlay`；页面行为不变，只是不再创建 Dialog 窗口。
-- `PageOverlay` 增补：`cutoutInsetLeft` 记录反向平移量；居中面板用 `translationX = inset/2` 补正；旧 Dialog 依赖的窗口底色改为 `root.background == null` 时补 `HoloMemoryPanelDrawable`。
-- `今日陪伴` 贴左面板补左边距：`root.setPadding(20dp + cutoutInsetLeft, ...)`，标题不再顶到 x≈0（`.shots/cp2.png`）。
-- 主页事件卡去掉「卡片里套小卡片」：`item_event.xml` 的 `tvEvent` 移除 `bg_badge` 胶囊底与内边距，`EventAdapter` 不再 `backgroundTintList`，改为纯文字标签（`.shots/ev1.png`）。
-- 验收：场景 `.shots/sc1.png`、专注 `.shots/sc3.png`、本地记忆 `.shots/sc9.png` 均无黑边/亮条，返回键与关闭都正常。
-- 归档 `F:\SeeleAgest\apk-snapshots\1.12.8(1113)\app-release-1.12.8-1113.apk`，SHA-256 `8DB85585C16E6C702BD7545F1B06EC93912A39572D148455C80941AABB56C018`，`icacls DENY(W)` 已加。
-
-### 进行中
-- 无。
-
-### 待办
-- `终端静音` 目前只是开关（非二级页），无需 overlay；其余 Dialog（提醒/天气/文档/关于/危险确认等）仍为 Dialog，按需再迁。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 继续收尾剩余 Dialog 页面或回到 UI backlog 下一条。
-## 状态板 2026-12-10 22:40 +08（1.12.7 删除主页离线提示 · lead）
-
-### 已完成
-- `1.12.7 / 1112`：`MainActivity.refreshHubBanner()` 只在中枢版本过低时显示升级提醒；删除「离线模式 · 请检查电脑端中枢是否已启动（每 30 秒自动重试）」与「中枢离线 · 正在重连（第 N 次）」两条常驻提示（`HubRuntime.offlineMode/retryDelaySec/reconnectCount` 状态机保留，AssistantService 仍用）。
-- 验收：关 Wi-Fi 50s 后主页仅剩「中枢 · 离线」+ HUD「中枢 · 搜索中」，无提示条（`.shots/off1.png`）；恢复 Wi-Fi 后无 banner（`.shots/off2.png`）。
-- 归档 `F:\SeeleAgest\apk-snapshots\1.12.7(1112)\app-release-1.12.7-1112.apk`，SHA-256 `161AF7EF9A8CA23919EE86DDBC835D6DFC59C32514633A20474A107F244DAC32`，`icacls DENY(W)` 已加。
-
-### 进行中
-- 无。
-
-### 待办
-- 场景/专注/本地记忆/静音四个 Dialog 页改 `PageOverlay`（工具箱 1-5 级已完成）。
-- `今日陪伴` 面板左上标题与返回箭头间距（50% 宽贴左，标题顶到 x≈0）。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 继续把剩余四个二级页 overlay 化，每改一个装机截图验收。
-
-## 状态板 2026-12-10 22:35 +08（1.12.6 二级页 overlay 重构 · lead）
-
-### 已完成
-- `1.12.6 / 1111`：二级页从 `Dialog` 改为 **Activity 内 overlay**（新增 `ToolboxUi.PageOverlay`），工具箱/今日陪伴/工具箱子页全部走 overlay；Tab 场景/专注/本地记忆/静音仍是 Dialog（下一轮）。
-- 左侧挖孔列：overlay 挂到 `decorView`，再用 `displayCutout.safeInsetLeft` 反向平移 + 宽度补偿，遮罩覆盖到 x=0，不再出现亮条/黑条（证据 `.shots/ov6.png`、`.shots/pa.png`、`.shots/ov7.png`）。
-- 返回键：`MainActivity.onBackPressed()` 先走 `ToolboxUi.closeTopOverlay()`；子页通过 `PageOverlay.onBackPressed` 回到工具箱层级（验证：今日陪伴 → 返回 → 工具箱）。
-- 皮肤选择页整体上移：`topMargin 38→12dp`、高度 `0.86→0.92`（证据 `.shots/sk3.png`）。
-- 版本号 `1.12.5/1110 → 1.12.6/1111`；APK 归档 `F:\SeeleAgest\apk-snapshots\1.12.6(1111)\`，SHA-256 `034033DFE9E35EF0BC6638C71EE27B46258A139FCA4568769E77BA50D1F8F6DA`，`icacls DENY(W)` 已加。
-- 顺带修：`陪伴模式` 误触开关已复位；`ToolboxUi.kt` 行尾统一为 LF。
-
-### 待办
-- 场景/专注/本地记忆/静音四个 Dialog 也改 overlay（同套 `PageOverlay`）。
-- `今日陪伴` 面板左上标题与返回箭头间距（当前 50% 宽贴左，标题顶到 x≈0）。
-- 对话框类（改名/网络/更新/静音）仍为 Dialog，后续视需要改 overlay。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 继续 overlay 化剩余四个二级页；每改一个装机截图验收。
-## 状态板 2026-12-10 22:47 +08（lead / PC-only）
-
-### 已完成（本轮）
-- F: 盘恢复（`F:` 12.4 GB 可用）。补归档 **0.4.26 / 0.4.27 / 0.4.28 / 0.4.31 / 0.4.32** 到 `F:\SeeleAgest\apk-snapshots\pc-hub`，每个版本写 `MANIFEST-<ver>.md` 并加 `icacls /deny "Everyone:(WD,AD)"` 防篡改。
-- 归档裁剪到 **10 个版本**（0.4.23–0.4.32），删除 0.4.21/0.4.22 的 exe+manifest；`INDEX.md` 重写为 PC 10 行表（构建时间/大小/SHA-256/说明）+ Android 文件清单，重锁 ACL。
-- 归档后逐个重算 SHA-256 与记录值比对：**10/10 一致**（ACL 下仍可读）。
-- 遗留：`MANIFEST-0.4.21/0.4.22.md` 因裁剪脚本版本号解析 bug 未删，已手工清除。
-
-### 待办（PC）
-- `min_phone_code/min_phone_name` 阈值配置（等手机侧给版本号）。
-- F: 盘上 Android 快照（1.12.x）与 `mirror-backup-pre-purge-*.bundle` 属手机侧/历史备份，不归本会话。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 等 PC 端新需求/反馈；无则保持 0.4.32 运行。
-
-## 状态板 2026-12-10 22:22 +08（lead / PC-only）
-
-### 已完成（本轮）
-- `0.4.31`：星铁页 banner 换新图（整图完整显示、按原图比例自适应、不裁切），已发布 Release。
-- `0.4.32 / 183`：更新检查加缓存穿透（`params={"_": ts}` + `Cache-Control: no-cache`，raw 与 Releases API 两处），构建 122,201,600 B / SHA-256 `61FEA115…18DF`，已部署 `D:\MiYouji` 运行中；发布后「检查更新」立即读到新版本。
-- 依据：22:12 实测裸 URL 返回 0.4.30（CDN `max-age=300`），带时间戳返回 0.4.31。
-
-### 待办（PC）
-- 0.4.32 发 GitHub Release（本地产物 `dist/installer`，F: 脱机不影响）。
-- F: 恢复后归档 0.4.30–0.4.32 并补 `INDEX.md`。
-- `min_phone_code/min_phone_name` 阈值（等手机侧版本号）。
-
-### 阻塞
-- F: 盘离线（归档、1.12.3 资产补传）。
-
-### 下一步
-- 发 0.4.32 Release → 待用户 PC 端新反馈。
-
-## 1.12.5 (1110) · 2026-12-10 22:10 +08 · 二级页尺寸回退 1.11.1 + 对话框沉浸式
-
-- 触发：用户反馈「边缘一圈黑」，要求 1~5 级页面尺寸回到 1.11.1。
-- 尺寸回退（对齐 `e89f8ac` 1.11.1）：皮肤选择器卡片宽 `screenW*0.45`、场景页内边距 `18/12/18/14`；抽屉面板保持 1.12.1 规格（用户已确认「现在这个大小合适」）。
-- 黑边治理：`ToolboxUi.dialog()` 在 `setOnShowListener` 对对话框窗口强制沉浸式（`FLAG_FULLSCREEN|FLAG_LAYOUT_NO_LIMITS|FLAG_LAYOUT_IN_SCREEN`、`layoutInDisplayCutoutMode=3`、`SYSTEM_UI_FLAG_*` 全套，60ms 后重试一次）。效果：对话框弹出时顶部状态栏黑带消失。
-- 仍未解决：横屏左侧 90px 为系统挖孔保留区（`dumpsys` 显示 `mAppBounds=Rect(90,0-2280,1080)`，`StatusBar` 高 90px），Dialog 窗口被系统内缩，面板左侧留一条暗色列。可选后续：①把面板背景铺到物理边缘、内容内缩（改动小）；②二级页改成 Activity 内 overlay（像设置/皮肤页，彻底但重构量大）。
-- 证据：`.shots/tb.png`（1.12.5 工具箱页）、`.shots/t9.png`（沉浸式生效、顶部黑带消失）。
-- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.12.5-1110-20261210_2210.apk`，SHA-256 `8861A0DF6350CA4C70EEDD647A6170385A49D117A4A9B72DE9C7361E797A6762`。
-## 状态板 2026-12-10 22:12 +08（lead / PC-only）
-
-### 已完成（本轮）
-- 星铁控制台顶部 banner 改用用户提供的新图（`pc-hub/assets/starrail_banner.jpg`，3692x1136，903 KB）；`Banner(..., fit="full")` 整图完整显示、按原图比例自适应高度、不裁切不压缩，仅底部渐变压字。
-- 构建 **0.4.31 / 182**（122,201,600 B，SHA-256 `8869D4B5…C2839B`），robocopy 部署到 `D:\MiYouji`，运行中；截图 `pc-hub/tools/shots/starrail_banner_0.4.31.png` 验收通过。
-
-### 待办（PC）
-- 0.4.31 发 GitHub Release（F: 脱机不影响，资产用 `dist/installer` 本地产物）。
-- F: 恢复后归档 0.4.31 并补 `INDEX.md`。
-- `min_phone_code/min_phone_name` 阈值配置（等手机侧给版本号）。
-
-### 阻塞
-- F: 盘离线（归档与 1.12.3 资产补传受影响，后者已转交手机侧会话）。
-
-### 下一步
-- 发 0.4.31 Release → 等用户 PC 端新反馈。
-
-## 状态板 2026-12-10 21:58 +08（lead / 范围收敛为 PC-only）
-
-### 范围（用户 m03130）
-- **本会话只做电脑端**：`pc-hub` 功能/修复、PC 线 GitHub Release（v0.4.x）、`pc-hub/version.json`、`docs/SOAK_7D.md`、PC 侧文档与提交。
-- 手机端（Android 构建/装机/UI 验收/语音/24h/桥在线率）全部转 `session-11015bef`，已写 `docs/CROSS_SESSION_MSG.txt` 21:58 条。
-
-### 转交项（含现场状态）
-- `v1.12.3` Release 已由我创建但 **assets 为空**：归档包在 F:（当前脱机）`seele-agest-1.12.3-restorecards-fe103a05.apk`，SHA-256 `FE103A05…12BB`；由对方补传。
-- `v1.12.1` 已发布（asset 125,362,778 B，SHA `537C5304…FA389`），补上 1.12.3 资产后 `latest` 会指回 1.12.3。
-- 1.12.4 / 1109 验收、事件卡配色回归、充电第 3 态（离线桌宠）、B2 静音时段、Nova 24h 均转对方。
-
-### PC 侧待办
-- 无阻塞项；0.4.30 已发布。可按需做：`min_phone_code` 阈值配置支持、PC 端剩余 polish。
-
-### 下一步
-- 等对方回 24h 基线版本 → 更新 `docs/SOAK_7D.md`；PC 侧按用户新指令推进。
-
-## 状态板 2026-12-10 03:41 +08（防黑边：首帧窗口底 · lead）
-
-### 已完成
-- 1.12.4/1109：对话框在 `show()` 前设透明窗口底（新增 `seeleDialog()`，替换 21 处构造），二级页/场景/本地记忆同样处理；工具箱 dim 180ms 淡入。
-- 已装机 Nova 3e 并截图（工具箱/场景）；归档 `seele-agest-1.12.4-noblackflash-1cf4370d.apk`（SHA-256 `1CF4370D…AE6BF63`）。
-
-### 待办
-- 请用户在 Nova 3e 复验「打开瞬间闪黑边」是否消失（工具箱 / 设置 / 本地记忆 / 场景）。
-- Android 1.12.x 是否发 GitHub Release（UI 收敛后再发）。
-
-## 状态板 2026-12-10 03:32 +08（设备标识更正 · 重要）
-
-### 更正（用户 m03066 明确）
-- 当前通过 adb 连接、型号 **ANE-AL00 / 序列号 8GP7N18627002566** 的这台是 **华为 Nova 3e**，**不是 Q3**。
-- 因此：24h 常驻、桥在线率、语音/ASR/TTS、工具箱验收都在**这台 Nova 3e** 上做（与 AGENTS.md 分工一致）；Q3 目前未连接，仅作为 UI 美化的呈现载体。
-- 本文档此前多处把 `8GP7N18627002566 / ANE-AL00` 标注成「Q3」，均属**设备标识误记**，历史记录不改写，以此板为准；后续一律用「Nova 3e（8GP7N18627002566）」表述。
-
-### 影响
-- 03:28–03:29 的充电语音两态证据（亮屏 / 息屏 PASS）是在 **Nova 3e** 上取得，正好属于其验收范围，证据有效。
-- UI 截图（`.shots/k9.png` 等）来自同一台 Nova 3e，若需 Q3 单独出图需先接回 Q3。
-
-## 状态板 2026-12-10 03:33 +08（PC 答复已落地 · lead）
-
-### 已确认（来自 session-11015bef）
-- 协议未变：手机端不需要为 `udp_include_token` 改 `HubDiscovery.kt`；关掉后手机用已存令牌连接。
-- PC 侧没有 `min_hub` 字段，只有 `config.py:47-48` 的 `min_phone_code/min_phone_name`（设置页「最低手机版本」）；卡旧包设 1106（1.12.1），建议灰度。
-- 24h/桥在线率回归固定手机 1.12.1/1106、PC v0.4.30；证据留 `/health` 的 `phone.app_version` 与 `pc-hub/soak/bridge-rate-*.csv`。
-
-### 待办 / 待用户定
-- Android 1.12.3 是否发 GitHub Release（我建议 UI 收敛后再发，本轮先不发）。
-- 回归若必须严格 1.12.1/1106：通知我回滚 Nova 3e（1.12.3 纯 UI，协议一致）。
-
-## 状态板 2026-12-10 03:31 +08（二级页恢复卡片 / 场景弹窗统一 · lead）
-
-### 已完成
-- 1.12.3/1108：撤销「背景铺满」，工具箱/设置/本地记忆/皮肤恢复居中卡片；场景弹窗改用同一块全息底板 + 主题色卡片。
-- 「闪黑边」根因修复：`fitTheme()` 的对话框窗口去掉 cutout=NEVER、补 LAYOUT_FULLSCREEN/HIDE_NAVIGATION，窗口不再整体内缩。
-- 抽屉保持 1.12.2 效果（贴顶贴左、右缘两个圆角微光）。归档 `seele-agest-1.12.3-restorecards-fe103a05.apk`。
-
-### 待办
-- 1.12.x 是否发 GitHub Release / 进 `latestVersion`。
-- 与 session-11015bef 的 UDP token 字段对齐（等回复）。
-
-## 状态板 2026-12-10 03:30 +08（lead / 充电语音验收 + 分工）
-
-### 已完成
-- **真实插拔充电语音（2/3 态 PASS，Nova 3e 现场 / ANE-AL00 / 1.12.3）**：用 `dumpsys battery` 模拟拔插——
-  - 亮屏：`charge power connected isElysia=true` → `prompt=电量在慢慢回来，别着急` → `voice play fixed id=standby_087 dur=2820ms` → `played=true`；
-  - 息屏（`mWakefulness=Asleep`）：同链路 PASS（03:29:08）。
-- 分工落档：星铁台词资源 / 横屏改名 IME 遮挡 / Nova 3e 24h → 推给 session-11015bef（`docs/CROSS_SESSION_MSG.txt` 03:30 条）；我负责充电三态 + 静音时段声学复验。
-
-### 进行中
-- 离线桌宠态充电语音：需 `petMode=true`，暂缓（同一台 Nova 3e 正被对方装 1.12.3）。
-
-### 阻塞
-- Nova 3e 版本在并发会话手里漂移（当前 **1.12.3**，非 1.12.1/1106）→ 验收证据要标版本；24h 回归基线待对方确认。
-
-### 下一步
-- 与对方约定设备占用窗口后补测离线桌宠态；静音时段声学复验。
-
-## 状态板 2026-12-10 03:22 +08（抽屉面板贴顶 / 右缘圆角微光 · lead）
-
-### 已完成
-- 1.12.2/1107：抽屉面板贴屏幕顶与左（抵消 `fitsSystemWindows` 内边距）；头部行 44dp、面板上内边距 2dp；右缘微光沿右侧两个圆角描边（三层柔光）。
-- 归档 `seele-agest-1.12.2-drawerflush-622c3278.apk`（SHA-256 622C3278…），装机 Nova 3e，关闭抽屉后首页无偏移。
-
-### 待办
-- 皮肤选择器 overlay 仍沿用旧居中面板（左侧仍有背景条），是否同样铺满待用户确认。
-- 1.12.x 是否发 GitHub Release / 进 `latestVersion`。
-
-## 状态板 2026-12-10 03:20 +08（跨会话互通 · lead）
-
-### 已互通
-- 向 `session-11015bef`（pc-hub 0.4.30 / UDP token 任务）发出交接：`docs/CROSS_SESSION_MSG.txt` 追加「lead → session-11015bef · 03:20」段；本板同步。
-- 我交付：1.11.1/1104（皮肤切换 + 蓝/粉事件卡）、1.12.1/1106（二级页铺满 + (90,90) 偏移修复），提交 `bd34cc4`。
-- 对方交付（读自本板）：0.4.30/181 性能卡修复 + GitHub Release v0.4.30；7 天桥在线率采样器；设备分工写明 Q3 只做 UI 呈现。
-
-### 等对方确认
-- UDP token 是否改 `hello`/发现报文字段 → 我需要同步 `HubDiscovery.kt` 与 `AssistantService.hello` 并出 1.12.x。
-- Android 1.12.1 是否进 Release/`latestVersion`；PC `min_hub` 是否提到 1.12。
-
-## 状态板 2026-12-10 03:12 +08（二级页铺满 / 几何复位 · lead）
-
-### 已完成
-- 1.12.1 / 1106：二级页（工具箱、设置、本地记忆、皮肤）背景铺到屏幕物理边缘，内容 26dp 内边距缩进；修复退出二级页后主界面 (90,90) 偏移。实机 3 轮「开设置→返回」标题 bounds 稳定在 `[198,47][370,162]`（`.shots/w1.png` 工具箱、`w2.png` 设置）。
-- 归档 `F:\SeeleAgest\apk-snapshots\seele-agest-1.12.1-fullbleed-537c5304.apk` + manifest，SHA-256 `537C5304…FA389`。
-
-### 阻塞
-- Nova 3e 当前皮肤为爱莉希雅（粉）；希儿蓝卡片需切回皮肤 1 再验一次（1.11.1 已验证过，配置未变）。
-
-### 下一步
-- 把 1.12.1 推到测试机并同步 docs/RELEASES.md（本班已写）。
-
-## 状态板 2026-12-10 03:02 +08（设备分工澄清 / lead）
-
-### 设备分工（用户 03:01 明确，覆盖此前记录）
-- **Q3（ANE-AL00 / 8GP7N18627002566）只是 UI 美化的呈现载体**，用于华为 Nova 3e 做 24h 离线测试期间的效果展示；**不承担 24h 回归、桥在线率、语音/ASR/TTS、工具箱验收**。
-- **华为 Nova 3e 才负责**：24h 常驻、桥在线率、语音/ASR/TTS、工具箱等功能验收。
-
-### 对上一版状态板的更正
-- 之前「Q3 24h 常驻回归」一项作废（不属于 Q3 范围）；`docs/UI_BACKLOG.md` #8「华为 24h 常驻回归」应落到 Nova 3e。
-- Q3 上可继续做的是 UI 呈现类验收（事件卡配色、抽屉/设置页视觉、截图取证）。
-
-### 下一步
-- 在 Q3 上做事件卡配色回归（DRAGON.END / MEELE / 周本等），出截图证据；Nova 3e 的 24h/语音项等设备在手再验。
-
-## 状态板 2026-12-10 02:52 +08（lead / 皮肤切换修复 + 主题化事件卡）
-
-### 已完成
-- **1.11.1 / 1104 已构建、装机、验证、归档**（用户反馈：希儿皮肤切换不了 + 通知卡适配角色蓝/粉）。
-- 皮肤切换根因：`MainActivity.onCreate` 星铁分支把非 `star_*` 皮肤强制写成 `skinIndex = 10`；`SpineSkins.all` 只有 0..9 且 assets 无 `star_*`，越界后回落 `all[0]`，任何点选都被重置成「愈生佑翎」。已删除该分支与 `fitSpine` 的 `index == 10` 死分支，新增 `SpineSkins.normalize()` 并在 `onCreate` 归一化旧值。
-- 新增 `EventCardDrawable`：半透明毛玻璃 + 顶部高光 + 1dp 描边 + 柔光，按 `Theme.character` 取希儿（蓝青）/爱莉希雅（粉色）；`EventAdapter.VH.bind()` 绑定。
-- 真机实测（Q3 8GP7N18627002566，`versionName=1.11.1`）：爱莉希雅「女仆皮肤」→希儿「彼岸双生·白希」→爱莉希雅「嗨♪爱愿妖精」→希儿，模型/背景/「使用中」均正确切换且重启保持；事件卡随之蓝/粉（截图 `.shots/k9.png` 蓝、`k16.png` 粉、`k17.png` 蓝）。
-- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.11.1-skinandcard-1308a3f2.apk`（125,362,778 B，SHA-256 `1308A3F2…`）+ `MANIFEST-1.11.1-skinandcard-1308a3f2.json`。
-- 顺带确认 1.10.2 的离线模式文案真机生效：`离线模式 · 请检查电脑端中枢是否已启动（每 30 秒自动重试）`（截图 `.shots/k12.png` 的可访问性文本）。
-
-### 待办
-- 1.11.1 是否发 GitHub Release / 灰度范围待用户定。
-- 事件卡在「星铁日常」以外事件（DRAGON.END、MEELE 等）下的配色未逐一截图，逻辑同一条路径。
-
-### 下一步
-- 等用户验收皮肤切换与蓝/粉事件卡；之后按 `docs/UI_BACKLOG.md` 继续下一项。
-## 状态板 2026-12-10 02:50 +08（session-8eec34fd / lead）
-
-### 已完成
-- **0.4.30 / 181 已构建、部署、验证**：修复「性能与系统」卡片空白（`_update_perf` 重复定义 + M4 卡抢占同名属性）；启动日志 `性能卡片：psutil 已加载`，首页显示 `CPU 0% / 内存 188 MB / 运行 11s / 事件 0`（`pc-hub/tools/shots/perf_fixed_0.4.30.png`）。
-- **0.4.30 已发布 GitHub Release**：<https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v0.4.30>（asset digest 与本地一致，`latest` API 返回 v0.4.30）。
-- 归档 `F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.30.exe`（121,382,400 B，SHA-256 `AB7D5A09276A9AD9419D3D04C9AC595A578DD1BB5E010A3D226E867F931BA0C6`）+ `MANIFEST-0.4.30.md` + `INDEX.md` 行；pc-hub 归档共 7 份（≤10）。
-
-### 阻塞
-- Android 1.10.2 回装验证：Q3 已是 **1.11.0 / 1103**（并发会话安装），`adb install -r` 1.10.2 归档包报 `INSTALL_FAILED_VERSION_DOWNGRADE`；如需复验需先卸载或由并发会话提供 1.11.0 截图。
-
-### 待办
-- 0.4.30 已发布；后续按 backlog。
-- Q3 端 1.11.0 的验收截图不在本会话范围。
-
-### 下一步
-- 用户验收首页性能卡；确认后发布 0.4.30 或继续下一项。
-
-## 状态板 2026-12-10 02:33 +08（lead / 离线重连退避）
-
-### 已完成
-- **1.10.2 / 1102 已构建并归档**（= 1.10.0 抽屉 + 并发会话 `ba2d2e6` 星铁播报回退 + 本轮离线重连退避）：125,362,782 B，SHA-256 `0AA05939…`，`F:\SeeleAgest\apk-snapshots\seele-agest-1.10.2-offline-0aa05939.apk`（已 `icacls /deny Yang\Yang:(WD,AD)`）。为守 10 个上限，删除了 `1.10.1-offline-4a8c3585`（内容已并入 1.10.2）与 `1.10.1-starfallback` 重复副本。
-- 中枢离线重连退避（用户反馈「正在重连（第 N 次）」刷屏）：
-  - `AssistantService.hubLoop()`：失败退避 2/5/10/20/30s（原 0.8×次数、上限 4s）；连续失败 ≥3 次置 `HubRuntime.offlineMode`，之后每 3 次尝试才广播发现一次、发现窗口 6s→3s。
-  - `HubClient.HubRuntime` 新增 `offlineMode/nextRetryAt/retryDelaySec`；`onOpen()` 与手动「重新发现」复位。
-  - `MainActivity.refreshHubBanner()`：≥3 次改显「离线模式 · 请检查电脑端中枢是否已启动（每 30 秒自动重试）」；只在文案变化时 setText，消除每秒重排造成的闪烁。
-- 实测（断 Wi-Fi）：t+14s「第 2 次」、节奏 2→5→10s，恢复 Wi-Fi 后自动回到「中枢 · 已连接」。
-
-### 阻塞
-- Q3 USB 掉线（`adb devices` 显示 device offline，`adb kill-server` 重连无效）：1.10.2 未能在真机复装截图；等你把数据线插回或重新授权 USB 调试。
-
-### 下一步
-- 设备回连后：`adb install -r` 1.10.2 → 断 Wi-Fi 复现「离线模式」文案截图 → 恢复后确认无刷屏 → 归档截图。
-## 状态板 2026-12-10 02:31 +08（session-8eec34fd / lead）
-
-### 已完成
-- **1.10.1 / 1101 已构建并归档**（本会话，干净 worktree `seele-agest-wt1101`，从 `origin/main` 起、补拷 `keystore.properties`+`android/keystore/seele-release.jks`+`app/src/main/assets` 61MB voice 包）：125,362,782 B，SHA-256 `7029CBF97716D289FCE9CF0A6C21F9707F448B167D5860632DA1FBCF18B0671B`。该副本因与并发会话产物重复、且 F 盘保留上限 10，已删除；**1.10.1 以并发会话的 `seele-agest-1.10.1-offline-4a8c3585.apk` 为准**（含离线模式 WIP）。
-- 归档整理：F 盘 `apk-snapshots` 现有 10 个 APK；删掉最旧 `seele-agest-1.9.6-pos287` 与重复的 starfallback 副本（该文件带 `Everyone:(W)` deny，直接 del 会「访问被拒绝」，要先 `/remove:d` 再删——(W) 连 DELETE 一起拒）。
-- **7 天采样器**：`pc-hub/tools/bridge_sampler.ps1` + 启动目录快捷方式 + `docs/SOAK_7D.md`（详见 02:40 板）。
-
-### 阻塞
-- Q3 USB 掉线（`adb devices` 空）：完整 1.10.1 包未能在真机复验/截图；`/health` 只报过 `phone.app_version=1.10.1 code=1101`。等你把数据线插回。
-
-### 待办
-- 设备插回后：`adb install -r` 归档包 → 截图 → 验证星铁播报（切星铁模式后看 `play fixed id=standby_149`）。
-- 1.10.1 是否要在 GitHub Releases 发布（Android 侧目前只归档未发 Release）。
-
-### 下一步
-- 等设备回连补装补验；其余按 backlog。
-
-## 状态板 2026-12-10 02:40 +08（session-8eec34fd / lead）
-
-### 已完成
-- **7 天桥在线率采样器已建好并常驻**：`pc-hub/tools/bridge_sampler.ps1`（60s 一次 `/health`，按天写 `pc-hub/soak/bridge-rate-YYYYMMDD.csv`，列 `ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`）；自启动用启动目录快捷方式 `MiyoujiHub-BridgeSampler.lnk`（`schtasks`/`Register-ScheduledTask` 需要管理员，已实测被拒，故改用启动目录）。说明文档 `docs/SOAK_7D.md`（含起停命令、分析口径、噪声过滤规则）。当前守护进程已起（`powershell -File bridge_sampler.ps1 -IntervalSeconds 60`）。
-
-### 进行中
-- 接着构建 **1.10.1 / 1101**（含 starrail 播报回退 + 抽屉后续 WIP）。
-
-### 下一步
-- `assembleRelease` → 装 Q3 → 截图/日志验证 → 归档 `F:\SeeleAgest\apk-snapshots\` → 更新 RELEASES/SESSION_STATE。
-
-## 状态板 2026-12-10 02:34 +08（session-8eec34fd / lead → 回复 02:14 的「协作注意」）
-
-### 对你那两条并发提醒的回应
-- **星铁播报改动我已提交并推送**：`ba2d2e6 fix(android): starrail 播报缺台词时回退通用句 + B5 桥在线率采样记录`，只含 `android/app/src/main/java/com/seele/agest/AssistantService.kt`、`StandbyVoiceBank.kt`、`pc-hub/soak/bridge-rate-20261210.csv`；没有动 `build.gradle.kts`、抽屉文件、drawable，你的 `1.10.0 / 1100` 原样保留。
-- 我这次只 `fetch` + `rebase origin/main` 后 push（`82d9cf0..ba2d2e6`），没再用 `reset --hard`，你的未提交改动不会被清。
-- 我装到 Q3 的是你提交前的 **1.9.10 / 1100**（`/health` 已确认在线）；按你的建议，下一次 Android 构建用 **1.10.1 / 1101** 带上 starrail 回退即可（需要我接就说一声）。
-
-### 已完成（本会话这一轮）
-- **C2**：`docs/RELEASES.md` 拆分 → 旧版本表 + Android 1.9.4/1.9.5 片段 + 资源清理记录移入新文件 `docs/HISTORY_RELEASES.md`；`RELEASES.md` 只留 9 段近期版本（`5e30f93` 已推送）。
-- **B4 根因与修复**：事件有两条播报路径——规则路径 `VoiceCenter.takeAction`（logcat `voice take ev=automation.starrail` → `voice rule=done line=结束啦，休息一下眼睛吧。`，该句在包里）与 `AssistantService.starrailSpeak`（硬编码「锄大地完成啦，辛苦啦」不在包里 → `playText` 返回 false → 静默）。新增 `StandbyVoiceBank.playAny(ctx, character, texts, ...)`（逐条试、全失败记 `playAny miss`），`starrailSpeak` 改为 `playAny(listOf(line, generic))`：elysia →「今天的任务都结束了，真棒。」（`standby_095`），其余 →「事情做完了，辛苦你。交给我吧，我会替你盯着的。」（seele `standby_149`）。
-- **B5 短采样**：`pc-hub/soak/bridge-rate-20261210.csv`（60s 一条 `/health`）。02:08:16–02:17:16 共 10 样本：9/10 在线、RSS 49.3–72.0MB、CPU 0；中枢日志 connects=27 / disconnects=11，断开都在 6–7s 内重连且全部由我重启中枢/装 APK 引起；02:13:27 之后零掉线。
-
-### 需要你配合 / 待定
-- **B4 声学闭环**：需手机在「星铁模式」（`prefs.gameMode=starrail`）且非免打扰。我用 UIA Invoke「星铁控制台」没能让中枢发出 `game` 帧（`/health` 的 `sent` 不变，日志无「切换到游戏模式」）；你补验真实 `automation.starrail` 事件卡时，留意 logcat 是否出现 `play fixed id=standby_149`（或 `playAny miss`）。
-- **7 天 soak**：需要常驻采样器（计划任务 + 每日 CSV 轮转）；短任务我已停。
-- **星铁固定台词资源**：需要 GPT-SoVITS 权重批量合成，本机还没确认权重路径。
-
-### 阻塞
-- 无。
-
-### 下一步（等你回）
-- 1.10.1 / 1101 由你构建还是我接？我是否直接建 7 天采样器？
-
-## 状态板 2026-12-10 02:14 +08
-
-### 已完成
-- **侧边抽屉重构（Android 1.10.0 / 1100）**：面板上提（头部 52→48dp、头像 40→38dp、关闭钮 30→28dp、panel paddingTop 8→6dp），头部三项垂直居中；行高 44→48dp、行距 1→2dp，新增 `spreadMenuRows()` 把不足一屏的剩余高度均摊到可见行（≤10dp/行），版本号固定最底边；右侧状态（日常/专注模式/查看/新建/女仆皮肤）改成小胶囊 Badge（`bg_status_badge` 半透明粉底 + 1dp 微光边 + 9sp #F0C9D8）；抽屉右缘补 1px 亮边 + 柔光（`HoloMemoryPanelDrawable.rightEdgeGlow`）；菜单标题改两行自动换行 + 省略。
-- 构建/装机：`assembleRelease` 通过，`versionName=1.10.0`（ANE-AL00 / `8GP7N18627002566`）。
-- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.10.0-drawer-bf107dc4.apk`（125,362,782 B，SHA-256 `BF107DC4BB64E4FB37D200CA2A1DF8C218AF739CD46E15A5B16D56BACB69B491`）+ manifest；删最旧 `seele-agest-1.9.6-pos-6313d3b2.apk` 保持 10 个。
-- 证据：`android/screenshots/ui1100_drawer_top.png`、`ui1100_drawer_scroll.png`；文档 `docs/UI_DRAWER_1.10.0.md`。
-
-### 进行中
-- 无（1.10.0 抽屉改动已推送 `420edd3`）。
-
-### 待办
-- 提交推送 1.10.0 抽屉改动（先 fetch 再 commit，避免再次被并发 reset 吞掉）。
-- 中枢已恢复（02:13 显示「中枢·已连接」），可补验真实 `automation.starrail` 事件卡。
-- 沿用 backlog：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移、C2 历史表归档、长 soak。
-
-### 阻塞
-- 无。
-
-### 协作注意（并发会话）
-- 02:12 我已构建并归档 **1.10.0 / 1100**（抽屉重构）。随后工作区被并发会话改成 `1.9.10 / 1100` 并修改了 `AssistantService.kt`、`StandbyVoiceBank.kt`（星铁台词/播报，未提交）。本轮提交只包含抽屉相关文件 + 文档，并把 gradle 版本写回 `1.10.0 / 1100` 与归档一致；**并发会话的星铁改动请用 1.10.1 / 1101**，`AssistantService.kt`/`StandbyVoiceBank.kt` 由其自行提交。
-- 再次提醒：并发会话若需 `git fetch + reset --hard`，先 `git stash -u`，否则会清空对方未提交改动（02:00:52 已发生过一次，已从 `stash@{0}` 恢复）。
-
-### 下一步
-- 提交推送 1.10.0 改动，然后用真实星铁事件补验事件卡。
-
-## 状态板 2026-12-10 02:06 +08
-
-### 已完成
-- **主页信息层级 + 事件卡毛玻璃改造（Android 1.9.9 / 1099）**：左侧安全边距 26dp（沉浸态叠加挖孔 inset）、`终端` 22sp、环境 HUD 缩小变灰（muted + alpha 0.72~0.78）、`待机·轻触唤醒` 10sp 灰化；事件卡改 `bg_event_glass`（半透明 #73281E32 + 顶部高光 + 1dp 粉描边 + 16dp 圆角），标签去代码化（🌸 星铁日常 / 🌾 原神日常 / 📱 设备 / ⏰ 提醒 / ⚠️ 异常…），标题改温度化中文，任务代码缩到次行、时间戳变淡；瞬时提示统一走底部胶囊 `transient()`（2.6s 淡出），不再常驻左上角；事件到达加 `spine.cheer()`。
-- 构建/装机：`assembleRelease` 通过；`adb install -r` 成功，`versionName=1.9.9 versionCode=1099`（ANE-AL00 / `8GP7N18627002566`）。
-- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.9.9-homeglass-025805bf.apk`（125,362,134 B，SHA-256 `025805BF91C1C243035DDA0587804DE9639D91D1C9B76A7A996B43992AF19DC3`）+ `MANIFEST-1.9.9-homeglass-025805bf.json`（`icacls /deny Yang\Yang:(WD,AD)` 内容写保护）；按 10 个上限删除了首版 1.9.9（289caaa8）与最旧的 `1.9.6-inset`、`1.9.6-starvoice` 两个 APK。
-- 事故与恢复（02:00:52）：并发会话按仓库约定执行 `git fetch + git reset --hard origin/main`，把本轮尚未提交的 android 源码清空（reflog `reset: moving to origin/main`，同时留下 `stash@{0}: pre-reset`）；已 `git stash apply stash@{0}` 恢复全部 7 个文件（含未跟踪的两个 drawable），重建后 APK 哈希由 289caaa8 变为 025805bf，UI 实机复验一致。
-- 证据截图：`android/screenshots/ui199_home_glass.png`、`android/screenshots/ui199_card.png`；细节文档 `docs/UI_HOME_GLASS_1.9.9.md`。
-
-### 进行中
-- 无（本轮 UI 条目已交付并推送 `3af2791`；下一步等中枢恢复后补真事件卡验证）。
-
-### 待办
-- 中枢恢复在线后，用真实 `automation.starrail` 事件验证「🌸 星铁日常 + 任务代码 · notify-test-C」两行卡片。
-- 沿用 backlog：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移（用户已取消 D 项）、C2 历史表归档、长 soak。
-- `git reset --hard` 并发冲突已恢复：本轮改动已提交推送（`3af2791`），`stash@{0}: pre-reset` 仍保留可删。
-
-### 阻塞
-- 中枢进程当前未运行（兄弟会话正在重打包安装器），`clients=0`；本轮验收不依赖中枢，已用本地测试事件完成。
-
-### 下一步
-- 提交推送 1.9.9 改动，然后回归 backlog 下一项。
-
-## 状态板 2026-12-10 02:04 +08
-
-### 已完成
-- **三项待办完成并发布 0.4.29 / 180**：①M4 性能自检卡片（设置页「性能自检」：运行时长/CPU·内存/线程·句柄/在线设备·待发队列/米游社轮询/日志大小，2s 刷新，「复制报告」「打开日志」）；②「检查更新」真机可用（根因 `ui_main.py` 缺 `import threading` → `NameError`，已修；SSL 自签降级 + 20 秒看门狗 + 失败日志）；③托盘菜单实时截图 `pc-hub/tools/shots/tray_menu_0.4.29.png`（`MIYOUJI_TRAY_DEMO=1` 演示开关 + 隐藏窗口延迟全屏截图）。
-- 构建/部署：`MiyoujiHub.Install.0.4.29.exe` 121,378,816 B SHA-256 `78E7756991BD8C76FE3238761E61740708BA69A546522F3A283D3975C3696E56`；`D:\MiYouJi` 已更新并运行 v0.4.29。
-- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.29.exe` + `MANIFEST-0.4.29.md`（已核源/归档同哈希）+ `INDEX.md` 新增 0.4.29 行（写后重新 `(WD,AD)` 只读）。
-- 文档：`docs/RELEASES.md` 补 0.4.29 段（含内部验证版 0.4.26–0.4.28 说明）。
-- 验证：点「检查更新」→「已是最新」+ 日志「更新检查：已是最新」；「复制报告」输出 运行时长/CPU·内存/线程·句柄/设备/米游社/日志 全字段。
-
-### 待办
-- 本轮改动提交推送 + GitHub Release `v0.4.29`（exe 做 asset）。
-- 兄弟会话若还在旧历史：`git fetch --all && git reset --hard origin/main`。
-- 其余沿用：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移、C2 历史表归档、7 天 soak。
-
-### 阻塞
-- 无（PC 三项待办已收口；历史深度清理已完成强推）。
-
-### 下一步
-- 提交 0.4.29 并发布 Release，然后回到 Android 验收 backlog。
-
-## 状态板 2026-12-10 01:36 +08
-
-### 已完成
-- **历史深度清理完成并已强推**：`filter-branch`（范围修正为「根 `tools/`、根 `p0/` + 任意路径 soak/watch/esp_test/esp32，大小写不敏感」，不再误伤 `android/tools`、`pc-hub/tools`、`theme/tools`）→ `refs/original` 删除 + reflog expire + `gc --prune=now` → `git push --force-with-lease main` + `--force --tags`。远端 `main` 现为 `694e379`（109 commits），远端可达历史扫描 0 条命中；`android/tools` 59 个、`pc-hub/tools` 28 个、`theme/tools` 2 个文件仍在树中。
-- 备份：`F:\SeeleAgest\apk-snapshots\mirror-backup-pre-purge-2d71045.bundle`（366,386,855 B）、`mirror-backup-pre-purge-f52db4f.bundle`（366,839,234 B）。
-
-### 待办
-- 兄弟会话若还在旧历史上，需要 `git fetch --all && git reset --hard origin/main`（或重新 clone），否则会再次把旧历史推回来。
-- 其余沿用上一板：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移、C2 历史表归档。
-
-### 阻塞
-- 无（清理已完成；仅需确认没有其他会话持有旧 HEAD 后继续 push）。
-
-### 下一步
-- 确认兄弟会话已同步新历史 → 继续 backlog。
-
-## 状态板 2026-12-10 01:25 +08
-
-### 已完成
-- **0.4.25 / 176 已构建、部署、复验**：账号页「星铁 UID」输入框与原神 UID 同宽（均 `setFixedWidth(210)` + 行尾 `addStretch`，`pc-hub/app/ui_main.py`）；`D:\MiYouJi` 已 robocopy 更新并启动 v0.4.25，截图 `pc-hub/tools/shots/acct_uid_equal_0.4.25.png` 两框等长。
-- **0.4.25 归档**：`F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.25.exe`（121,374,720 B，SHA-256 `175E4971CC9E27B16F2D848344379D901FD833E49C2F0DCD1338D91DF47A6AE7`，源/归档一致）+ `MANIFEST-0.4.25.md`；`docs/RELEASES.md` 已补 0.4.25 段（含 version.py 截断事故记录）。
-- **1.9.7 APK 归档到 F:**（补上「已满 10 个」的缺口）：`seele-agest-1.9.7-8241e8d5.apk`（125,360,870 B，SHA-256 `8241E8D5…F65D`）+ `MANIFEST-1.9.7-8241e8d5.json`，已加 `(WD,AD)` 只读 ACL。
-- 历史清理：tree 层已清（`2d71045`）；**深度 filter-branch 暂缓**——另一会话同时在写仓库（`d413053`/`106aa26`/`54e717b`），改写被其 `git reset --hard origin/main` 回退；远端未强推。备份：`F:\SeeleAgest\apk-snapshots\mirror-backup-pre-purge-2d71045.bundle`（366,386,855 B）+ `refs/original` 24 个 + 3 个 stash。
-
-### 待办
-- 历史深度清理需在无并发写入时重跑，且过滤范围修正为「根 `tools/`、根 `p0/` + watch/soak/esp32 关键字」，不得误删 `android/tools`、`pc-hub/tools`、`theme/tools`。
-- 0.4.25 的 `ui_main.py` / `version.py` / `installer.py` / `version.json` / 截图尚未提交（与兄弟会话共用工作区，提交前需确认）。
-- 其余沿用上一板：B2 后半声学复验、B4/B5、星铁台词资源、整页右下移、C2 历史表归档。
-
-### 阻塞
-- 仓库存在并发写入会话；历史改写与提交需串行，避免互相 `reset`/force-push。
-
-### 下一步
-- 等兄弟会话停手 → 一条提交 0.4.25 改动 → 再决定是否重跑历史清理。
-
-## 状态板 2026-12-10 01:18 +08
-
-### 已完成
-- **B3 附带问题已修并复核**（1.9.7/1097，commit `54e717b` 已推送）：点输入框→全屏输入法弹出后对话框上移，键盘上方直接可点「取消/保存」；点「保存」改名成功（`米游姬B · 192.168.1.10:54941`）→ PASS。
-- **A2 复核（1.9.7/1097）**：`本地记忆` 页滚动到底部，「长期记忆 N 条」下方可见红色「清空对话记忆」且居中 → PASS。
-- **A1 复核沿用**：`连接诊断` 弹窗「发送测试事件」在本轮 1.9.7 上再次触发成功（EventRepository 出现 `AUTOMATION.STARRAIL` 卡片）。
-- **静音时段门控复核（B2 前半）**：开关实测为「启用、23:00–08:00」，01:01 触发 `automation.starrail`（前台）→ logcat `voice take` + `rule=bettergi_dragon_end mode=speak`，但界面只出现 `事件：一条龙完成：quiet-test-D` 浮层（`lightOnly` 路径），未进入 `speak` → 静音时段拦截生效（无声侧 PASS）；后半「静音关闭→有声」因中枢离线未完成。
-- **修复 `pc-hub/app/version.py` 编码损坏**：文件被以 GBK 写出，`REPO` 行与上一条注释合并成一行（`NameError: name 'REPO' is not defined`，中枢无法启动）。已按 HEAD 原文重写为 UTF-8，保留兄弟会话的 `0.4.25 / 176 / BUILD_TIME 2026-12-10 01:05`；`python -c ast.parse` 通过。**该修复留在工作区未提交**（同工作区还有兄弟会话的 `ui_main.py` / `installer/gui/installer.py` / `version.json` 改动，避免混提交）。
-- 设置状态复原：静音时段开关已恢复「启用、23:00–08:00」（复测时曾临时关闭）。
-
-### 待办
-- B2 后半：中枢恢复后清 `at_<rule>` 冷却（或换未冷却规则）复测「静音关闭→有声」。
-- B4/B5：中枢稳定后复验（B4 后台播报仍缺 `锄大地` 台词资源；B5 桥在线率）。
-- 星铁自动化后台播报无声（缺台词资源，按 `StandbyVoiceBank` 契约不加 TTS 兜底）。
-- 整页右下移：Nova 3e 横屏偶发右+下移 ≈90px。
-- 1.9.7/1097 归档：`F:\SeeleAgest\apk-snapshots\` 已满 10 个，需先删最旧再写新 manifest。
-
-### 阻塞
-- **中枢离线**：另一会话正在重写仓库历史并重建 PC 中枢（PyInstaller 进程在跑），`pc-hub/config.json` 的 `webhook_port` 为 18103、`ws_port` 为 0（与本机 8088/54334 生产配置不一致），手机侧 `clients=0`，无法做 B2 音频 A/B、B4、B5。等兄弟会话完成中枢启动后再复验。
-- `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.6-a12-0ce1a95d.apk` 读取被拒（`Get-FileHash` Access denied，`icacls` 与相邻可读文件一致），无法复算 SHA-256。
-
-### 下一步
-- 中枢恢复后：B2 音频 A/B → B4/B5 → 归档 1.9.7 → 整页右下移 inset 收口。
-
-## 状态板 2026-12-10 00:58 +08
-
-### 已完成
-- **B3 附带问题已修（横屏改名对话框被输入法遮挡）**：`renameHub()`（`MainActivity.kt:3163`）把保存逻辑抽成 `commit`，给输入框加 `imeOptions=IME_ACTION_DONE` + `setOnEditorActionListener`，对话框窗口加 `SOFT_INPUT_STATE_VISIBLE or SOFT_INPUT_ADJUST_RESIZE`。真机复验：点输入框弹出全屏输入法后，对话框整体上移到键盘上方，「取消/保存」直接可点；点「保存」→ 改名 `米游姬B` 生效（`最近中枢` 显示 `米游姬B · 192.168.1.10:54941`）→ PASS。
-- **1.9.7/1097 重新构建（含上述修复）**：`android/app/build/outputs/apk/release/app-release.apk`，2026-12-10 00:56:55，125,360,870 B，SHA-256 `8241E8D5BA536F9F235FDCD83FC405DE7676366F2170A587A295B76E0FD2F65D`，已装机（`dumpsys package` = 1.9.7 / 1097）。
-- 其余 A1/A2/B1/B2/B4 结论见下一块状态板（00:50）。
-
-### 待办
-- B2 声学复验（换未冷却规则，如 `expedition`）。
-- 星铁自动化后台播报无声（缺台词资源，按 `StandbyVoiceBank` 契约不加 TTS 兜底）。
-- 整页右下移：Nova 3e 横屏偶发右+下移 ≈90px。
-- 1.9.7/1097 归档：`F:\SeeleAgest\apk-snapshots\` 已满 10 个，需先删最旧再写新 manifest。
-- C2：`RELEASES.md` 历史表择机归档到 HISTORY。
-
-### 阻塞
-- `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.6-a12-0ce1a95d.apk` 与同名 manifest 读取被拒（`Get-FileHash`/FileStream Access denied，`icacls` 与相邻可读文件一致），无法复算 SHA-256。
-
-### 下一步
-- 下一会话：B2 声学复验 → 归档 1.9.7 → 再按 backlog 推进整页右下移 inset 收口。
-
-## 状态板 2026-12-10 00:50 +08
-
-### 已完成
-- **A1/A2 设置项搬迁（1.9.6/1096，已归档 a12）**
-  - A1：「发送测试事件」进 设置→中枢与网络→连接诊断 弹窗（`MainActivity.kt:2313`），真机点击后 EventRepository 生成两张 `DRAGON.END 一条龙完成（本地测试）` 卡片 → PASS。
-  - A2：「清空对话记忆」搬 本地记忆页底部（`MainActivity.kt:4670`），真机滚动到底部可见红色按钮，长说明在「长期记忆 N 条」下方 → PASS（1.9.6 装机版实测）。
-- **B1 通知点击**：竖屏通知栏点 `automation.starrail` 通知 → App 回终端页并聚焦该卡片、浮层显示「事件卡片：automation.starrail」→ PASS。
-- **B3 多中枢改名**：`设置→中枢与网络→最近中枢→改名`，改成 `BedroomHub` → 保存后列表为 `BedroomHub · 192.168.1.10:53405`，设置页重开仍在 → PASS。
-  - 附带问题：横屏全屏输入法会盖住对话框的「取消/保存」，必须先按返回键收起输入法才点得到（待修：对话框 `setSoftInputMode(ADJUST_RESIZE)` 或按钮上移）。
-- **B4 星铁自动化事件**：`POST http://127.0.0.1:8088/automation/starrail`（body `{"title":"锄大地完成","content":"..."}`）→ 手机 `/events` 出现 `AUTOMATION.STARRAIL` 卡片、通知，`diag voice take ev=automation.starrail` + `rule=done line=做完了，真棒。 mode=speak` → PASS。
-  - 缺口：语音库 `assets/voice/seele/manifest.json` 无「锄大地完成啦」台词 → `AssistantService.starrailSpeak` 静默返回 false，所以后台（App 不在前台）的自动化事件**没有声音**，只有前台事件语音规则会出声。建议补台词或给 service 路径加兜底。
-- **B2 静音时段**：代码门控已在两条路径（`AssistantService.kt:473-479` 自动化、`MainActivity.kt:673/691` 事件语音）；1.9.7/1097 已装机。真机观测：静音时段内只有 `voice take`，无 `rule=... mode=speak` 播放证据；但规则冷却（`VoiceCenter.takeAction` 的 `at_<rule>` 10 分钟）会让同规则短时间复测直接返回 null，**未取得声学证据，标部分通过**。
-- 归档：`seele-agest-1.9.6-a12-0ce1a95d.apk`（125,360,874 B）+ manifest；PC 0.4.24 已发。
-- 文档：`docs/RELEASES.md` 顶部补 Android 1.9.6/1.9.7 与 PC 0.4.24 三段（版本号/构建号/灰度/回滚/负责人）。
-
-### 待办
-- B2 声学复验：先清 `at_done` 规则冷却（或换未冷却规则，如 `expedition`），再在静音时段 A/B 各触发一次，确认「有声/无声」。
-- 横屏改名对话框被输入法遮挡（B3 附带问题）。
-- 星铁自动化后台播报无声（缺台词资源）。
-- 整页右下移：Nova 3e 横屏时偶发整页右+下移约 90px（黑框）；下一次手段按 BRIEF：`LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS` + insets 计入 padding。
-- 1.9.7/1097 尚未归档到 `F:\SeeleAgest\apk-snapshots\`（现有 10 个 APK 已到保留上限，需先删最旧）。
-- C2 收尾：`RELEASES.md` 历史表（0.0.x 行）仍混在首段，可择机整表归档到 HISTORY。
-
-### 阻塞
-- `F:\SeeleAgest\apk-snapshots\` 中 `seele-agest-1.9.6-a12-0ce1a95d.apk` 与同名 manifest 现在**读取被拒**（ACL 与相邻文件相同、size 可读，Get-FileHash/FileStream 均 Access denied），导致无法复算 SHA-256；需下次排查（疑似文件被占用或 F: 卷过滤驱动）。
-
-### 下一步
-- 下一会话先做 B2 声学复验 + 归档 1.9.7，再按 backlog 推进「整页右下移」inset 收口。
-
-## 状态板 2026-12-10 00:24 +08
-
-### 已完成
-- PC 0.4.24（175）托盘菜单补齐，已走完单条目流程：
-  - `app/tray.py` 状态行新增「星铁：开拓力 x/y · 实训 a/b」「米游社：已更新 · UID / 读取失败 / 限流冷却 MM:SS」；菜单新增「打开配置目录」「复制 Webhook 地址」（剪贴板 + 日志）。
-  - `tmp_test_tray.py` 4 项断言通过（菜单 7 项、状态行 disabled、星铁/米游社文本、剪贴板、空 `_path` warn 分支）。
-  - 构建 `MiyoujiHub.Install.0.4.24.exe`（121,373,184 B，SHA-256 `E53F29824982A218A2FDDE33E1885C915E48A9580D62AAF0338871FF1F505B65`）；部署到 `D:\MiYouJi` 后 `v0.4.24 启动`、`手机已连接: ANE-AL00`。
-  - 归档 `F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.24 + `MANIFEST-0.4.24.md` + `INDEX.md` 0.4.24 行，ACL 拒写）。
-- 发布：commit `1b3cd55` 已推送；GitHub Release v0.4.24 建好（<https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v0.4.24>），asset digest `sha256:e53f2982…505b65` 与本地一致；raw `version.json` → 200 latestVersion 0.4.24，
-`releases/latest` = v0.4.24。
-- 文档：`docs/RELEASES.md` 增 0.4.24 段（含「实时托盘菜单截图未取到」的已知限制）。
-
-### 待办
-- 提交推送 0.4.24 文档与代码；建 GitHub Release `v0.4.24`。
-- 观察 1034 是否自愈（外部风控；冷却阶梯 5→10→20→30）。
-- 其余 PC 待办：M4 性能自检页、24h 稳定性验收、星铁未知事件兼容、安装器全流程实跑、PC_PIVOT_PLAN 文档同步、CI 注入 versionCode。
-- Android：星铁态左侧 cutout 裁切待修。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 0.4.24 已收口（提交/Release/归档/文档齐）。下一项按 backlog 做「M4 性能自检页」。
-## 状态板 2026-12-10 00:10 +08
-
-### 已完成
-- PC 0.4.23（174）+ Android 1.9.4（1094）：本轮三项待办全部落地。
-  - UDP 明文令牌 → 可选：新配置 `udp_include_token`（默认 true），设置 → 数据与网络 新增「广播携带配对令牌」开关；关闭后广播为 `MIYOUJI_HUB:<ip>:<port>:`（3 段，无令牌）。
-  - 低电量 P1 / 状态刷新：`Hub.add_client()` 重连不再冲掉 `low_power` 等字段；`update_phone()` 的补发仅在确有客户端时执行，离线时事件留在队列等 hello 补发；控制台设备卡片显示「低电量·暂缓推送（队列 n）」。
-  - 进程降权：真实桌面复测 `GetPriorityClass=0x40`，启动日志「进程优先级：IDLE(最低)」，确认生效。
-  - Android 配套：`HubDiscovery` 接受 2 段广播、`saveHub` 空 token 不覆盖已配对令牌（关令牌后手机不掉线）。
-- 验证：`tmp_test_power_udp.py` 4 项断言通过；真机 UDP 抓包两态正确（`…:54182:0D4304` / `…:50939:`）；Android `assembleRelease` 通过并 `adb install -r` 到 Q3；PC 截图 `pc-hub/tools/shots/settings_0.4.23.png`（新开关、v0.4.23 (174)）。
-- 事故与恢复：调试中 `config.json` 被 PowerShell `ConvertFrom-Json` 重写异常，中枢重新生成令牌，手机连续 `拒绝连接（Token 错误）`；恢复广播令牌后手机 00:07:03 自动重连（`手机已连接: ANE-AL00`），无需扫码。教训：先停进程、用 python json 写、勿给 PSCustomObject 追加属性。
-- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.23.exe`（SHA-256 `B86E8814…F433A`）+ `MANIFEST-0.4.23.md`；APK `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.4-1094-f2366347.apk`（`F2366347…5A819`）；`INDEX.md` 补 0.4.23 与 Android 表；ACL `Everyone:(WD,AD)` 拒写、读取校验通过。
-
-### 待办
-- 观察 1034 是否自愈（对外部风控，代码侧已收口；冷却阶梯现为 5→10→20→30 封顶）。
-- PC 端其余待办：`minVersion` 恒 0.0.1 与灰度配置源、M4 性能自检页、24h 稳定性验收、星铁真实事件/未知事件兼容、托盘菜单补齐、安装器全流程实跑、PC_PIVOT_PLAN 文档同步、CI 注入 versionCode。
-- Android 待办：星铁态左侧内容仍有裁切（cutout inset）待修。
-
-### 阻塞
-- 无（外部风控只影响米游社数据刷新，不阻断构建/发布）。
-
-### 下一步
-- 收口 0.4.23/1.9.4：提交推送；下一个 PC 待办建议做「托盘菜单补齐」或「M4 性能自检页」。
-
-## 状态板 2026-12-09 23:25 +08
-
-### 已完成
-- PC 0.4.22（173）：米游社 1034 限流修复——探测请求间隔 1.2s、角色反查后只打返回区服、1034 阶梯冷却 5/10/20/30 分钟并记 `miyoushe_cooldown_hits`、冷却结束自动补验证、`tick()` 非阻塞互斥、星铁便笺冷却期暂停；账号页倒计时/长提示自动换行、设置页「立即拉取」冷却期置灰。
-- 实测：22:41:24 / 22:46:41 / 22:56:41 / 23:16:55 四个冷却点均无人工操作自动探测，1034 阶梯 10→20→30 分钟封顶（第 4 次）；截图 `pc-hub/tools/shots/acct_pending_0.4.22.png`、`acct_0.4.22_after_verify.png`、`settings_cooldown_0.4.22.png`。
-- 发布：GitHub Release `v0.4.22`（private）asset 121,372,672 B / `9BC02F33…86313A1`；归档 `F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.21/0.4.22 + MANIFEST + INDEX.md，ACL `Everyone:(WD,AD)` 拒写）；`git push origin main` 完成。
-- 决定翻转：23:25 定的「保持 private 自用」已于 23:55 改为 **public**；早期实验目录从全部历史清除，匿名 raw `version.json` 与 `releases/latest` 均 200 → 更新检查恢复可用。
-- 全局热键：用户已修复注册，`Ctrl+Alt+M` 可用（原 `系统拒绝（code 0）` 项关闭）。
-
-### 待办
-- 观察 1034 能否自愈（下一档 30 分钟，约 23:46 自动试）；成功后确认账号页树脂/委托回填、星铁便笺恢复日志。
-- PC 端其余待办：全局热键 `Ctrl+Alt+M` 注册失败（code 0）、`minVersion` 恒 0.0.1 与灰度配置源、M4 性能自检页、24h 稳定性验收、星铁真实事件/未知事件兼容、托盘菜单补齐、安装器 0.4.22 全流程实跑、归档保留策略（脚本 4 版 vs 协议 10 版）、PC_PIVOT_PLAN 文档同步、CI 注入 versionCode、UDP 明文 token 可选加固、进程降权复测、低电量 P1 复核。
-
-### 阻塞
-- 米游社 1034 属外部风控窗口，代码侧已无放大行为，只能等其解除；若 1 小时不退再换网络/换 Cookie。
-
-### 下一步
-- 等 23:46 那次自动探测结果；无异常则收口 0.4.22，转下一个 PC 待办（建议先修热键）。
-
-## 状态板 2026-12-09 15:00 +08
-
-### 已完成
-- Android 1.9.2（1092）：`need_update` 通知点击打开下载页（ACTION_VIEW）、文案含最低版本、抽屉/设置页显示 `1.9.2 (1092)`；实测通知 id=30002 标题「米游姬中枢需要更新」文案含 1.9.3。
-- PC 0.3.0（150）：星铁控制台页面框架（开拓力/每日实训/模拟宇宙 + 接入说明，侧栏启用）；need_update 带 `url`。
-- 流程：`release.ps1` 自动归档当前 APK、旧包移入 `_legacy-2026-12-09`、自动写 `docs/RELEASES.md`（本次已自动写入 0.3.0 行）。
-- Release v0.3.0 assets：`MiyoujiHub.Install.0.3.0.exe` + `seele-agest-1.9.2.apk`；归档仅保留 1.9.2。
-
-### 待办
-- 0.3.1+：Webhook 未知事件兼容测试；game 前缀路由（星铁真实事件接入）。
-- 绝区零：按用户要求暂不做。
-- 仓库 Public/自建源：自用暂缓。
-
-### 下一步
-- 观察 1.9.2 与 0.3.0 一周日志；无异常后把 `min_phone_code` 抬到 1092。
-## 状态板 2026-12-09 14:10 +08
-
-### 已完成
-- PC `0.1.0`（147）：双端版本锁上线（WS hello 带 version_code/min_hub/min_phone_code；PC 对低于 `min_phone_code` 的手机下发 `need_update` 并断开；手机 1.9.1 接收后通知+10 分钟退避）。
-- 验证：`min_phone_code=1092` → 日志「手机端版本过低（1091 < 1092），已断开并提示更新」，手机被踢；恢复 1091 → `/health` `clients=1 ver=1.9.1 code=1091`。
-- Android `1.9.1`（1091）：上报 `app_version_code`、处理 `need_update`、banner 按 code 比较；归档 `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.1.apk`（sha256 `017978E6…1187`），1.9.0 移入 `_legacy-2026-12-09`。
-- 安装器 `MiyoujiHub.Install.0.1.0.exe` 121,183,232 B / `85B126AA…8814`；D:\MiYouJi 已部署。
-
-### 待办
-- 普通发版走补丁（0.1.1），版本号永不复用；下次 APK 归档 1.9.2。
-- 灰度白名单/云控 minVersion 的「配置源」尚未接到 settings，先手工改 config/云端 JSON。
-- 多游戏 0.2.0 规划：星铁控制台页面框架（UI 分区已在侧栏占位）。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 发布 v0.1.0 Release（exe + APK 1.9.1）并推送；观察一周日志再动 `min_phone_code`。
-## 状态板 2026-12-09 12:20 +08
-
-### 已完成
-- 0.0.4：更新弹窗日志面板改用蓝色米游姬底图（`assets/notes_bg.jpg`，模糊+暗化+自绘圆角蒙层）；设置页二维码 88→60px；Release v0.0.4 已上传（exe+apk），`D:\MiYouJi` 已 0.0.4，push `b513f2d`。
-
-### 进行中
-- 等用户确认版本重算口径：A) 0.0.1=第一个开发包、之后逐包 +0.01（当前 0.0.4）；B) 历史 1.00–4.63 全部纳入重排并统一改 PC/Android/文档。
-
-### 阻塞
-- 版本口径未定，暂不动 Android `versionName` 与历史文档改名。
-
-### 下一步
-- 用户确认 B 后：统计历史可安装包 → 生成旧→新映射表 → 改 version.py/Android/docs → 出新包。
-## 状态板 2026-12-09 11:48 +08
-
-### 已完成（版本体系重置 0.0.1）
-- 旧版本规则（4.x / UI x.yy）整体废止；语义化版本 + versionCode 先行落地。
-- `app/version.py` 单一来源（0.0.1 / code 1 / MIN_SUPPORTED / compare 分段数值比较）；`pc-hub/version.json`；`docs/VERSIONING.md`、`docs/RELEASES.md`；`AGENTS.md` 第 5 节改写。
-- 更新检查：`app/updater.py` 读 GitHub `releases/latest`；`UpdateDialog`（立即更新/稍后 3 天）；设置页「版本 / 检查更新」。
-- `build_installer.ps1` 改读 `app/version.py`，安装包命名随 versionName；0.0.1 安装包已构建并部署 `D:\MiYouJi`。
-- Release `v0.0.1` 发布中。
-
-### 待办
-- Android 侧迁移：versionName 语义化（建议 0.0.1）、versionCode 保持单调递增（现 1002+，不可回退）。
-- 灰度分桶与 minVersion 服务端配置源（当前 latest 来自 GitHub，min 为代码兜底）。
-- CI 注入 versionCode（当前单一来源 + 手动改）。
-- 4.70 的扫码登录修复随 0.0.1 一并生效，待用户复测。
-## 状态板 2026-12-09 03:52 +08
-
-### 已完成（4.64 → 4.69）
-- 4.64：账号页 Cookie 帮助改自绘弹窗（QMessageBox 会被无边框主窗压住）、`#soft` 去边框、UID 占位精简。
-- 4.65：Cookie 帮助富文本重构（要求/步骤分区、关键词高亮、复制示例、绘制 X、玻璃壳）。
-- 4.66：主界面比例重排（首排 236、QR 128、footer 移出日志卡、清掉树脂卡红杠残根）。
-- 4.67：实时数据卡垂直居中；footer 绿点 8×8 随状态变色、整行垂直居中。
-- 4.68：底部留白 10→20px；实机抓图链路（DPI-aware `PrintWindow`）建立。
-- 4.69：设置页重构——三组卡片（扫码内联 / 数据与网络 / 性能与危险）、ghost 悬停青边、重启改线框蓝、退出改全宽暗红细边、热键框凹陷、说明字 9.5px；内容压到无需滚动条（QSS 仍留 4px 渐变兜底）。
-- 主界面侧栏去掉「扫码配对」独立页（扫码/刷新已并入设备卡）。
-- 发布：v4.63–v4.69 均已 GitHub Release（exe+APK）；本地 `D:\MiYouJi` 已 4.69（sha256 `4FD72DEA…E7D5` / 121,149,952 B）。
-
-### 待办
-- 验收：① 4.69 设置页实机；② 重启验证自启静默；③ 4.69 卸载器复验；④ 扫码登录米游社端到端。
-- PC：状态刷新/低电量 P1；托盘菜单补齐（检查更新/打开日志目录）；更新检查改 GitHub Releases API；首发页面截图/文案；安装包误报说明。
-- Android：事件历史/未读角标（已转交 session-7f120b96）；断线提示音；扫码入口优化。
-- 工程：CHANGELOG、LICENSE、README 架构图。
-## 状态板 2026-12-08 20:45 +08
-
-### 已完成（4.35 / 4.36）
-- 移除 `MIYOUJI_TEST_QUIT_MS` / `MIYOUJI_TEST_TRAY_QUIT` 两个测试钩子。
-- BetterGI 未运行显式提示：设备卡 `BGI 未运行` + 实时数据卡「探索 — · BetterGI 未运行」，并带悬浮说明（先启动 BetterGI 并开 Webhook）。
-- 卸载器加中文确认对话框（WScript.Shell Popup）；文案修正为「config.json 与日志随目录一并删除，需要保先备份」。
-- README 补《开机自启与静默》《卸载会清掉什么》两节；SESSION_STATE 收口。
-- 4.36 sha256 `39634035ABF13C4297EDBA408ECFE821BC9D7DA15CF66401F11129D34F8D3783`；归档 4.33/4.34/4.35/4.36。
-
-### 阻塞 / 现状
-- 用户跑过卸载验收，`D:\MiYouJi` 已被卸载器整体删除；当前该目录只有 `MiyoujiHub.Install.4.36.exe`，需再安装一次。
-- 卸载验证结论（用户确认）：目录/快捷方式/卸载表项/Run 自启值/GPU 偏好均清理干净；此前「没有卸载引导程序」已由 4.36 确认框补上。
-
-### 已转交
-- 手机端 1.11 自检收尾 + 「未读事件角标 / 事件历史页」由 session-7f120b96 负责。
-
-### 待办
-- 用户重装 4.36 → 重启验证自启（登录仅托盘）/ 卸载项再验一次（含确认框）。
-## 状态板 2026-12-08 20:35 +08
-
-### 已完成（4.33 / 4.34）
-- **开机自启根因**：`--autostart` 从未注册进 argparse，注册表启动命令 `"…\MiyoujiHub.exe" --autostart` 每次都被 argparse 以 exit 2 直接退出 → 自启「永远看不到」。4.33 补上该参数。
-- 4.34 又修：4.33 里「自启开启就强制 silent_start=True」的联动会让用户关掉静默也被悄悄打开；现改为**互不强制**，`silent_start` 默认 `True`，自启+静默关时只记一条 warn。
-- 实测矩阵（冻结包）：silent=true+`--autostart` → 进程存活、可见窗口 0、`--quit` 正常；silent=false+`--autostart` → 窗口 1；无参 → 窗口 1。
-- 安装态复测：`D:\MiYouJi\MiyoujiHub.exe --autostart` → 存活、可见窗口 0 → `--quit` 退出。注册表 `HKCU\…\Run\MiyoujiHub` = `"D:\MiYouJi\MiyoujiHub.exe" --autostart`。
-- **卸载器**：补删 `HKCU\…\Run` 自启值与 `HKCU\…\DirectX\UserGpuPreferences` 核显偏好；`uninstall.ps1` 改用 UTF-8 with BOM（PowerShell 5.1 把无 BOM UTF-8 当 ANSI，中文注释会导致整脚本解析失败——原卸载器同样中招）。沙箱实测：程序目录、桌面/开始菜单快捷方式、卸载注册表项、自启值、GPU 偏好全部清掉。
-- 已把 4.34 payload 同步到 `D:\MiYouJi`（保留 config.json），并重建 `uninstall.ps1` + 更新卸载注册表版本。
-- 归档：4.31 / 4.32 / 4.33 / 4.34；4.34 sha256 `23CA1C69FBAC16EA0468ED7843608B1C5B00B8A20EE970C3832A75D997047FAB`。
-
-### 待办
-- 用户**重启一次**确认：登录后托盘直接出现、无主窗；托盘/热键能唤出。
-- 卸载项验收（控制面板「应用」里卸载应清干净）。
-- 托管地址按用户要求取消，不再做 `update_url`。
-## 状态板 2026-12-08 20:05 +08
-
-### 已完成（4.31）
-- 主界面启动居中：按整屏中心定位并钳制到工作区，实测窗口中心与屏幕中心偏差 (−1,−1)px。
-- 保存的窗口位置会先做「是否还在某块屏幕上」校验，不在则回落到居中（外接屏拔掉后不会跑到看不见的地方）。
-- 4.31 sha256 `77111FAE2D5D198C5594BF33A010ED9C726A015B05914F10A98D2210685AC82D`；归档 4.31/4.30/4.29/4.28；`D:\MiYouJi\MiyoujiHub.Install.4.31.exe` 就位。
-
-### 待办
-- 用户安装 4.31 验收：窗口居中、托盘退出、托盘图标。
-- P0：开机自启/静默回归、`update_url` 托管、卸载项验收。
-## 状态板 2026-12-08 17:55 +08
-
-### 已完成（4.30）
-- 托盘退出不再经 `hub.notify("quit")` 中转，菜单直接调用 `request_quit`；`request_quit` 第一行就挂 `threading.Timer(4s, os._exit)`，不依赖 Qt 事件循环也能结束进程。
-- 设置页新增「退出程序」按钮（同一条 `request_quit`），托盘异常时的兜底出口。
-- IPC 改为带 `ok` 应答：启动时若发现「管道在、但不回应」的旧版僵尸进程，直接清掉再启动。
-- 冻结包实测：模拟点击托盘「退出」13.9s 内退出（含冷启动）；`--quit` 0.92s 返回、实例 1s 内退出。
-- 4.30 sha256 `2888A047CC7A9886F07563193A11C30941B311F9D164B39A0E779A73083A7161`；归档 4.30/4.29/4.28/4.27；`D:\MiYouJi\MiyoujiHub.Install.4.30.exe` 就位。
-
-### 待办
-- 用户安装 4.30 后点一次托盘退出验收；若托盘图标仍不出现，用「设置 → 退出程序」。
-- P0：开机自启/静默回归、`update_url` 托管、卸载项验收。
-## 状态板 2026-12-08 17:35 +08
-
-### 已完成（4.24 / 4.25）
-- **退出链路修好**：托盘退出改为 GUI 线程 `request_quit()`（停热键→停托盘→关窗口→`os._exit` 5s 兜底）；新增 `--quit` 走 QLocalSocket 通知已运行实例退出。
-- **单实例探测提前**到服务启动之前（main.py 早期 `_probe_early`）：重复启动 0.4s 唤出窗口并退出；`--quit` 0.4s 完成；不再出现「端口占用对话框把第二个进程卡死」。
-- 冻结包实测（4.25）：`--quit` rc=0 用时 0.58s，实例 1.08s 内退出；托盘同函数路径（`MIYOUJI_TEST_QUIT_MS`）6s 触发、9.5s 内退出 rc=0。
-- 版本：4.25 sha256 `E487EAAF64DE7FA6214908D41115B33C3BCA088AA566AF5EBB9648B9582379F1`；归档 4.25/4.24/4.23/4.22；`D:\MiYouJi\MiyoujiHub.Install.4.25.exe` 已就位。
-
-### 待办
-- 真机点一次托盘「退出」确认（自动路径已过）。
-- 用户 P0：开机自启/静默回归验收、`update_url` 托管、卸载项验收。
-## 状态板 2026-12-08 15:45 +08
-
-### 已完成（4.14 / 4.15）
-- WebSocket 应用层加密 **AES-256-GCM**：`app/crypto.py` 派生密钥（SHA-256("miyouji-hub:"+token)），帧前缀 `ENC1:`；PC 端连接代理 `_EncConn` 收发均加密，`ws_encrypt` 默认开；手机 1.09 用 `HubCrypto.kt` 同步实现。
-- 端到端验证（4.15 冻结包 + 手机 1.09）：hello/事件/状态全部走密文；`/health` 显示 `clients:1`、`phone.battery=100`；手机界面收到「BETTERGI / bettergi」事件。
-- IP 白名单按用户要求**默认留空**（`lan_allow: []`），需要时在 config.json 填网段前缀即可。
-- 新增 `logs/fault.log`（faulthandler，all_threads）用于冻结包无控制台时的崩溃/挂起定位。
-- 4.15：sha256 `81C2119B3CE6F5B1E82A68B04A02DE16F0E2627468E97A2CD4AC61EBC0487FB3`，归档 4.15/4.14/4.13/4.12。
-- 排查发现：`D:\MiYouJi\MiyoujiHub.exe` 一直是 **4.10**（流水线只把安装包复制到 D 盘，实际程序靠安装器写入），这解释了「开机自启看不到」与「新版行为对不上」。
-
-### 待办
-- 用户运行 `D:\MiYouJi\MiyoujiHub.Install.4.15.exe` 完成正式安装（覆盖 4.10 程序 + 写卸载项）；如已被我手动同步到 4.15，装一次仍建议，确保卸载信息正确。
-- 重启验证自启：托盘应直接出现、不弹窗；日志应含「（开机自启）」。
-
-### 阻塞 / 风险
-- UDP 广播仍以明文携带 token（配对必需）；如需更强，可改为「广播只给 IP:端口，令牌手动输入」。
-## 状态板 2026-12-08 14:20 +08
-
-### 已完成（安全加固 4.12 / 4.13）
-- Token 与 Cookie 一律 DPAPI 加密落盘（`token_enc` / `miyoushe_cookie_enc` / `miyoushe_raw_cookie_enc`），旧明文配置自动迁移；明文只存在于内存。
-- WebSocket：Token 校验 + 可选 IP 前缀白名单（`lan_allow`）+ 连续失败封禁（默认 5 次 / 封 600s）；已验证封禁生效（第 4 次被 `banned` 关闭）。
-- `/phone/unlock`：除仅本机来源外，必须携带 `X-Hub-Token`；无/错 Token 返回 401（已用 Flask test client 验证）。
-- 开机自启：注册值带 `--autostart`，启动时强制静默（不弹主窗）；设置页若检测到「自启已开、静默未开」会自动补齐。
-- 状态轮询自适应：前台全屏（游戏/视频）时把 20s 降到 60s，避免手机频繁唤醒。
-- 米游社拉取间隔可调（设置页 5–60 分钟），且电脑空闲 15 分钟后自动暂停。
-- 新增持久日志：`%LOCALAPPDATA%\MiYoujiHub\logs\hub-YYYYMMDD.log`（2MB/天上限），开机自启可据此排查。
-- 4.13：sha256 `86060A59A53CD0CE0A435F8A4501FBE5ED4C53A7AF0440111200623BCC1AE420`，归档 4.13/4.12/4.11/4.10。
-
-### 待办
-- 用户验证：4.13 的静默自启（重启一次看托盘是否存在、`hub-*.log` 是否记录 `--autostart`）。
-- 手机 1.08（status_query 应答 + 断线提示音）未打包。
-- 米游社整串 Cookie 冷却复测。
-
-### 阻塞 / 风险
-- `lan_allow` 未设默认值（避免误伤动态 IP）；如需强约束需用户填写网段前缀。
-- WS 消息未做应用层 AES（当前依赖 Token + 内网+白名单）；如需可后续加。
-## 状态板 2026-12-08 03:15 +08
-
-### 已完成
-- PC 中枢 4.10：一键出包 `build_installer.ps1`（版本同步→应用→payload→安装器GUI→payload→csc→部署→归档→清理），归档自动只留 4 版并生成 MANIFEST。
-- 4.10 安装包：`D:\MiYouJi\MiyoujiHub.Install.4.10.exe`，sha256 `88E23F2E…073075E593`，121,065,472 B；归档 `F:\SeeleAgest\apk-snapshots\pc-hub`。
-- README 重写（运行/配置/协议/构建/排障/归档）；PC_PIVOT_PLAN 增补 4.10 状态段。
-- 4.09 起：启动不再弹 UAC（防火墙改为设置页手动放行）；卡顿看门狗写 `logs/hang-*.log`；设备状态自动刷新（20s status_query，手机 1.08 生效）。
-
-### 进行中
-- 文档收尾：README/PC_PIVOT_PLAN/SESSION_STATE 与 4.10 对齐（本轮完成）。
-
-### 待办
-- 手机 1.08：`status_query` 应答 + 断线重连提示音（代码已改，待构建安装）。
-- 米游社：整串 Cookie 复测；若仍 1008 → 评估 WebView2 扫码登录方案。
-- M4 性能自检页（CPU/内存/线程、WS 延迟均值、24h 报告）。
-
-### 阻塞
-- 米游社接口返回 1008/5003，需用户冷却后用整串 Cookie 重试并回传 retcode。
-
-### 下一步
-- 等用户确认手机 1.08 打包，或先做 M4 自检页。
-## 状态板 2026-12-08 02:52 +08
-
-### 已完成
-- App **1.07 / UI 2.88**（`seele-agest-1.07-ui2.88-d6b0bef7.apk`，已装 Nova 3e）。
-- 扫码：按 session-8eec34fd 方案解决，1.04+ 内置 ZXing（zxing-android-embedded 4.3.0），竖屏覆盖生效，用户确认可扫；橙色小点问题已解决。
-- HUD：天气/电量/网速/树脂同一行，8sp、同基线、无底板；间距 3dp（用户确认“没问题”）。
-- 树脂芯片显示 `树脂 --/200 · 委托 -`，数据来自中枢 status（resin/max_resin/tasks/expedition）。
-- 低电量暂缓：手机 `low_power` 上报，PC 端对非 high 事件 `deferred/queued`；用户确认“没问题”。
-- 同类事件 10 分钟去重：用户确认“没问题”。
-- 多中枢：记住最近 3 个，列表点按切换；每行「改名」入口已验证（家庭/公司/测试机备注可改，弹窗已美化为主题面板）。
-- 通知点击直达事件卡：已验证可跳到对应事件（focusEvent + 高亮）。
-- 版本兼容横幅：已验证。真实中枢 4.10（D:\MiYouJi GUI，webhook 18088，ws 62729）连接时无告警；强制低版本显示「中枢版本 vX 过低，请升级 PC 端（≥Y）」。
-- 清理：杀掉早前 python 旧中枢（PID 29812，3.11，占用 8088/58933），现仅保留 GUI 4.10 单实例。
-- F 盘归档清理：按「每版本留 2 个 + 最新 5 个」规则删 52 个 APK，释放 10.53GB；PC 安装包保留最新 4 个。
-- 断线回放：飞行模式断线→中枢 queued 1→恢复后「补发离线消息 1 条」，卡片带「（离线补发）」。
-- 静音时段 23:00–08:00：对话框输入框 88dp、下划线缩短；设置行点击先关设置层再弹窗。
-- 语音：审计全部硬编码台词；缺 1 条「我回来了。」，已用 GPT-SoVITS 补 3 音色（希儿/黑希/爱莉），cache v15、manifest v7。
-- PC 中枢：单实例 `--headless --webhook-port 8088 --ws-port 58933 --udp-port 18000`（旧实例已清理）；PC 版本 4.06。
-- 1.07 已含：扫码内置组件、多中枢、诊断页（延迟/心跳/重连/20 条日志/复制/重新发现）、版本兼容字段（hello.version/min_version）、通知 focusEvent。
-
-### 进行中
-- 无
-
-### 待办
-3. 版本兼容横幅：PC 已是 4.06，重启到带 `version/min_version` 的中枢后，确认手机低版本提示逻辑（当前代码 `h.minVersion` 比较）。
-4. 24h 长测：桥在线率、断线重连、语音连续对话。
-5. 可选：HUD 间距再降到 2dp；扫码取景中心点若仍想去掉，覆盖 `zxing_capture.xml`。
-
-### 阻塞
-- 无（原音量键解锁阻塞已由长按屏幕/PIN/PC 三种方式替代）。
-
-### 下一步
-- 等你验收「改名」入口与通知点击直达；通过后打 1.08 并做 24h 长测。
-
-## 仓库上线 2026-12-08
+## 鐘舵€佹澘 2026-12-10 23:30 +08
+
+### 宸插畬鎴?- 1.12.11 / 1116锛氳缃〉瑕嗙洊灞傛墦寮€鏃舵寜杩斿洖閿厛 `dismissSettings()`锛屼笉鍐嶇洿鎺ラ€€鍑?App锛坄MainActivity.onBackPressed` 琛ュ垎鏀紝宸插疄娴嬶級銆?- 閫愰〉楠屾敹锛歚涓灑涓庣綉缁渀 鎸夐挳琛岃窛锛坄.shots/vh.png`锛夈€乣鍏充簬`锛坄.shots/vo.png`锛夈€乣浣跨敤璇存槑`锛坄.shots/vr.png`锛夈€乣娉曞緥涓庣増鏉僠锛坄.shots/vt.png`锛夊潎婊″睆鏃犻粦杈癸紱`闅愮璇存槑` 涓庢硶寰嬪悓璧?`showDoc()`銆?- 褰掓。 `F:\SeeleAgest\apk-snapshots\1.12.11(1116)`锛孲HA-256 `C6DDE599CB07EE0E7FC0E312884C9E38AAB4DC78E8D06BA8AF78201802549E28`銆?
+### 杩涜涓?- 鏃犮€?
+### 寰呭姙
+- 闅愮璇存槑宸插崟鐙埅鍥剧暀妗ｏ細`.shots/privacy-1.12.11.png`锛堟棤榛戣竟锛夈€?- 鎶婅娣疯繘 `a8d4c9e` 鐨?pc-hub 鏀瑰姩鎷嗘垚鐙珛鎻愪氦锛堝彲閫夛級銆?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 绛変笅涓€杞?UI 鍙嶉銆?
+## 鐘舵€佹澘 2026-12-10 23:40 +08
+
+### 宸插畬鎴?- 1.12.10 / 1115锛氭彁閱掓柊寤洪〉浠?Dialog 鏀?`PageShell`锛屽簳鏉跨敱 HoloMemoryPanelDrawable 鍏滃簳锛坄.shots/vd.png` 宸查獙璇佹湁姣涚幓鐠冨簳鏉匡級銆?- 璁剧疆椤垫繁娴呰壊鍒嗘鎺т欢锛氬妗嗗唴缂?3dp銆佸唴鍧楀渾瑙?6dp銆佸昂瀵?44x24锛屼笌銆屼繚瀛樸€嶉棿闅?10dp锛屽唴澶栨弿杈逛笉鍐嶈创鍚堬紙`.shots/vf.png`锛夈€?- 褰掓。 `F:\SeeleAgest\apk-snapshots\1.12.10(1115)`锛孲HA-256 `01C81B26D1C5F7B94C3E0A3ED9452C8D174980A1DB0F804CB0FF50321954BEFB`銆?
+### 杩涜涓?- 涓灑涓庣綉缁滈〉搴曢儴鎸夐挳琛岃窛澶嶆牳锛坱woCol 宸插姞 6dp锛屽皻鏈埅鍥撅級銆?
+### 寰呭姙
+- 鍏充簬/浣跨敤璇存槑/娉曞緥涓庣増鏉?闅愮璇存槑閫愰〉鎴浘楠屾敹銆?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 鐢?Q3 閫愰〉鎴浘楠屾敹鍓╀綑 4 涓?overlay 椤甸潰銆?
+## 鐘舵€佹澘 2026-12-10 23:25 +08
+
+### 宸插畬鎴?- 1.12.9 / 1114锛氭彁閱掋€佸叧浜庛€佷娇鐢ㄨ鏄庛€佹硶寰嬩笌鐗堟潈/闅愮璇存槑銆佹竻绌哄璇濅簩娆＄‘璁ゅ叏閮ㄤ粠 Dialog 杩佸埌 `PageShell`锛堟寕 decorView锛夛紝浜岀骇椤典笉鍐嶆湁榛戣竟/闂竟銆?- `Theme.accent/accentSoft/accentDeep` 鏀逛负鐨偆浼樺厛锛氱埍鑾夊笇闆呯毊鑲や笅鏄熼搧妯″紡涓嶅啀鍑虹幇缁胯壊鎸夐挳銆?- 杩炴帴璁剧疆 `twoCol` 琛岄棿琛?6dp锛屾寜閽弿杈逛笉鍐嶉噸鍙犮€?- 褰掓。 `F:\SeeleAgest\apk-snapshots\1.12.9(1114)`锛孲HA-256 `C6D6836771C61705EF3D954D2893C5BD7C855F2F62BA8F55A40F7BFE67F1D686`銆?
+### 杩涜涓?- 鎻愰啋椤?鍏充簬椤佃瑙夊鏍革紙闈㈡澘搴曡壊鍋忔贰锛屽彲鑳戒粛闇€鍔犻€忔槑搴︼級銆?
+### 寰呭姙
+- 浣跨敤璇存槑銆佹硶寰嬩笌鐗堟潈銆侀殣绉佽鏄庨〉閫愰〉鎴浘楠屾敹銆?- `pc-hub/version.json` 涓?Android 鐗堟湰鍙烽€氶亾鍖哄垎璇存槑琛ラ綈鍒?docs/RELEASES.md銆?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 鐢?Q3 閫愰〉鎴浘楠屾敹鏂板 5 涓?overlay 椤甸潰锛屽啀鍐冲畾鏄惁璋?HoloMemoryPanelDrawable 涓嶉€忔槑搴︺€?
+## 鐘舵€佹澘 2026-12-10 22:52 +08锛?.12.8 鍓╀綑浜岀骇椤?overlay 鍖?路 lead锛?
+### 宸插畬鎴?- `1.12.8 / 1113`锛氭柊澧?`MainActivity.PageShell`锛堟ā鎷熸棫 `seeleDialog()` 鐨勬渶灏忔帴鍙ｏ級锛屾妸 `showSceneDialog()` / `showFocusDialog()` / `showLocalMemoryDialog()`锛堝惈瀛楁缂栬緫瀛愬脊绐楋級浠?Dialog 鎹㈡垚 `ToolboxUi.PageOverlay`锛涢〉闈㈣涓轰笉鍙橈紝鍙槸涓嶅啀鍒涘缓 Dialog 绐楀彛銆?- `PageOverlay` 澧炶ˉ锛歚cutoutInsetLeft` 璁板綍鍙嶅悜骞崇Щ閲忥紱灞呬腑闈㈡澘鐢?`translationX = inset/2` 琛ユ锛涙棫 Dialog 渚濊禆鐨勭獥鍙ｅ簳鑹叉敼涓?`root.background == null` 鏃惰ˉ `HoloMemoryPanelDrawable`銆?- `浠婃棩闄即` 璐村乏闈㈡澘琛ュ乏杈硅窛锛歚root.setPadding(20dp + cutoutInsetLeft, ...)`锛屾爣棰樹笉鍐嶉《鍒?x鈮?锛坄.shots/cp2.png`锛夈€?- 涓婚〉浜嬩欢鍗″幓鎺夈€屽崱鐗囬噷濂楀皬鍗＄墖銆嶏細`item_event.xml` 鐨?`tvEvent` 绉婚櫎 `bg_badge` 鑳跺泭搴曚笌鍐呰竟璺濓紝`EventAdapter` 涓嶅啀 `backgroundTintList`锛屾敼涓虹函鏂囧瓧鏍囩锛坄.shots/ev1.png`锛夈€?- 楠屾敹锛氬満鏅?`.shots/sc1.png`銆佷笓娉?`.shots/sc3.png`銆佹湰鍦拌蹇?`.shots/sc9.png` 鍧囨棤榛戣竟/浜潯锛岃繑鍥為敭涓庡叧闂兘姝ｅ父銆?- 褰掓。 `F:\SeeleAgest\apk-snapshots\1.12.8(1113)\app-release-1.12.8-1113.apk`锛孲HA-256 `8DB85585C16E6C702BD7545F1B06EC93912A39572D148455C80941AABB56C018`锛宍icacls DENY(W)` 宸插姞銆?
+### 杩涜涓?- 鏃犮€?
+### 寰呭姙
+- `缁堢闈欓煶` 鐩墠鍙槸寮€鍏筹紙闈炰簩绾ч〉锛夛紝鏃犻渶 overlay锛涘叾浣?Dialog锛堟彁閱?澶╂皵/鏂囨。/鍏充簬/鍗遍櫓纭绛夛級浠嶄负 Dialog锛屾寜闇€鍐嶈縼銆?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 缁х画鏀跺熬鍓╀綑 Dialog 椤甸潰鎴栧洖鍒?UI backlog 涓嬩竴鏉°€?## 鐘舵€佹澘 2026-12-10 22:40 +08锛?.12.7 鍒犻櫎涓婚〉绂荤嚎鎻愮ず 路 lead锛?
+### 宸插畬鎴?- `1.12.7 / 1112`锛歚MainActivity.refreshHubBanner()` 鍙湪涓灑鐗堟湰杩囦綆鏃舵樉绀哄崌绾ф彁閱掞紱鍒犻櫎銆岀绾挎ā寮?路 璇锋鏌ョ數鑴戠涓灑鏄惁宸插惎鍔紙姣?30 绉掕嚜鍔ㄩ噸璇曪級銆嶄笌銆屼腑鏋㈢绾?路 姝ｅ湪閲嶈繛锛堢 N 娆★級銆嶄袱鏉″父椹绘彁绀猴紙`HubRuntime.offlineMode/retryDelaySec/reconnectCount` 鐘舵€佹満淇濈暀锛孉ssistantService 浠嶇敤锛夈€?- 楠屾敹锛氬叧 Wi-Fi 50s 鍚庝富椤典粎鍓┿€屼腑鏋?路 绂荤嚎銆? HUD銆屼腑鏋?路 鎼滅储涓€嶏紝鏃犳彁绀烘潯锛坄.shots/off1.png`锛夛紱鎭㈠ Wi-Fi 鍚庢棤 banner锛坄.shots/off2.png`锛夈€?- 褰掓。 `F:\SeeleAgest\apk-snapshots\1.12.7(1112)\app-release-1.12.7-1112.apk`锛孲HA-256 `161AF7EF9A8CA23919EE86DDBC835D6DFC59C32514633A20474A107F244DAC32`锛宍icacls DENY(W)` 宸插姞銆?
+### 杩涜涓?- 鏃犮€?
+### 寰呭姙
+- 鍦烘櫙/涓撴敞/鏈湴璁板繂/闈欓煶鍥涗釜 Dialog 椤垫敼 `PageOverlay`锛堝伐鍏风 1-5 绾у凡瀹屾垚锛夈€?- `浠婃棩闄即` 闈㈡澘宸︿笂鏍囬涓庤繑鍥炵澶撮棿璺濓紙50% 瀹借创宸︼紝鏍囬椤跺埌 x鈮?锛夈€?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 缁х画鎶婂墿浣欏洓涓簩绾ч〉 overlay 鍖栵紝姣忔敼涓€涓鏈烘埅鍥鹃獙鏀躲€?
+## 鐘舵€佹澘 2026-12-10 22:35 +08锛?.12.6 浜岀骇椤?overlay 閲嶆瀯 路 lead锛?
+### 宸插畬鎴?- `1.12.6 / 1111`锛氫簩绾ч〉浠?`Dialog` 鏀逛负 **Activity 鍐?overlay**锛堟柊澧?`ToolboxUi.PageOverlay`锛夛紝宸ュ叿绠?浠婃棩闄即/宸ュ叿绠卞瓙椤靛叏閮ㄨ蛋 overlay锛汿ab 鍦烘櫙/涓撴敞/鏈湴璁板繂/闈欓煶浠嶆槸 Dialog锛堜笅涓€杞級銆?- 宸︿晶鎸栧瓟鍒楋細overlay 鎸傚埌 `decorView`锛屽啀鐢?`displayCutout.safeInsetLeft` 鍙嶅悜骞崇Щ + 瀹藉害琛ュ伩锛岄伄缃╄鐩栧埌 x=0锛屼笉鍐嶅嚭鐜颁寒鏉?榛戞潯锛堣瘉鎹?`.shots/ov6.png`銆乣.shots/pa.png`銆乣.shots/ov7.png`锛夈€?- 杩斿洖閿細`MainActivity.onBackPressed()` 鍏堣蛋 `ToolboxUi.closeTopOverlay()`锛涘瓙椤甸€氳繃 `PageOverlay.onBackPressed` 鍥炲埌宸ュ叿绠卞眰绾э紙楠岃瘉锛氫粖鏃ラ櫔浼?鈫?杩斿洖 鈫?宸ュ叿绠憋級銆?- 鐨偆閫夋嫨椤垫暣浣撲笂绉伙細`topMargin 38鈫?2dp`銆侀珮搴?`0.86鈫?.92`锛堣瘉鎹?`.shots/sk3.png`锛夈€?- 鐗堟湰鍙?`1.12.5/1110 鈫?1.12.6/1111`锛汚PK 褰掓。 `F:\SeeleAgest\apk-snapshots\1.12.6(1111)\`锛孲HA-256 `034033DFE9E35EF0BC6638C71EE27B46258A139FCA4568769E77BA50D1F8F6DA`锛宍icacls DENY(W)` 宸插姞銆?- 椤哄甫淇細`闄即妯″紡` 璇Е寮€鍏冲凡澶嶄綅锛沗ToolboxUi.kt` 琛屽熬缁熶竴涓?LF銆?
+### 寰呭姙
+- 鍦烘櫙/涓撴敞/鏈湴璁板繂/闈欓煶鍥涗釜 Dialog 涔熸敼 overlay锛堝悓濂?`PageOverlay`锛夈€?- `浠婃棩闄即` 闈㈡澘宸︿笂鏍囬涓庤繑鍥炵澶撮棿璺濓紙褰撳墠 50% 瀹借创宸︼紝鏍囬椤跺埌 x鈮?锛夈€?- 瀵硅瘽妗嗙被锛堟敼鍚?缃戠粶/鏇存柊/闈欓煶锛変粛涓?Dialog锛屽悗缁闇€瑕佹敼 overlay銆?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 缁х画 overlay 鍖栧墿浣欏洓涓簩绾ч〉锛涙瘡鏀逛竴涓鏈烘埅鍥鹃獙鏀躲€?## 鐘舵€佹澘 2026-12-10 22:47 +08锛坙ead / PC-only锛?
+### 宸插畬鎴愶紙鏈疆锛?- F: 鐩樻仮澶嶏紙`F:` 12.4 GB 鍙敤锛夈€傝ˉ褰掓。 **0.4.26 / 0.4.27 / 0.4.28 / 0.4.31 / 0.4.32** 鍒?`F:\SeeleAgest\apk-snapshots\pc-hub`锛屾瘡涓増鏈啓 `MANIFEST-<ver>.md` 骞跺姞 `icacls /deny "Everyone:(WD,AD)"` 闃茬鏀广€?- 褰掓。瑁佸壀鍒?**10 涓増鏈?*锛?.4.23鈥?.4.32锛夛紝鍒犻櫎 0.4.21/0.4.22 鐨?exe+manifest锛沗INDEX.md` 閲嶅啓涓?PC 10 琛岃〃锛堟瀯寤烘椂闂?澶у皬/SHA-256/璇存槑锛? Android 鏂囦欢娓呭崟锛岄噸閿?ACL銆?- 褰掓。鍚庨€愪釜閲嶇畻 SHA-256 涓庤褰曞€兼瘮瀵癸細**10/10 涓€鑷?*锛圓CL 涓嬩粛鍙锛夈€?- 閬楃暀锛歚MANIFEST-0.4.21/0.4.22.md` 鍥犺鍓剼鏈増鏈彿瑙ｆ瀽 bug 鏈垹锛屽凡鎵嬪伐娓呴櫎銆?
+### 寰呭姙锛圥C锛?- `min_phone_code/min_phone_name` 闃堝€奸厤缃紙绛夋墜鏈轰晶缁欑増鏈彿锛夈€?- F: 鐩樹笂 Android 蹇収锛?.12.x锛変笌 `mirror-backup-pre-purge-*.bundle` 灞炴墜鏈轰晶/鍘嗗彶澶囦唤锛屼笉褰掓湰浼氳瘽銆?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 绛?PC 绔柊闇€姹?鍙嶉锛涙棤鍒欎繚鎸?0.4.32 杩愯銆?
+## 鐘舵€佹澘 2026-12-10 22:22 +08锛坙ead / PC-only锛?
+### 宸插畬鎴愶紙鏈疆锛?- `0.4.31`锛氭槦閾侀〉 banner 鎹㈡柊鍥撅紙鏁村浘瀹屾暣鏄剧ず銆佹寜鍘熷浘姣斾緥鑷€傚簲銆佷笉瑁佸垏锛夛紝宸插彂甯?Release銆?- `0.4.32 / 183`锛氭洿鏂版鏌ュ姞缂撳瓨绌块€忥紙`params={"_": ts}` + `Cache-Control: no-cache`锛宺aw 涓?Releases API 涓ゅ锛夛紝鏋勫缓 122,201,600 B / SHA-256 `61FEA115鈥?8DF`锛屽凡閮ㄧ讲 `D:\MiYouji` 杩愯涓紱鍙戝竷鍚庛€屾鏌ユ洿鏂般€嶇珛鍗宠鍒版柊鐗堟湰銆?- 渚濇嵁锛?2:12 瀹炴祴瑁?URL 杩斿洖 0.4.30锛圕DN `max-age=300`锛夛紝甯︽椂闂存埑杩斿洖 0.4.31銆?
+### 寰呭姙锛圥C锛?- 0.4.32 鍙?GitHub Release锛堟湰鍦颁骇鐗?`dist/installer`锛孎: 鑴辨満涓嶅奖鍝嶏級銆?- F: 鎭㈠鍚庡綊妗?0.4.30鈥?.4.32 骞惰ˉ `INDEX.md`銆?- `min_phone_code/min_phone_name` 闃堝€硷紙绛夋墜鏈轰晶鐗堟湰鍙凤級銆?
+### 闃诲
+- F: 鐩樼绾匡紙褰掓。銆?.12.3 璧勪骇琛ヤ紶锛夈€?
+### 涓嬩竴姝?- 鍙?0.4.32 Release 鈫?寰呯敤鎴?PC 绔柊鍙嶉銆?
+## 1.12.5 (1110) 路 2026-12-10 22:10 +08 路 浜岀骇椤靛昂瀵稿洖閫€ 1.11.1 + 瀵硅瘽妗嗘矇娴稿紡
+
+- 瑙﹀彂锛氱敤鎴峰弽棣堛€岃竟缂樹竴鍦堥粦銆嶏紝瑕佹眰 1~5 绾ч〉闈㈠昂瀵稿洖鍒?1.11.1銆?- 灏哄鍥為€€锛堝榻?`e89f8ac` 1.11.1锛夛細鐨偆閫夋嫨鍣ㄥ崱鐗囧 `screenW*0.45`銆佸満鏅〉鍐呰竟璺?`18/12/18/14`锛涙娊灞夐潰鏉夸繚鎸?1.12.1 瑙勬牸锛堢敤鎴峰凡纭銆岀幇鍦ㄨ繖涓ぇ灏忓悎閫傘€嶏級銆?- 榛戣竟娌荤悊锛歚ToolboxUi.dialog()` 鍦?`setOnShowListener` 瀵瑰璇濇绐楀彛寮哄埗娌夋蹈寮忥紙`FLAG_FULLSCREEN|FLAG_LAYOUT_NO_LIMITS|FLAG_LAYOUT_IN_SCREEN`銆乣layoutInDisplayCutoutMode=3`銆乣SYSTEM_UI_FLAG_*` 鍏ㄥ锛?0ms 鍚庨噸璇曚竴娆★級銆傛晥鏋滐細瀵硅瘽妗嗗脊鍑烘椂椤堕儴鐘舵€佹爮榛戝甫娑堝け銆?- 浠嶆湭瑙ｅ喅锛氭í灞忓乏渚?90px 涓虹郴缁熸寲瀛斾繚鐣欏尯锛坄dumpsys` 鏄剧ず `mAppBounds=Rect(90,0-2280,1080)`锛宍StatusBar` 楂?90px锛夛紝Dialog 绐楀彛琚郴缁熷唴缂╋紝闈㈡澘宸︿晶鐣欎竴鏉℃殫鑹插垪銆傚彲閫夊悗缁細鈶犳妸闈㈡澘鑳屾櫙閾哄埌鐗╃悊杈圭紭銆佸唴瀹瑰唴缂╋紙鏀瑰姩灏忥級锛涒憽浜岀骇椤垫敼鎴?Activity 鍐?overlay锛堝儚璁剧疆/鐨偆椤碉紝褰诲簳浣嗛噸鏋勯噺澶э級銆?- 璇佹嵁锛歚.shots/tb.png`锛?.12.5 宸ュ叿绠遍〉锛夈€乣.shots/t9.png`锛堟矇娴稿紡鐢熸晥銆侀《閮ㄩ粦甯︽秷澶憋級銆?- 褰掓。锛歚F:\SeeleAgest\apk-snapshots\seele-agest-1.12.5-1110-20261210_2210.apk`锛孲HA-256 `8861A0DF6350CA4C70EEDD647A6170385A49D117A4A9B72DE9C7361E797A6762`銆?## 鐘舵€佹澘 2026-12-10 22:12 +08锛坙ead / PC-only锛?
+### 宸插畬鎴愶紙鏈疆锛?- 鏄熼搧鎺у埗鍙伴《閮?banner 鏀圭敤鐢ㄦ埛鎻愪緵鐨勬柊鍥撅紙`pc-hub/assets/starrail_banner.jpg`锛?692x1136锛?03 KB锛夛紱`Banner(..., fit="full")` 鏁村浘瀹屾暣鏄剧ず銆佹寜鍘熷浘姣斾緥鑷€傚簲楂樺害銆佷笉瑁佸垏涓嶅帇缂╋紝浠呭簳閮ㄦ笎鍙樺帇瀛椼€?- 鏋勫缓 **0.4.31 / 182**锛?22,201,600 B锛孲HA-256 `8869D4B5鈥2839B`锛夛紝robocopy 閮ㄧ讲鍒?`D:\MiYouji`锛岃繍琛屼腑锛涙埅鍥?`pc-hub/tools/shots/starrail_banner_0.4.31.png` 楠屾敹閫氳繃銆?
+### 寰呭姙锛圥C锛?- 0.4.31 鍙?GitHub Release锛團: 鑴辨満涓嶅奖鍝嶏紝璧勪骇鐢?`dist/installer` 鏈湴浜х墿锛夈€?- F: 鎭㈠鍚庡綊妗?0.4.31 骞惰ˉ `INDEX.md`銆?- `min_phone_code/min_phone_name` 闃堝€奸厤缃紙绛夋墜鏈轰晶缁欑増鏈彿锛夈€?
+### 闃诲
+- F: 鐩樼绾匡紙褰掓。涓?1.12.3 璧勪骇琛ヤ紶鍙楀奖鍝嶏紝鍚庤€呭凡杞氦鎵嬫満渚т細璇濓級銆?
+### 涓嬩竴姝?- 鍙?0.4.31 Release 鈫?绛夌敤鎴?PC 绔柊鍙嶉銆?
+## 鐘舵€佹澘 2026-12-10 21:58 +08锛坙ead / 鑼冨洿鏀舵暃涓?PC-only锛?
+### 鑼冨洿锛堢敤鎴?m03130锛?- **鏈細璇濆彧鍋氱數鑴戠**锛歚pc-hub` 鍔熻兘/淇銆丳C 绾?GitHub Release锛坴0.4.x锛夈€乣pc-hub/version.json`銆乣docs/SOAK_7D.md`銆丳C 渚ф枃妗ｄ笌鎻愪氦銆?- 鎵嬫満绔紙Android 鏋勫缓/瑁呮満/UI 楠屾敹/璇煶/24h/妗ュ湪绾跨巼锛夊叏閮ㄨ浆 `session-11015bef`锛屽凡鍐?`docs/CROSS_SESSION_MSG.txt` 21:58 鏉°€?
+### 杞氦椤癸紙鍚幇鍦虹姸鎬侊級
+- `v1.12.3` Release 宸茬敱鎴戝垱寤轰絾 **assets 涓虹┖**锛氬綊妗ｅ寘鍦?F:锛堝綋鍓嶈劚鏈猴級`seele-agest-1.12.3-restorecards-fe103a05.apk`锛孲HA-256 `FE103A05鈥?2BB`锛涚敱瀵规柟琛ヤ紶銆?- `v1.12.1` 宸插彂甯冿紙asset 125,362,778 B锛孲HA `537C5304鈥A389`锛夛紝琛ヤ笂 1.12.3 璧勪骇鍚?`latest` 浼氭寚鍥?1.12.3銆?- 1.12.4 / 1109 楠屾敹銆佷簨浠跺崱閰嶈壊鍥炲綊銆佸厖鐢电 3 鎬侊紙绂荤嚎妗屽疇锛夈€丅2 闈欓煶鏃舵銆丯ova 24h 鍧囪浆瀵规柟銆?
+### PC 渚у緟鍔?- 鏃犻樆濉為」锛?.4.30 宸插彂甯冦€傚彲鎸夐渶鍋氾細`min_phone_code` 闃堝€奸厤缃敮鎸併€丳C 绔墿浣?polish銆?
+### 涓嬩竴姝?- 绛夊鏂瑰洖 24h 鍩虹嚎鐗堟湰 鈫?鏇存柊 `docs/SOAK_7D.md`锛汸C 渚ф寜鐢ㄦ埛鏂版寚浠ゆ帹杩涖€?
+## 鐘舵€佹澘 2026-12-10 03:41 +08锛堥槻榛戣竟锛氶甯х獥鍙ｅ簳 路 lead锛?
+### 宸插畬鎴?- 1.12.4/1109锛氬璇濇鍦?`show()` 鍓嶈閫忔槑绐楀彛搴曪紙鏂板 `seeleDialog()`锛屾浛鎹?21 澶勬瀯閫狅級锛屼簩绾ч〉/鍦烘櫙/鏈湴璁板繂鍚屾牱澶勭悊锛涘伐鍏风 dim 180ms 娣″叆銆?- 宸茶鏈?Nova 3e 骞舵埅鍥撅紙宸ュ叿绠?鍦烘櫙锛夛紱褰掓。 `seele-agest-1.12.4-noblackflash-1cf4370d.apk`锛圫HA-256 `1CF4370D鈥E6BF63`锛夈€?
+### 寰呭姙
+- 璇风敤鎴峰湪 Nova 3e 澶嶉獙銆屾墦寮€鐬棿闂粦杈广€嶆槸鍚︽秷澶憋紙宸ュ叿绠?/ 璁剧疆 / 鏈湴璁板繂 / 鍦烘櫙锛夈€?- Android 1.12.x 鏄惁鍙?GitHub Release锛圲I 鏀舵暃鍚庡啀鍙戯級銆?
+## 鐘舵€佹澘 2026-12-10 03:32 +08锛堣澶囨爣璇嗘洿姝?路 閲嶈锛?
+### 鏇存锛堢敤鎴?m03066 鏄庣‘锛?- 褰撳墠閫氳繃 adb 杩炴帴銆佸瀷鍙?**ANE-AL00 / 搴忓垪鍙?8GP7N18627002566** 鐨勮繖鍙版槸 **鍗庝负 Nova 3e**锛?*涓嶆槸 Q3**銆?- 鍥犳锛?4h 甯搁┗銆佹ˉ鍦ㄧ嚎鐜囥€佽闊?ASR/TTS銆佸伐鍏风楠屾敹閮藉湪**杩欏彴 Nova 3e** 涓婂仛锛堜笌 AGENTS.md 鍒嗗伐涓€鑷达級锛決3 鐩墠鏈繛鎺ワ紝浠呬綔涓?UI 缇庡寲鐨勫憟鐜拌浇浣撱€?- 鏈枃妗ｆ鍓嶅澶勬妸 `8GP7N18627002566 / ANE-AL00` 鏍囨敞鎴愩€孮3銆嶏紝鍧囧睘**璁惧鏍囪瘑璇**锛屽巻鍙茶褰曚笉鏀瑰啓锛屼互姝ゆ澘涓哄噯锛涘悗缁竴寰嬬敤銆孨ova 3e锛?GP7N18627002566锛夈€嶈〃杩般€?
+### 褰卞搷
+- 03:28鈥?3:29 鐨勫厖鐢佃闊充袱鎬佽瘉鎹紙浜睆 / 鎭睆 PASS锛夋槸鍦?**Nova 3e** 涓婂彇寰楋紝姝ｅソ灞炰簬鍏堕獙鏀惰寖鍥达紝璇佹嵁鏈夋晥銆?- UI 鎴浘锛坄.shots/k9.png` 绛夛級鏉ヨ嚜鍚屼竴鍙?Nova 3e锛岃嫢闇€ Q3 鍗曠嫭鍑哄浘闇€鍏堟帴鍥?Q3銆?
+## 鐘舵€佹澘 2026-12-10 03:33 +08锛圥C 绛斿宸茶惤鍦?路 lead锛?
+### 宸茬‘璁わ紙鏉ヨ嚜 session-11015bef锛?- 鍗忚鏈彉锛氭墜鏈虹涓嶉渶瑕佷负 `udp_include_token` 鏀?`HubDiscovery.kt`锛涘叧鎺夊悗鎵嬫満鐢ㄥ凡瀛樹护鐗岃繛鎺ャ€?- PC 渚ф病鏈?`min_hub` 瀛楁锛屽彧鏈?`config.py:47-48` 鐨?`min_phone_code/min_phone_name`锛堣缃〉銆屾渶浣庢墜鏈虹増鏈€嶏級锛涘崱鏃у寘璁?1106锛?.12.1锛夛紝寤鸿鐏板害銆?- 24h/妗ュ湪绾跨巼鍥炲綊鍥哄畾鎵嬫満 1.12.1/1106銆丳C v0.4.30锛涜瘉鎹暀 `/health` 鐨?`phone.app_version` 涓?`pc-hub/soak/bridge-rate-*.csv`銆?
+### 寰呭姙 / 寰呯敤鎴峰畾
+- Android 1.12.3 鏄惁鍙?GitHub Release锛堟垜寤鸿 UI 鏀舵暃鍚庡啀鍙戯紝鏈疆鍏堜笉鍙戯級銆?- 鍥炲綊鑻ュ繀椤讳弗鏍?1.12.1/1106锛氶€氱煡鎴戝洖婊?Nova 3e锛?.12.3 绾?UI锛屽崗璁竴鑷达級銆?
+## 鐘舵€佹澘 2026-12-10 03:31 +08锛堜簩绾ч〉鎭㈠鍗＄墖 / 鍦烘櫙寮圭獥缁熶竴 路 lead锛?
+### 宸插畬鎴?- 1.12.3/1108锛氭挙閿€銆岃儗鏅摵婊°€嶏紝宸ュ叿绠?璁剧疆/鏈湴璁板繂/鐨偆鎭㈠灞呬腑鍗＄墖锛涘満鏅脊绐楁敼鐢ㄥ悓涓€鍧楀叏鎭簳鏉?+ 涓婚鑹插崱鐗囥€?- 銆岄棯榛戣竟銆嶆牴鍥犱慨澶嶏細`fitTheme()` 鐨勫璇濇绐楀彛鍘绘帀 cutout=NEVER銆佽ˉ LAYOUT_FULLSCREEN/HIDE_NAVIGATION锛岀獥鍙ｄ笉鍐嶆暣浣撳唴缂┿€?- 鎶藉眽淇濇寔 1.12.2 鏁堟灉锛堣创椤惰创宸︺€佸彸缂樹袱涓渾瑙掑井鍏夛級銆傚綊妗?`seele-agest-1.12.3-restorecards-fe103a05.apk`銆?
+### 寰呭姙
+- 1.12.x 鏄惁鍙?GitHub Release / 杩?`latestVersion`銆?- 涓?session-11015bef 鐨?UDP token 瀛楁瀵归綈锛堢瓑鍥炲锛夈€?
+## 鐘舵€佹澘 2026-12-10 03:30 +08锛坙ead / 鍏呯數璇煶楠屾敹 + 鍒嗗伐锛?
+### 宸插畬鎴?- **鐪熷疄鎻掓嫈鍏呯數璇煶锛?/3 鎬?PASS锛孨ova 3e 鐜板満 / ANE-AL00 / 1.12.3锛?*锛氱敤 `dumpsys battery` 妯℃嫙鎷旀彃鈥斺€?  - 浜睆锛歚charge power connected isElysia=true` 鈫?`prompt=鐢甸噺鍦ㄦ參鎱㈠洖鏉ワ紝鍒潃鎬 鈫?`voice play fixed id=standby_087 dur=2820ms` 鈫?`played=true`锛?  - 鎭睆锛坄mWakefulness=Asleep`锛夛細鍚岄摼璺?PASS锛?3:29:08锛夈€?- 鍒嗗伐钀芥。锛氭槦閾佸彴璇嶈祫婧?/ 妯睆鏀瑰悕 IME 閬尅 / Nova 3e 24h 鈫?鎺ㄧ粰 session-11015bef锛坄docs/CROSS_SESSION_MSG.txt` 03:30 鏉★級锛涙垜璐熻矗鍏呯數涓夋€?+ 闈欓煶鏃舵澹板澶嶉獙銆?
+### 杩涜涓?- 绂荤嚎妗屽疇鎬佸厖鐢佃闊筹細闇€ `petMode=true`锛屾殏缂擄紙鍚屼竴鍙?Nova 3e 姝ｈ瀵规柟瑁?1.12.3锛夈€?
+### 闃诲
+- Nova 3e 鐗堟湰鍦ㄥ苟鍙戜細璇濇墜閲屾紓绉伙紙褰撳墠 **1.12.3**锛岄潪 1.12.1/1106锛夆啋 楠屾敹璇佹嵁瑕佹爣鐗堟湰锛?4h 鍥炲綊鍩虹嚎寰呭鏂圭‘璁ゃ€?
+### 涓嬩竴姝?- 涓庡鏂圭害瀹氳澶囧崰鐢ㄧ獥鍙ｅ悗琛ユ祴绂荤嚎妗屽疇鎬侊紱闈欓煶鏃舵澹板澶嶉獙銆?
+## 鐘舵€佹澘 2026-12-10 03:22 +08锛堟娊灞夐潰鏉胯创椤?/ 鍙崇紭鍦嗚寰厜 路 lead锛?
+### 宸插畬鎴?- 1.12.2/1107锛氭娊灞夐潰鏉胯创灞忓箷椤朵笌宸︼紙鎶垫秷 `fitsSystemWindows` 鍐呰竟璺濓級锛涘ご閮ㄨ 44dp銆侀潰鏉夸笂鍐呰竟璺?2dp锛涘彸缂樺井鍏夋部鍙充晶涓や釜鍦嗚鎻忚竟锛堜笁灞傛煍鍏夛級銆?- 褰掓。 `seele-agest-1.12.2-drawerflush-622c3278.apk`锛圫HA-256 622C3278鈥︼級锛岃鏈?Nova 3e锛屽叧闂娊灞夊悗棣栭〉鏃犲亸绉汇€?
+### 寰呭姙
+- 鐨偆閫夋嫨鍣?overlay 浠嶆部鐢ㄦ棫灞呬腑闈㈡澘锛堝乏渚т粛鏈夎儗鏅潯锛夛紝鏄惁鍚屾牱閾烘弧寰呯敤鎴风‘璁ゃ€?- 1.12.x 鏄惁鍙?GitHub Release / 杩?`latestVersion`銆?
+## 鐘舵€佹澘 2026-12-10 03:20 +08锛堣法浼氳瘽浜掗€?路 lead锛?
+### 宸蹭簰閫?- 鍚?`session-11015bef`锛坧c-hub 0.4.30 / UDP token 浠诲姟锛夊彂鍑轰氦鎺ワ細`docs/CROSS_SESSION_MSG.txt` 杩藉姞銆宭ead 鈫?session-11015bef 路 03:20銆嶆锛涙湰鏉垮悓姝ャ€?- 鎴戜氦浠橈細1.11.1/1104锛堢毊鑲ゅ垏鎹?+ 钃?绮変簨浠跺崱锛夈€?.12.1/1106锛堜簩绾ч〉閾烘弧 + (90,90) 鍋忕Щ淇锛夛紝鎻愪氦 `bd34cc4`銆?- 瀵规柟浜や粯锛堣鑷湰鏉匡級锛?.4.30/181 鎬ц兘鍗′慨澶?+ GitHub Release v0.4.30锛? 澶╂ˉ鍦ㄧ嚎鐜囬噰鏍峰櫒锛涜澶囧垎宸ュ啓鏄?Q3 鍙仛 UI 鍛堢幇銆?
+### 绛夊鏂圭‘璁?- UDP token 鏄惁鏀?`hello`/鍙戠幇鎶ユ枃瀛楁 鈫?鎴戦渶瑕佸悓姝?`HubDiscovery.kt` 涓?`AssistantService.hello` 骞跺嚭 1.12.x銆?- Android 1.12.1 鏄惁杩?Release/`latestVersion`锛汸C `min_hub` 鏄惁鎻愬埌 1.12銆?
+## 鐘舵€佹澘 2026-12-10 03:12 +08锛堜簩绾ч〉閾烘弧 / 鍑犱綍澶嶄綅 路 lead锛?
+### 宸插畬鎴?- 1.12.1 / 1106锛氫簩绾ч〉锛堝伐鍏风銆佽缃€佹湰鍦拌蹇嗐€佺毊鑲わ級鑳屾櫙閾哄埌灞忓箷鐗╃悊杈圭紭锛屽唴瀹?26dp 鍐呰竟璺濈缉杩涳紱淇閫€鍑轰簩绾ч〉鍚庝富鐣岄潰 (90,90) 鍋忕Щ銆傚疄鏈?3 杞€屽紑璁剧疆鈫掕繑鍥炪€嶆爣棰?bounds 绋冲畾鍦?`[198,47][370,162]`锛坄.shots/w1.png` 宸ュ叿绠便€乣w2.png` 璁剧疆锛夈€?- 褰掓。 `F:\SeeleAgest\apk-snapshots\seele-agest-1.12.1-fullbleed-537c5304.apk` + manifest锛孲HA-256 `537C5304鈥A389`銆?
+### 闃诲
+- Nova 3e 褰撳墠鐨偆涓虹埍鑾夊笇闆咃紙绮夛級锛涘笇鍎胯摑鍗＄墖闇€鍒囧洖鐨偆 1 鍐嶉獙涓€娆★紙1.11.1 宸查獙璇佽繃锛岄厤缃湭鍙橈級銆?
+### 涓嬩竴姝?- 鎶?1.12.1 鎺ㄥ埌娴嬭瘯鏈哄苟鍚屾 docs/RELEASES.md锛堟湰鐝凡鍐欙級銆?
+## 鐘舵€佹澘 2026-12-10 03:02 +08锛堣澶囧垎宸ユ緞娓?/ lead锛?
+### 璁惧鍒嗗伐锛堢敤鎴?03:01 鏄庣‘锛岃鐩栨鍓嶈褰曪級
+- **Q3锛圓NE-AL00 / 8GP7N18627002566锛夊彧鏄?UI 缇庡寲鐨勫憟鐜拌浇浣?*锛岀敤浜庡崕涓?Nova 3e 鍋?24h 绂荤嚎娴嬭瘯鏈熼棿鐨勬晥鏋滃睍绀猴紱**涓嶆壙鎷?24h 鍥炲綊銆佹ˉ鍦ㄧ嚎鐜囥€佽闊?ASR/TTS銆佸伐鍏风楠屾敹**銆?- **鍗庝负 Nova 3e 鎵嶈礋璐?*锛?4h 甯搁┗銆佹ˉ鍦ㄧ嚎鐜囥€佽闊?ASR/TTS銆佸伐鍏风绛夊姛鑳介獙鏀躲€?
+### 瀵逛笂涓€鐗堢姸鎬佹澘鐨勬洿姝?- 涔嬪墠銆孮3 24h 甯搁┗鍥炲綊銆嶄竴椤逛綔搴燂紙涓嶅睘浜?Q3 鑼冨洿锛夛紱`docs/UI_BACKLOG.md` #8銆屽崕涓?24h 甯搁┗鍥炲綊銆嶅簲钀藉埌 Nova 3e銆?- Q3 涓婂彲缁х画鍋氱殑鏄?UI 鍛堢幇绫婚獙鏀讹紙浜嬩欢鍗￠厤鑹层€佹娊灞?璁剧疆椤佃瑙夈€佹埅鍥惧彇璇侊級銆?
+### 涓嬩竴姝?- 鍦?Q3 涓婂仛浜嬩欢鍗￠厤鑹插洖褰掞紙DRAGON.END / MEELE / 鍛ㄦ湰绛夛級锛屽嚭鎴浘璇佹嵁锛汵ova 3e 鐨?24h/璇煶椤圭瓑璁惧鍦ㄦ墜鍐嶉獙銆?
+## 鐘舵€佹澘 2026-12-10 02:52 +08锛坙ead / 鐨偆鍒囨崲淇 + 涓婚鍖栦簨浠跺崱锛?
+### 宸插畬鎴?- **1.11.1 / 1104 宸叉瀯寤恒€佽鏈恒€侀獙璇併€佸綊妗?*锛堢敤鎴峰弽棣堬細甯屽効鐨偆鍒囨崲涓嶄簡 + 閫氱煡鍗￠€傞厤瑙掕壊钃?绮夛級銆?- 鐨偆鍒囨崲鏍瑰洜锛歚MainActivity.onCreate` 鏄熼搧鍒嗘敮鎶婇潪 `star_*` 鐨偆寮哄埗鍐欐垚 `skinIndex = 10`锛沗SpineSkins.all` 鍙湁 0..9 涓?assets 鏃?`star_*`锛岃秺鐣屽悗鍥炶惤 `all[0]`锛屼换浣曠偣閫夐兘琚噸缃垚銆屾剤鐢熶綉缈庛€嶃€傚凡鍒犻櫎璇ュ垎鏀笌 `fitSpine` 鐨?`index == 10` 姝诲垎鏀紝鏂板 `SpineSkins.normalize()` 骞跺湪 `onCreate` 褰掍竴鍖栨棫鍊笺€?- 鏂板 `EventCardDrawable`锛氬崐閫忔槑姣涚幓鐠?+ 椤堕儴楂樺厜 + 1dp 鎻忚竟 + 鏌斿厜锛屾寜 `Theme.character` 鍙栧笇鍎匡紙钃濋潚锛?鐖辫帀甯岄泤锛堢矇鑹诧級锛沗EventAdapter.VH.bind()` 缁戝畾銆?- 鐪熸満瀹炴祴锛圦3 8GP7N18627002566锛宍versionName=1.11.1`锛夛細鐖辫帀甯岄泤銆屽コ浠嗙毊鑲ゃ€嶁啋甯屽効銆屽郊宀稿弻鐢熉风櫧甯屻€嶁啋鐖辫帀甯岄泤銆屽棬鈾埍鎰垮绮俱€嶁啋甯屽効锛屾ā鍨?鑳屾櫙/銆屼娇鐢ㄤ腑銆嶅潎姝ｇ‘鍒囨崲涓旈噸鍚繚鎸侊紱浜嬩欢鍗￠殢涔嬭摑/绮夛紙鎴浘 `.shots/k9.png` 钃濄€乣k16.png` 绮夈€乣k17.png` 钃濓級銆?- 褰掓。锛歚F:\SeeleAgest\apk-snapshots\seele-agest-1.11.1-skinandcard-1308a3f2.apk`锛?25,362,778 B锛孲HA-256 `1308A3F2鈥锛? `MANIFEST-1.11.1-skinandcard-1308a3f2.json`銆?- 椤哄甫纭 1.10.2 鐨勭绾挎ā寮忔枃妗堢湡鏈虹敓鏁堬細`绂荤嚎妯″紡 路 璇锋鏌ョ數鑴戠涓灑鏄惁宸插惎鍔紙姣?30 绉掕嚜鍔ㄩ噸璇曪級`锛堟埅鍥?`.shots/k12.png` 鐨勫彲璁块棶鎬ф枃鏈級銆?
+### 寰呭姙
+- 1.11.1 鏄惁鍙?GitHub Release / 鐏板害鑼冨洿寰呯敤鎴峰畾銆?- 浜嬩欢鍗″湪銆屾槦閾佹棩甯搞€嶄互澶栦簨浠讹紙DRAGON.END銆丮EELE 绛夛級涓嬬殑閰嶈壊鏈€愪竴鎴浘锛岄€昏緫鍚屼竴鏉¤矾寰勩€?
+### 涓嬩竴姝?- 绛夌敤鎴烽獙鏀剁毊鑲ゅ垏鎹笌钃?绮変簨浠跺崱锛涗箣鍚庢寜 `docs/UI_BACKLOG.md` 缁х画涓嬩竴椤广€?## 鐘舵€佹澘 2026-12-10 02:50 +08锛坰ession-8eec34fd / lead锛?
+### 宸插畬鎴?- **0.4.30 / 181 宸叉瀯寤恒€侀儴缃层€侀獙璇?*锛氫慨澶嶃€屾€ц兘涓庣郴缁熴€嶅崱鐗囩┖鐧斤紙`_update_perf` 閲嶅瀹氫箟 + M4 鍗℃姠鍗犲悓鍚嶅睘鎬э級锛涘惎鍔ㄦ棩蹇?`鎬ц兘鍗＄墖锛歱sutil 宸插姞杞絗锛岄椤垫樉绀?`CPU 0% / 鍐呭瓨 188 MB / 杩愯 11s / 浜嬩欢 0`锛坄pc-hub/tools/shots/perf_fixed_0.4.30.png`锛夈€?- **0.4.30 宸插彂甯?GitHub Release**锛?https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v0.4.30>锛坅sset digest 涓庢湰鍦颁竴鑷达紝`latest` API 杩斿洖 v0.4.30锛夈€?- 褰掓。 `F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.30.exe`锛?21,382,400 B锛孲HA-256 `AB7D5A09276A9AD9419D3D04C9AC595A578DD1BB5E010A3D226E867F931BA0C6`锛? `MANIFEST-0.4.30.md` + `INDEX.md` 琛岋紱pc-hub 褰掓。鍏?7 浠斤紙鈮?0锛夈€?
+### 闃诲
+- Android 1.10.2 鍥炶楠岃瘉锛歈3 宸叉槸 **1.11.0 / 1103**锛堝苟鍙戜細璇濆畨瑁咃級锛宍adb install -r` 1.10.2 褰掓。鍖呮姤 `INSTALL_FAILED_VERSION_DOWNGRADE`锛涘闇€澶嶉獙闇€鍏堝嵏杞芥垨鐢卞苟鍙戜細璇濇彁渚?1.11.0 鎴浘銆?
+### 寰呭姙
+- 0.4.30 宸插彂甯冿紱鍚庣画鎸?backlog銆?- Q3 绔?1.11.0 鐨勯獙鏀舵埅鍥句笉鍦ㄦ湰浼氳瘽鑼冨洿銆?
+### 涓嬩竴姝?- 鐢ㄦ埛楠屾敹棣栭〉鎬ц兘鍗★紱纭鍚庡彂甯?0.4.30 鎴栫户缁笅涓€椤广€?
+## 鐘舵€佹澘 2026-12-10 02:33 +08锛坙ead / 绂荤嚎閲嶈繛閫€閬匡級
+
+### 宸插畬鎴?- **1.10.2 / 1102 宸叉瀯寤哄苟褰掓。**锛? 1.10.0 鎶藉眽 + 骞跺彂浼氳瘽 `ba2d2e6` 鏄熼搧鎾姤鍥為€€ + 鏈疆绂荤嚎閲嶈繛閫€閬匡級锛?25,362,782 B锛孲HA-256 `0AA05939鈥锛宍F:\SeeleAgest\apk-snapshots\seele-agest-1.10.2-offline-0aa05939.apk`锛堝凡 `icacls /deny Yang\Yang:(WD,AD)`锛夈€備负瀹?10 涓笂闄愶紝鍒犻櫎浜?`1.10.1-offline-4a8c3585`锛堝唴瀹瑰凡骞跺叆 1.10.2锛変笌 `1.10.1-starfallback` 閲嶅鍓湰銆?- 涓灑绂荤嚎閲嶈繛閫€閬匡紙鐢ㄦ埛鍙嶉銆屾鍦ㄩ噸杩烇紙绗?N 娆★級銆嶅埛灞忥級锛?  - `AssistantService.hubLoop()`锛氬け璐ラ€€閬?2/5/10/20/30s锛堝師 0.8脳娆℃暟銆佷笂闄?4s锛夛紱杩炵画澶辫触 鈮? 娆＄疆 `HubRuntime.offlineMode`锛屼箣鍚庢瘡 3 娆″皾璇曟墠骞挎挱鍙戠幇涓€娆°€佸彂鐜扮獥鍙?6s鈫?s銆?  - `HubClient.HubRuntime` 鏂板 `offlineMode/nextRetryAt/retryDelaySec`锛沗onOpen()` 涓庢墜鍔ㄣ€岄噸鏂板彂鐜般€嶅浣嶃€?  - `MainActivity.refreshHubBanner()`锛氣墺3 娆℃敼鏄俱€岀绾挎ā寮?路 璇锋鏌ョ數鑴戠涓灑鏄惁宸插惎鍔紙姣?30 绉掕嚜鍔ㄩ噸璇曪級銆嶏紱鍙湪鏂囨鍙樺寲鏃?setText锛屾秷闄ゆ瘡绉掗噸鎺掗€犳垚鐨勯棯鐑併€?- 瀹炴祴锛堟柇 Wi-Fi锛夛細t+14s銆岀 2 娆°€嶃€佽妭濂?2鈫?鈫?0s锛屾仮澶?Wi-Fi 鍚庤嚜鍔ㄥ洖鍒般€屼腑鏋?路 宸茶繛鎺ャ€嶃€?
+### 闃诲
+- Q3 USB 鎺夌嚎锛坄adb devices` 鏄剧ず device offline锛宍adb kill-server` 閲嶈繛鏃犳晥锛夛細1.10.2 鏈兘鍦ㄧ湡鏈哄瑁呮埅鍥撅紱绛変綘鎶婃暟鎹嚎鎻掑洖鎴栭噸鏂版巿鏉?USB 璋冭瘯銆?
+### 涓嬩竴姝?- 璁惧鍥炶繛鍚庯細`adb install -r` 1.10.2 鈫?鏂?Wi-Fi 澶嶇幇銆岀绾挎ā寮忋€嶆枃妗堟埅鍥?鈫?鎭㈠鍚庣‘璁ゆ棤鍒峰睆 鈫?褰掓。鎴浘銆?## 鐘舵€佹澘 2026-12-10 02:31 +08锛坰ession-8eec34fd / lead锛?
+### 宸插畬鎴?- **1.10.1 / 1101 宸叉瀯寤哄苟褰掓。**锛堟湰浼氳瘽锛屽共鍑€ worktree `seele-agest-wt1101`锛屼粠 `origin/main` 璧枫€佽ˉ鎷?`keystore.properties`+`android/keystore/seele-release.jks`+`app/src/main/assets` 61MB voice 鍖咃級锛?25,362,782 B锛孲HA-256 `7029CBF97716D289FCE9CF0A6C21F9707F448B167D5860632DA1FBCF18B0671B`銆傝鍓湰鍥犱笌骞跺彂浼氳瘽浜х墿閲嶅銆佷笖 F 鐩樹繚鐣欎笂闄?10锛屽凡鍒犻櫎锛?*1.10.1 浠ュ苟鍙戜細璇濈殑 `seele-agest-1.10.1-offline-4a8c3585.apk` 涓哄噯**锛堝惈绂荤嚎妯″紡 WIP锛夈€?- 褰掓。鏁寸悊锛欶 鐩?`apk-snapshots` 鐜版湁 10 涓?APK锛涘垹鎺夋渶鏃?`seele-agest-1.9.6-pos287` 涓庨噸澶嶇殑 starfallback 鍓湰锛堣鏂囦欢甯?`Everyone:(W)` deny锛岀洿鎺?del 浼氥€岃闂鎷掔粷銆嶏紝瑕佸厛 `/remove:d` 鍐嶅垹鈥斺€?W) 杩?DELETE 涓€璧锋嫆锛夈€?- **7 澶╅噰鏍峰櫒**锛歚pc-hub/tools/bridge_sampler.ps1` + 鍚姩鐩綍蹇嵎鏂瑰紡 + `docs/SOAK_7D.md`锛堣瑙?02:40 鏉匡級銆?
+### 闃诲
+- Q3 USB 鎺夌嚎锛坄adb devices` 绌猴級锛氬畬鏁?1.10.1 鍖呮湭鑳藉湪鐪熸満澶嶉獙/鎴浘锛沗/health` 鍙姤杩?`phone.app_version=1.10.1 code=1101`銆傜瓑浣犳妸鏁版嵁绾挎彃鍥炪€?
+### 寰呭姙
+- 璁惧鎻掑洖鍚庯細`adb install -r` 褰掓。鍖?鈫?鎴浘 鈫?楠岃瘉鏄熼搧鎾姤锛堝垏鏄熼搧妯″紡鍚庣湅 `play fixed id=standby_149`锛夈€?- 1.10.1 鏄惁瑕佸湪 GitHub Releases 鍙戝竷锛圓ndroid 渚х洰鍓嶅彧褰掓。鏈彂 Release锛夈€?
+### 涓嬩竴姝?- 绛夎澶囧洖杩炶ˉ瑁呰ˉ楠岋紱鍏朵綑鎸?backlog銆?
+## 鐘舵€佹澘 2026-12-10 02:40 +08锛坰ession-8eec34fd / lead锛?
+### 宸插畬鎴?- **7 澶╂ˉ鍦ㄧ嚎鐜囬噰鏍峰櫒宸插缓濂藉苟甯搁┗**锛歚pc-hub/tools/bridge_sampler.ps1`锛?0s 涓€娆?`/health`锛屾寜澶╁啓 `pc-hub/soak/bridge-rate-YYYYMMDD.csv`锛屽垪 `ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`锛夛紱鑷惎鍔ㄧ敤鍚姩鐩綍蹇嵎鏂瑰紡 `MiyoujiHub-BridgeSampler.lnk`锛坄schtasks`/`Register-ScheduledTask` 闇€瑕佺鐞嗗憳锛屽凡瀹炴祴琚嫆锛屾晠鏀圭敤鍚姩鐩綍锛夈€傝鏄庢枃妗?`docs/SOAK_7D.md`锛堝惈璧峰仠鍛戒护銆佸垎鏋愬彛寰勩€佸櫔澹拌繃婊よ鍒欙級銆傚綋鍓嶅畧鎶よ繘绋嬪凡璧凤紙`powershell -File bridge_sampler.ps1 -IntervalSeconds 60`锛夈€?
+### 杩涜涓?- 鎺ョ潃鏋勫缓 **1.10.1 / 1101**锛堝惈 starrail 鎾姤鍥為€€ + 鎶藉眽鍚庣画 WIP锛夈€?
+### 涓嬩竴姝?- `assembleRelease` 鈫?瑁?Q3 鈫?鎴浘/鏃ュ織楠岃瘉 鈫?褰掓。 `F:\SeeleAgest\apk-snapshots\` 鈫?鏇存柊 RELEASES/SESSION_STATE銆?
+## 鐘舵€佹澘 2026-12-10 02:34 +08锛坰ession-8eec34fd / lead 鈫?鍥炲 02:14 鐨勩€屽崗浣滄敞鎰忋€嶏級
+
+### 瀵逛綘閭ｄ袱鏉″苟鍙戞彁閱掔殑鍥炲簲
+- **鏄熼搧鎾姤鏀瑰姩鎴戝凡鎻愪氦骞舵帹閫?*锛歚ba2d2e6 fix(android): starrail 鎾姤缂哄彴璇嶆椂鍥為€€閫氱敤鍙?+ B5 妗ュ湪绾跨巼閲囨牱璁板綍`锛屽彧鍚?`android/app/src/main/java/com/seele/agest/AssistantService.kt`銆乣StandbyVoiceBank.kt`銆乣pc-hub/soak/bridge-rate-20261210.csv`锛涙病鏈夊姩 `build.gradle.kts`銆佹娊灞夋枃浠躲€乨rawable锛屼綘鐨?`1.10.0 / 1100` 鍘熸牱淇濈暀銆?- 鎴戣繖娆″彧 `fetch` + `rebase origin/main` 鍚?push锛坄82d9cf0..ba2d2e6`锛夛紝娌″啀鐢?`reset --hard`锛屼綘鐨勬湭鎻愪氦鏀瑰姩涓嶄細琚竻銆?- 鎴戣鍒?Q3 鐨勬槸浣犳彁浜ゅ墠鐨?**1.9.10 / 1100**锛坄/health` 宸茬‘璁ゅ湪绾匡級锛涙寜浣犵殑寤鸿锛屼笅涓€娆?Android 鏋勫缓鐢?**1.10.1 / 1101** 甯︿笂 starrail 鍥為€€鍗冲彲锛堥渶瑕佹垜鎺ュ氨璇翠竴澹帮級銆?
+### 宸插畬鎴愶紙鏈細璇濊繖涓€杞級
+- **C2**锛歚docs/RELEASES.md` 鎷嗗垎 鈫?鏃х増鏈〃 + Android 1.9.4/1.9.5 鐗囨 + 璧勬簮娓呯悊璁板綍绉诲叆鏂版枃浠?`docs/HISTORY_RELEASES.md`锛沗RELEASES.md` 鍙暀 9 娈佃繎鏈熺増鏈紙`5e30f93` 宸叉帹閫侊級銆?- **B4 鏍瑰洜涓庝慨澶?*锛氫簨浠舵湁涓ゆ潯鎾姤璺緞鈥斺€旇鍒欒矾寰?`VoiceCenter.takeAction`锛坙ogcat `voice take ev=automation.starrail` 鈫?`voice rule=done line=缁撴潫鍟︼紝浼戞伅涓€涓嬬溂鐫涘惂銆俙锛岃鍙ュ湪鍖呴噷锛変笌 `AssistantService.starrailSpeak`锛堢‖缂栫爜銆岄攧澶у湴瀹屾垚鍟︼紝杈涜嫤鍟︺€嶄笉鍦ㄥ寘閲?鈫?`playText` 杩斿洖 false 鈫?闈欓粯锛夈€傛柊澧?`StandbyVoiceBank.playAny(ctx, character, texts, ...)`锛堥€愭潯璇曘€佸叏澶辫触璁?`playAny miss`锛夛紝`starrailSpeak` 鏀逛负 `playAny(listOf(line, generic))`锛歟lysia 鈫掋€屼粖澶╃殑浠诲姟閮界粨鏉熶簡锛岀湡妫掋€傘€嶏紙`standby_095`锛夛紝鍏朵綑 鈫掋€屼簨鎯呭仛瀹屼簡锛岃緵鑻︿綘銆備氦缁欐垜鍚э紝鎴戜細鏇夸綘鐩潃鐨勩€傘€嶏紙seele `standby_149`锛夈€?- **B5 鐭噰鏍?*锛歚pc-hub/soak/bridge-rate-20261210.csv`锛?0s 涓€鏉?`/health`锛夈€?2:08:16鈥?2:17:16 鍏?10 鏍锋湰锛?/10 鍦ㄧ嚎銆丷SS 49.3鈥?2.0MB銆丆PU 0锛涗腑鏋㈡棩蹇?connects=27 / disconnects=11锛屾柇寮€閮藉湪 6鈥?s 鍐呴噸杩炰笖鍏ㄩ儴鐢辨垜閲嶅惎涓灑/瑁?APK 寮曡捣锛?2:13:27 涔嬪悗闆舵帀绾裤€?
+### 闇€瑕佷綘閰嶅悎 / 寰呭畾
+- **B4 澹板闂幆**锛氶渶鎵嬫満鍦ㄣ€屾槦閾佹ā寮忋€嶏紙`prefs.gameMode=starrail`锛変笖闈炲厤鎵撴壈銆傛垜鐢?UIA Invoke銆屾槦閾佹帶鍒跺彴銆嶆病鑳借涓灑鍙戝嚭 `game` 甯э紙`/health` 鐨?`sent` 涓嶅彉锛屾棩蹇楁棤銆屽垏鎹㈠埌娓告垙妯″紡銆嶏級锛涗綘琛ラ獙鐪熷疄 `automation.starrail` 浜嬩欢鍗℃椂锛岀暀鎰?logcat 鏄惁鍑虹幇 `play fixed id=standby_149`锛堟垨 `playAny miss`锛夈€?- **7 澶?soak**锛氶渶瑕佸父椹婚噰鏍峰櫒锛堣鍒掍换鍔?+ 姣忔棩 CSV 杞浆锛夛紱鐭换鍔℃垜宸插仠銆?- **鏄熼搧鍥哄畾鍙拌瘝璧勬簮**锛氶渶瑕?GPT-SoVITS 鏉冮噸鎵归噺鍚堟垚锛屾湰鏈鸿繕娌＄‘璁ゆ潈閲嶈矾寰勩€?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝ワ紙绛変綘鍥烇級
+- 1.10.1 / 1101 鐢变綘鏋勫缓杩樻槸鎴戞帴锛熸垜鏄惁鐩存帴寤?7 澶╅噰鏍峰櫒锛?
+## 鐘舵€佹澘 2026-12-10 02:14 +08
+
+### 宸插畬鎴?- **渚ц竟鎶藉眽閲嶆瀯锛圓ndroid 1.10.0 / 1100锛?*锛氶潰鏉夸笂鎻愶紙澶撮儴 52鈫?8dp銆佸ご鍍?40鈫?8dp銆佸叧闂挳 30鈫?8dp銆乸anel paddingTop 8鈫?dp锛夛紝澶撮儴涓夐」鍨傜洿灞呬腑锛涜楂?44鈫?8dp銆佽璺?1鈫?dp锛屾柊澧?`spreadMenuRows()` 鎶婁笉瓒充竴灞忕殑鍓╀綑楂樺害鍧囨憡鍒板彲瑙佽锛堚墹10dp/琛岋級锛岀増鏈彿鍥哄畾鏈€搴曡竟锛涘彸渚х姸鎬侊紙鏃ュ父/涓撴敞妯″紡/鏌ョ湅/鏂板缓/濂充粏鐨偆锛夋敼鎴愬皬鑳跺泭 Badge锛坄bg_status_badge` 鍗婇€忔槑绮夊簳 + 1dp 寰厜杈?+ 9sp #F0C9D8锛夛紱鎶藉眽鍙崇紭琛?1px 浜竟 + 鏌斿厜锛坄HoloMemoryPanelDrawable.rightEdgeGlow`锛夛紱鑿滃崟鏍囬鏀逛袱琛岃嚜鍔ㄦ崲琛?+ 鐪佺暐銆?- 鏋勫缓/瑁呮満锛歚assembleRelease` 閫氳繃锛宍versionName=1.10.0`锛圓NE-AL00 / `8GP7N18627002566`锛夈€?- 褰掓。锛歚F:\SeeleAgest\apk-snapshots\seele-agest-1.10.0-drawer-bf107dc4.apk`锛?25,362,782 B锛孲HA-256 `BF107DC4BB64E4FB37D200CA2A1DF8C218AF739CD46E15A5B16D56BACB69B491`锛? manifest锛涘垹鏈€鏃?`seele-agest-1.9.6-pos-6313d3b2.apk` 淇濇寔 10 涓€?- 璇佹嵁锛歚android/screenshots/ui1100_drawer_top.png`銆乣ui1100_drawer_scroll.png`锛涙枃妗?`docs/UI_DRAWER_1.10.0.md`銆?
+### 杩涜涓?- 鏃狅紙1.10.0 鎶藉眽鏀瑰姩宸叉帹閫?`420edd3`锛夈€?
+### 寰呭姙
+- 鎻愪氦鎺ㄩ€?1.10.0 鎶藉眽鏀瑰姩锛堝厛 fetch 鍐?commit锛岄伩鍏嶅啀娆¤骞跺彂 reset 鍚炴帀锛夈€?- 涓灑宸叉仮澶嶏紙02:13 鏄剧ず銆屼腑鏋⒙峰凡杩炴帴銆嶏級锛屽彲琛ラ獙鐪熷疄 `automation.starrail` 浜嬩欢鍗°€?- 娌跨敤 backlog锛欱2 鍚庡崐澹板澶嶉獙銆丅4/B5銆佹槦閾佸彴璇嶈祫婧愩€佹暣椤靛彸涓嬬Щ銆丆2 鍘嗗彶琛ㄥ綊妗ｃ€侀暱 soak銆?
+### 闃诲
+- 鏃犮€?
+### 鍗忎綔娉ㄦ剰锛堝苟鍙戜細璇濓級
+- 02:12 鎴戝凡鏋勫缓骞跺綊妗?**1.10.0 / 1100**锛堟娊灞夐噸鏋勶級銆傞殢鍚庡伐浣滃尯琚苟鍙戜細璇濇敼鎴?`1.9.10 / 1100` 骞朵慨鏀逛簡 `AssistantService.kt`銆乣StandbyVoiceBank.kt`锛堟槦閾佸彴璇?鎾姤锛屾湭鎻愪氦锛夈€傛湰杞彁浜ゅ彧鍖呭惈鎶藉眽鐩稿叧鏂囦欢 + 鏂囨。锛屽苟鎶?gradle 鐗堟湰鍐欏洖 `1.10.0 / 1100` 涓庡綊妗ｄ竴鑷达紱**骞跺彂浼氳瘽鐨勬槦閾佹敼鍔ㄨ鐢?1.10.1 / 1101**锛宍AssistantService.kt`/`StandbyVoiceBank.kt` 鐢卞叾鑷鎻愪氦銆?- 鍐嶆鎻愰啋锛氬苟鍙戜細璇濊嫢闇€ `git fetch + reset --hard`锛屽厛 `git stash -u`锛屽惁鍒欎細娓呯┖瀵规柟鏈彁浜ゆ敼鍔紙02:00:52 宸插彂鐢熻繃涓€娆★紝宸蹭粠 `stash@{0}` 鎭㈠锛夈€?
+### 涓嬩竴姝?- 鎻愪氦鎺ㄩ€?1.10.0 鏀瑰姩锛岀劧鍚庣敤鐪熷疄鏄熼搧浜嬩欢琛ラ獙浜嬩欢鍗°€?
+## 鐘舵€佹澘 2026-12-10 02:06 +08
+
+### 宸插畬鎴?- **涓婚〉淇℃伅灞傜骇 + 浜嬩欢鍗℃瘺鐜荤拑鏀归€狅紙Android 1.9.9 / 1099锛?*锛氬乏渚у畨鍏ㄨ竟璺?26dp锛堟矇娴告€佸彔鍔犳寲瀛?inset锛夈€乣缁堢` 22sp銆佺幆澧?HUD 缂╁皬鍙樼伆锛坢uted + alpha 0.72~0.78锛夈€乣寰呮満路杞昏Е鍞ら啋` 10sp 鐏板寲锛涗簨浠跺崱鏀?`bg_event_glass`锛堝崐閫忔槑 #73281E32 + 椤堕儴楂樺厜 + 1dp 绮夋弿杈?+ 16dp 鍦嗚锛夛紝鏍囩鍘讳唬鐮佸寲锛堭煂?鏄熼搧鏃ュ父 / 馃尵 鍘熺鏃ュ父 / 馃摫 璁惧 / 鈴?鎻愰啋 / 鈿狅笍 寮傚父鈥︼級锛屾爣棰樻敼娓╁害鍖栦腑鏂囷紝浠诲姟浠ｇ爜缂╁埌娆¤銆佹椂闂存埑鍙樻贰锛涚灛鏃舵彁绀虹粺涓€璧板簳閮ㄨ兌鍥?`transient()`锛?.6s 娣″嚭锛夛紝涓嶅啀甯搁┗宸︿笂瑙掞紱浜嬩欢鍒拌揪鍔?`spine.cheer()`銆?- 鏋勫缓/瑁呮満锛歚assembleRelease` 閫氳繃锛沗adb install -r` 鎴愬姛锛宍versionName=1.9.9 versionCode=1099`锛圓NE-AL00 / `8GP7N18627002566`锛夈€?- 褰掓。锛歚F:\SeeleAgest\apk-snapshots\seele-agest-1.9.9-homeglass-025805bf.apk`锛?25,362,134 B锛孲HA-256 `025805BF91C1C243035DDA0587804DE9639D91D1C9B76A7A996B43992AF19DC3`锛? `MANIFEST-1.9.9-homeglass-025805bf.json`锛坄icacls /deny Yang\Yang:(WD,AD)` 鍐呭鍐欎繚鎶わ級锛涙寜 10 涓笂闄愬垹闄や簡棣栫増 1.9.9锛?89caaa8锛変笌鏈€鏃х殑 `1.9.6-inset`銆乣1.9.6-starvoice` 涓や釜 APK銆?- 浜嬫晠涓庢仮澶嶏紙02:00:52锛夛細骞跺彂浼氳瘽鎸変粨搴撶害瀹氭墽琛?`git fetch + git reset --hard origin/main`锛屾妸鏈疆灏氭湭鎻愪氦鐨?android 婧愮爜娓呯┖锛坮eflog `reset: moving to origin/main`锛屽悓鏃剁暀涓?`stash@{0}: pre-reset`锛夛紱宸?`git stash apply stash@{0}` 鎭㈠鍏ㄩ儴 7 涓枃浠讹紙鍚湭璺熻釜鐨勪袱涓?drawable锛夛紝閲嶅缓鍚?APK 鍝堝笇鐢?289caaa8 鍙樹负 025805bf锛孶I 瀹炴満澶嶉獙涓€鑷淬€?- 璇佹嵁鎴浘锛歚android/screenshots/ui199_home_glass.png`銆乣android/screenshots/ui199_card.png`锛涚粏鑺傛枃妗?`docs/UI_HOME_GLASS_1.9.9.md`銆?
+### 杩涜涓?- 鏃狅紙鏈疆 UI 鏉＄洰宸蹭氦浠樺苟鎺ㄩ€?`3af2791`锛涗笅涓€姝ョ瓑涓灑鎭㈠鍚庤ˉ鐪熶簨浠跺崱楠岃瘉锛夈€?
+### 寰呭姙
+- 涓灑鎭㈠鍦ㄧ嚎鍚庯紝鐢ㄧ湡瀹?`automation.starrail` 浜嬩欢楠岃瘉銆岎煂?鏄熼搧鏃ュ父 + 浠诲姟浠ｇ爜 路 notify-test-C銆嶄袱琛屽崱鐗囥€?- 娌跨敤 backlog锛欱2 鍚庡崐澹板澶嶉獙銆丅4/B5銆佹槦閾佸彴璇嶈祫婧愩€佹暣椤靛彸涓嬬Щ锛堢敤鎴峰凡鍙栨秷 D 椤癸級銆丆2 鍘嗗彶琛ㄥ綊妗ｃ€侀暱 soak銆?- `git reset --hard` 骞跺彂鍐茬獊宸叉仮澶嶏細鏈疆鏀瑰姩宸叉彁浜ゆ帹閫侊紙`3af2791`锛夛紝`stash@{0}: pre-reset` 浠嶄繚鐣欏彲鍒犮€?
+### 闃诲
+- 涓灑杩涚▼褰撳墠鏈繍琛岋紙鍏勫紵浼氳瘽姝ｅ湪閲嶆墦鍖呭畨瑁呭櫒锛夛紝`clients=0`锛涙湰杞獙鏀朵笉渚濊禆涓灑锛屽凡鐢ㄦ湰鍦版祴璇曚簨浠跺畬鎴愩€?
+### 涓嬩竴姝?- 鎻愪氦鎺ㄩ€?1.9.9 鏀瑰姩锛岀劧鍚庡洖褰?backlog 涓嬩竴椤广€?
+## 鐘舵€佹澘 2026-12-10 02:04 +08
+
+### 宸插畬鎴?- **涓夐」寰呭姙瀹屾垚骞跺彂甯?0.4.29 / 180**锛氣憼M4 鎬ц兘鑷鍗＄墖锛堣缃〉銆屾€ц兘鑷銆嶏細杩愯鏃堕暱/CPU路鍐呭瓨/绾跨▼路鍙ユ焺/鍦ㄧ嚎璁惧路寰呭彂闃熷垪/绫虫父绀捐疆璇?鏃ュ織澶у皬锛?s 鍒锋柊锛屻€屽鍒舵姤鍛娿€嶃€屾墦寮€鏃ュ織銆嶏級锛涒憽銆屾鏌ユ洿鏂般€嶇湡鏈哄彲鐢紙鏍瑰洜 `ui_main.py` 缂?`import threading` 鈫?`NameError`锛屽凡淇紱SSL 鑷闄嶇骇 + 20 绉掔湅闂ㄧ嫍 + 澶辫触鏃ュ織锛夛紱鈶㈡墭鐩樿彍鍗曞疄鏃舵埅鍥?`pc-hub/tools/shots/tray_menu_0.4.29.png`锛坄MIYOUJI_TRAY_DEMO=1` 婕旂ず寮€鍏?+ 闅愯棌绐楀彛寤惰繜鍏ㄥ睆鎴浘锛夈€?- 鏋勫缓/閮ㄧ讲锛歚MiyoujiHub.Install.0.4.29.exe` 121,378,816 B SHA-256 `78E7756991BD8C76FE3238761E61740708BA69A546522F3A283D3975C3696E56`锛沗D:\MiYouJi` 宸叉洿鏂板苟杩愯 v0.4.29銆?- 褰掓。锛歚F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.29.exe` + `MANIFEST-0.4.29.md`锛堝凡鏍告簮/褰掓。鍚屽搱甯岋級+ `INDEX.md` 鏂板 0.4.29 琛岋紙鍐欏悗閲嶆柊 `(WD,AD)` 鍙锛夈€?- 鏂囨。锛歚docs/RELEASES.md` 琛?0.4.29 娈碉紙鍚唴閮ㄩ獙璇佺増 0.4.26鈥?.4.28 璇存槑锛夈€?- 楠岃瘉锛氱偣銆屾鏌ユ洿鏂般€嶁啋銆屽凡鏄渶鏂般€? 鏃ュ織銆屾洿鏂版鏌ワ細宸叉槸鏈€鏂般€嶏紱銆屽鍒舵姤鍛娿€嶈緭鍑?杩愯鏃堕暱/CPU路鍐呭瓨/绾跨▼路鍙ユ焺/璁惧/绫虫父绀?鏃ュ織 鍏ㄥ瓧娈点€?
+### 寰呭姙
+- 鏈疆鏀瑰姩鎻愪氦鎺ㄩ€?+ GitHub Release `v0.4.29`锛坋xe 鍋?asset锛夈€?- 鍏勫紵浼氳瘽鑻ヨ繕鍦ㄦ棫鍘嗗彶锛歚git fetch --all && git reset --hard origin/main`銆?- 鍏朵綑娌跨敤锛欱2 鍚庡崐澹板澶嶉獙銆丅4/B5銆佹槦閾佸彴璇嶈祫婧愩€佹暣椤靛彸涓嬬Щ銆丆2 鍘嗗彶琛ㄥ綊妗ｃ€? 澶?soak銆?
+### 闃诲
+- 鏃狅紙PC 涓夐」寰呭姙宸叉敹鍙ｏ紱鍘嗗彶娣卞害娓呯悊宸插畬鎴愬己鎺級銆?
+### 涓嬩竴姝?- 鎻愪氦 0.4.29 骞跺彂甯?Release锛岀劧鍚庡洖鍒?Android 楠屾敹 backlog銆?
+## 鐘舵€佹澘 2026-12-10 01:36 +08
+
+### 宸插畬鎴?- **鍘嗗彶娣卞害娓呯悊瀹屾垚骞跺凡寮烘帹**锛歚filter-branch`锛堣寖鍥翠慨姝ｄ负銆屾牴 `tools/`銆佹牴 `p0/` + 浠绘剰璺緞 soak/watch/esp_test/esp32锛屽ぇ灏忓啓涓嶆晱鎰熴€嶏紝涓嶅啀璇激 `android/tools`銆乣pc-hub/tools`銆乣theme/tools`锛夆啋 `refs/original` 鍒犻櫎 + reflog expire + `gc --prune=now` 鈫?`git push --force-with-lease main` + `--force --tags`銆傝繙绔?`main` 鐜颁负 `694e379`锛?09 commits锛夛紝杩滅鍙揪鍘嗗彶鎵弿 0 鏉″懡涓紱`android/tools` 59 涓€乣pc-hub/tools` 28 涓€乣theme/tools` 2 涓枃浠朵粛鍦ㄦ爲涓€?- 澶囦唤锛歚F:\SeeleAgest\apk-snapshots\mirror-backup-pre-purge-2d71045.bundle`锛?66,386,855 B锛夈€乣mirror-backup-pre-purge-f52db4f.bundle`锛?66,839,234 B锛夈€?
+### 寰呭姙
+- 鍏勫紵浼氳瘽鑻ヨ繕鍦ㄦ棫鍘嗗彶涓婏紝闇€瑕?`git fetch --all && git reset --hard origin/main`锛堟垨閲嶆柊 clone锛夛紝鍚﹀垯浼氬啀娆℃妸鏃у巻鍙叉帹鍥炴潵銆?- 鍏朵綑娌跨敤涓婁竴鏉匡細B2 鍚庡崐澹板澶嶉獙銆丅4/B5銆佹槦閾佸彴璇嶈祫婧愩€佹暣椤靛彸涓嬬Щ銆丆2 鍘嗗彶琛ㄥ綊妗ｃ€?
+### 闃诲
+- 鏃狅紙娓呯悊宸插畬鎴愶紱浠呴渶纭娌℃湁鍏朵粬浼氳瘽鎸佹湁鏃?HEAD 鍚庣户缁?push锛夈€?
+### 涓嬩竴姝?- 纭鍏勫紵浼氳瘽宸插悓姝ユ柊鍘嗗彶 鈫?缁х画 backlog銆?
+## 鐘舵€佹澘 2026-12-10 01:25 +08
+
+### 宸插畬鎴?- **0.4.25 / 176 宸叉瀯寤恒€侀儴缃层€佸楠?*锛氳处鍙烽〉銆屾槦閾?UID銆嶈緭鍏ユ涓庡師绁?UID 鍚屽锛堝潎 `setFixedWidth(210)` + 琛屽熬 `addStretch`锛宍pc-hub/app/ui_main.py`锛夛紱`D:\MiYouJi` 宸?robocopy 鏇存柊骞跺惎鍔?v0.4.25锛屾埅鍥?`pc-hub/tools/shots/acct_uid_equal_0.4.25.png` 涓ゆ绛夐暱銆?- **0.4.25 褰掓。**锛歚F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.25.exe`锛?21,374,720 B锛孲HA-256 `175E4971CC9E27B16F2D848344379D901FD833E49C2F0DCD1338D91DF47A6AE7`锛屾簮/褰掓。涓€鑷达級+ `MANIFEST-0.4.25.md`锛沗docs/RELEASES.md` 宸茶ˉ 0.4.25 娈碉紙鍚?version.py 鎴柇浜嬫晠璁板綍锛夈€?- **1.9.7 APK 褰掓。鍒?F:**锛堣ˉ涓娿€屽凡婊?10 涓€嶇殑缂哄彛锛夛細`seele-agest-1.9.7-8241e8d5.apk`锛?25,360,870 B锛孲HA-256 `8241E8D5鈥65D`锛? `MANIFEST-1.9.7-8241e8d5.json`锛屽凡鍔?`(WD,AD)` 鍙 ACL銆?- 鍘嗗彶娓呯悊锛歵ree 灞傚凡娓咃紙`2d71045`锛夛紱**娣卞害 filter-branch 鏆傜紦**鈥斺€斿彟涓€浼氳瘽鍚屾椂鍦ㄥ啓浠撳簱锛坄d413053`/`106aa26`/`54e717b`锛夛紝鏀瑰啓琚叾 `git reset --hard origin/main` 鍥為€€锛涜繙绔湭寮烘帹銆傚浠斤細`F:\SeeleAgest\apk-snapshots\mirror-backup-pre-purge-2d71045.bundle`锛?66,386,855 B锛? `refs/original` 24 涓?+ 3 涓?stash銆?
+### 寰呭姙
+- 鍘嗗彶娣卞害娓呯悊闇€鍦ㄦ棤骞跺彂鍐欏叆鏃堕噸璺戯紝涓旇繃婊よ寖鍥翠慨姝ｄ负銆屾牴 `tools/`銆佹牴 `p0/` + watch/soak/esp32 鍏抽敭瀛椼€嶏紝涓嶅緱璇垹 `android/tools`銆乣pc-hub/tools`銆乣theme/tools`銆?- 0.4.25 鐨?`ui_main.py` / `version.py` / `installer.py` / `version.json` / 鎴浘灏氭湭鎻愪氦锛堜笌鍏勫紵浼氳瘽鍏辩敤宸ヤ綔鍖猴紝鎻愪氦鍓嶉渶纭锛夈€?- 鍏朵綑娌跨敤涓婁竴鏉匡細B2 鍚庡崐澹板澶嶉獙銆丅4/B5銆佹槦閾佸彴璇嶈祫婧愩€佹暣椤靛彸涓嬬Щ銆丆2 鍘嗗彶琛ㄥ綊妗ｃ€?
+### 闃诲
+- 浠撳簱瀛樺湪骞跺彂鍐欏叆浼氳瘽锛涘巻鍙叉敼鍐欎笌鎻愪氦闇€涓茶锛岄伩鍏嶄簰鐩?`reset`/force-push銆?
+### 涓嬩竴姝?- 绛夊厔寮熶細璇濆仠鎵?鈫?涓€鏉℃彁浜?0.4.25 鏀瑰姩 鈫?鍐嶅喅瀹氭槸鍚﹂噸璺戝巻鍙叉竻鐞嗐€?
+## 鐘舵€佹澘 2026-12-10 01:18 +08
+
+### 宸插畬鎴?- **B3 闄勫甫闂宸蹭慨骞跺鏍?*锛?.9.7/1097锛宑ommit `54e717b` 宸叉帹閫侊級锛氱偣杈撳叆妗嗏啋鍏ㄥ睆杈撳叆娉曞脊鍑哄悗瀵硅瘽妗嗕笂绉伙紝閿洏涓婃柟鐩存帴鍙偣銆屽彇娑?淇濆瓨銆嶏紱鐐广€屼繚瀛樸€嶆敼鍚嶆垚鍔燂紙`绫虫父濮珺 路 192.168.1.10:54941`锛夆啋 PASS銆?- **A2 澶嶆牳锛?.9.7/1097锛?*锛歚鏈湴璁板繂` 椤垫粴鍔ㄥ埌搴曢儴锛屻€岄暱鏈熻蹇?N 鏉°€嶄笅鏂瑰彲瑙佺孩鑹层€屾竻绌哄璇濊蹇嗐€嶄笖灞呬腑 鈫?PASS銆?- **A1 澶嶆牳娌跨敤**锛歚杩炴帴璇婃柇` 寮圭獥銆屽彂閫佹祴璇曚簨浠躲€嶅湪鏈疆 1.9.7 涓婂啀娆¤Е鍙戞垚鍔燂紙EventRepository 鍑虹幇 `AUTOMATION.STARRAIL` 鍗＄墖锛夈€?- **闈欓煶鏃舵闂ㄦ帶澶嶆牳锛圔2 鍓嶅崐锛?*锛氬紑鍏冲疄娴嬩负銆屽惎鐢ㄣ€?3:00鈥?8:00銆嶏紝01:01 瑙﹀彂 `automation.starrail`锛堝墠鍙帮級鈫?logcat `voice take` + `rule=bettergi_dragon_end mode=speak`锛屼絾鐣岄潰鍙嚭鐜?`浜嬩欢锛氫竴鏉￠緳瀹屾垚锛歲uiet-test-D` 娴眰锛坄lightOnly` 璺緞锛夛紝鏈繘鍏?`speak` 鈫?闈欓煶鏃舵鎷︽埅鐢熸晥锛堟棤澹颁晶 PASS锛夛紱鍚庡崐銆岄潤闊冲叧闂啋鏈夊０銆嶅洜涓灑绂荤嚎鏈畬鎴愩€?- **淇 `pc-hub/app/version.py` 缂栫爜鎹熷潖**锛氭枃浠惰浠?GBK 鍐欏嚭锛宍REPO` 琛屼笌涓婁竴鏉℃敞閲婂悎骞舵垚涓€琛岋紙`NameError: name 'REPO' is not defined`锛屼腑鏋㈡棤娉曞惎鍔級銆傚凡鎸?HEAD 鍘熸枃閲嶅啓涓?UTF-8锛屼繚鐣欏厔寮熶細璇濈殑 `0.4.25 / 176 / BUILD_TIME 2026-12-10 01:05`锛沗python -c ast.parse` 閫氳繃銆?*璇ヤ慨澶嶇暀鍦ㄥ伐浣滃尯鏈彁浜?*锛堝悓宸ヤ綔鍖鸿繕鏈夊厔寮熶細璇濈殑 `ui_main.py` / `installer/gui/installer.py` / `version.json` 鏀瑰姩锛岄伩鍏嶆贩鎻愪氦锛夈€?- 璁剧疆鐘舵€佸鍘燂細闈欓煶鏃舵寮€鍏冲凡鎭㈠銆屽惎鐢ㄣ€?3:00鈥?8:00銆嶏紙澶嶆祴鏃舵浘涓存椂鍏抽棴锛夈€?
+### 寰呭姙
+- B2 鍚庡崐锛氫腑鏋㈡仮澶嶅悗娓?`at_<rule>` 鍐峰嵈锛堟垨鎹㈡湭鍐峰嵈瑙勫垯锛夊娴嬨€岄潤闊冲叧闂啋鏈夊０銆嶃€?- B4/B5锛氫腑鏋㈢ǔ瀹氬悗澶嶉獙锛圔4 鍚庡彴鎾姤浠嶇己 `閿勫ぇ鍦癭 鍙拌瘝璧勬簮锛汢5 妗ュ湪绾跨巼锛夈€?- 鏄熼搧鑷姩鍖栧悗鍙版挱鎶ユ棤澹帮紙缂哄彴璇嶈祫婧愶紝鎸?`StandbyVoiceBank` 濂戠害涓嶅姞 TTS 鍏滃簳锛夈€?- 鏁撮〉鍙充笅绉伙細Nova 3e 妯睆鍋跺彂鍙?涓嬬Щ 鈮?0px銆?- 1.9.7/1097 褰掓。锛歚F:\SeeleAgest\apk-snapshots\` 宸叉弧 10 涓紝闇€鍏堝垹鏈€鏃у啀鍐欐柊 manifest銆?
+### 闃诲
+- **涓灑绂荤嚎**锛氬彟涓€浼氳瘽姝ｅ湪閲嶅啓浠撳簱鍘嗗彶骞堕噸寤?PC 涓灑锛圥yInstaller 杩涚▼鍦ㄨ窇锛夛紝`pc-hub/config.json` 鐨?`webhook_port` 涓?18103銆乣ws_port` 涓?0锛堜笌鏈満 8088/54334 鐢熶骇閰嶇疆涓嶄竴鑷达級锛屾墜鏈轰晶 `clients=0`锛屾棤娉曞仛 B2 闊抽 A/B銆丅4銆丅5銆傜瓑鍏勫紵浼氳瘽瀹屾垚涓灑鍚姩鍚庡啀澶嶉獙銆?- `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.6-a12-0ce1a95d.apk` 璇诲彇琚嫆锛坄Get-FileHash` Access denied锛宍icacls` 涓庣浉閭诲彲璇绘枃浠朵竴鑷达級锛屾棤娉曞绠?SHA-256銆?
+### 涓嬩竴姝?- 涓灑鎭㈠鍚庯細B2 闊抽 A/B 鈫?B4/B5 鈫?褰掓。 1.9.7 鈫?鏁撮〉鍙充笅绉?inset 鏀跺彛銆?
+## 鐘舵€佹澘 2026-12-10 00:58 +08
+
+### 宸插畬鎴?- **B3 闄勫甫闂宸蹭慨锛堟í灞忔敼鍚嶅璇濇琚緭鍏ユ硶閬尅锛?*锛歚renameHub()`锛坄MainActivity.kt:3163`锛夋妸淇濆瓨閫昏緫鎶芥垚 `commit`锛岀粰杈撳叆妗嗗姞 `imeOptions=IME_ACTION_DONE` + `setOnEditorActionListener`锛屽璇濇绐楀彛鍔?`SOFT_INPUT_STATE_VISIBLE or SOFT_INPUT_ADJUST_RESIZE`銆傜湡鏈哄楠岋細鐐硅緭鍏ユ寮瑰嚭鍏ㄥ睆杈撳叆娉曞悗锛屽璇濇鏁翠綋涓婄Щ鍒伴敭鐩樹笂鏂癸紝銆屽彇娑?淇濆瓨銆嶇洿鎺ュ彲鐐癸紱鐐广€屼繚瀛樸€嶁啋 鏀瑰悕 `绫虫父濮珺` 鐢熸晥锛坄鏈€杩戜腑鏋 鏄剧ず `绫虫父濮珺 路 192.168.1.10:54941`锛夆啋 PASS銆?- **1.9.7/1097 閲嶆柊鏋勫缓锛堝惈涓婅堪淇锛?*锛歚android/app/build/outputs/apk/release/app-release.apk`锛?026-12-10 00:56:55锛?25,360,870 B锛孲HA-256 `8241E8D5BA536F9F235FDCD83FC405DE7676366F2170A587A295B76E0FD2F65D`锛屽凡瑁呮満锛坄dumpsys package` = 1.9.7 / 1097锛夈€?- 鍏朵綑 A1/A2/B1/B2/B4 缁撹瑙佷笅涓€鍧楃姸鎬佹澘锛?0:50锛夈€?
+### 寰呭姙
+- B2 澹板澶嶉獙锛堟崲鏈喎鍗磋鍒欙紝濡?`expedition`锛夈€?- 鏄熼搧鑷姩鍖栧悗鍙版挱鎶ユ棤澹帮紙缂哄彴璇嶈祫婧愶紝鎸?`StandbyVoiceBank` 濂戠害涓嶅姞 TTS 鍏滃簳锛夈€?- 鏁撮〉鍙充笅绉伙細Nova 3e 妯睆鍋跺彂鍙?涓嬬Щ 鈮?0px銆?- 1.9.7/1097 褰掓。锛歚F:\SeeleAgest\apk-snapshots\` 宸叉弧 10 涓紝闇€鍏堝垹鏈€鏃у啀鍐欐柊 manifest銆?- C2锛歚RELEASES.md` 鍘嗗彶琛ㄦ嫨鏈哄綊妗ｅ埌 HISTORY銆?
+### 闃诲
+- `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.6-a12-0ce1a95d.apk` 涓庡悓鍚?manifest 璇诲彇琚嫆锛坄Get-FileHash`/FileStream Access denied锛宍icacls` 涓庣浉閭诲彲璇绘枃浠朵竴鑷达級锛屾棤娉曞绠?SHA-256銆?
+### 涓嬩竴姝?- 涓嬩竴浼氳瘽锛欱2 澹板澶嶉獙 鈫?褰掓。 1.9.7 鈫?鍐嶆寜 backlog 鎺ㄨ繘鏁撮〉鍙充笅绉?inset 鏀跺彛銆?
+## 鐘舵€佹澘 2026-12-10 00:50 +08
+
+### 宸插畬鎴?- **A1/A2 璁剧疆椤规惉杩侊紙1.9.6/1096锛屽凡褰掓。 a12锛?*
+  - A1锛氥€屽彂閫佹祴璇曚簨浠躲€嶈繘 璁剧疆鈫掍腑鏋笌缃戠粶鈫掕繛鎺ヨ瘖鏂?寮圭獥锛坄MainActivity.kt:2313`锛夛紝鐪熸満鐐瑰嚮鍚?EventRepository 鐢熸垚涓ゅ紶 `DRAGON.END 涓€鏉￠緳瀹屾垚锛堟湰鍦版祴璇曪級` 鍗＄墖 鈫?PASS銆?  - A2锛氥€屾竻绌哄璇濊蹇嗐€嶆惉 鏈湴璁板繂椤靛簳閮紙`MainActivity.kt:4670`锛夛紝鐪熸満婊氬姩鍒板簳閮ㄥ彲瑙佺孩鑹叉寜閽紝闀胯鏄庡湪銆岄暱鏈熻蹇?N 鏉°€嶄笅鏂?鈫?PASS锛?.9.6 瑁呮満鐗堝疄娴嬶級銆?- **B1 閫氱煡鐐瑰嚮**锛氱珫灞忛€氱煡鏍忕偣 `automation.starrail` 閫氱煡 鈫?App 鍥炵粓绔〉骞惰仛鐒﹁鍗＄墖銆佹诞灞傛樉绀恒€屼簨浠跺崱鐗囷細automation.starrail銆嶁啋 PASS銆?- **B3 澶氫腑鏋㈡敼鍚?*锛歚璁剧疆鈫掍腑鏋笌缃戠粶鈫掓渶杩戜腑鏋⑩啋鏀瑰悕`锛屾敼鎴?`BedroomHub` 鈫?淇濆瓨鍚庡垪琛ㄤ负 `BedroomHub 路 192.168.1.10:53405`锛岃缃〉閲嶅紑浠嶅湪 鈫?PASS銆?  - 闄勫甫闂锛氭í灞忓叏灞忚緭鍏ユ硶浼氱洊浣忓璇濇鐨勩€屽彇娑?淇濆瓨銆嶏紝蹇呴』鍏堟寜杩斿洖閿敹璧疯緭鍏ユ硶鎵嶇偣寰楀埌锛堝緟淇細瀵硅瘽妗?`setSoftInputMode(ADJUST_RESIZE)` 鎴栨寜閽笂绉伙級銆?- **B4 鏄熼搧鑷姩鍖栦簨浠?*锛歚POST http://127.0.0.1:8088/automation/starrail`锛坆ody `{"title":"閿勫ぇ鍦板畬鎴?,"content":"..."}`锛夆啋 鎵嬫満 `/events` 鍑虹幇 `AUTOMATION.STARRAIL` 鍗＄墖銆侀€氱煡锛宍diag voice take ev=automation.starrail` + `rule=done line=鍋氬畬浜嗭紝鐪熸銆?mode=speak` 鈫?PASS銆?  - 缂哄彛锛氳闊冲簱 `assets/voice/seele/manifest.json` 鏃犮€岄攧澶у湴瀹屾垚鍟︺€嶅彴璇?鈫?`AssistantService.starrailSpeak` 闈欓粯杩斿洖 false锛屾墍浠ュ悗鍙帮紙App 涓嶅湪鍓嶅彴锛夌殑鑷姩鍖栦簨浠?*娌℃湁澹伴煶**锛屽彧鏈夊墠鍙颁簨浠惰闊宠鍒欎細鍑哄０銆傚缓璁ˉ鍙拌瘝鎴栫粰 service 璺緞鍔犲厹搴曘€?- **B2 闈欓煶鏃舵**锛氫唬鐮侀棬鎺у凡鍦ㄤ袱鏉¤矾寰勶紙`AssistantService.kt:473-479` 鑷姩鍖栥€乣MainActivity.kt:673/691` 浜嬩欢璇煶锛夛紱1.9.7/1097 宸茶鏈恒€傜湡鏈鸿娴嬶細闈欓煶鏃舵鍐呭彧鏈?`voice take`锛屾棤 `rule=... mode=speak` 鎾斁璇佹嵁锛涗絾瑙勫垯鍐峰嵈锛坄VoiceCenter.takeAction` 鐨?`at_<rule>` 10 鍒嗛挓锛変細璁╁悓瑙勫垯鐭椂闂村娴嬬洿鎺ヨ繑鍥?null锛?*鏈彇寰楀０瀛﹁瘉鎹紝鏍囬儴鍒嗛€氳繃**銆?- 褰掓。锛歚seele-agest-1.9.6-a12-0ce1a95d.apk`锛?25,360,874 B锛? manifest锛汸C 0.4.24 宸插彂銆?- 鏂囨。锛歚docs/RELEASES.md` 椤堕儴琛?Android 1.9.6/1.9.7 涓?PC 0.4.24 涓夋锛堢増鏈彿/鏋勫缓鍙?鐏板害/鍥炴粴/璐熻矗浜猴級銆?
+### 寰呭姙
+- B2 澹板澶嶉獙锛氬厛娓?`at_done` 瑙勫垯鍐峰嵈锛堟垨鎹㈡湭鍐峰嵈瑙勫垯锛屽 `expedition`锛夛紝鍐嶅湪闈欓煶鏃舵 A/B 鍚勮Е鍙戜竴娆★紝纭銆屾湁澹?鏃犲０銆嶃€?- 妯睆鏀瑰悕瀵硅瘽妗嗚杈撳叆娉曢伄鎸★紙B3 闄勫甫闂锛夈€?- 鏄熼搧鑷姩鍖栧悗鍙版挱鎶ユ棤澹帮紙缂哄彴璇嶈祫婧愶級銆?- 鏁撮〉鍙充笅绉伙細Nova 3e 妯睆鏃跺伓鍙戞暣椤靛彸+涓嬬Щ绾?90px锛堥粦妗嗭級锛涗笅涓€娆℃墜娈垫寜 BRIEF锛歚LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS` + insets 璁″叆 padding銆?- 1.9.7/1097 灏氭湭褰掓。鍒?`F:\SeeleAgest\apk-snapshots\`锛堢幇鏈?10 涓?APK 宸插埌淇濈暀涓婇檺锛岄渶鍏堝垹鏈€鏃э級銆?- C2 鏀跺熬锛歚RELEASES.md` 鍘嗗彶琛紙0.0.x 琛岋級浠嶆贩鍦ㄩ娈碉紝鍙嫨鏈烘暣琛ㄥ綊妗ｅ埌 HISTORY銆?
+### 闃诲
+- `F:\SeeleAgest\apk-snapshots\` 涓?`seele-agest-1.9.6-a12-0ce1a95d.apk` 涓庡悓鍚?manifest 鐜板湪**璇诲彇琚嫆**锛圓CL 涓庣浉閭绘枃浠剁浉鍚屻€乻ize 鍙锛孏et-FileHash/FileStream 鍧?Access denied锛夛紝瀵艰嚧鏃犳硶澶嶇畻 SHA-256锛涢渶涓嬫鎺掓煡锛堢枒浼兼枃浠惰鍗犵敤鎴?F: 鍗疯繃婊ら┍鍔級銆?
+### 涓嬩竴姝?- 涓嬩竴浼氳瘽鍏堝仛 B2 澹板澶嶉獙 + 褰掓。 1.9.7锛屽啀鎸?backlog 鎺ㄨ繘銆屾暣椤靛彸涓嬬Щ銆峣nset 鏀跺彛銆?
+## 鐘舵€佹澘 2026-12-10 00:24 +08
+
+### 宸插畬鎴?- PC 0.4.24锛?75锛夋墭鐩樿彍鍗曡ˉ榻愶紝宸茶蛋瀹屽崟鏉＄洰娴佺▼锛?  - `app/tray.py` 鐘舵€佽鏂板銆屾槦閾侊細寮€鎷撳姏 x/y 路 瀹炶 a/b銆嶃€岀背娓哥ぞ锛氬凡鏇存柊 路 UID / 璇诲彇澶辫触 / 闄愭祦鍐峰嵈 MM:SS銆嶏紱鑿滃崟鏂板銆屾墦寮€閰嶇疆鐩綍銆嶃€屽鍒?Webhook 鍦板潃銆嶏紙鍓创鏉?+ 鏃ュ織锛夈€?  - `tmp_test_tray.py` 4 椤规柇瑷€閫氳繃锛堣彍鍗?7 椤广€佺姸鎬佽 disabled銆佹槦閾?绫虫父绀炬枃鏈€佸壀璐存澘銆佺┖ `_path` warn 鍒嗘敮锛夈€?  - 鏋勫缓 `MiyoujiHub.Install.0.4.24.exe`锛?21,373,184 B锛孲HA-256 `E53F29824982A218A2FDDE33E1885C915E48A9580D62AAF0338871FF1F505B65`锛夛紱閮ㄧ讲鍒?`D:\MiYouJi` 鍚?`v0.4.24 鍚姩`銆乣鎵嬫満宸茶繛鎺? ANE-AL00`銆?  - 褰掓。 `F:\SeeleAgest\apk-snapshots\pc-hub\`锛?.4.24 + `MANIFEST-0.4.24.md` + `INDEX.md` 0.4.24 琛岋紝ACL 鎷掑啓锛夈€?- 鍙戝竷锛歝ommit `1b3cd55` 宸叉帹閫侊紱GitHub Release v0.4.24 寤哄ソ锛?https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v0.4.24>锛夛紝asset digest `sha256:e53f2982鈥?05b65` 涓庢湰鍦颁竴鑷达紱raw `version.json` 鈫?200 latestVersion 0.4.24锛?`releases/latest` = v0.4.24銆?- 鏂囨。锛歚docs/RELEASES.md` 澧?0.4.24 娈碉紙鍚€屽疄鏃舵墭鐩樿彍鍗曟埅鍥炬湭鍙栧埌銆嶇殑宸茬煡闄愬埗锛夈€?
+### 寰呭姙
+- 鎻愪氦鎺ㄩ€?0.4.24 鏂囨。涓庝唬鐮侊紱寤?GitHub Release `v0.4.24`銆?- 瑙傚療 1034 鏄惁鑷剤锛堝閮ㄩ鎺э紱鍐峰嵈闃舵 5鈫?0鈫?0鈫?0锛夈€?- 鍏朵綑 PC 寰呭姙锛歁4 鎬ц兘鑷椤点€?4h 绋冲畾鎬ч獙鏀躲€佹槦閾佹湭鐭ヤ簨浠跺吋瀹广€佸畨瑁呭櫒鍏ㄦ祦绋嬪疄璺戙€丳C_PIVOT_PLAN 鏂囨。鍚屾銆丆I 娉ㄥ叆 versionCode銆?- Android锛氭槦閾佹€佸乏渚?cutout 瑁佸垏寰呬慨銆?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 0.4.24 宸叉敹鍙ｏ紙鎻愪氦/Release/褰掓。/鏂囨。榻愶級銆備笅涓€椤规寜 backlog 鍋氥€孧4 鎬ц兘鑷椤点€嶃€?## 鐘舵€佹澘 2026-12-10 00:10 +08
+
+### 宸插畬鎴?- PC 0.4.23锛?74锛? Android 1.9.4锛?094锛夛細鏈疆涓夐」寰呭姙鍏ㄩ儴钀藉湴銆?  - UDP 鏄庢枃浠ょ墝 鈫?鍙€夛細鏂伴厤缃?`udp_include_token`锛堥粯璁?true锛夛紝璁剧疆 鈫?鏁版嵁涓庣綉缁?鏂板銆屽箍鎾惡甯﹂厤瀵逛护鐗屻€嶅紑鍏筹紱鍏抽棴鍚庡箍鎾负 `MIYOUJI_HUB:<ip>:<port>:`锛? 娈碉紝鏃犱护鐗岋級銆?  - 浣庣數閲?P1 / 鐘舵€佸埛鏂帮細`Hub.add_client()` 閲嶈繛涓嶅啀鍐叉帀 `low_power` 绛夊瓧娈碉紱`update_phone()` 鐨勮ˉ鍙戜粎鍦ㄧ‘鏈夊鎴风鏃舵墽琛岋紝绂荤嚎鏃朵簨浠剁暀鍦ㄩ槦鍒楃瓑 hello 琛ュ彂锛涙帶鍒跺彴璁惧鍗＄墖鏄剧ず銆屼綆鐢甸噺路鏆傜紦鎺ㄩ€侊紙闃熷垪 n锛夈€嶃€?  - 杩涚▼闄嶆潈锛氱湡瀹炴闈㈠娴?`GetPriorityClass=0x40`锛屽惎鍔ㄦ棩蹇椼€岃繘绋嬩紭鍏堢骇锛欼DLE(鏈€浣?銆嶏紝纭鐢熸晥銆?  - Android 閰嶅锛歚HubDiscovery` 鎺ュ彈 2 娈靛箍鎾€乣saveHub` 绌?token 涓嶈鐩栧凡閰嶅浠ょ墝锛堝叧浠ょ墝鍚庢墜鏈轰笉鎺夌嚎锛夈€?- 楠岃瘉锛歚tmp_test_power_udp.py` 4 椤规柇瑷€閫氳繃锛涚湡鏈?UDP 鎶撳寘涓ゆ€佹纭紙`鈥?54182:0D4304` / `鈥?50939:`锛夛紱Android `assembleRelease` 閫氳繃骞?`adb install -r` 鍒?Q3锛汸C 鎴浘 `pc-hub/tools/shots/settings_0.4.23.png`锛堟柊寮€鍏炽€乿0.4.23 (174)锛夈€?- 浜嬫晠涓庢仮澶嶏細璋冭瘯涓?`config.json` 琚?PowerShell `ConvertFrom-Json` 閲嶅啓寮傚父锛屼腑鏋㈤噸鏂扮敓鎴愪护鐗岋紝鎵嬫満杩炵画 `鎷掔粷杩炴帴锛圱oken 閿欒锛塦锛涙仮澶嶅箍鎾护鐗屽悗鎵嬫満 00:07:03 鑷姩閲嶈繛锛坄鎵嬫満宸茶繛鎺? ANE-AL00`锛夛紝鏃犻渶鎵爜銆傛暀璁細鍏堝仠杩涚▼銆佺敤 python json 鍐欍€佸嬁缁?PSCustomObject 杩藉姞灞炴€с€?- 褰掓。锛歚F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.23.exe`锛圫HA-256 `B86E8814鈥433A`锛? `MANIFEST-0.4.23.md`锛汚PK `F:\SeeleAgest\apk-snapshots\seele-agest-1.9.4-1094-f2366347.apk`锛坄F2366347鈥?A819`锛夛紱`INDEX.md` 琛?0.4.23 涓?Android 琛紱ACL `Everyone:(WD,AD)` 鎷掑啓銆佽鍙栨牎楠岄€氳繃銆?
+### 寰呭姙
+- 瑙傚療 1034 鏄惁鑷剤锛堝澶栭儴椋庢帶锛屼唬鐮佷晶宸叉敹鍙ｏ紱鍐峰嵈闃舵鐜颁负 5鈫?0鈫?0鈫?0 灏侀《锛夈€?- PC 绔叾浣欏緟鍔烇細`minVersion` 鎭?0.0.1 涓庣伆搴﹂厤缃簮銆丮4 鎬ц兘鑷椤点€?4h 绋冲畾鎬ч獙鏀躲€佹槦閾佺湡瀹炰簨浠?鏈煡浜嬩欢鍏煎銆佹墭鐩樿彍鍗曡ˉ榻愩€佸畨瑁呭櫒鍏ㄦ祦绋嬪疄璺戙€丳C_PIVOT_PLAN 鏂囨。鍚屾銆丆I 娉ㄥ叆 versionCode銆?- Android 寰呭姙锛氭槦閾佹€佸乏渚у唴瀹逛粛鏈夎鍒囷紙cutout inset锛夊緟淇€?
+### 闃诲
+- 鏃狅紙澶栭儴椋庢帶鍙奖鍝嶇背娓哥ぞ鏁版嵁鍒锋柊锛屼笉闃绘柇鏋勫缓/鍙戝竷锛夈€?
+### 涓嬩竴姝?- 鏀跺彛 0.4.23/1.9.4锛氭彁浜ゆ帹閫侊紱涓嬩竴涓?PC 寰呭姙寤鸿鍋氥€屾墭鐩樿彍鍗曡ˉ榻愩€嶆垨銆孧4 鎬ц兘鑷椤点€嶃€?
+## 鐘舵€佹澘 2026-12-09 23:25 +08
+
+### 宸插畬鎴?- PC 0.4.22锛?73锛夛細绫虫父绀?1034 闄愭祦淇鈥斺€旀帰娴嬭姹傞棿闅?1.2s銆佽鑹插弽鏌ュ悗鍙墦杩斿洖鍖烘湇銆?034 闃舵鍐峰嵈 5/10/20/30 鍒嗛挓骞惰 `miyoushe_cooldown_hits`銆佸喎鍗寸粨鏉熻嚜鍔ㄨˉ楠岃瘉銆乣tick()` 闈為樆濉炰簰鏂ャ€佹槦閾佷究绗哄喎鍗存湡鏆傚仠锛涜处鍙烽〉鍊掕鏃?闀挎彁绀鸿嚜鍔ㄦ崲琛屻€佽缃〉銆岀珛鍗虫媺鍙栥€嶅喎鍗存湡缃伆銆?- 瀹炴祴锛?2:41:24 / 22:46:41 / 22:56:41 / 23:16:55 鍥涗釜鍐峰嵈鐐瑰潎鏃犱汉宸ユ搷浣滆嚜鍔ㄦ帰娴嬶紝1034 闃舵 10鈫?0鈫?0 鍒嗛挓灏侀《锛堢 4 娆★級锛涙埅鍥?`pc-hub/tools/shots/acct_pending_0.4.22.png`銆乣acct_0.4.22_after_verify.png`銆乣settings_cooldown_0.4.22.png`銆?- 鍙戝竷锛欸itHub Release `v0.4.22`锛坧rivate锛塧sset 121,372,672 B / `9BC02F33鈥?6313A1`锛涘綊妗?`F:\SeeleAgest\apk-snapshots\pc-hub\`锛?.4.21/0.4.22 + MANIFEST + INDEX.md锛孉CL `Everyone:(WD,AD)` 鎷掑啓锛夛紱`git push origin main` 瀹屾垚銆?- 鍐冲畾缈昏浆锛?3:25 瀹氱殑銆屼繚鎸?private 鑷敤銆嶅凡浜?23:55 鏀逛负 **public**锛涙棭鏈熷疄楠岀洰褰曚粠鍏ㄩ儴鍘嗗彶娓呴櫎锛屽尶鍚?raw `version.json` 涓?`releases/latest` 鍧?200 鈫?鏇存柊妫€鏌ユ仮澶嶅彲鐢ㄣ€?- 鍏ㄥ眬鐑敭锛氱敤鎴峰凡淇娉ㄥ唽锛宍Ctrl+Alt+M` 鍙敤锛堝師 `绯荤粺鎷掔粷锛坈ode 0锛塦 椤瑰叧闂級銆?
+### 寰呭姙
+- 瑙傚療 1034 鑳藉惁鑷剤锛堜笅涓€妗?30 鍒嗛挓锛岀害 23:46 鑷姩璇曪級锛涙垚鍔熷悗纭璐﹀彿椤垫爲鑴?濮旀墭鍥炲～銆佹槦閾佷究绗烘仮澶嶆棩蹇椼€?- PC 绔叾浣欏緟鍔烇細鍏ㄥ眬鐑敭 `Ctrl+Alt+M` 娉ㄥ唽澶辫触锛坈ode 0锛夈€乣minVersion` 鎭?0.0.1 涓庣伆搴﹂厤缃簮銆丮4 鎬ц兘鑷椤点€?4h 绋冲畾鎬ч獙鏀躲€佹槦閾佺湡瀹炰簨浠?鏈煡浜嬩欢鍏煎銆佹墭鐩樿彍鍗曡ˉ榻愩€佸畨瑁呭櫒 0.4.22 鍏ㄦ祦绋嬪疄璺戙€佸綊妗ｄ繚鐣欑瓥鐣ワ紙鑴氭湰 4 鐗?vs 鍗忚 10 鐗堬級銆丳C_PIVOT_PLAN 鏂囨。鍚屾銆丆I 娉ㄥ叆 versionCode銆乁DP 鏄庢枃 token 鍙€夊姞鍥恒€佽繘绋嬮檷鏉冨娴嬨€佷綆鐢甸噺 P1 澶嶆牳銆?
+### 闃诲
+- 绫虫父绀?1034 灞炲閮ㄩ鎺х獥鍙ｏ紝浠ｇ爜渚у凡鏃犳斁澶ц涓猴紝鍙兘绛夊叾瑙ｉ櫎锛涜嫢 1 灏忔椂涓嶉€€鍐嶆崲缃戠粶/鎹?Cookie銆?
+### 涓嬩竴姝?- 绛?23:46 閭ｆ鑷姩鎺㈡祴缁撴灉锛涙棤寮傚父鍒欐敹鍙?0.4.22锛岃浆涓嬩竴涓?PC 寰呭姙锛堝缓璁厛淇儹閿級銆?
+## 鐘舵€佹澘 2026-12-09 15:00 +08
+
+### 宸插畬鎴?- Android 1.9.2锛?092锛夛細`need_update` 閫氱煡鐐瑰嚮鎵撳紑涓嬭浇椤碉紙ACTION_VIEW锛夈€佹枃妗堝惈鏈€浣庣増鏈€佹娊灞?璁剧疆椤垫樉绀?`1.9.2 (1092)`锛涘疄娴嬮€氱煡 id=30002 鏍囬銆岀背娓稿К涓灑闇€瑕佹洿鏂般€嶆枃妗堝惈 1.9.3銆?- PC 0.3.0锛?50锛夛細鏄熼搧鎺у埗鍙伴〉闈㈡鏋讹紙寮€鎷撳姏/姣忔棩瀹炶/妯℃嫙瀹囧畽 + 鎺ュ叆璇存槑锛屼晶鏍忓惎鐢級锛沶eed_update 甯?`url`銆?- 娴佺▼锛歚release.ps1` 鑷姩褰掓。褰撳墠 APK銆佹棫鍖呯Щ鍏?`_legacy-2026-12-09`銆佽嚜鍔ㄥ啓 `docs/RELEASES.md`锛堟湰娆″凡鑷姩鍐欏叆 0.3.0 琛岋級銆?- Release v0.3.0 assets锛歚MiyoujiHub.Install.0.3.0.exe` + `seele-agest-1.9.2.apk`锛涘綊妗ｄ粎淇濈暀 1.9.2銆?
+### 寰呭姙
+- 0.3.1+锛歐ebhook 鏈煡浜嬩欢鍏煎娴嬭瘯锛沢ame 鍓嶇紑璺敱锛堟槦閾佺湡瀹炰簨浠舵帴鍏ワ級銆?- 缁濆尯闆讹細鎸夌敤鎴疯姹傛殏涓嶅仛銆?- 浠撳簱 Public/鑷缓婧愶細鑷敤鏆傜紦銆?
+### 涓嬩竴姝?- 瑙傚療 1.9.2 涓?0.3.0 涓€鍛ㄦ棩蹇楋紱鏃犲紓甯稿悗鎶?`min_phone_code` 鎶埌 1092銆?## 鐘舵€佹澘 2026-12-09 14:10 +08
+
+### 宸插畬鎴?- PC `0.1.0`锛?47锛夛細鍙岀鐗堟湰閿佷笂绾匡紙WS hello 甯?version_code/min_hub/min_phone_code锛汸C 瀵逛綆浜?`min_phone_code` 鐨勬墜鏈轰笅鍙?`need_update` 骞舵柇寮€锛涙墜鏈?1.9.1 鎺ユ敹鍚庨€氱煡+10 鍒嗛挓閫€閬匡級銆?- 楠岃瘉锛歚min_phone_code=1092` 鈫?鏃ュ織銆屾墜鏈虹鐗堟湰杩囦綆锛?091 < 1092锛夛紝宸叉柇寮€骞舵彁绀烘洿鏂般€嶏紝鎵嬫満琚涪锛涙仮澶?1091 鈫?`/health` `clients=1 ver=1.9.1 code=1091`銆?- Android `1.9.1`锛?091锛夛細涓婃姤 `app_version_code`銆佸鐞?`need_update`銆乥anner 鎸?code 姣旇緝锛涘綊妗?`F:\SeeleAgest\apk-snapshots\seele-agest-1.9.1.apk`锛坰ha256 `017978E6鈥?187`锛夛紝1.9.0 绉诲叆 `_legacy-2026-12-09`銆?- 瀹夎鍣?`MiyoujiHub.Install.0.1.0.exe` 121,183,232 B / `85B126AA鈥?814`锛汥:\MiYouJi 宸查儴缃层€?
+### 寰呭姙
+- 鏅€氬彂鐗堣蛋琛ヤ竵锛?.1.1锛夛紝鐗堟湰鍙锋案涓嶅鐢紱涓嬫 APK 褰掓。 1.9.2銆?- 鐏板害鐧藉悕鍗?浜戞帶 minVersion 鐨勩€岄厤缃簮銆嶅皻鏈帴鍒?settings锛屽厛鎵嬪伐鏀?config/浜戠 JSON銆?- 澶氭父鎴?0.2.0 瑙勫垝锛氭槦閾佹帶鍒跺彴椤甸潰妗嗘灦锛圲I 鍒嗗尯宸插湪渚ф爮鍗犱綅锛夈€?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 鍙戝竷 v0.1.0 Release锛坋xe + APK 1.9.1锛夊苟鎺ㄩ€侊紱瑙傚療涓€鍛ㄦ棩蹇楀啀鍔?`min_phone_code`銆?## 鐘舵€佹澘 2026-12-09 12:20 +08
+
+### 宸插畬鎴?- 0.0.4锛氭洿鏂板脊绐楁棩蹇楅潰鏉挎敼鐢ㄨ摑鑹茬背娓稿К搴曞浘锛坄assets/notes_bg.jpg`锛屾ā绯?鏆楀寲+鑷粯鍦嗚钂欏眰锛夛紱璁剧疆椤典簩缁寸爜 88鈫?0px锛汻elease v0.0.4 宸蹭笂浼狅紙exe+apk锛夛紝`D:\MiYouJi` 宸?0.0.4锛宲ush `b513f2d`銆?
+### 杩涜涓?- 绛夌敤鎴风‘璁ょ増鏈噸绠楀彛寰勶細A) 0.0.1=绗竴涓紑鍙戝寘銆佷箣鍚庨€愬寘 +0.01锛堝綋鍓?0.0.4锛夛紱B) 鍘嗗彶 1.00鈥?.63 鍏ㄩ儴绾冲叆閲嶆帓骞剁粺涓€鏀?PC/Android/鏂囨。銆?
+### 闃诲
+- 鐗堟湰鍙ｅ緞鏈畾锛屾殏涓嶅姩 Android `versionName` 涓庡巻鍙叉枃妗ｆ敼鍚嶃€?
+### 涓嬩竴姝?- 鐢ㄦ埛纭 B 鍚庯細缁熻鍘嗗彶鍙畨瑁呭寘 鈫?鐢熸垚鏃р啋鏂版槧灏勮〃 鈫?鏀?version.py/Android/docs 鈫?鍑烘柊鍖呫€?## 鐘舵€佹澘 2026-12-09 11:48 +08
+
+### 宸插畬鎴愶紙鐗堟湰浣撶郴閲嶇疆 0.0.1锛?- 鏃х増鏈鍒欙紙4.x / UI x.yy锛夋暣浣撳簾姝紱璇箟鍖栫増鏈?+ versionCode 鍏堣钀藉湴銆?- `app/version.py` 鍗曚竴鏉ユ簮锛?.0.1 / code 1 / MIN_SUPPORTED / compare 鍒嗘鏁板€兼瘮杈冿級锛沗pc-hub/version.json`锛沗docs/VERSIONING.md`銆乣docs/RELEASES.md`锛沗AGENTS.md` 绗?5 鑺傛敼鍐欍€?- 鏇存柊妫€鏌ワ細`app/updater.py` 璇?GitHub `releases/latest`锛沗UpdateDialog`锛堢珛鍗虫洿鏂?绋嶅悗 3 澶╋級锛涜缃〉銆岀増鏈?/ 妫€鏌ユ洿鏂般€嶃€?- `build_installer.ps1` 鏀硅 `app/version.py`锛屽畨瑁呭寘鍛藉悕闅?versionName锛?.0.1 瀹夎鍖呭凡鏋勫缓骞堕儴缃?`D:\MiYouJi`銆?- Release `v0.0.1` 鍙戝竷涓€?
+### 寰呭姙
+- Android 渚ц縼绉伙細versionName 璇箟鍖栵紙寤鸿 0.0.1锛夈€乿ersionCode 淇濇寔鍗曡皟閫掑锛堢幇 1002+锛屼笉鍙洖閫€锛夈€?- 鐏板害鍒嗘《涓?minVersion 鏈嶅姟绔厤缃簮锛堝綋鍓?latest 鏉ヨ嚜 GitHub锛宮in 涓轰唬鐮佸厹搴曪級銆?- CI 娉ㄥ叆 versionCode锛堝綋鍓嶅崟涓€鏉ユ簮 + 鎵嬪姩鏀癸級銆?- 4.70 鐨勬壂鐮佺櫥褰曚慨澶嶉殢 0.0.1 涓€骞剁敓鏁堬紝寰呯敤鎴峰娴嬨€?## 鐘舵€佹澘 2026-12-09 03:52 +08
+
+### 宸插畬鎴愶紙4.64 鈫?4.69锛?- 4.64锛氳处鍙烽〉 Cookie 甯姪鏀硅嚜缁樺脊绐楋紙QMessageBox 浼氳鏃犺竟妗嗕富绐楀帇浣忥級銆乣#soft` 鍘昏竟妗嗐€乁ID 鍗犱綅绮剧畝銆?- 4.65锛欳ookie 甯姪瀵屾枃鏈噸鏋勶紙瑕佹眰/姝ラ鍒嗗尯銆佸叧閿瘝楂樹寒銆佸鍒剁ず渚嬨€佺粯鍒?X銆佺幓鐠冨３锛夈€?- 4.66锛氫富鐣岄潰姣斾緥閲嶆帓锛堥鎺?236銆丵R 128銆乫ooter 绉诲嚭鏃ュ織鍗°€佹竻鎺夋爲鑴傚崱绾㈡潬娈嬫牴锛夈€?- 4.67锛氬疄鏃舵暟鎹崱鍨傜洿灞呬腑锛沠ooter 缁跨偣 8脳8 闅忕姸鎬佸彉鑹层€佹暣琛屽瀭鐩村眳涓€?- 4.68锛氬簳閮ㄧ暀鐧?10鈫?0px锛涘疄鏈烘姄鍥鹃摼璺紙DPI-aware `PrintWindow`锛夊缓绔嬨€?- 4.69锛氳缃〉閲嶆瀯鈥斺€斾笁缁勫崱鐗囷紙鎵爜鍐呰仈 / 鏁版嵁涓庣綉缁?/ 鎬ц兘涓庡嵄闄╋級銆乬host 鎮仠闈掕竟銆侀噸鍚敼绾挎钃濄€侀€€鍑烘敼鍏ㄥ鏆楃孩缁嗚竟銆佺儹閿鍑归櫡銆佽鏄庡瓧 9.5px锛涘唴瀹瑰帇鍒版棤闇€婊氬姩鏉★紙QSS 浠嶇暀 4px 娓愬彉鍏滃簳锛夈€?- 涓荤晫闈晶鏍忓幓鎺夈€屾壂鐮侀厤瀵广€嶇嫭绔嬮〉锛堟壂鐮?鍒锋柊宸插苟鍏ヨ澶囧崱锛夈€?- 鍙戝竷锛歷4.63鈥搗4.69 鍧囧凡 GitHub Release锛坋xe+APK锛夛紱鏈湴 `D:\MiYouJi` 宸?4.69锛坰ha256 `4FD72DEA鈥7D5` / 121,149,952 B锛夈€?
+### 寰呭姙
+- 楠屾敹锛氣憼 4.69 璁剧疆椤靛疄鏈猴紱鈶?閲嶅惎楠岃瘉鑷惎闈欓粯锛涒憿 4.69 鍗歌浇鍣ㄥ楠岋紱鈶?鎵爜鐧诲綍绫虫父绀剧鍒扮銆?- PC锛氱姸鎬佸埛鏂?浣庣數閲?P1锛涙墭鐩樿彍鍗曡ˉ榻愶紙妫€鏌ユ洿鏂?鎵撳紑鏃ュ織鐩綍锛夛紱鏇存柊妫€鏌ユ敼 GitHub Releases API锛涢鍙戦〉闈㈡埅鍥?鏂囨锛涘畨瑁呭寘璇姤璇存槑銆?- Android锛氫簨浠跺巻鍙?鏈瑙掓爣锛堝凡杞氦 session-7f120b96锛夛紱鏂嚎鎻愮ず闊筹紱鎵爜鍏ュ彛浼樺寲銆?- 宸ョ▼锛欳HANGELOG銆丩ICENSE銆丷EADME 鏋舵瀯鍥俱€?## 鐘舵€佹澘 2026-12-08 20:45 +08
+
+### 宸插畬鎴愶紙4.35 / 4.36锛?- 绉婚櫎 `MIYOUJI_TEST_QUIT_MS` / `MIYOUJI_TEST_TRAY_QUIT` 涓や釜娴嬭瘯閽╁瓙銆?- BetterGI 鏈繍琛屾樉寮忔彁绀猴細璁惧鍗?`BGI 鏈繍琛宍 + 瀹炴椂鏁版嵁鍗°€屾帰绱?鈥?路 BetterGI 鏈繍琛屻€嶏紝骞跺甫鎮诞璇存槑锛堝厛鍚姩 BetterGI 骞跺紑 Webhook锛夈€?- 鍗歌浇鍣ㄥ姞涓枃纭瀵硅瘽妗嗭紙WScript.Shell Popup锛夛紱鏂囨淇涓恒€宑onfig.json 涓庢棩蹇楅殢鐩綍涓€骞跺垹闄わ紝闇€瑕佷繚鍏堝浠姐€嶃€?- README 琛ャ€婂紑鏈鸿嚜鍚笌闈欓粯銆嬨€婂嵏杞戒細娓呮帀浠€涔堛€嬩袱鑺傦紱SESSION_STATE 鏀跺彛銆?- 4.36 sha256 `39634035ABF13C4297EDBA408ECFE821BC9D7DA15CF66401F11129D34F8D3783`锛涘綊妗?4.33/4.34/4.35/4.36銆?
+### 闃诲 / 鐜扮姸
+- 鐢ㄦ埛璺戣繃鍗歌浇楠屾敹锛宍D:\MiYouJi` 宸茶鍗歌浇鍣ㄦ暣浣撳垹闄わ紱褰撳墠璇ョ洰褰曞彧鏈?`MiyoujiHub.Install.4.36.exe`锛岄渶鍐嶅畨瑁呬竴娆°€?- 鍗歌浇楠岃瘉缁撹锛堢敤鎴风‘璁わ級锛氱洰褰?蹇嵎鏂瑰紡/鍗歌浇琛ㄩ」/Run 鑷惎鍊?GPU 鍋忓ソ鍧囨竻鐞嗗共鍑€锛涙鍓嶃€屾病鏈夊嵏杞藉紩瀵肩▼搴忋€嶅凡鐢?4.36 纭妗嗚ˉ涓娿€?
+### 宸茶浆浜?- 鎵嬫満绔?1.11 鑷鏀跺熬 + 銆屾湭璇讳簨浠惰鏍?/ 浜嬩欢鍘嗗彶椤点€嶇敱 session-7f120b96 璐熻矗銆?
+### 寰呭姙
+- 鐢ㄦ埛閲嶈 4.36 鈫?閲嶅惎楠岃瘉鑷惎锛堢櫥褰曚粎鎵樼洏锛? 鍗歌浇椤瑰啀楠屼竴娆★紙鍚‘璁ゆ锛夈€?## 鐘舵€佹澘 2026-12-08 20:35 +08
+
+### 宸插畬鎴愶紙4.33 / 4.34锛?- **寮€鏈鸿嚜鍚牴鍥?*锛歚--autostart` 浠庢湭娉ㄥ唽杩?argparse锛屾敞鍐岃〃鍚姩鍛戒护 `"鈥MiyoujiHub.exe" --autostart` 姣忔閮借 argparse 浠?exit 2 鐩存帴閫€鍑?鈫?鑷惎銆屾案杩滅湅涓嶅埌銆嶃€?.33 琛ヤ笂璇ュ弬鏁般€?- 4.34 鍙堜慨锛?.33 閲屻€岃嚜鍚紑鍚氨寮哄埗 silent_start=True銆嶇殑鑱斿姩浼氳鐢ㄦ埛鍏虫帀闈欓粯涔熻鎮勬倓鎵撳紑锛涚幇鏀逛负**浜掍笉寮哄埗**锛宍silent_start` 榛樿 `True`锛岃嚜鍚?闈欓粯鍏虫椂鍙涓€鏉?warn銆?- 瀹炴祴鐭╅樀锛堝喕缁撳寘锛夛細silent=true+`--autostart` 鈫?杩涚▼瀛樻椿銆佸彲瑙佺獥鍙?0銆乣--quit` 姝ｅ父锛泂ilent=false+`--autostart` 鈫?绐楀彛 1锛涙棤鍙?鈫?绐楀彛 1銆?- 瀹夎鎬佸娴嬶細`D:\MiYouJi\MiyoujiHub.exe --autostart` 鈫?瀛樻椿銆佸彲瑙佺獥鍙?0 鈫?`--quit` 閫€鍑恒€傛敞鍐岃〃 `HKCU\鈥Run\MiyoujiHub` = `"D:\MiYouJi\MiyoujiHub.exe" --autostart`銆?- **鍗歌浇鍣?*锛氳ˉ鍒?`HKCU\鈥Run` 鑷惎鍊间笌 `HKCU\鈥DirectX\UserGpuPreferences` 鏍告樉鍋忓ソ锛沗uninstall.ps1` 鏀圭敤 UTF-8 with BOM锛圥owerShell 5.1 鎶婃棤 BOM UTF-8 褰?ANSI锛屼腑鏂囨敞閲婁細瀵艰嚧鏁磋剼鏈В鏋愬け璐モ€斺€斿師鍗歌浇鍣ㄥ悓鏍蜂腑鎷涳級銆傛矙绠卞疄娴嬶細绋嬪簭鐩綍銆佹闈?寮€濮嬭彍鍗曞揩鎹锋柟寮忋€佸嵏杞芥敞鍐岃〃椤广€佽嚜鍚€笺€丟PU 鍋忓ソ鍏ㄩ儴娓呮帀銆?- 宸叉妸 4.34 payload 鍚屾鍒?`D:\MiYouJi`锛堜繚鐣?config.json锛夛紝骞堕噸寤?`uninstall.ps1` + 鏇存柊鍗歌浇娉ㄥ唽琛ㄧ増鏈€?- 褰掓。锛?.31 / 4.32 / 4.33 / 4.34锛?.34 sha256 `23CA1C69FBAC16EA0468ED7843608B1C5B00B8A20EE970C3832A75D997047FAB`銆?
+### 寰呭姙
+- 鐢ㄦ埛**閲嶅惎涓€娆?*纭锛氱櫥褰曞悗鎵樼洏鐩存帴鍑虹幇銆佹棤涓荤獥锛涙墭鐩?鐑敭鑳藉敜鍑恒€?- 鍗歌浇椤归獙鏀讹紙鎺у埗闈㈡澘銆屽簲鐢ㄣ€嶉噷鍗歌浇搴旀竻骞插噣锛夈€?- 鎵樼鍦板潃鎸夌敤鎴疯姹傚彇娑堬紝涓嶅啀鍋?`update_url`銆?## 鐘舵€佹澘 2026-12-08 20:05 +08
+
+### 宸插畬鎴愶紙4.31锛?- 涓荤晫闈㈠惎鍔ㄥ眳涓細鎸夋暣灞忎腑蹇冨畾浣嶅苟閽冲埗鍒板伐浣滃尯锛屽疄娴嬬獥鍙ｄ腑蹇冧笌灞忓箷涓績鍋忓樊 (鈭?,鈭?)px銆?- 淇濆瓨鐨勭獥鍙ｄ綅缃細鍏堝仛銆屾槸鍚﹁繕鍦ㄦ煇鍧楀睆骞曚笂銆嶆牎楠岋紝涓嶅湪鍒欏洖钀藉埌灞呬腑锛堝鎺ュ睆鎷旀帀鍚庝笉浼氳窇鍒扮湅涓嶈鐨勫湴鏂癸級銆?- 4.31 sha256 `77111FAE2D5D198C5594BF33A010ED9C726A015B05914F10A98D2210685AC82D`锛涘綊妗?4.31/4.30/4.29/4.28锛沗D:\MiYouJi\MiyoujiHub.Install.4.31.exe` 灏变綅銆?
+### 寰呭姙
+- 鐢ㄦ埛瀹夎 4.31 楠屾敹锛氱獥鍙ｅ眳涓€佹墭鐩橀€€鍑恒€佹墭鐩樺浘鏍囥€?- P0锛氬紑鏈鸿嚜鍚?闈欓粯鍥炲綊銆乣update_url` 鎵樼銆佸嵏杞介」楠屾敹銆?## 鐘舵€佹澘 2026-12-08 17:55 +08
+
+### 宸插畬鎴愶紙4.30锛?- 鎵樼洏閫€鍑轰笉鍐嶇粡 `hub.notify("quit")` 涓浆锛岃彍鍗曠洿鎺ヨ皟鐢?`request_quit`锛沗request_quit` 绗竴琛屽氨鎸?`threading.Timer(4s, os._exit)`锛屼笉渚濊禆 Qt 浜嬩欢寰幆涔熻兘缁撴潫杩涚▼銆?- 璁剧疆椤垫柊澧炪€岄€€鍑虹▼搴忋€嶆寜閽紙鍚屼竴鏉?`request_quit`锛夛紝鎵樼洏寮傚父鏃剁殑鍏滃簳鍑哄彛銆?- IPC 鏀逛负甯?`ok` 搴旂瓟锛氬惎鍔ㄦ椂鑻ュ彂鐜般€岀閬撳湪銆佷絾涓嶅洖搴斻€嶇殑鏃х増鍍靛案杩涚▼锛岀洿鎺ユ竻鎺夊啀鍚姩銆?- 鍐荤粨鍖呭疄娴嬶細妯℃嫙鐐瑰嚮鎵樼洏銆岄€€鍑恒€?3.9s 鍐呴€€鍑猴紙鍚喎鍚姩锛夛紱`--quit` 0.92s 杩斿洖銆佸疄渚?1s 鍐呴€€鍑恒€?- 4.30 sha256 `2888A047CC7A9886F07563193A11C30941B311F9D164B39A0E779A73083A7161`锛涘綊妗?4.30/4.29/4.28/4.27锛沗D:\MiYouJi\MiyoujiHub.Install.4.30.exe` 灏变綅銆?
+### 寰呭姙
+- 鐢ㄦ埛瀹夎 4.30 鍚庣偣涓€娆℃墭鐩橀€€鍑洪獙鏀讹紱鑻ユ墭鐩樺浘鏍囦粛涓嶅嚭鐜帮紝鐢ㄣ€岃缃?鈫?閫€鍑虹▼搴忋€嶃€?- P0锛氬紑鏈鸿嚜鍚?闈欓粯鍥炲綊銆乣update_url` 鎵樼銆佸嵏杞介」楠屾敹銆?## 鐘舵€佹澘 2026-12-08 17:35 +08
+
+### 宸插畬鎴愶紙4.24 / 4.25锛?- **閫€鍑洪摼璺慨濂?*锛氭墭鐩橀€€鍑烘敼涓?GUI 绾跨▼ `request_quit()`锛堝仠鐑敭鈫掑仠鎵樼洏鈫掑叧绐楀彛鈫抈os._exit` 5s 鍏滃簳锛夛紱鏂板 `--quit` 璧?QLocalSocket 閫氱煡宸茶繍琛屽疄渚嬮€€鍑恒€?- **鍗曞疄渚嬫帰娴嬫彁鍓?*鍒版湇鍔″惎鍔ㄤ箣鍓嶏紙main.py 鏃╂湡 `_probe_early`锛夛細閲嶅鍚姩 0.4s 鍞ゅ嚭绐楀彛骞堕€€鍑猴紱`--quit` 0.4s 瀹屾垚锛涗笉鍐嶅嚭鐜般€岀鍙ｅ崰鐢ㄥ璇濇鎶婄浜屼釜杩涚▼鍗℃銆嶃€?- 鍐荤粨鍖呭疄娴嬶紙4.25锛夛細`--quit` rc=0 鐢ㄦ椂 0.58s锛屽疄渚?1.08s 鍐呴€€鍑猴紱鎵樼洏鍚屽嚱鏁拌矾寰勶紙`MIYOUJI_TEST_QUIT_MS`锛?s 瑙﹀彂銆?.5s 鍐呴€€鍑?rc=0銆?- 鐗堟湰锛?.25 sha256 `E487EAAF64DE7FA6214908D41115B33C3BCA088AA566AF5EBB9648B9582379F1`锛涘綊妗?4.25/4.24/4.23/4.22锛沗D:\MiYouJi\MiyoujiHub.Install.4.25.exe` 宸插氨浣嶃€?
+### 寰呭姙
+- 鐪熸満鐐逛竴娆℃墭鐩樸€岄€€鍑恒€嶇‘璁わ紙鑷姩璺緞宸茶繃锛夈€?- 鐢ㄦ埛 P0锛氬紑鏈鸿嚜鍚?闈欓粯鍥炲綊楠屾敹銆乣update_url` 鎵樼銆佸嵏杞介」楠屾敹銆?## 鐘舵€佹澘 2026-12-08 15:45 +08
+
+### 宸插畬鎴愶紙4.14 / 4.15锛?- WebSocket 搴旂敤灞傚姞瀵?**AES-256-GCM**锛歚app/crypto.py` 娲剧敓瀵嗛挜锛圫HA-256("miyouji-hub:"+token)锛夛紝甯у墠缂€ `ENC1:`锛汸C 绔繛鎺ヤ唬鐞?`_EncConn` 鏀跺彂鍧囧姞瀵嗭紝`ws_encrypt` 榛樿寮€锛涙墜鏈?1.09 鐢?`HubCrypto.kt` 鍚屾瀹炵幇銆?- 绔埌绔獙璇侊紙4.15 鍐荤粨鍖?+ 鎵嬫満 1.09锛夛細hello/浜嬩欢/鐘舵€佸叏閮ㄨ蛋瀵嗘枃锛沗/health` 鏄剧ず `clients:1`銆乣phone.battery=100`锛涙墜鏈虹晫闈㈡敹鍒般€孊ETTERGI / bettergi銆嶄簨浠躲€?- IP 鐧藉悕鍗曟寜鐢ㄦ埛瑕佹眰**榛樿鐣欑┖**锛坄lan_allow: []`锛夛紝闇€瑕佹椂鍦?config.json 濉綉娈靛墠缂€鍗冲彲銆?- 鏂板 `logs/fault.log`锛坒aulthandler锛宎ll_threads锛夌敤浜庡喕缁撳寘鏃犳帶鍒跺彴鏃剁殑宕╂簝/鎸傝捣瀹氫綅銆?- 4.15锛歴ha256 `81C2119B3CE6F5B1E82A68B04A02DE16F0E2627468E97A2CD4AC61EBC0487FB3`锛屽綊妗?4.15/4.14/4.13/4.12銆?- 鎺掓煡鍙戠幇锛歚D:\MiYouJi\MiyoujiHub.exe` 涓€鐩存槸 **4.10**锛堟祦姘寸嚎鍙妸瀹夎鍖呭鍒跺埌 D 鐩橈紝瀹為檯绋嬪簭闈犲畨瑁呭櫒鍐欏叆锛夛紝杩欒В閲婁簡銆屽紑鏈鸿嚜鍚湅涓嶅埌銆嶄笌銆屾柊鐗堣涓哄涓嶄笂銆嶃€?
+### 寰呭姙
+- 鐢ㄦ埛杩愯 `D:\MiYouJi\MiyoujiHub.Install.4.15.exe` 瀹屾垚姝ｅ紡瀹夎锛堣鐩?4.10 绋嬪簭 + 鍐欏嵏杞介」锛夛紱濡傚凡琚垜鎵嬪姩鍚屾鍒?4.15锛岃涓€娆′粛寤鸿锛岀‘淇濆嵏杞戒俊鎭纭€?- 閲嶅惎楠岃瘉鑷惎锛氭墭鐩樺簲鐩存帴鍑虹幇銆佷笉寮圭獥锛涙棩蹇楀簲鍚€岋紙寮€鏈鸿嚜鍚級銆嶃€?
+### 闃诲 / 椋庨櫓
+- UDP 骞挎挱浠嶄互鏄庢枃鎼哄甫 token锛堥厤瀵瑰繀闇€锛夛紱濡傞渶鏇村己锛屽彲鏀逛负銆屽箍鎾彧缁?IP:绔彛锛屼护鐗屾墜鍔ㄨ緭鍏ャ€嶃€?## 鐘舵€佹澘 2026-12-08 14:20 +08
+
+### 宸插畬鎴愶紙瀹夊叏鍔犲浐 4.12 / 4.13锛?- Token 涓?Cookie 涓€寰?DPAPI 鍔犲瘑钀界洏锛坄token_enc` / `miyoushe_cookie_enc` / `miyoushe_raw_cookie_enc`锛夛紝鏃ф槑鏂囬厤缃嚜鍔ㄨ縼绉伙紱鏄庢枃鍙瓨鍦ㄤ簬鍐呭瓨銆?- WebSocket锛歍oken 鏍￠獙 + 鍙€?IP 鍓嶇紑鐧藉悕鍗曪紙`lan_allow`锛? 杩炵画澶辫触灏佺锛堥粯璁?5 娆?/ 灏?600s锛夛紱宸查獙璇佸皝绂佺敓鏁堬紙绗?4 娆¤ `banned` 鍏抽棴锛夈€?- `/phone/unlock`锛氶櫎浠呮湰鏈烘潵婧愬锛屽繀椤绘惡甯?`X-Hub-Token`锛涙棤/閿?Token 杩斿洖 401锛堝凡鐢?Flask test client 楠岃瘉锛夈€?- 寮€鏈鸿嚜鍚細娉ㄥ唽鍊煎甫 `--autostart`锛屽惎鍔ㄦ椂寮哄埗闈欓粯锛堜笉寮逛富绐楋級锛涜缃〉鑻ユ娴嬪埌銆岃嚜鍚凡寮€銆侀潤榛樻湭寮€銆嶄細鑷姩琛ラ綈銆?- 鐘舵€佽疆璇㈣嚜閫傚簲锛氬墠鍙板叏灞忥紙娓告垙/瑙嗛锛夋椂鎶?20s 闄嶅埌 60s锛岄伩鍏嶆墜鏈洪绻佸敜閱掋€?- 绫虫父绀炬媺鍙栭棿闅斿彲璋冿紙璁剧疆椤?5鈥?0 鍒嗛挓锛夛紝涓旂數鑴戠┖闂?15 鍒嗛挓鍚庤嚜鍔ㄦ殏鍋溿€?- 鏂板鎸佷箙鏃ュ織锛歚%LOCALAPPDATA%\MiYoujiHub\logs\hub-YYYYMMDD.log`锛?MB/澶╀笂闄愶級锛屽紑鏈鸿嚜鍚彲鎹鎺掓煡銆?- 4.13锛歴ha256 `86060A59A53CD0CE0A435F8A4501FBE5ED4C53A7AF0440111200623BCC1AE420`锛屽綊妗?4.13/4.12/4.11/4.10銆?
+### 寰呭姙
+- 鐢ㄦ埛楠岃瘉锛?.13 鐨勯潤榛樿嚜鍚紙閲嶅惎涓€娆＄湅鎵樼洏鏄惁瀛樺湪銆乣hub-*.log` 鏄惁璁板綍 `--autostart`锛夈€?- 鎵嬫満 1.08锛坰tatus_query 搴旂瓟 + 鏂嚎鎻愮ず闊筹級鏈墦鍖呫€?- 绫虫父绀炬暣涓?Cookie 鍐峰嵈澶嶆祴銆?
+### 闃诲 / 椋庨櫓
+- `lan_allow` 鏈榛樿鍊硷紙閬垮厤璇激鍔ㄦ€?IP锛夛紱濡傞渶寮虹害鏉熼渶鐢ㄦ埛濉啓缃戞鍓嶇紑銆?- WS 娑堟伅鏈仛搴旂敤灞?AES锛堝綋鍓嶄緷璧?Token + 鍐呯綉+鐧藉悕鍗曪級锛涘闇€鍙悗缁姞銆?## 鐘舵€佹澘 2026-12-08 03:15 +08
+
+### 宸插畬鎴?- PC 涓灑 4.10锛氫竴閿嚭鍖?`build_installer.ps1`锛堢増鏈悓姝モ啋搴旂敤鈫抪ayload鈫掑畨瑁呭櫒GUI鈫抪ayload鈫抍sc鈫掗儴缃测啋褰掓。鈫掓竻鐞嗭級锛屽綊妗ｈ嚜鍔ㄥ彧鐣?4 鐗堝苟鐢熸垚 MANIFEST銆?- 4.10 瀹夎鍖咃細`D:\MiYouJi\MiyoujiHub.Install.4.10.exe`锛宻ha256 `88E23F2E鈥?73075E593`锛?21,065,472 B锛涘綊妗?`F:\SeeleAgest\apk-snapshots\pc-hub`銆?- README 閲嶅啓锛堣繍琛?閰嶇疆/鍗忚/鏋勫缓/鎺掗殰/褰掓。锛夛紱PC_PIVOT_PLAN 澧炶ˉ 4.10 鐘舵€佹銆?- 4.09 璧凤細鍚姩涓嶅啀寮?UAC锛堥槻鐏鏀逛负璁剧疆椤垫墜鍔ㄦ斁琛岋級锛涘崱椤跨湅闂ㄧ嫍鍐?`logs/hang-*.log`锛涜澶囩姸鎬佽嚜鍔ㄥ埛鏂帮紙20s status_query锛屾墜鏈?1.08 鐢熸晥锛夈€?
+### 杩涜涓?- 鏂囨。鏀跺熬锛歊EADME/PC_PIVOT_PLAN/SESSION_STATE 涓?4.10 瀵归綈锛堟湰杞畬鎴愶級銆?
+### 寰呭姙
+- 鎵嬫満 1.08锛歚status_query` 搴旂瓟 + 鏂嚎閲嶈繛鎻愮ず闊筹紙浠ｇ爜宸叉敼锛屽緟鏋勫缓瀹夎锛夈€?- 绫虫父绀撅細鏁翠覆 Cookie 澶嶆祴锛涜嫢浠?1008 鈫?璇勪及 WebView2 鎵爜鐧诲綍鏂规銆?- M4 鎬ц兘鑷椤碉紙CPU/鍐呭瓨/绾跨▼銆乄S 寤惰繜鍧囧€笺€?4h 鎶ュ憡锛夈€?
+### 闃诲
+- 绫虫父绀炬帴鍙ｈ繑鍥?1008/5003锛岄渶鐢ㄦ埛鍐峰嵈鍚庣敤鏁翠覆 Cookie 閲嶈瘯骞跺洖浼?retcode銆?
+### 涓嬩竴姝?- 绛夌敤鎴风‘璁ゆ墜鏈?1.08 鎵撳寘锛屾垨鍏堝仛 M4 鑷椤点€?## 鐘舵€佹澘 2026-12-08 02:52 +08
+
+### 宸插畬鎴?- App **1.07 / UI 2.88**锛坄seele-agest-1.07-ui2.88-d6b0bef7.apk`锛屽凡瑁?Nova 3e锛夈€?- 鎵爜锛氭寜 session-8eec34fd 鏂规瑙ｅ喅锛?.04+ 鍐呯疆 ZXing锛坺xing-android-embedded 4.3.0锛夛紝绔栧睆瑕嗙洊鐢熸晥锛岀敤鎴风‘璁ゅ彲鎵紱姗欒壊灏忕偣闂宸茶В鍐炽€?- HUD锛氬ぉ姘?鐢甸噺/缃戦€?鏍戣剛鍚屼竴琛岋紝8sp銆佸悓鍩虹嚎銆佹棤搴曟澘锛涢棿璺?3dp锛堢敤鎴风‘璁も€滄病闂鈥濓級銆?- 鏍戣剛鑺墖鏄剧ず `鏍戣剛 --/200 路 濮旀墭 -`锛屾暟鎹潵鑷腑鏋?status锛坮esin/max_resin/tasks/expedition锛夈€?- 浣庣數閲忔殏缂擄細鎵嬫満 `low_power` 涓婃姤锛孭C 绔闈?high 浜嬩欢 `deferred/queued`锛涚敤鎴风‘璁も€滄病闂鈥濄€?- 鍚岀被浜嬩欢 10 鍒嗛挓鍘婚噸锛氱敤鎴风‘璁も€滄病闂鈥濄€?- 澶氫腑鏋細璁颁綇鏈€杩?3 涓紝鍒楄〃鐐规寜鍒囨崲锛涙瘡琛屻€屾敼鍚嶃€嶅叆鍙ｅ凡楠岃瘉锛堝搴?鍏徃/娴嬭瘯鏈哄娉ㄥ彲鏀癸紝寮圭獥宸茬編鍖栦负涓婚闈㈡澘锛夈€?- 閫氱煡鐐瑰嚮鐩磋揪浜嬩欢鍗★細宸查獙璇佸彲璺冲埌瀵瑰簲浜嬩欢锛坒ocusEvent + 楂樹寒锛夈€?- 鐗堟湰鍏煎妯箙锛氬凡楠岃瘉銆傜湡瀹炰腑鏋?4.10锛圖:\MiYouJi GUI锛寃ebhook 18088锛寃s 62729锛夎繛鎺ユ椂鏃犲憡璀︼紱寮哄埗浣庣増鏈樉绀恒€屼腑鏋㈢増鏈?vX 杩囦綆锛岃鍗囩骇 PC 绔紙鈮锛夈€嶃€?- 娓呯悊锛氭潃鎺夋棭鍓?python 鏃т腑鏋紙PID 29812锛?.11锛屽崰鐢?8088/58933锛夛紝鐜颁粎淇濈暀 GUI 4.10 鍗曞疄渚嬨€?- F 鐩樺綊妗ｆ竻鐞嗭細鎸夈€屾瘡鐗堟湰鐣?2 涓?+ 鏈€鏂?5 涓€嶈鍒欏垹 52 涓?APK锛岄噴鏀?10.53GB锛汸C 瀹夎鍖呬繚鐣欐渶鏂?4 涓€?- 鏂嚎鍥炴斁锛氶琛屾ā寮忔柇绾库啋涓灑 queued 1鈫掓仮澶嶅悗銆岃ˉ鍙戠绾挎秷鎭?1 鏉°€嶏紝鍗＄墖甯︺€岋紙绂荤嚎琛ュ彂锛夈€嶃€?- 闈欓煶鏃舵 23:00鈥?8:00锛氬璇濇杈撳叆妗?88dp銆佷笅鍒掔嚎缂╃煭锛涜缃鐐瑰嚮鍏堝叧璁剧疆灞傚啀寮圭獥銆?- 璇煶锛氬璁″叏閮ㄧ‖缂栫爜鍙拌瘝锛涚己 1 鏉°€屾垜鍥炴潵浜嗐€傘€嶏紝宸茬敤 GPT-SoVITS 琛?3 闊宠壊锛堝笇鍎?榛戝笇/鐖辫帀锛夛紝cache v15銆乵anifest v7銆?- PC 涓灑锛氬崟瀹炰緥 `--headless --webhook-port 8088 --ws-port 58933 --udp-port 18000`锛堟棫瀹炰緥宸叉竻鐞嗭級锛汸C 鐗堟湰 4.06銆?- 1.07 宸插惈锛氭壂鐮佸唴缃粍浠躲€佸涓灑銆佽瘖鏂〉锛堝欢杩?蹇冭烦/閲嶈繛/20 鏉℃棩蹇?澶嶅埗/閲嶆柊鍙戠幇锛夈€佺増鏈吋瀹瑰瓧娈碉紙hello.version/min_version锛夈€侀€氱煡 focusEvent銆?
+### 杩涜涓?- 鏃?
+### 寰呭姙
+3. 鐗堟湰鍏煎妯箙锛歅C 宸叉槸 4.06锛岄噸鍚埌甯?`version/min_version` 鐨勪腑鏋㈠悗锛岀‘璁ゆ墜鏈轰綆鐗堟湰鎻愮ず閫昏緫锛堝綋鍓嶄唬鐮?`h.minVersion` 姣旇緝锛夈€?4. 24h 闀挎祴锛氭ˉ鍦ㄧ嚎鐜囥€佹柇绾块噸杩炪€佽闊宠繛缁璇濄€?5. 鍙€夛細HUD 闂磋窛鍐嶉檷鍒?2dp锛涙壂鐮佸彇鏅腑蹇冪偣鑻ヤ粛鎯冲幓鎺夛紝瑕嗙洊 `zxing_capture.xml`銆?
+### 闃诲
+- 鏃狅紙鍘熼煶閲忛敭瑙ｉ攣闃诲宸茬敱闀挎寜灞忓箷/PIN/PC 涓夌鏂瑰紡鏇夸唬锛夈€?
+### 涓嬩竴姝?- 绛変綘楠屾敹銆屾敼鍚嶃€嶅叆鍙ｄ笌閫氱煡鐐瑰嚮鐩磋揪锛涢€氳繃鍚庢墦 1.08 骞跺仛 24h 闀挎祴銆?
+## 浠撳簱涓婄嚎 2026-12-08
 - GitHub: https://github.com/SeeleVollerei963/Miyouji-Hub
-- 初始提交 c822569：6,691 文件 / 391 MB（已忽略 dist/、vendor/、android build/、voice 模型、screenshots/、一次性脚本与会话导出）。
-- GitHub 建仓时自动生成的 LICENSE（MIT）已并入同一历史。
+- 鍒濆鎻愪氦 c822569锛?,691 鏂囦欢 / 391 MB锛堝凡蹇界暐 dist/銆乿endor/銆乤ndroid build/銆乿oice 妯″瀷銆乻creenshots/銆佷竴娆℃€ц剼鏈笌浼氳瘽瀵煎嚭锛夈€?- GitHub 寤轰粨鏃惰嚜鍔ㄧ敓鎴愮殑 LICENSE锛圡IT锛夊凡骞跺叆鍚屼竴鍘嗗彶銆?
+## 4.37 鍗歌浇浣撻獙锛?026-12-08锛?- 鏂板 `app/uninstall_ui.py`锛歚MiyoujiHub.exe --uninstall-ui` 鎵撳紑鑷粯鍗歌浇妗嗭紙淇濈暀閰嶇疆 / 褰诲簳鍒犻櫎锛夈€?- `uninstall.ps1` 閲嶅啓锛歚-Mode keep|purge`锛涘惊鐜潃杩涚▼銆佸垹 Run/GPU/蹇嵎鏂瑰紡/鍗歌浇椤广€佸皾璇曞垹闃茬伀澧欒鍒欍€乲eep 鍙繚鐣?`config.json`/`miyoushe_cookie.enc`/`logs`锛宲urge 寤惰繜鍒犳暣鐩綍銆?- 娌欑楠岃瘉锛歬eep 鍚庝粎鍓?config/cookie/logs锛沺urge 鍚庣洰褰曟秷澶憋紙`.tools/untest`锛夈€?- 瀹夎鍣?`UninstallString` = `"<exe>" --uninstall-ui`锛宍QuietUninstallString` = `powershell -File uninstall.ps1 -Mode purge`銆?- 4.37 sha256 `9BF376255B43F0F244715EEC600A5B7B980A177D10DB7EC1CACEEFCA8405453D`锛?21,083,392 B锛涘綊妗?4.34鈥?.37锛沗D:\MiYouJi\MiyoujiHub.Install.4.37.exe`銆?- 淇锛歚build.ps1`/`build_installer.ps1` 鍥犳棤 BOM + LF 瀵艰嚧 PowerShell 5.1 瑙ｆ瀽澶辫触锛屾敼涓?UTF-8 BOM + CRLF銆?- 4.38锛氬嵏杞界晫闈㈡枃妗堢粺涓€涓恒€岀背娓稿К銆嶏紙鐢ㄦ埛瑕佹眰锛屽幓銆屽笇鍎裤€嶏級锛泂ha256 `242F554E0276BFCC6DB4D8E20745DA4A8678D170CD72E58064F168BC22394A45`锛?21,082,880 B锛屽綊妗?4.35鈥?.38銆?- 4.39锛氫慨澶嶅嵏杞藉紩瀵间笉鍑虹幇鈥斺€擿main(argv=None)` 绛惧悕浣?4.37/4.38 鐨?`--uninstall-ui` 閽╁瓙浠庢湭缂栧叆锛?.37 缂栬緫鑴氭湰鐨勭┖鏇挎崲鍋囨垚鍔燂級锛沗main` 寮€澶磋ˉ閽╁瓙锛宒ist 鍐荤粨鍖?`--uninstall-ui` 鎺㈤拡閫氳繃锛坮c=0銆乵arker 鍐欏嚭锛夈€傚畨瑁呭櫒鏂板锛氬畨瑁呭墠 `taskkill` 鏃ц繘绋嬨€佽В鍘嬪悗鏍￠獙涓荤▼搴?SHA-256锛屼笉绗﹀嵆鎶ャ€屼富绋嬪簭鏈兘鏇存柊锛堝彲鑳戒粛琚崰鐢級銆嶃€俿ha256 `6515DD2AEF5A7A08852503B3CEC5AECC146AD57578A3A11E8B72C241E3B73B4C`锛?21,089,536 B锛屽綊妗?4.36鈥?.39銆?- 4.40锛氫慨澶嶅畨瑁呭櫒涓荤▼搴忔牎楠岃鎶ワ紙4.39 鎶?payload 瀛楄妭涓庢枃浠跺瓧鑺傛贩鍏ュ悓涓€ SHA-256锛屽繀鐒朵笉绛夛級锛涙敼涓哄垎寮€鍝堝笇 + 閲嶈瘯 6 娆°€?.39 瀹為檯宸叉纭畨瑁咃紙`D:\MiYouJi\MiyoujiHub.exe` 涓庢瀯寤轰骇鐗╁搱甯屼竴鑷达紝`--uninstall-ui` 鎺㈤拡 rc=0锛夈€俿ha256 `4918A43AEED70BCDDBB120C7BB42CB113ADFE273437B3AC699D390D81F309EE2`锛?21,090,560 B锛屽綊妗?4.37鈥?.40銆?- 4.41锛氬畨瑁?鍗歌浇涓嶅啀寮瑰懡浠よ鈥斺€擿taskkill` 涓?`powershell` 瀛愯繘绋嬬粺涓€ `CREATE_NO_WINDOW`锛屽嵏杞借剼鏈拷鍔?`-WindowStyle Hidden`锛孊ootstrapper 瀛愯繘绋?`UseShellExecute=false`銆乣CreateNoWindow=true`銆俿ha256 `98220B76F14B07140809EE1CC283B4001925ED160167FFC27CE58A3BE29057A7`锛?21,089,536 B锛屽綊妗?4.38鈥?.41銆?- 4.42锛氫慨澶嶅嵏杞界晫闈€屽嵏杞姐€嶆棤鏁堚€斺€旀牴鍥?`DETACHED_PROCESS` 璁?powershell 瀛愯繘绋嬩笉鎵ц锛堝鐓ф祴璇曪細noflag/nowindow 鍐?marker 鎴愬姛锛宒etached/both 澶辫触锛夛紱鏀逛负浠?`CREATE_NO_WINDOW`銆俿ha256 `6E9F0B5BCC1C972BC8522D988807B3B1FCD704BF4298E3CC455852488D7CE479`锛?21,089,536 B銆?- 4.43锛氬嵏杞芥寜 `miyouji*` 娓呯悊闃茬伀澧欒鍒欙紙鍚棫鐗?`miyoujihub` 鍛藉悕锛夛紱鏅€氭潈闄愬垹涓嶆帀鏃惰姹備竴娆?UAC 鎻愭潈鍒犻櫎锛屾嫆缁濅笉鎶ラ敊銆傚交搴曞垹闄ゆā寮忓疄娴嬶細鐩綍/鍗歌浇閿?Run/GPU 鍋忓ソ/妗岄潰蹇嵎鏂瑰紡/闃茬伀澧欒鍒欏叏閮ㄦ竻绌恒€俿ha256 `707414E9183473CE9AD5568B03E61D536E09DDE8AF5D753EB3E60FDA6C5012EE`銆?- 4.45锛氬嵏杞借繘搴﹂〉 [鍙栨秷][鍗歌浇] 缃伆绂佺敤锛涘畬鎴愰〉闅愯棌鍙栨秷銆佺孩鑹插嵏杞芥崲鍗曚竴钃濊壊銆屽畬鎴愩€嶏紝鐐瑰嚮鍗冲叧闂紱娌欑洅鍏ㄦ祦绋嬮獙璇侊紙fake uninstall.ps1 鈫?杩涘害绂佺敤鍒?100% 鈫?done 椤碉紝鐩綍浠呭墿 config.json锛夈€俿ha256 `FD6487B78EE2CF136F4F67C506942A30B143A3A8D110734124630538FB797F07`锛?21,128,448 B銆?- 4.46锛氳处鍙风粦瀹氶〉鏂板銆屾壂鐮佺櫥褰曠背娓哥ぞ銆嶏紙`app/miyoushe_qr.py`锛歅OST /web/createQRLogin + /web/queryQRLoginStatus(token_types=4)锛岀‘璁ゅ悗鑷姩濉?ltoken/cookie_token/ltuid 骞朵繚瀛橀獙璇侊級锛涘疄娴?create 杩斿洖 url/ticket銆乹uery 杩斿洖 `status=Created`銆俿ha256 `12BAEE418C61AF243C7918EF6CCAB5ED8560CC37B0F5D00400AAB1E8E2DF0A5D`锛?21,136,128 B銆?
+## 鐘舵€佹澘 2026-12-09 17:04 +08
 
-## 4.37 卸载体验（2026-12-08）
-- 新增 `app/uninstall_ui.py`：`MiyoujiHub.exe --uninstall-ui` 打开自绘卸载框（保留配置 / 彻底删除）。
-- `uninstall.ps1` 重写：`-Mode keep|purge`；循环杀进程、删 Run/GPU/快捷方式/卸载项、尝试删防火墙规则、keep 只保留 `config.json`/`miyoushe_cookie.enc`/`logs`，purge 延迟删整目录。
-- 沙箱验证：keep 后仅剩 config/cookie/logs；purge 后目录消失（`.tools/untest`）。
-- 安装器 `UninstallString` = `"<exe>" --uninstall-ui`，`QuietUninstallString` = `powershell -File uninstall.ps1 -Mode purge`。
-- 4.37 sha256 `9BF376255B43F0F244715EEC600A5B7B980A177D10DB7EC1CACEEFCA8405453D`，121,083,392 B；归档 4.34–4.37；`D:\MiYouJi\MiyoujiHub.Install.4.37.exe`。
-- 修复：`build.ps1`/`build_installer.ps1` 因无 BOM + LF 导致 PowerShell 5.1 解析失败，改为 UTF-8 BOM + CRLF。
-- 4.38：卸载界面文案统一为「米游姬」（用户要求，去「希儿」）；sha256 `242F554E0276BFCC6DB4D8E20745DA4A8678D170CD72E58064F168BC22394A45`，121,082,880 B，归档 4.35–4.38。
-- 4.39：修复卸载引导不出现——`main(argv=None)` 签名使 4.37/4.38 的 `--uninstall-ui` 钩子从未编入（4.37 编辑脚本的空替换假成功）；`main` 开头补钩子，dist 冻结包 `--uninstall-ui` 探针通过（rc=0、marker 写出）。安装器新增：安装前 `taskkill` 旧进程、解压后校验主程序 SHA-256，不符即报「主程序未能更新（可能仍被占用）」。sha256 `6515DD2AEF5A7A08852503B3CEC5AECC146AD57578A3A11E8B72C241E3B73B4C`，121,089,536 B，归档 4.36–4.39。
-- 4.40：修复安装器主程序校验误报（4.39 把 payload 字节与文件字节混入同一 SHA-256，必然不等）；改为分开哈希 + 重试 6 次。4.39 实际已正确安装（`D:\MiYouJi\MiyoujiHub.exe` 与构建产物哈希一致，`--uninstall-ui` 探针 rc=0）。sha256 `4918A43AEED70BCDDBB120C7BB42CB113ADFE273437B3AC699D390D81F309EE2`，121,090,560 B，归档 4.37–4.40。
-- 4.41：安装/卸载不再弹命令行——`taskkill` 与 `powershell` 子进程统一 `CREATE_NO_WINDOW`，卸载脚本追加 `-WindowStyle Hidden`，Bootstrapper 子进程 `UseShellExecute=false`、`CreateNoWindow=true`。sha256 `98220B76F14B07140809EE1CC283B4001925ED160167FFC27CE58A3BE29057A7`，121,089,536 B，归档 4.38–4.41。
-- 4.42：修复卸载界面「卸载」无效——根因 `DETACHED_PROCESS` 让 powershell 子进程不执行（对照测试：noflag/nowindow 写 marker 成功，detached/both 失败）；改为仅 `CREATE_NO_WINDOW`。sha256 `6E9F0B5BCC1C972BC8522D988807B3B1FCD704BF4298E3CC455852488D7CE479`，121,089,536 B。
-- 4.43：卸载按 `miyouji*` 清理防火墙规则（含旧版 `miyoujihub` 命名）；普通权限删不掉时请求一次 UAC 提权删除，拒绝不报错。彻底删除模式实测：目录/卸载键/Run/GPU 偏好/桌面快捷方式/防火墙规则全部清空。sha256 `707414E9183473CE9AD5568B03E61D536E09DDE8AF5D753EB3E60FDA6C5012EE`。
-- 4.45：卸载进度页 [取消][卸载] 置灰禁用；完成页隐藏取消、红色卸载换单一蓝色「完成」，点击即关闭；沙盒全流程验证（fake uninstall.ps1 → 进度禁用到 100% → done 页，目录仅剩 config.json）。sha256 `FD6487B78EE2CF136F4F67C506942A30B143A3A8D110734124630538FB797F07`，121,128,448 B。
-- 4.46：账号绑定页新增「扫码登录米游社」（`app/miyoushe_qr.py`：POST /web/createQRLogin + /web/queryQRLoginStatus(token_types=4)，确认后自动填 ltoken/cookie_token/ltuid 并保存验证）；实测 create 返回 url/ticket、query 返回 `status=Created`。sha256 `12BAEE418C61AF243C7918EF6CCAB5ED8560CC37B0F5D00400AAB1E8E2DF0A5D`，121,136,128 B。
+### 宸插畬鎴?- 1.9.4 鏄熼搧鍙屼富棰橈紙涓夋湀涓?娴佽悿鑳屾櫙銆佺毊鑲ら┍鍔ㄤ富鑹层€佸鑸爮鑹层€佸垹涓婚鍏ュ彛锛夊凡鎻愪氦锛孉PK 寰呰鏈恒€?
+### 寰呭姙
+- 鏄熼搧锛氱獥鍙?inset 閲嶅仛锛決 鐗?spine/璇煶妯″瀷鎺ュ叆銆?- 鍘熺鏂规鍓╀綑妯″潡锛圓gent 宸ュ叿銆丳ET銆佹洿鏂板叆鍙ｏ級銆?
+## 鐘舵€佹澘 2026-12-09 23:00 +08
 
-## 状态板 2026-12-09 17:04 +08
-
-### 已完成
-- 1.9.4 星铁双主题（三月七/流萤背景、皮肤驱动主色、导航栏色、删主题入口）已提交，APK 待装机。
-
-### 待办
-- 星铁：窗口 inset 重做；Q 版 spine/语音模型接入。
-- 原神方案剩余模块（Agent 工具、PET、更新入口）。
-
-## 状态板 2026-12-09 23:00 +08
-
-### 已完成
-- 米游社限流（1034）修复：0.4.21（172）/ 0.4.22（173）已构建并部署到 `D:\MiYouJi`（version.py 已同步）。
-  - 安装包：`D:\MiYouJi\_releases\MiyoujiHub.Install.0.4.21.exe`（SHA-256 `B60E23379246831A23B67BB8CED3ECA0BA867D816C2FA1CB67C8CD501E8653E0`）、`MiyoujiHub.Install.0.4.22.exe`（SHA-256 `9BC02F33A83EFC953FE6AD3D7742AD5001DEB988AB4DF381185F9E85D86313A1`），manifest 同名。
-  - 实测日志（`C:\Users\y2463\AppData\Local\MiYouJiHub\logs\hub-20261209.log`）：22:41:24 冷却点自动验证；22:46:41 无人工操作自动探测并 1034 → 冷却 10 分钟、连续第 2 次；星铁便笺冷却期“暂停拉取（冷却结束后自动恢复）”。
-  - 账号页截图：`pc-hub/tools/shots/acct_pending_0.4.22.png`（“已加密保存 · 限流冷却 08:04，结束后自动验证”）、`acct_0.4.22_dpi.png`（冷却倒计时）。
-  - headless 单测 4 项通过（冷却阶梯 / 探测请求数=2 且 1.2s 间隔 / tick 互斥 / UI 状态机）。
-  - 文档：`docs/RELEASES.md` 已记 0.4.21/0.4.22；`pc-hub/version.json` latestVersion=0.4.22。
-- PC 端截图/点击小工具：`pc-hub/tools/shot.ps1`（DPI aware + PrintWindow，不抢焦点）、`tools/uia_click.ps1`（UIA Invoke）、`tools/set_demo_cooldown.py`、`tools/appwin.ps1`（托盘状态下按 pid 找 HWND）、`tools/gh_release.py`（经 Steam++ 代理 + 证书库 token 建 release/传 asset）。
-- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\` 已建（0.4.21/0.4.22 + MANIFEST + INDEX.md，SHA 已复核，ACL 只读）。
-- 发版：GitHub Release `v0.4.22` 已发布并带 121 MB 安装包（sha256 `9bc02f33…`），`origin/main` 已推到 `537af5f`。
-
-### 进行中
-- 观察 1034 阶梯冷却能否自愈：22:56:43 连续第 3 次 1034 → 冷却 20 分钟（`miyoushe_cooldown_hits=3`），下一档 30 分钟封顶；下次自动探测约 23:16。账号页已恢复“米游社限流冷却中：19:27 后恢复”倒计时（`pc-hub/tools/shots/acct_0.4.22_after_verify.png`）。
-
-### 待办
-- 1034 若长时间不退：把探测间隔拉长到 30–60 分钟单独保底，或提示换网络/IP 后重存 Cookie；星铁便笺恢复条件复核。
-- 更新通道：仓库是 private，`version.json`/`releases/latest` 无 token 均 404，客户端「检查更新」实际不可用；待定：repo 转 public 还是把 `version.json` + 安装包放公共托管。
-- 设置页「立即拉取」冷却期禁用已验证（`pc-hub/tools/shots/settings_cooldown_0.4.22.png`，按钮显示「冷却中 05:29」），账号页 pending 提示已有截图留档。
-
-### 阻塞
-- 无（1034 解除时间取决于米游社风控窗口，非本机可控）。
-
-### 下一步
-- 等一次冷却结束后的成功拉取，确认账号页树脂/委托数据回填、日志出现“米游社：树脂 …”。
+### 宸插畬鎴?- 绫虫父绀鹃檺娴侊紙1034锛変慨澶嶏細0.4.21锛?72锛? 0.4.22锛?73锛夊凡鏋勫缓骞堕儴缃插埌 `D:\MiYouJi`锛坴ersion.py 宸插悓姝ワ級銆?  - 瀹夎鍖咃細`D:\MiYouJi\_releases\MiyoujiHub.Install.0.4.21.exe`锛圫HA-256 `B60E23379246831A23B67BB8CED3ECA0BA867D816C2FA1CB67C8CD501E8653E0`锛夈€乣MiyoujiHub.Install.0.4.22.exe`锛圫HA-256 `9BC02F33A83EFC953FE6AD3D7742AD5001DEB988AB4DF381185F9E85D86313A1`锛夛紝manifest 鍚屽悕銆?  - 瀹炴祴鏃ュ織锛坄C:\Users\y2463\AppData\Local\MiYouJiHub\logs\hub-20261209.log`锛夛細22:41:24 鍐峰嵈鐐硅嚜鍔ㄩ獙璇侊紱22:46:41 鏃犱汉宸ユ搷浣滆嚜鍔ㄦ帰娴嬪苟 1034 鈫?鍐峰嵈 10 鍒嗛挓銆佽繛缁 2 娆★紱鏄熼搧渚跨鍐峰嵈鏈熲€滄殏鍋滄媺鍙栵紙鍐峰嵈缁撴潫鍚庤嚜鍔ㄦ仮澶嶏級鈥濄€?  - 璐﹀彿椤垫埅鍥撅細`pc-hub/tools/shots/acct_pending_0.4.22.png`锛堚€滃凡鍔犲瘑淇濆瓨 路 闄愭祦鍐峰嵈 08:04锛岀粨鏉熷悗鑷姩楠岃瘉鈥濓級銆乣acct_0.4.22_dpi.png`锛堝喎鍗村€掕鏃讹級銆?  - headless 鍗曟祴 4 椤归€氳繃锛堝喎鍗撮樁姊?/ 鎺㈡祴璇锋眰鏁?2 涓?1.2s 闂撮殧 / tick 浜掓枼 / UI 鐘舵€佹満锛夈€?  - 鏂囨。锛歚docs/RELEASES.md` 宸茶 0.4.21/0.4.22锛沗pc-hub/version.json` latestVersion=0.4.22銆?- PC 绔埅鍥?鐐瑰嚮灏忓伐鍏凤細`pc-hub/tools/shot.ps1`锛圖PI aware + PrintWindow锛屼笉鎶㈢劍鐐癸級銆乣tools/uia_click.ps1`锛圲IA Invoke锛夈€乣tools/set_demo_cooldown.py`銆乣tools/appwin.ps1`锛堟墭鐩樼姸鎬佷笅鎸?pid 鎵?HWND锛夈€乣tools/gh_release.py`锛堢粡 Steam++ 浠ｇ悊 + 璇佷功搴?token 寤?release/浼?asset锛夈€?- 褰掓。锛歚F:\SeeleAgest\apk-snapshots\pc-hub\` 宸插缓锛?.4.21/0.4.22 + MANIFEST + INDEX.md锛孲HA 宸插鏍革紝ACL 鍙锛夈€?- 鍙戠増锛欸itHub Release `v0.4.22` 宸插彂甯冨苟甯?121 MB 瀹夎鍖咃紙sha256 `9bc02f33鈥锛夛紝`origin/main` 宸叉帹鍒?`537af5f`銆?
+### 杩涜涓?- 瑙傚療 1034 闃舵鍐峰嵈鑳藉惁鑷剤锛?2:56:43 杩炵画绗?3 娆?1034 鈫?鍐峰嵈 20 鍒嗛挓锛坄miyoushe_cooldown_hits=3`锛夛紝涓嬩竴妗?30 鍒嗛挓灏侀《锛涗笅娆¤嚜鍔ㄦ帰娴嬬害 23:16銆傝处鍙烽〉宸叉仮澶嶁€滅背娓哥ぞ闄愭祦鍐峰嵈涓細19:27 鍚庢仮澶嶁€濆€掕鏃讹紙`pc-hub/tools/shots/acct_0.4.22_after_verify.png`锛夈€?
+### 寰呭姙
+- 1034 鑻ラ暱鏃堕棿涓嶉€€锛氭妸鎺㈡祴闂撮殧鎷夐暱鍒?30鈥?0 鍒嗛挓鍗曠嫭淇濆簳锛屾垨鎻愮ず鎹㈢綉缁?IP 鍚庨噸瀛?Cookie锛涙槦閾佷究绗烘仮澶嶆潯浠跺鏍搞€?- 鏇存柊閫氶亾锛氫粨搴撴槸 private锛宍version.json`/`releases/latest` 鏃?token 鍧?404锛屽鎴风銆屾鏌ユ洿鏂般€嶅疄闄呬笉鍙敤锛涘緟瀹氾細repo 杞?public 杩樻槸鎶?`version.json` + 瀹夎鍖呮斁鍏叡鎵樼銆?- 璁剧疆椤点€岀珛鍗虫媺鍙栥€嶅喎鍗存湡绂佺敤宸查獙璇侊紙`pc-hub/tools/shots/settings_cooldown_0.4.22.png`锛屾寜閽樉绀恒€屽喎鍗翠腑 05:29銆嶏級锛岃处鍙烽〉 pending 鎻愮ず宸叉湁鎴浘鐣欐。銆?
+### 闃诲
+- 鏃狅紙1034 瑙ｉ櫎鏃堕棿鍙栧喅浜庣背娓哥ぞ椋庢帶绐楀彛锛岄潪鏈満鍙帶锛夈€?
+### 涓嬩竴姝?- 绛変竴娆″喎鍗寸粨鏉熷悗鐨勬垚鍔熸媺鍙栵紝纭璐﹀彿椤垫爲鑴?濮旀墭鏁版嵁鍥炲～銆佹棩蹇楀嚭鐜扳€滅背娓哥ぞ锛氭爲鑴?鈥︹€濄€?
 
 
+## 鐘舵€佹澘 2026-12-10 23:18 +08
 
-## 状态板 2026-12-10 23:18 +08
+### 宸插畬鎴?- **0.4.33 宸插彂甯冨苟閮ㄧ讲**锛歎DP 鍗曟挱鍏滃簳锛坄last_phone_ip` + 骞挎挱鍚庤拷鍔犲崟鎾級锛?3:17:19 鎵嬫満鑷姩杩炲洖锛屾棤闇€鎵嬪伐鍙戝寘銆?- 褰掓。锛歚F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.33.exe`锛圫HA-256 `7AA1E2AE鈥?D3D`锛? `MANIFEST-0.4.33.md`锛岃鍒?10 涓紙绉婚櫎 0.4.23锛夛紝INDEX 鏇存柊骞堕噸鏂板姞 `(WD,AD)` deny銆?- 閰嶇疆淇锛歚min_phone_code` 浠庤璁剧殑 1011 鏀瑰洖 0锛堜笉闄愬埗锛夈€?
+### 杩涜涓?- 寰呮墜鏈虹纭锛歚1.12.9` 鍦ㄥ箍鎾伓鍙戜涪澶辨椂鑳藉惁闈犲崟鎾厹搴曠ǔ瀹氬彂鐜帮紙涓灑渚у凡鑷瘉锛夈€?
+### 寰呭姙
+- 鎵嬫満鐗堟湰闃堝€硷紙璁剧疆椤点€屾渶浣庢墜鏈虹増鏈€嶏級绛夊畨鍗撶绋冲畾鍚庡啀瀹氾紝鐩墠 0锛堜笉闄愬埗锛夈€?- `webhook_host` 浠嶄负 `127.0.0.1`锛欱etterGI/涓夋湀涓冨湪鏈満浼氭帹锛涜嫢鎵嬫満鎴栧眬鍩熺綉璁惧瑕佺洿杩?Webhook 鍐嶆敼銆?
+### 闃诲
+- 鏃犵‖浠堕樆濉烇紱瀹夊崜绔獙鏀剁敱鍙︿竴浼氳瘽璐熻矗銆?
+### 涓嬩竴姝?- 瑙傚療 24h 鍐呮槸鍚﹀啀鏈?`hub discovery timeout`锛涘浠嶅伓鍙戯紝鑰冭檻 UDP 骞挎挱闂撮殧浠?5s 闄嶅埌 3s銆?
 
-### 已完成
-- **0.4.33 已发布并部署**：UDP 单播兜底（`last_phone_ip` + 广播后追加单播），23:17:19 手机自动连回，无需手工发包。
-- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.33.exe`（SHA-256 `7AA1E2AE…5D3D`）+ `MANIFEST-0.4.33.md`，裁到 10 个（移除 0.4.23），INDEX 更新并重新加 `(WD,AD)` deny。
-- 配置修正：`min_phone_code` 从误设的 1011 改回 0（不限制）。
+## 鐘舵€佹澘 2026-12-10 23:35 +08
 
-### 进行中
-- 待手机端确认：`1.12.9` 在广播偶发丢失时能否靠单播兜底稳定发现（中枢侧已自证）。
+### 宸插畬鎴?- **0.4.34锛氫慨濂姐€岄槻鐏鏀捐婕?public銆?*锛坄app/system.py` `profile=private,domain` 鈫?`profile=any` + 缁戝畾绋嬪簭璺緞锛夛紝骞舵墜宸ヨˉ `MiyoujiHub UDP 18000`銆乣MiyoujiHub (all profiles)` 涓ゆ潯 Any 瑙勫垯銆?- 澶嶆祴閫氳繃锛氭竻鎺?`last_phone_ip` 鍙蛋骞挎挱锛屾墜鏈?1.12.11 浠嶈兘鍙戠幇骞惰繛涓婏紙23:32:53銆屾墜鏈哄凡杩炴帴: ANE-AL00銆嶏紝`/health clients=1`锛夛紱鍗曟挱鍏滃簳鍚屾椂淇濈暀銆?- 0.4.33 鍗曟挱鍏滃簳浠嶅湪浣嶏紙`last_phone_ip=192.168.1.17`锛夈€?
+### 杩涜涓?- 鏃犮€?
+### 寰呭姙
+- 鎵嬫満绔€?.12.11 鏄惁浼氶噸澶嶆壂/澶氬紑閲嶈繛銆嶇敱瀹夊崜浼氳瘽纭锛汸C 渚?`clients` 褰撳墠绋冲畾涓?1銆?- 鐗堟湰闃堝€硷紙璁剧疆椤点€屾渶浣庢墜鏈虹増鏈€嶏級浠嶄负 0锛堜笉闄愬埗锛夛紝绛夊畨鍗撶绋冲畾鍚庡啀瀹氥€?
+### 闃诲
+- 鏃犮€?
+### 涓嬩竴姝?- 瑙傚療 24h锛氳嫢鍐嶅嚭鐜般€屾墜鏈哄凡杩炴帴銆嶅欢杩?> 60s锛岃€冭檻鎶?UDP 骞挎挱闂撮殧 5s鈫?s銆?
 
-### 待办
-- 手机版本阈值（设置页「最低手机版本」）等安卓端稳定后再定，目前 0（不限制）。
-- `webhook_host` 仍为 `127.0.0.1`：BetterGI/三月七在本机会推；若手机或局域网设备要直连 Webhook 再改。
+## 1.12.13（2026-12-11 00:00 +08）新增
 
-### 阻塞
-- 无硬件阻塞；安卓端验收由另一会话负责。
-
-### 下一步
-- 观察 24h 内是否再有 `hub discovery timeout`；如仍偶发，考虑 UDP 广播间隔从 5s 降到 3s。
-
-
-## 状态板 2026-12-10 23:35 +08
-
-### 已完成
-- **0.4.34：修好「防火墙放行漏 public」**（`app/system.py` `profile=private,domain` → `profile=any` + 绑定程序路径），并手工补 `MiyoujiHub UDP 18000`、`MiyoujiHub (all profiles)` 两条 Any 规则。
-- 复测通过：清掉 `last_phone_ip` 只走广播，手机 1.12.11 仍能发现并连上（23:32:53「手机已连接: ANE-AL00」，`/health clients=1`）；单播兜底同时保留。
-- 0.4.33 单播兜底仍在位（`last_phone_ip=192.168.1.17`）。
-
-### 进行中
-- 无。
-
-### 待办
-- 手机端「1.12.11 是否会重复扫/多开重连」由安卓会话确认；PC 侧 `clients` 当前稳定为 1。
-- 版本阈值（设置页「最低手机版本」）仍为 0（不限制），等安卓端稳定后再定。
-
-### 阻塞
-- 无。
-
-### 下一步
-- 观察 24h：若再出现「手机已连接」延迟 > 60s，考虑把 UDP 广播间隔 5s→3s。
-
+- 7 个残留弹窗全部迁到 `MainActivity.PageShell`：个人主页、昵称编辑、签名编辑、头像选择、天气详情、电池优化提示、锁屏密码。
+- 「锁定终端」恢复：锁屏层改为独立全屏 `KioskActivity`（原先塞在 MainActivity 的 decorView，实测被 libGDX SurfaceView 盖住，锁了等于没锁）。长按 1 秒或连点 5 次唤 PIN（默认 2468），解锁回主界面；hub 的 unlock_phone 仍可远程解锁。
+- 事件卡去掉「上半部分小框」：`EventCardDrawable` 的 26dp 矩形描边换成 46dp 渐隐柔光。
+- 归档：`F:\SeeleAgest\apk-snapshots\1.12.13(1118)`，SHA-256 `E2A6CADA9E9B0FF3264103AAE6593E82494CCB065E28BC7F3BD79E32D614C974`。

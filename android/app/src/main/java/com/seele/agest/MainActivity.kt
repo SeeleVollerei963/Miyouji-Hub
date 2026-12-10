@@ -559,7 +559,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             DiagLog.log("hub", "kiosk_lock extra: 进入锁定")
         }
         initOfflineCompanion()
-        if (prefs.kioskLocked) binding.root.post { showKioskOverlay() }
+        if (prefs.kioskLocked) binding.root.post { restoreKioskOverlay() }
         maybeRequestBatteryOptimization()
 
         binding.recycler.layoutManager = LinearLayoutManager(this)
@@ -1870,7 +1870,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private var profileSignature: android.widget.TextView? = null
 
     private fun showProfile() {
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(this@MainActivity)
@@ -2014,7 +2014,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             filters = arrayOf(android.text.InputFilter.LengthFilter(12))
             setSingleLine(true)
         }
-        seeleDialog().apply {
+        PageShell().apply {
             val box = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 background = HoloMemoryPanelDrawable(this@MainActivity)
@@ -2063,7 +2063,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             filters = arrayOf(android.text.InputFilter.LengthFilter(24))
             setSingleLine(true)
         }
-        seeleDialog().apply {
+        PageShell().apply {
             val box = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 background = HoloMemoryPanelDrawable(this@MainActivity)
@@ -2190,7 +2190,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (row.childCount > 0) roots.addView(row)
         val scroll = GlowScrollView(this)
         scroll.addView(roots, FrameLayout.LayoutParams(-1, -2))
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val rootLayout = LinearLayout(this)
         rootLayout.orientation = LinearLayout.VERTICAL
         rootLayout.setPadding(dp(16), dp(12), dp(16), dp(12))
@@ -2232,7 +2232,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         fitTheme(dialog.window)
     }
 
-    private var dismissAvatarDialog: Dialog? = null
+    private var dismissAvatarDialog: PageShell? = null
 
     private fun pickAvatar() {
         val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
@@ -2631,7 +2631,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             intent.removeExtra("kiosk_lock")
             prefs.kioskLocked = true
             DiagLog.log("hub", "kiosk_lock intent: 进入锁定")
-            binding.root.post { showKioskOverlay() }
+            binding.root.post { restoreKioskOverlay() }
         }
         intent.getStringExtra("importPath")?.let { runCliImport(it) }
         handleWakeIntent(intent)
@@ -4793,7 +4793,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun showWeatherDialog() {
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(this@MainActivity)
@@ -5211,7 +5211,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     private fun overlayHost(): android.widget.FrameLayout? {
         overlayLayer?.let { return it }
-        val root = binding.root as android.view.ViewGroup
+        // 回退方案挂 decorView 而不是 binding.root，避免被后加的探出面板盖住。
+        val root = (window?.decorView as? android.view.ViewGroup) ?: (binding.root as android.view.ViewGroup)
         val layer = android.widget.FrameLayout(this).apply {
             isClickable = false
             isFocusable = false
@@ -5541,7 +5542,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (pm.isIgnoringBatteryOptimizations(packageName)) return
         if (prefs.batteryOptAsked) return
         prefs.batteryOptAsked = true
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(20), dp(12), dp(20), dp(14))
@@ -7185,7 +7186,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             .setPositiveButton("去授权") { _, _ -> requestKioskAdmin() }
             .setNegativeButton("仅用遮罩") { _, _ ->
                 prefs.kioskLocked = true
-                showKioskOverlay()
+                restoreKioskOverlay()
                 speak("系统锁定，晚安")
             }
             .show()
@@ -7210,10 +7211,20 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun enterKiosk() {
+        // 锁屏层改由独立全屏 Activity 承载：塞在 decorView 里会被 libGDX 的 SurfaceView 盖住。
+        runCatching { if (menuOverlay != null) dismissMenu() }
+        runCatching { dismissSettings() }
+        runCatching { if (skinOverlay != null) dismissSkinPicker() }
+        runCatching { ToolboxUi.closeAllOverlays() }
         prefs.kioskLocked = true
-        kioskOn = true
+        kioskOn = false
+        KioskActivity.suppressRelock = false
         applyImmersive()
-        showKioskOverlay()
+        runCatching {
+            val i = Intent(this, KioskActivity::class.java)
+            i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            startActivity(i)
+        }
         speak("系统锁定，晚安")
     }
 
@@ -7266,120 +7277,11 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
     }
 
-    private fun showKioskOverlay() {
-        if (kioskOverlay != null) return
-        kioskOn = true
-        applyImmersive()
-        val root = binding.root as android.view.ViewGroup
-        val layer = android.widget.FrameLayout(this).apply {
-            setBackgroundColor(0xF00B0F18.toInt())
-            isClickable = true
-            isFocusable = false
-            isFocusableInTouchMode = false
-            layoutParams = android.widget.LinearLayout.LayoutParams(-1, -1)
-        }
-        val center = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER
-            layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1)
-        }
-        center.addView(android.widget.TextView(this).apply {
-            text = "终端已锁定"
-            setTextColor(0xFFEAF6FF.toInt())
-            textSize = 30f
-            letterSpacing = 0.08f
-            gravity = android.view.Gravity.CENTER
-        })
-        center.addView(android.widget.TextView(this).apply {
-            text = "不要乱动哦，长按 2 秒或连点 5 次唤醒密码"
-            setTextColor(0xFF7F93AE.toInt())
-            textSize = 10.5f
-            setPadding(0, dp(10), 0, 0)
-            gravity = android.view.Gravity.CENTER
-        })
-        val zzz = android.widget.TextView(this).apply {
-            text = "Zzz…"
-            setTextColor(0xFFB8D8FF.toInt())
-            textSize = 20f
-            setPadding(0, dp(26), 0, 0)
-            gravity = android.view.Gravity.CENTER
-        }
-        center.addView(zzz)
-        layer.addView(center)
-        val note = android.widget.TextView(this).apply {
-            setTextColor(0xFF9FC3E6.toInt())
-            textSize = 10f
-            gravity = android.view.Gravity.CENTER
-            setPadding(dp(16), dp(10), dp(16), dp(10))
-            alpha = 0f
-        }
-        layer.addView(note, android.widget.FrameLayout.LayoutParams(-1, -2).apply {
-            gravity = android.view.Gravity.BOTTOM
-            bottomMargin = dp(48)
-        })
-        kioskNoteView = note
-        var holdFrom = 0L
-        layer.setOnTouchListener { _, ev ->
-            when (ev.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> holdFrom = android.os.SystemClock.uptimeMillis()
-                android.view.MotionEvent.ACTION_UP -> {
-                    if (holdFrom > 0L && android.os.SystemClock.uptimeMillis() - holdFrom >= 650L) {
-                        holdFrom = 0L
-                        kioskTaps = 0
-                        askKioskPin()
-                        return@setOnTouchListener true
-                    }
-                    holdFrom = 0L
-                }
-            }
-            false
-        }
-        layer.setOnClickListener {
-            kioskTaps++
-            if (kioskTaps >= 5) {
-                kioskTaps = 0
-                askKioskPin()
-            } else {
-                kioskUi.removeCallbacks(kioskTapReset)
-                kioskUi.postDelayed(kioskTapReset, 3000)
-            }
-        }
-        if (android.provider.Settings.canDrawOverlays(this)) {
-            runCatching {
-                val wm = getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager
-                val lp = android.view.WindowManager.LayoutParams(
-                    android.view.WindowManager.LayoutParams.MATCH_PARENT,
-                    android.view.WindowManager.LayoutParams.MATCH_PARENT,
-                    android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                    android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                        android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                        android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
-                    android.graphics.PixelFormat.TRANSLUCENT
-                )
-                if (android.os.Build.VERSION.SDK_INT >= 28) {
-                    lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                }
-                lp.x = 0; lp.y = 0
-                wm.addView(layer, lp)
-                kioskWindow = wm
-            }.onFailure { root.addView(layer) }
-        }
-        kioskOverlay = layer
-        // CRT flicker
-        android.animation.ValueAnimator.ofFloat(1f, 0.86f, 1f).apply {
-            duration = 620
-            repeatCount = 2
-            addUpdateListener { layer.alpha = it.animatedValue as Float }
-            start()
-        }
-        // floating Zzz
-        zzz.animate().translationY(-dp(14).toFloat()).alpha(0.25f)
-            .setDuration(1600).setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
-            .withEndAction {
-                zzz.translationY = 0f
-                zzz.alpha = 1f
-                if (kioskOn) showKioskOverlayFloop(zzz)
-            }.start()
+    private fun restoreKioskOverlay() {
+        if (!prefs.kioskLocked) return
+        if (KioskActivity.suppressRelock) return
+        if (KioskActivity.current != null) return
+        runCatching { startActivity(Intent(this, KioskActivity::class.java)) }
     }
 
     private fun showKioskOverlayFloop(v: android.view.View) {
@@ -7404,20 +7306,19 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private fun hideKioskOverlay() {
         val v = kioskOverlay ?: return
         runCatching { kioskWindow?.removeView(v) }
-        runCatching { (binding.root as android.view.ViewGroup).removeView(v) }
+        runCatching { ((window?.decorView as? android.view.ViewGroup) ?: (binding.root as android.view.ViewGroup)).removeView(v) }
         kioskOverlay = null
         kioskNoteView = null
     }
 
-    private fun restoreKioskOverlay() {
-        if (kioskOn && prefs.kioskLocked && kioskOverlay == null) showKioskOverlay()
-    }
-
+    
     private fun unlockKiosk(by: String) {
         prefs.kioskLocked = false
+        KioskActivity.suppressRelock = true
+        runCatching { KioskActivity.current?.finish() }
         kioskOn = false
         kioskOverlay?.let {
-            runCatching { (binding.root as android.view.ViewGroup).removeView(it) }
+            runCatching { ((window?.decorView as? android.view.ViewGroup) ?: (binding.root as android.view.ViewGroup)).removeView(it) }
             kioskWindow?.let { wm -> runCatching { wm.removeView(it) } }
         }
         kioskOverlay = null
@@ -7506,7 +7407,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             setBackgroundColor(0x1F0B1322); setPadding(dp(10), dp(8), dp(10), dp(8))
         }
         box.addView(input, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(10) })
-        var dlg: Dialog? = null
+        var dlg: PageShell? = null
         val ok = kioskDialogButton("确认解锁") {
             if (input.text.toString().trim() == kioskPin()) {
                 exitKiosk(); dlg?.dismiss()
@@ -7515,7 +7416,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             }
         }
         box.addView(ok, LinearLayout.LayoutParams(-1, dp(40)).apply { topMargin = dp(10) })
-        dlg = seeleDialog().apply {
+        dlg = PageShell().apply {
             setContentView(box); window?.setBackgroundDrawable(HoloMemoryPanelDrawable(this@MainActivity)); window?.setDimAmount(0.8f)
             setOnDismissListener { restoreKioskOverlay() }
         }

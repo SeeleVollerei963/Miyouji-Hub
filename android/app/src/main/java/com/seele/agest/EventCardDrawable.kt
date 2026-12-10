@@ -40,10 +40,15 @@ class EventCardDrawable private constructor(private val character: String) : Dra
         strokeWidth = glow
         color = if (elysia) 0x2EFF9EC4 else 0x2E7CC8FF
     }
-    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 1f * DENSITY
-        color = if (elysia) 0x4DFFE3EE.toInt() else 0x4DCBE8FF.toInt()
+    // 顶部只留一层渐隐柔光；旧的 26dp 矩形描边就是「上半部分的小框」。
+    private val topGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        shader = LinearGradient(
+            0f, 0f, 0f, 46f * DENSITY,
+            intArrayOf(if (elysia) 0x33FFE3EE else 0x33CBE8FF, 0x00000000),
+            null,
+            Shader.TileMode.CLAMP
+        )
     }
     private val path = Path()
     private val highlightPath = Path()
@@ -73,13 +78,13 @@ class EventCardDrawable private constructor(private val character: String) : Dra
         canvas.drawPath(path, glowPaint)
         // 主体（半透明渐变）
         canvas.drawRoundRect(inner, w, w, fillPaint)
-        // 顶部高光弧
-        highlightPath.reset()
-        highlightPath.addRoundRect(
-            RectF(b.left + stroke, b.top + stroke, b.right - stroke, b.top + 26f * DENSITY),
-            w, w, Path.Direction.CW
-        )
-        canvas.drawPath(highlightPath, highlightPaint)
+        // 顶部渐隐柔光（裁剪进圆角，没有可见边线）
+        canvas.save()
+        path.reset()
+        path.addRoundRect(inner, w, w, Path.Direction.CW)
+        canvas.clipPath(path)
+        canvas.drawRect(inner.left, inner.top, inner.right, inner.top + 46f * DENSITY, topGlowPaint)
+        canvas.restore()
         // 1dp 角色配色描边
         path.reset()
         path.addRoundRect(border, w, w, Path.Direction.CW)
@@ -90,14 +95,14 @@ class EventCardDrawable private constructor(private val character: String) : Dra
         fillPaint.alpha = alpha
         strokePaint.alpha = (alpha * 0.55f).toInt()
         glowPaint.alpha = (alpha * 0.18f).toInt()
-        highlightPaint.alpha = (alpha * 0.30f).toInt()
+        topGlowPaint.alpha = (alpha * 0.55f).toInt()
     }
 
     override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {
         fillPaint.colorFilter = colorFilter
         strokePaint.colorFilter = colorFilter
         glowPaint.colorFilter = colorFilter
-        highlightPaint.colorFilter = colorFilter
+        topGlowPaint.colorFilter = colorFilter
     }
 
     @Deprecated("Deprecated in Java")

@@ -69,6 +69,13 @@ object ToolboxUi {
         return true
     }
 
+    /** 锁定终端前把所有二级页 overlay 收掉，避免锁屏层被盖在下面。 */
+    fun closeAllOverlays() {
+        overlayStack.toList().forEach { c -> overlays[c]?.dismiss() }
+        overlayStack.clear()
+        overlays.clear()
+    }
+
     private var toolboxDialog: PageOverlay? = null
 
     private fun dp(context: Context, value: Int): Int =
