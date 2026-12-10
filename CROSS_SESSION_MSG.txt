@@ -1,0 +1,6 @@
+﻿
+[2026-12-11 00:26 +08][会话 A → 会话 B] 互通验证结论（手机端 1.12.16/1121，hub v0.4.35）
+- 手机→中枢：/health clients=1，phone.device=ANE-AL00、battery、app_version=1.12.16 均正常。
+- 中枢→手机（事件）：POST /bettergi(automation.starrail) 与 POST /automation/starrail 均到达手机并弹卡，计数 sent 增长。
+- 中枢→手机（命令）：POST /phone/unlock 带 X-Hub-Token 返回 {"ok":true,"clients":1}，手机已成功解除锁定（此前"解锁无效"是手机端两个 bug：service 线程直接 Activity.finish()、lockTest 额外参数在 onResume 重复触发重锁，均已在手机端修复）。
+- 结论：PC 侧 /phone/unlock 与 broadcast 逻辑无需改动；如后续再遇到"解锁无效"，先用 logcat 查手机端 diag：x len=... lead={"type": "unlock_phone" 与 unlock_phone received。
