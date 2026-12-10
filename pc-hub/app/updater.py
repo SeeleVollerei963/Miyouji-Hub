@@ -78,6 +78,8 @@ def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
                     "url": version.release_page(),
                     "name": f"Miyouji Hub {latest}",
                     "body": (cfg.get("notes") or "").strip(),
+                    "minPhoneVersion": str(cfg.get("minPhoneVersion") or "").strip(),
+                    "minPhoneCode": int(cfg.get("minPhoneCode") or 0),
                     "prerelease": version.is_prerelease(latest),
                 }
     except Exception:  # noqa: BLE001
@@ -165,3 +167,61 @@ def download(url: str, dest: str, on_progress=None, timeout: float = 60.0) -> bo
         return True
     except Exception:  # noqa: BLE001
         return False
+
+
+def download_verified(url: str, dest: str, digest: str = "", on_progress=None,
+                      timeout: float = 60.0) -> str:
+    """下载并按 GitHub asset digest 校验；成功返回空字符串，失败返回原因。"""
+    if not download(url, dest, on_progress, timeout):
+        return "下载失败（网络异常或超时）"
+    want = (digest or "").split(":", 1)[-1].strip().lower()
+    if not want:
+        return ""
+    import hashlib
+    h = hashlib.sha256()
+    try:
+        with open(dest, "rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(chunk)
+    except Exception as exc:  # noqa: BLE001
+        return f"校验读取失败：{type(exc).__name__}"
+    got = h.hexdigest()
+    if got != want:
+        try:
+            os.remove(dest)
+        except Exception:  # noqa: BLE001
+            pass
+        return f"安装包校验失败（期望 {want[:12]}…，实际 {got[:12]}…）"
+    return ""
+
+
+def cleanup_old_installers(keep: str = "") -> None:
+    """删掉临时目录里除当前安装包以外的历史安装包。"""
+    import glob
+    import tempfile
+    for path in glob.glob(os.path.join(tempfile.gettempdir(), "MiyoujiHub.Install.*.exe")):
+        if keep and os.path.abspath(path) == os.path.abspath(keep):
+            continue
+        try:
+            os.remove(path)
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def apply_remote_min_phone(cfg: dict) -> bool:
+    """把 version.json 的 minPhoneVersion/minPhoneCode 落到本地配置（远端可调）。"""
+    info = fetch_latest()
+    if not info:
+        return False
+    name = str(info.get("minPhoneVersion") or "").strip()
+    code = int(info.get("minPhoneCode") or 0)
+    if not name and code <= 0:
+        return False
+    changed = False
+    if name and cfg.get("min_phone_name") != name:
+        cfg["min_phone_name"] = name
+        changed = True
+    if code > 0 and int(cfg.get("min_phone_code") or 0) != code:
+        cfg["min_phone_code"] = code
+        changed = True
+    return changed

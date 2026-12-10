@@ -1543,9 +1543,11 @@ class UpdateDialog(QDialog):
             self._ubg(f"更新：开始解析 {self._latest} 的安装包附件")
             assets = updater.fetch_assets(self._latest)
             url = ""
+            digest = ""
             for a in assets:
                 if str(a.get("name", "")).lower().endswith(".exe"):
                     url = a.get("browser_download_url") or ""
+                    digest = str(a.get("digest") or "")
                     break
             if not url:
                 gone = not assets
@@ -1559,12 +1561,17 @@ class UpdateDialog(QDialog):
             dest = os.path.join(tempfile.gettempdir(), f"MiyoujiHub.Install.{self._latest}.exe")
             self._t0 = int(time.time() * 1000)
             self._ubg(f"更新：开始下载 {url} -> {dest}")
-            ok = updater.download(url, dest, on_progress=lambda d, t: self.progress_sig.emit(d, t, 0))
-            if ok:
-                self._ubg(f"更新：下载完成 {os.path.getsize(dest)} 字节")
-            else:
-                self._ubg("更新：下载失败（download 返回 False）")
-            self.done_sig.emit(ok, dest)
+            err = updater.download_verified(
+                url, dest, digest,
+                on_progress=lambda d, t: self.progress_sig.emit(d, t, 0),
+            )
+            if err:
+                self._ubg("更新：下载失败 " + err)
+                self.done_sig.emit(False, "ERR:" + err)
+                return
+            self._ubg(f"更新：下载完成 {os.path.getsize(dest)} 字节（SHA-256 校验通过）")
+            updater.cleanup_old_installers(keep=dest)
+            self.done_sig.emit(True, dest)
         except Exception as exc:  # noqa: BLE001
             msg = f"{type(exc).__name__}: {exc}"
             self._ubg("更新：异常 " + msg)

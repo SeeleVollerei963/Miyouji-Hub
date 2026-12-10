@@ -1,4 +1,4 @@
-﻿"""米游姬中枢入口：启动自检 → Webhook / WebSocket / UDP → 托盘 + 主界面。
+"""米游姬中枢入口：启动自检 → Webhook / WebSocket / UDP → 托盘 + 主界面。
 
 用法：
     python main.py                # 正常启动（窗口 + 托盘）
@@ -283,6 +283,18 @@ def main(argv=None) -> int:
         bcast.start()
     elif not hub.ws_port:
         hub.log("WebSocket 未就绪，UDP 广播跳过", "warn")
+
+    try:
+        from app import updater as _upd
+
+        if _upd.apply_remote_min_phone(cfg):
+            config_mod.save(cfg)
+            hub.log(
+                "最低手机版本已按远端配置更新：%s"
+                % (cfg.get("min_phone_name") or cfg.get("min_phone_code"))
+            )
+    except Exception as exc:  # noqa: BLE001
+        hub.log("读取远端最低手机版本失败：%s" % exc, "warn")
 
     poller = GenshinPoller(hub, cfg)
 

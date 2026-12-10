@@ -116,6 +116,15 @@
 
 **未完成/注意**：DS 线上验证受阻——当前 `config.json` 里的米游社 Cookie 已失效（`fetch_daily_note` 返回 10001 Please login），需用户重新粘贴 Cookie 后再验 1034/-100 实链路；`hub_id` 目前只在内存生成，等下一次配置保存才落盘。
 
+## 0.4.39（PC，2026-12-11 00:55）
+
+- **版本**：`0.4.39` / versionCode `190` / BUILD_TIME `2026-12-11 00:55`
+- **构建**：122,210,304 B / SHA-256 `C28A09181EEABEFED56AC040864B50904933026CAA268356DBE64C0E2ACFCAF4`
+- **更新链路加固**：`updater.download_verified()` 下载后按 GitHub asset 的 `digest` 做 SHA-256 比对，不一致直接删包并提示；`cleanup_old_installers()` 成功下载后清掉 `%TEMP%\MiyoujiHub.Install.*.exe` 旧包。
+- **最低手机版本可远端下发**：`version.json` 新增可选 `minPhoneVersion`/`minPhoneCode`，启动时 `updater.apply_remote_min_phone(cfg)` 落到本地 `min_phone_name/min_phone_code` 并写日志；不填则保持本地手动设置（当前仍为「不限制」）。
+- **自测**：临时脚本 5/5 PASS（digest 命中/不命中/无 digest/下载失败/远端下发），跑完即删。
+- **为什么没做**：Android 端「低于最低版本就断开并提示更新」的强制逻辑属于手机侧，已移交 `docs/CROSS_SESSION_MSG.txt`。
+
 ## 0.4.38（PC，2026-12-11 00:42）
 
 - **版本**：`0.4.38` / versionCode `189` / BUILD_TIME `2026-12-11 00:42`
