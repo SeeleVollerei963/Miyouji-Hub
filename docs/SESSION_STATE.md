@@ -1,3 +1,11 @@
+## 1.12.5 (1110) · 2026-12-10 22:10 +08 · 二级页尺寸回退 1.11.1 + 对话框沉浸式
+
+- 触发：用户反馈「边缘一圈黑」，要求 1~5 级页面尺寸回到 1.11.1。
+- 尺寸回退（对齐 `e89f8ac` 1.11.1）：皮肤选择器卡片宽 `screenW*0.45`、场景页内边距 `18/12/18/14`；抽屉面板保持 1.12.1 规格（用户已确认「现在这个大小合适」）。
+- 黑边治理：`ToolboxUi.dialog()` 在 `setOnShowListener` 对对话框窗口强制沉浸式（`FLAG_FULLSCREEN|FLAG_LAYOUT_NO_LIMITS|FLAG_LAYOUT_IN_SCREEN`、`layoutInDisplayCutoutMode=3`、`SYSTEM_UI_FLAG_*` 全套，60ms 后重试一次）。效果：对话框弹出时顶部状态栏黑带消失。
+- 仍未解决：横屏左侧 90px 为系统挖孔保留区（`dumpsys` 显示 `mAppBounds=Rect(90,0-2280,1080)`，`StatusBar` 高 90px），Dialog 窗口被系统内缩，面板左侧留一条暗色列。可选后续：①把面板背景铺到物理边缘、内容内缩（改动小）；②二级页改成 Activity 内 overlay（像设置/皮肤页，彻底但重构量大）。
+- 证据：`.shots/tb.png`（1.12.5 工具箱页）、`.shots/t9.png`（沉浸式生效、顶部黑带消失）。
+- 归档：`F:\SeeleAgest\apk-snapshots\seele-agest-1.12.5-1110-20261210_2210.apk`，SHA-256 `8861A0DF6350CA4C70EEDD647A6170385A49D117A4A9B72DE9C7361E797A6762`。
 ## 状态板 2026-12-10 22:12 +08（lead / PC-only）
 
 ### 已完成（本轮）

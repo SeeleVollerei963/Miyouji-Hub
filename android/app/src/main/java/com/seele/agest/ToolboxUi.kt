@@ -285,6 +285,27 @@ object ToolboxUi {
             if (onBack != null) onBack(d) else d.dismiss()
         }
         d.setOnShowListener {
+            // 对话框一出现，EMUI 会把系统栏放回来、应用可视区从 x=90 开始，左侧/顶部露黑。
+            // 对对话框窗口强制沉浸式并允许画进挖孔区。
+            val dw = d.window
+            val applyImmersive = {
+                runCatching {
+                    dw?.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN or android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
+                    dw?.attributes = dw?.attributes?.apply { layoutInDisplayCutoutMode = 3 }
+                    dw?.decorView?.systemUiVisibility = (
+                        android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                        android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                        android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                        android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
+                        android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                        android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        )
+                }
+            }
+            applyImmersive()
+            dw?.decorView?.postDelayed({
+                applyImmersive()
+            }, 60L)
             val dm = context.resources.displayMetrics
             val ww = if (title == "今日陪伴") (dm.widthPixels * 0.5f).toInt()
             else minOf(dp(context, 720), (dm.widthPixels * 0.86f).toInt())

@@ -1144,7 +1144,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        overlay.addView(root, FrameLayout.LayoutParams((screenW * 0.86f).toInt() - dp(8), (screenH * 0.86f).toInt(), Gravity.START or Gravity.TOP).apply { leftMargin = dp(8)
+        overlay.addView(root, FrameLayout.LayoutParams(panelW - dp(8), (screenH * 0.86f).toInt(), Gravity.START or Gravity.TOP).apply {
+            leftMargin = dp(8)
             topMargin = dp(38)
             bottomMargin = dp(16)
         })
@@ -3883,7 +3884,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(this@MainActivity)
-            setPadding(dp(20), dp(16), dp(20), dp(18))
+            setPadding(dp(18), dp(12), dp(18), dp(14))
         }
         val dialog = seeleDialog()
         val header = LinearLayout(this).apply {
