@@ -57,7 +57,19 @@ object ToolboxUi {
     private const val SP = "toolbox"
     private val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private var toolboxDialog: AlertDialog? = null
+    private val overlayStack = ArrayList<View>()
+    private val overlays = HashMap<View, PageOverlay>()
+
+    /** 返回键优先关闭最上层的二级页 overlay。 */
+    fun closeTopOverlay(): Boolean {
+        val container = overlayStack.lastOrNull() ?: return false
+        val page = overlays[container] ?: return false
+        if (page.onBackPressed?.invoke() == true) return true
+        page.dismiss()
+        return true
+    }
+
+    private var toolboxDialog: PageOverlay? = null
 
     private fun dp(context: Context, value: Int): Int =
         (value * context.resources.displayMetrics.density).toInt()
@@ -181,6 +193,88 @@ object ToolboxUi {
         else -> R.drawable.ic_tool_check
     }
 
+    /**
+     * 二级页容器：用 Activity 内 overlay 承载（和设置页/皮肤页同一套做法），
+     * 不经过 Dialog 窗口，横屏挖孔列也能贴到物理边缘。对外接口尽量与原来的 AlertDialog 对齐。
+     */
+    class PageOverlay internal constructor(
+        private val context: Context,
+        val panel: View
+    ) {
+        private var host: FrameLayout? = null
+        private var onShow: (() -> Unit)? = null
+        private var onDismiss: (() -> Unit)? = null
+        internal var onLayout: (() -> Unit)? = null
+        /** 返回键优先走页面自己的回退逻辑（例如子页返回工具箱），返回 true 表示已处理。 */
+        var onBackPressed: (() -> Boolean)? = null
+        val isShowing: Boolean get() = host != null
+
+        fun setOnShowListener(l: () -> Unit) { onShow = l }
+        fun setOnDismissListener(l: () -> Unit) { onDismiss = l }
+
+        fun setPanelSize(w: Int, h: Int, gravity: Int) {
+            val lp = panel.layoutParams as? FrameLayout.LayoutParams ?: return
+            lp.width = w
+            lp.height = h
+            lp.gravity = gravity
+            panel.layoutParams = lp
+        }
+
+        fun show() {
+            if (host != null) return
+            val activity = context as? MainActivity ?: return
+            // 挂到 decorView 上，才能盖住被 WindowInsets 内缩掉的那一条（横屏挖孔列）。
+            val rootView = activity.window?.decorView as? ViewGroup ?: return
+            val scrim = View(context).apply {
+                setBackgroundColor(0x99000000.toInt())
+                isClickable = true
+                alpha = 0f
+                setOnClickListener { dismiss() }
+            }
+            val container = FrameLayout(context).apply {
+                isClickable = true
+                addView(scrim, FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                addView(panel, FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { gravity = Gravity.CENTER })
+            }
+            host = container
+            container.contentDescription = "pageOverlay"
+            overlayStack.add(container)
+            overlays[container] = this
+            rootView.addView(container, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            scrim.animate().alpha(1f).setDuration(160L).start()
+            container.post {
+                // 横屏时系统按「挖孔安全区」把内容起点推到 x=90，而 decorView.padding 是 0；
+                // 用 displayCutout 的 safeInsetLeft 反向平移，让遮罩贴到物理边缘。
+                val act = context as? MainActivity
+                val cut = if (android.os.Build.VERSION.SDK_INT >= 28)
+                    act?.window?.decorView?.rootWindowInsets?.displayCutout else null
+                val insetLeft = cut?.safeInsetLeft ?: 0
+                if (insetLeft > 0) {
+                    container.translationX = -insetLeft.toFloat()
+                    (container.layoutParams as? ViewGroup.LayoutParams)?.let {
+                        it.width = rootView.width + insetLeft
+                        container.layoutParams = it
+                    }
+                }
+                onLayout?.invoke()
+            }
+            onShow?.invoke()
+        }
+
+        fun dismiss() {
+            val container = host ?: return
+            host = null
+            overlayStack.remove(container)
+            overlays.remove(container)
+            (container.parent as? ViewGroup)?.removeView(container)
+            onDismiss?.invoke()
+        }
+    }
+
     private fun dialog(
         context: Context,
         title: String,
@@ -188,9 +282,9 @@ object ToolboxUi {
         widthFactor: Float = 0.78f,
         primary: Pair<String, () -> Unit>? = null,
         secondary: Pair<String, () -> Unit>? = null,
-        onBack: ((AlertDialog) -> Unit)? = null,
+        onBack: ((PageOverlay) -> Unit)? = null,
         breadcrumb: String? = null
-    ): AlertDialog {
+    ): PageOverlay {
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = HoloMemoryPanelDrawable(context)
@@ -278,56 +372,22 @@ object ToolboxUi {
             ).apply { topMargin = dp(context, 8) })
         }
 
-        val d = AlertDialog.Builder(context)
-            .setView(root)
-            .create()
+        val d = PageOverlay(context, root)
         close.setOnClickListener {
             if (onBack != null) onBack(d) else d.dismiss()
         }
-        d.setOnShowListener {
-            // 对话框一出现，EMUI 会把系统栏放回来、应用可视区从 x=90 开始，左侧/顶部露黑。
-            // 对对话框窗口强制沉浸式并允许画进挖孔区。
-            val dw = d.window
-            val applyImmersive = {
-                runCatching {
-                    dw?.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN or android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
-                    dw?.attributes = dw?.attributes?.apply { layoutInDisplayCutoutMode = 3 }
-                    dw?.decorView?.systemUiVisibility = (
-                        android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                        android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                        android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-                        android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
-                        android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-                        android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                        )
-                }
-            }
-            applyImmersive()
-            dw?.decorView?.postDelayed({
-                applyImmersive()
-            }, 60L)
+        d.onBackPressed = { if (onBack != null) { onBack(d); true } else false }
+        d.onLayout = {
             val dm = context.resources.displayMetrics
             val ww = if (title == "今日陪伴") (dm.widthPixels * 0.5f).toInt()
             else minOf(dp(context, 720), (dm.widthPixels * 0.86f).toInt())
+            val g = if (title == "今日陪伴") Gravity.START or Gravity.TOP else Gravity.CENTER
             val ws = View.MeasureSpec.makeMeasureSpec(ww, View.MeasureSpec.AT_MOST)
             val hs = View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.AT_MOST)
             root.measure(ws, hs)
-            val desired = root.measuredHeight + dp(context, 24)
-            d.window?.setGravity(
-                if (title == "今日陪伴") Gravity.START or Gravity.TOP
-                else Gravity.CENTER
-            )
-            if (title == "今日陪伴") {
-                d.window?.setLayout(ww, (dm.heightPixels * 0.95f).toInt())
-            } else {
-                d.window?.setLayout(ww, minOf(desired + dp(context, 48), (dm.heightPixels * 0.9f).toInt()))
-                if (title != "工具箱") {
-                    d.window?.decorView?.post {
-                        val h = root.height + dp(context, 72)
-                        if (h > 0) d.window?.setLayout(ww, minOf(h, (dm.heightPixels * 0.92f).toInt()))
-                    }
-                }
-            }
+            val h = if (title == "今日陪伴") (dm.heightPixels * 0.95f).toInt()
+            else minOf(root.measuredHeight + dp(context, 48), (dm.heightPixels * 0.9f).toInt())
+            d.setPanelSize(ww, h, g)
         }
         pendingSecondary?.let { (text, open) ->
             val more = label(context, "继续进入：$text ›", 11.5f, accent(context)).apply {
@@ -343,20 +403,7 @@ object ToolboxUi {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
             pendingSecondary = null
-        }
-        // show() 之前就把窗口底板设成透明：否则首帧会用主题默认（深色）底，出现「打开瞬间闪黑边」。
-        runCatching {
-            d.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            d.window?.setDimAmount(0f)
-        }
-        d.show()
-        runCatching {
-            val va = android.animation.ValueAnimator.ofFloat(0f, 0.5f).apply {
-                duration = 180L
-                addUpdateListener { d.window?.setDimAmount(it.animatedValue as Float) }
-            }
-            va.start()
-        }
+        }        d.show()
         return d
     }
 
@@ -462,7 +509,7 @@ object ToolboxUi {
         tools.firstOrNull()?.open?.invoke(activity)
     }
 
-    private fun backToGroup(activity: MainActivity, d: AlertDialog) {
+    private fun backToGroup(activity: MainActivity, d: PageOverlay) {
         d.dismiss()
         if (directMode) {
             directMode = false
@@ -472,7 +519,7 @@ object ToolboxUi {
         }
     }
 
-    private var groupDialog: AlertDialog? = null
+    private var groupDialog: PageOverlay? = null
 
     fun show(activity: MainActivity) {
         directMode = false

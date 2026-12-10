@@ -1,3 +1,10 @@
+## 1.12.6 / 1111 — 2026-12-10 22:35（二级页 overlay 重构）
+- 类型：修复（补丁级）
+- 变更：`ToolboxUi.dialog()` 全部改为 `ToolboxUi.PageOverlay`（Activity 内 overlay，挂 decorView，按 displayCutout 反向平移），工具箱 1→5 级不再经过 Dialog 窗口；`MainActivity.onBackPressed()` 优先关闭最上层 overlay 并支持子页回退；皮肤选择页上移（topMargin 12dp、高度 92%）。
+- 验证：`assembleRelease` 通过，Nova 3e 实机截图 `.shots/ov6.png`（工具箱）、`.shots/ov7.png`（今日陪伴）、`.shots/pa.png`（返回工具箱）、`.shots/sk3.png`（皮肤页上移）。
+- 归档：`F:\SeeleAgest\apk-snapshots\1.12.6(1111)\app-release-1.12.6-1111.apk`，SHA-256 `034033DFE9E35EF0BC6638C71EE27B46258A139FCA4568769E77BA50D1F8F6DA`。
+- 回滚预案：`latestVersion` 指回 1.12.5（1110）。
+- 负责人：lead
 ## 1.12.5 (1110) · 2026-12-10
 
 - 变更：二级页尺寸回退到 1.11.1（皮肤选择器卡片宽 45%、场景页内边距 18/12/18/14）；`ToolboxUi.dialog()` 对对话框窗口强制沉浸式，消除对话框弹出时的顶部状态栏黑带。

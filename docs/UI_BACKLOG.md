@@ -55,3 +55,9 @@
 
 - 场景四图标验证：`android/screenshots/ui131_scene3.png`（UI1.31，PASS）
 - 状态呼吸验证：`android/screenshots/ui132_main.png`（UI1.32 主界面；瞬时动画未静态定格）
+
+## 2026-12-10 二级页 overlay 化（1.12.6/1111）
+- [PASS] 工具箱/今日陪伴/子页改为 Activity 内 overlay（`ToolboxUi.PageOverlay`），不再经过 Dialog 窗口；左侧挖孔列被遮罩覆盖，无黑边/亮条（`.shots/ov6.png`、`.shots/ov7.png`）。
+- [PASS] 返回键按层级回退：子页 → 工具箱 → 主界面（`.shots/pa.png`）。
+- [PASS] 皮肤选择页整体上移（topMargin 12dp、高度 92%）（`.shots/sk3.png`）。
+- [OPEN] 场景/专注/本地记忆/静音仍为 Dialog，待同套 overlay 化。

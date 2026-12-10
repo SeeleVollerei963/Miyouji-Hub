@@ -1144,10 +1144,10 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        overlay.addView(root, FrameLayout.LayoutParams(panelW - dp(8), (screenH * 0.86f).toInt(), Gravity.START or Gravity.TOP).apply {
+        overlay.addView(root, FrameLayout.LayoutParams(panelW - dp(8), (screenH * 0.92f).toInt(), Gravity.START or Gravity.TOP).apply {
             leftMargin = dp(8)
-            topMargin = dp(38)
-            bottomMargin = dp(16)
+            topMargin = dp(12)
+            bottomMargin = dp(8)
         })
         overlay.layoutParams = FrameLayout.LayoutParams(-1, -1)
         binding.tvStatus.visibility = View.GONE
@@ -1747,6 +1747,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (kioskOn) return
+        if (ToolboxUi.closeTopOverlay()) return
         if (skinOverlay != null) {
             dismissSkinPicker()
         } else if (menuOverlay != null) {

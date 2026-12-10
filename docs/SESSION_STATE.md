@@ -1,3 +1,23 @@
+## 状态板 2026-12-10 22:35 +08（1.12.6 二级页 overlay 重构 · lead）
+
+### 已完成
+- `1.12.6 / 1111`：二级页从 `Dialog` 改为 **Activity 内 overlay**（新增 `ToolboxUi.PageOverlay`），工具箱/今日陪伴/工具箱子页全部走 overlay；Tab 场景/专注/本地记忆/静音仍是 Dialog（下一轮）。
+- 左侧挖孔列：overlay 挂到 `decorView`，再用 `displayCutout.safeInsetLeft` 反向平移 + 宽度补偿，遮罩覆盖到 x=0，不再出现亮条/黑条（证据 `.shots/ov6.png`、`.shots/pa.png`、`.shots/ov7.png`）。
+- 返回键：`MainActivity.onBackPressed()` 先走 `ToolboxUi.closeTopOverlay()`；子页通过 `PageOverlay.onBackPressed` 回到工具箱层级（验证：今日陪伴 → 返回 → 工具箱）。
+- 皮肤选择页整体上移：`topMargin 38→12dp`、高度 `0.86→0.92`（证据 `.shots/sk3.png`）。
+- 版本号 `1.12.5/1110 → 1.12.6/1111`；APK 归档 `F:\SeeleAgest\apk-snapshots\1.12.6(1111)\`，SHA-256 `034033DFE9E35EF0BC6638C71EE27B46258A139FCA4568769E77BA50D1F8F6DA`，`icacls DENY(W)` 已加。
+- 顺带修：`陪伴模式` 误触开关已复位；`ToolboxUi.kt` 行尾统一为 LF。
+
+### 待办
+- 场景/专注/本地记忆/静音四个 Dialog 也改 overlay（同套 `PageOverlay`）。
+- `今日陪伴` 面板左上标题与返回箭头间距（当前 50% 宽贴左，标题顶到 x≈0）。
+- 对话框类（改名/网络/更新/静音）仍为 Dialog，后续视需要改 overlay。
+
+### 阻塞
+- 无。
+
+### 下一步
+- 继续 overlay 化剩余四个二级页；每改一个装机截图验收。
 ## 状态板 2026-12-10 22:22 +08（lead / PC-only）
 
 ### 已完成（本轮）
