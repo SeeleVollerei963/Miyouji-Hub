@@ -1,10 +1,9 @@
 {
-  "latestVersion": "0.4.32",
+  "latestVersion": "0.4.33",
   "minVersion": "0.0.1",
   "channel": "stable",
   "gradation": [],
-  "notes": [
-    "更新检查穿透 raw CDN 缓存（?时间戳 + no-cache），发布后立即能读到 latestVersion"
-  ],
-  "updatedAt": "2026-12-10T02:00:00+08:00"
+  "notes": "UDP 广播增加单播兜底：记住最近手机 IP（config.last_phone_ip），广播丢包时也能被发现",
+  "updatedAt": "2026-12-10T02:00:00+08:00",
+  "latestCode": 184
 }

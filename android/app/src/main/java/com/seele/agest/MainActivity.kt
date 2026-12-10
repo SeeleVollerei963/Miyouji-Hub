@@ -5113,7 +5113,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun showReminderDialog() {
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(20), dp(12), dp(20), dp(14))
@@ -5170,13 +5170,10 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             dialog.dismiss()
         }
         dialog.setOnShowListener {
-            // 与工具箱/本地记忆等二级页统一：透明窗口 + 同一块全息毛玻璃底板。
-            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            dialog.window?.setDimAmount(0.5f)
-            dialog.window?.setLayout(dp(460), ViewGroup.LayoutParams.WRAP_CONTENT)
+            // 与工具箱/本地记忆等二级页统一：overlay 铺满，底板由 PageShell 补。
+            dialog.setLayout(dp(460), 0)
         }
         dialog.show()
-        fitTheme(dialog.window)
     }
 
     private fun eventAnnouncement(event: SeeleEvent): String {
@@ -6268,7 +6265,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 setColor(0x22000000)
                 setStroke(dp(1), Theme.inputStroke)
             }
-            setPadding(dp(2), dp(2), dp(2), dp(2))
+            // 内外两层圆角框要留出呼吸位，否则选中块的描边会和外框贴成一条双线。
+            setPadding(dp(3), dp(3), dp(3), dp(3))
         }
         fun segItem(label: String, on: Boolean): TextView = TextView(this).apply {
             text = label
@@ -6277,7 +6275,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             includeFontPadding = false
             setTextColor(if (on) Theme.solidInk else Theme.ink)
             background = if (on) android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(7).toFloat()
+                cornerRadius = dp(6).toFloat()
                 setColor(Theme.accent)
             } else null
         }
@@ -6299,10 +6297,10 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 showSettings()
             }
         }
-        seg.addView(segDark, LinearLayout.LayoutParams(dp(44), dp(26)))
-        seg.addView(segLight, LinearLayout.LayoutParams(dp(44), dp(26)))
+        seg.addView(segDark, LinearLayout.LayoutParams(dp(44), dp(24)))
+        seg.addView(segLight, LinearLayout.LayoutParams(dp(44), dp(24)))
         header.addView(LinearLayout(this).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
-        header.addView(seg, LinearLayout.LayoutParams(dp(92), dp(28)).apply { marginEnd = dp(8) })
+        header.addView(seg, LinearLayout.LayoutParams(dp(96), dp(30)).apply { marginEnd = dp(10) })
         header.addView(saveBtn, LinearLayout.LayoutParams(dp(64), dp(32)))
         root.addView(header)
 

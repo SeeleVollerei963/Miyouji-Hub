@@ -163,6 +163,16 @@ class WSServer:
             config_mod.save(self.cfg)
             self.hub.log(f"新设备加入白名单：{device}")
 
+        # 记住最近一次手机侧 IP：UDP 广播丢失时用它做单播兜底
+        if ip and not ip.startswith("127.") and not device.upper().startswith("PC"):
+            if self.cfg.get("last_phone_ip") != ip:
+                self.cfg["last_phone_ip"] = ip
+                try:
+                    config_mod.save(self.cfg)
+                except Exception:
+                    pass
+                self.hub.log(f"记录手机来源 IP：{ip}")
+
         q: asyncio.Queue = asyncio.Queue(maxsize=64)
         self.hub.bind_device(device)
         self.hub.add_client(device, asyncio.get_running_loop(), q, conn)

@@ -93,12 +93,20 @@ class Broadcaster:
             return
         try:
             targets = broadcast_targets()
-            self.hub.log(f"UDP 广播已启动（端口 {self.cfg.get('udp_port')}，目标 {len(targets)} 个网段）")
+            extra = str(self.cfg.get("last_phone_ip") or "").strip()
+            self.hub.log(
+                f"UDP 广播已启动（端口 {self.cfg.get('udp_port')}，目标 {len(targets)} 个网段"
+                + (f"，单播兜底 {extra}" if extra else "") + "）"
+            )
             while not self.stop.is_set():
                 if self.hub.ws_port:
                     data = self.payload()
                     port = int(self.cfg.get("udp_port", 18000))
-                    for t in broadcast_targets():
+                    dsts = list(broadcast_targets())
+                    extra = str(self.cfg.get("last_phone_ip") or "").strip()
+                    if extra and extra not in dsts:
+                        dsts.append(extra)
+                    for t in dsts:
                         try:
                             sock.sendto(data, (t, port))
                             self.sent += 1
