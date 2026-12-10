@@ -116,6 +116,24 @@
 
 **未完成/注意**：DS 线上验证受阻——当前 `config.json` 里的米游社 Cookie 已失效（`fetch_daily_note` 返回 10001 Please login），需用户重新粘贴 Cookie 后再验 1034/-100 实链路；`hub_id` 目前只在内存生成，等下一次配置保存才落盘。
 
+## 0.4.40（PC 端 · 2026-12-11 01:13）
+
+- 版本：**0.4.40 / 191** · `MiyoujiHub.Install.0.4.40.exe` 122,211,840 B
+- SHA-256：`C68123B7A02EA37B9A10D23FFC9AD640EAC47511D56F62C8A958C448CB7D78FC`
+- 变更：
+  - **全局热键失败可见 + 自动备用键**：注册失败时按 `Ctrl+Alt+H → Ctrl+Alt+F9 → Ctrl+Shift+H → Ctrl+Alt+F8` 依次回退，成功即写回 `config.hotkey` 并发托盘通知；
+    全部失败则记 `config.hotkey_failed`、托盘气泡提示、设置页该键变红显示 `✗` 且副标题写明原因。
+  - **soak 汇总每日自动生成**：`tools/soak_daily.py`（无 UI）+ `tools/install_soak_task.ps1` 注册计划任务
+    `MiyoujiHub-SoakReport`（每天 04:10，当前用户），日志 `pc-hub/soak/soak_daily.log`。
+- 验证：
+  - 用 `tools/hold_hotkey.py` 占住 `Ctrl+Alt+M` 后启动：日志
+    `全局热键 Ctrl+Alt+M 被占用（已注册 Ctrl+Alt+H（window）），已自动改用备用键 Ctrl+Alt+H；设置页可重新录制`，
+    随后重启日志 `全局热键：已注册 Ctrl+Alt+H（window）`，`config.hotkey` 已落盘为 `Ctrl+Alt+H`。
+  - 设置页截图 `pc-hub/tools/shots/hotkey_fallback_0.4.40.png`（v0.4.40 (191) + 热键显示 Ctrl+Alt+H）。
+  - 计划任务：`schtasks /Query /TN MiyoujiHub-SoakReport` → `Status: Ready`，手动跑一次写
+    `2026-12-11 01:06:15 OK report=...\docs\SOAK_REPORT.md cost=0s`。
+- 已知限制：热键若被系统级程序占用（`RegisterHotKey` 返回 0 且 `GetLastError=0`），本版已能自动换键，不再静默失效。
+
 ## 0.4.39（PC，2026-12-11 00:55）
 
 - **版本**：`0.4.39` / versionCode `190` / BUILD_TIME `2026-12-11 00:55`

@@ -470,8 +470,51 @@ def main(argv=None) -> int:
         hotkey = GlobalHotkey(win.toggle_front, app, hwnd_provider=lambda: int(win.winId()))
         win.hotkey_ctl = hotkey
         if bool(cfg.get("hotkey_enabled", True)):
-            ok, msg = hotkey.register(cfg.get("hotkey", "Ctrl+Alt+M"))
-            hub.log(("全局热键：" + msg) if ok else ("全局热键不可用：" + msg), "info" if ok else "error")
+            preferred = str(cfg.get("hotkey") or "Ctrl+Alt+M")
+            candidates = [preferred] + [
+                k for k in ("Ctrl+Alt+H", "Ctrl+Alt+F9", "Ctrl+Shift+H", "Ctrl+Alt+F8")
+                if k != preferred
+            ]
+            registered = ""
+            last_msg = ""
+            for idx, spec in enumerate(candidates):
+                ok, msg = hotkey.register(spec)
+                last_msg = msg
+                if not ok:
+                    continue
+                registered = spec
+                if idx > 0:
+                    cfg["hotkey"] = spec
+                    cfg.pop("hotkey_failed", None)
+                    hub.log(
+                        f"全局热键 {preferred} 被占用（{msg}），已自动改用备用键 {spec}；设置页可重新录制",
+                        "warn",
+                    )
+                    try:
+                        config_mod.save(cfg)
+                    except Exception:  # noqa: BLE001
+                        pass
+                    if tray is not None:
+                        tray.notify("全局热键已换用备用键", f"{preferred} 被占用，已改用 {spec}")
+                else:
+                    hub.log("全局热键：" + msg, "info")
+                break
+            if not registered:
+                cfg["hotkey_failed"] = preferred
+                hub.log(
+                    f"全局热键不可用：{last_msg}；请到 设置 → 全局热键 换一个组合键，或双击托盘图标唤出窗口",
+                    "error",
+                )
+                try:
+                    config_mod.save(cfg)
+                except Exception:  # noqa: BLE001
+                    pass
+                if tray is not None:
+                    tray.notify(
+                        "全局热键不可用",
+                        f"{preferred} 注册失败（可能被其它程序占用）。请到 设置 → 全局热键 换一个，"
+                        "或双击托盘图标打开窗口。",
+                    )
         else:
             hub.log("全局热键已关闭（设置里可开启）", "info")
     except Exception as exc:  # noqa: BLE001

@@ -2825,7 +2825,19 @@ class HubWindow(QMainWindow):
         hk_row.setSpacing(8)
         hk_row.addWidget(self.hotkey_edit, 0, Qt.AlignVCenter)
         hk_row.addWidget(self.hotkey_box, 0, Qt.AlignVCenter)
-        add_row(c1, "全局热键", "显示 / 隐藏主窗口", hk_wrap, last=True)
+        failed_spec = str(self.cfg.get("hotkey_failed") or "")
+        if failed_spec:
+            self.hotkey_edit.setText(f"{failed_spec} ✗")
+            self.hotkey_edit.setStyleSheet(
+                f"QPushButton {{ background: rgba(10,14,22,0.55); color: {RED}; border: 1px solid {RED};"
+                " border-radius: 6px; font-family: Consolas, 'Microsoft YaHei'; }}"
+            )
+            self.hotkey_edit.setToolTip("上次注册失败（可能被其它程序占用）；点击换一个组合键")
+        hk_sub = (
+            f"上次注册失败（{failed_spec}）：点右侧换一个，或双击托盘图标唤出窗口"
+            if failed_spec else "显示 / 隐藏主窗口"
+        )
+        add_row(c1, "全局热键", hk_sub, hk_wrap, last=True)
         pv.addWidget(c1)
 
         # ---------- 分组 2：数据与网络 ----------
@@ -2994,12 +3006,17 @@ class HubWindow(QMainWindow):
         self.cfg["hotkey"] = spec
         from app import config as cfg_mod
 
-        cfg_mod.save(self.cfg)
         ctl = getattr(self, "hotkey_ctl", None)
         if ctl is None:
+            cfg_mod.save(self.cfg)
             self.hub.log(f"热键已保存：{spec}（重启后生效）", "info")
             return
         ok, msg = ctl.register(spec)
+        if ok:
+            self.cfg.pop("hotkey_failed", None)
+        else:
+            self.cfg["hotkey_failed"] = spec
+        cfg_mod.save(self.cfg)
         self.hub.log(msg, "info" if ok else "error")
         if hasattr(self, "hotkey_edit"):
             if ok:
