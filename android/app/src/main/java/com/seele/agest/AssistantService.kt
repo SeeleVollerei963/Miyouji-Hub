@@ -46,25 +46,25 @@ class AssistantService : Service() {
 
     private fun starrailSpeak(title: String, content: String) {
         val t = title + " " + content
+        // 台词必须逐字命中 manifest 里的 text（StandbyVoiceBank 按 normalizeText 精确匹配），
+        // 所以这里统一用三个角色都存在、且语义对齐的现成句子，避免后台播报静默。
         val line = when {
-            t.contains("锄大地") -> "锄大地完成啦，辛苦啦"
-            t.contains("每日实训") && t.contains("完成") -> "今天的实训完成啦"
-            t.contains("模拟宇宙") && (t.contains("完成") || t.contains("领取")) -> "模拟宇宙拿到奖励啦"
-            t.contains("开拓力") && (t.contains("回满") || t.contains("溢出")) -> "开拓力回满啦，记得清体力"
-            t.contains("遗器背包") -> "遗器背包满了，去整理一下吧"
-            t.contains("通关") -> "又通过一层，真厉害"
-            t.contains("新版本") -> "发现新版本，记得更新"
-            t.contains("错误") || t.contains("失败") -> "这边好像出了点问题，看一下吧"
+            t.contains("锄大地") -> "一条龙跑完啦，今天也辛苦了。"
+            t.contains("每日实训") && t.contains("完成") -> "任务完成啦"
+            t.contains("模拟宇宙") && (t.contains("完成") || t.contains("领取")) -> "做完了，真棒。"
+            t.contains("开拓力") && (t.contains("回满") || t.contains("溢出")) -> "体力溢出来啦，快去清一下吧。"
+            t.contains("遗器背包") -> "满载而归"
+            t.contains("通关") -> "做完了，真棒。"
+            t.contains("新版本") -> "有新的动静。"
+            t.contains("错误") || t.contains("失败") -> "这里出了点问题，先停一下好吗？"
             else -> null
         } ?: return
         val character = SpineSkins.currentCharacter(prefs)
-        // 台词资源缺失时回退到该角色的通用「做完了」句，避免后台播报静默
-        val generic = when (character.lowercase()) {
-            "elysia" -> "今天的任务都结束了，真棒。"
-            else -> "事情做完了，辛苦你。交给我吧，我会替你盯着的。"
-        }
+        val generic = "完成了，辛苦了。"
+        // 少数句子在各角色语音包里文案略有差异（如芙莉莲的「有新的动静呢～」），一并作为候选。
+        val alt = if (t.contains("新版本")) "有新的动静呢～" else null
         runCatching {
-            StandbyVoiceBank.playAny(this, character, listOf(line, generic))
+            StandbyVoiceBank.playAny(this, character, listOfNotNull(line, alt, generic))
         }
     }
 
@@ -259,8 +259,14 @@ class AssistantService : Service() {
                 if (found != null && found.hubId.isNotBlank() && prefs.hubId.isNotBlank() &&
                     !found.hubId.equals(prefs.hubId, ignoreCase = true)
                 ) {
-                    DiagLog.log("hub", "忽略其他中枢 ${found.hubId}（已绑定 ${prefs.hubId}）")
-                    found = null
+                    // 原中枢彻底下线（重装/换机/换了 ID）时不能永远锁死在旧 ID：
+                    // 连续失败 2 次后允许切换到广播里发现的新中枢。
+                    if (failures >= 2) {
+                        DiagLog.log("hub", "旧中枢 ${prefs.hubId} 已下线，切换到 ${found.hubId}")
+                    } else {
+                        DiagLog.log("hub", "忽略其他中枢 ${found.hubId}（已绑定 ${prefs.hubId}，失败 $failures）")
+                        found = null
+                    }
                 }
                 if (found == null) {
                     failures += 1

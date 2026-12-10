@@ -410,3 +410,13 @@
 ### 待办
 - 事件卡「真实 automation.starrail」在 hub 在线时的截图（与测试事件同渲染，待补一张）。
 - 三项验收：华为 24h 常驻回归、三态插拔充电、整工具清单实机。
+## 状态板 2026-12-11 00:50 +08
+
+### 已完成
+- 黑希语音补齐：用 edge-tts（zh-CN-XiaoyiNeural）生成 gen_376（开拓者，你的体力溢出啦，快上车！3648ms）与 gen_377（新的一周，要记得去打模拟宇宙哦~ 3888ms），ogg vorbis 44.1k mono 96k，写入 ssets/voice/seele_black/manifest.json；代码回退为原句 playText。
+- 1.12.22 / 1127 构建并装机（ersionName=1.12.22），归档 F:\SeeleAgest\apk-snapshots\1.12.22(1127)，SHA-256 \7963896…\。
+
+### 待办
+- 语音**实机播放**复验：需先关「启用静音时段」（默认 true，23:00–08:00），再起中枢（63990 webhook / 63991 ws）并推 /automation/starrail，看 logcat oice play char=…。
+- ③ 事件卡 DRAGON.END / MEELE / 周本 三类配色截图。
+- ④ 充电三态第 3 态 petMode + 静音时段声学复验。
