@@ -5402,17 +5402,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         )
         if (played) return
 
-        // Elysia 固定台词必须有语音包；缺失时只显示文字，绝不回退 Huihui。
+        // 只用角色语音包，不再回退系统 TTS：缺录音就只显示文字并留诊断日志。
         DiagLog.log("voice", "pack missing char=$character text=${text.take(30)}")
-        if (character == "seele" && ::voice.isInitialized) {
-            voice.speak(
-                text,
-                onStart = {},
-                onDone = { runOnUiThread { finishSpeech(seq) } }
-            )
-        } else {
-            finishSpeech(seq)
-        }
+        finishSpeech(seq)
     }
 
     private val proactiveHandler = android.os.Handler(android.os.Looper.getMainLooper())
