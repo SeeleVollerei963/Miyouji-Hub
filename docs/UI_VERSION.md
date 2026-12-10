@@ -209,3 +209,11 @@
 - 修「第 3 条起事件不进列表」：根因不是列表不更新，而是 RecyclerView 插入 index 0 时保持“原首条”锚点，新卡被顶到视口上方。MainActivity 的 EventRepository collector 在 submitList 回调里，若当前 indFirstVisibleItemPosition() <= 1 则 scrollToPosition(0)。
 - 验证：连续推 3 条 /bettergi 事件，最新一条（01:48:22）出现在最上方（	op1.png）。
 - 归档 F:\SeeleAgest\apk-snapshots\1.12.29(1134)，SHA-256 13714614244cb16742434d228df4dd09fbcd95aa72efd1d0b9f4270be2549959。
+## 1.12.30–1.12.34 (1135–1139) — 2026-12-11 02:02
+- 加调试门禁入口（MainActivity.debugVoiceGate）：--ez clearGate true 清 dnd/quiet/petMode；--ez dndTest true 置 dnd；--ez quietTest true 置静音 00:00–23:59。三者都会 2.8s 后经真实事件路径连发两条星铁事件（首条被 firstEventScan 吞掉）。
+- ④ 声学复验结论（logcat 03 条）：
+  - clearGate：oice evt gate → oice lookup char=elysia → standby playing gen_303（正常出声）
+  - dndTest：只有 oice evt gate，无 lookup/playing（勿扰抑制）
+  - quietTest：quiet=true，只有 gate，无播放（静音时段抑制）
+- 归档 F:\SeeleAgest\apk-snapshots\1.12.34(1139)，SHA-256 108dba701522258d12823bef3690f4e086b9d251b533150f262a0fa223914b43。
+- 踩坑记录：petMode=true 时事件根本不进列表，会让「静音/DND 复验」假阴性；调试入口必须同时清 petMode。
