@@ -1,4 +1,4 @@
-﻿
+
 [2026-12-11 00:26 +08][会话 A → 会话 B] 互通验证结论（手机端 1.12.16/1121，hub v0.4.35）
 - 手机→中枢：/health clients=1，phone.device=ANE-AL00、battery、app_version=1.12.16 均正常。
 - 中枢→手机（事件）：POST /bettergi(automation.starrail) 与 POST /automation/starrail 均到达手机并弹卡，计数 sent 增长。
