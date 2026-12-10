@@ -128,6 +128,8 @@
   - 采样器：`python main.py --headless --no-tray --no-poll --webhook-port 8089` →
     `Webhook 已启动：http://127.0.0.1:8089/bettergi`、`UDP 广播已关闭（headless 采样模式，避免与主实例抢端口）`、
     `轮询已关闭（--no-poll：采样/验证模式）`、`[hub] READY webhook=8089 ws=63991`。
+- 计划任务：`tools/install_soak_task.ps1` 改用 `/XML` 注册并置 `StartWhenAvailable=true`，04:10 机器关着也会在开机后补跑（已重建任务并核对 `StartWhenAvailable=true`）。
+- 踩坑：PowerShell 5.1 读无 BOM 的 UTF-8 脚本会按 ANSI 解析，中文注释可让 param 块报「assignment expression is not valid」——本脚本注释已改纯 ASCII。
 - 背景：01:21/01:24 日志里的「未填写 Cookie，9s 后重试」噪音来自一个漏掉的 headless 采样进程（用 pc-hub 本地空配置在跑轮询），已清理；此版本起不会再出现。
 
 ## 0.4.40（PC 端 · 2026-12-11 01:13）
