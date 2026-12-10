@@ -6,6 +6,7 @@
 ### 已完成
 - 规格 ①–⑦ 全部落地（0.4.36 条目逐条映射）：DS 收敛 `miyoushe_ds.py`、±60s 抖动、1034→10 分钟起指数冷却（封顶 30 分钟）、-100→WS `miyoushe_expired` + 手机通知、UDP 5 段带 `hub_id` + 手机只认已绑定中枢、隐私小字
 - PC 0.4.36/0.4.37 构建部署发布（digest 一致）；Android 1.12.13(1118) 装机连通（`id=HUB0B9166`、clients=1）
+- 0.4.38/189：更新失败把原因写进弹窗正文，`Release 被删/附件 404` 时按钮变「重新检查」（证据 `pc-hub/tools/shots/update_gone_0.4.38.png`），已发布 digest `d5244f18…`
 - 应用内升级链路 E2E 打通：`更新：下载完成 122204160 字节`（约 16 秒）→ 拉起安装器；测试 Release v0.4.38 已删除
 - 手机反复重连不累加客户端：`hub.clients` 是以 device 为键的 dict（`app/hub.py:25`），`add_client` 同键覆盖（`:268`）、`remove_client` 用 `pop(device, None)`（`:338`），结构上不可能出现 2；23:49:39 之后 8088 不可达是 PC 侧主动重启（当日日志最后一行是 `米游社下次拉取…`，无 Traceback），与手机无关
 
