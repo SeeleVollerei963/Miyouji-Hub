@@ -5031,7 +5031,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun showReminderList() {
-        val dlg = seeleDialog()
+        val dlg = PageShell()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(20), dp(12), dp(20), dp(14))
@@ -5108,13 +5108,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         add.setOnClickListener { dlg.dismiss(); showReminderDialog() }
         root.addView(add, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(12) })
         dlg.setContentView(root)
-        dlg.setOnShowListener {
-            dlg.window?.setBackgroundDrawable(CyberPanelDrawable(this))
-            dlg.window?.setDimAmount(0.6f)
-            dlg.window?.setLayout(dp(480), ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
+        dlg.setOnShowListener { dlg.setLayout(dp(480), 0) }
         dlg.show()
-        fitTheme(dlg.window)
     }
 
     private fun showReminderDialog() {
@@ -5819,7 +5814,10 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             items.forEachIndexed { i, view ->
                 if (i % 2 == 0) {
                     row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                    g.addView(row, LinearLayout.LayoutParams(-1, -2))
+                    // 行与行之间留缝，否则上下的圆角描边会贴在一起、看起来像重影。
+                    val rowLp = LinearLayout.LayoutParams(-1, -2)
+                    if (i > 0) rowLp.topMargin = dp(6)
+                    g.addView(row, rowLp)
                 }
                 val lp = LinearLayout.LayoutParams(0, -2, 1f)
                 if (i % 2 == 1) lp.marginStart = dp(6)
@@ -6438,7 +6436,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val raw = runCatching {
             assets.open("docs/$asset").bufferedReader().use { it.readText() }
         }.getOrElse { "读取失败" }
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(22), dp(14), dp(22), dp(16))
@@ -6542,7 +6540,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     private fun showAbout() {
         if (isFinishing || isDestroyed) return
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(22), dp(14), dp(22), dp(16))
@@ -6573,22 +6571,18 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             setStroke(dp(1), Theme.cardStroke)
         }
         panel.addView(scroll, LinearLayout.LayoutParams(-1, -2))
-        val layer = LinearLayout(this)
-        layer.orientation = LinearLayout.VERTICAL
-        layer.gravity = Gravity.CENTER
-        layer.setPadding(dp(18), dp(18), dp(18), dp(18))
-        layer.addView(panel, LinearLayout.LayoutParams(-1, -2))
-        dialog.setContentView(layer)
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.setContentView(panel)
+        dialog.setOnShowListener {
+            dialog.setLayout((resources.displayMetrics.widthPixels * 0.82f).toInt(), 0)
+        }
         dialog.show()
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.82f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     private fun showHelp() { showHelpTabs() }
 
     private fun showHelpTabs() {
         if (isFinishing || isDestroyed) return
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(22), dp(14), dp(22), dp(8))
@@ -6653,11 +6647,11 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         layer.orientation = LinearLayout.VERTICAL
         layer.gravity = Gravity.CENTER
         layer.setPadding(dp(14), dp(14), dp(14), dp(14))
-        layer.addView(panel, LinearLayout.LayoutParams(-1, -2))
-        dialog.setContentView(layer)
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.setContentView(panel)
+        dialog.setOnShowListener {
+            dialog.setLayout((resources.displayMetrics.widthPixels * 0.86f).toInt(), 0)
+        }
         dialog.show()
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.86f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
         renderTabs(0)
     }
 
@@ -7090,7 +7084,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         actionLabel: String,
         onConfirm: () -> Unit
     ) {
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(20), dp(12), dp(20), dp(16))

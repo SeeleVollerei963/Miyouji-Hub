@@ -1,3 +1,24 @@
+## 状态板 2026-12-10 23:25 +08
+
+### 已完成
+- 1.12.9 / 1114：提醒、关于、使用说明、法律与版权/隐私说明、清空对话二次确认全部从 Dialog 迁到 `PageShell`（挂 decorView），二级页不再有黑边/闪边。
+- `Theme.accent/accentSoft/accentDeep` 改为皮肤优先：爱莉希雅皮肤下星铁模式不再出现绿色按钮。
+- 连接设置 `twoCol` 行间补 6dp，按钮描边不再重叠。
+- 归档 `F:\SeeleAgest\apk-snapshots\1.12.9(1114)`，SHA-256 `C6D6836771C61705EF3D954D2893C5BD7C855F2F62BA8F55A40F7BFE67F1D686`。
+
+### 进行中
+- 提醒页/关于页视觉复核（面板底色偏淡，可能仍需加透明度）。
+
+### 待办
+- 使用说明、法律与版权、隐私说明页逐页截图验收。
+- `pc-hub/version.json` 与 Android 版本号通道区分说明补齐到 docs/RELEASES.md。
+
+### 阻塞
+- 无。
+
+### 下一步
+- 用 Q3 逐页截图验收新增 5 个 overlay 页面，再决定是否调 HoloMemoryPanelDrawable 不透明度。
+
 ## 状态板 2026-12-10 22:52 +08（1.12.8 剩余二级页 overlay 化 · lead）
 
 ### 已完成
