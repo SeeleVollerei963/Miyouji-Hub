@@ -200,3 +200,8 @@
 | UI 2.89 | 1.07 | 改名弹窗主题化；通知直达/改名验收通过 | C8E75755 | 2026-12-08 02:59 |
 | UI 2.90 | 1.07 | 版本横幅(min_hub)接入并验收；F盘归档清理 | 4DE61CD8 | 2026-12-08 03:20 |
 | UI 2.99 | 1.07 | 撤销设备管理员（clearAdmin hook）；保持 START_STICKY+常驻通知 | 37291C4E | 2026-12-08 13:30 |
+
+## 1.12.28 (1133) — 2026-12-11 01:45
+- 事件卡三色：🌸 星铁日常（PINK）/ 🌾 原神日常（GOLD）/ 🗡️ 周本（ICE）；EventAdapter.gameOf 把 weekly 判定提到 genshin 之前，修 GENSHIN.WEEKLY 被吞成「原神日常」。
+- 归档 F:\SeeleAgest\apk-snapshots\1.12.28(1133)，SHA-256 528edfa9253ecdd77ea63c42b6a2f1f9721a9381afec86b836b4198dfca60324。
+- 已知问题：同一进程里第 3 条起事件不再刷新到列表（logcat 有 hub event，UI 不更新），疑似 submitList 复用同一 list 实例导致 DiffUtil 无变化。
