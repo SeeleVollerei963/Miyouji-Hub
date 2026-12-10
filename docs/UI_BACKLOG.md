@@ -61,3 +61,5 @@
 - [PASS] 返回键按层级回退：子页 → 工具箱 → 主界面（`.shots/pa.png`）。
 - [PASS] 皮肤选择页整体上移（topMargin 12dp、高度 92%）（`.shots/sk3.png`）。
 - [OPEN] 场景/专注/本地记忆/静音仍为 Dialog，待同套 overlay 化。
+## 2026-12-10 主页离线提示删除（1.12.7/1112）
+- [PASS] 主页不再显示「离线模式/正在重连」常驻提示；仅保留中枢版本过低提醒（`.shots/off1.png`、`.shots/off2.png`）。

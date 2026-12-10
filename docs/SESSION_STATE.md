@@ -1,3 +1,23 @@
+## 状态板 2026-12-10 22:40 +08（1.12.7 删除主页离线提示 · lead）
+
+### 已完成
+- `1.12.7 / 1112`：`MainActivity.refreshHubBanner()` 只在中枢版本过低时显示升级提醒；删除「离线模式 · 请检查电脑端中枢是否已启动（每 30 秒自动重试）」与「中枢离线 · 正在重连（第 N 次）」两条常驻提示（`HubRuntime.offlineMode/retryDelaySec/reconnectCount` 状态机保留，AssistantService 仍用）。
+- 验收：关 Wi-Fi 50s 后主页仅剩「中枢 · 离线」+ HUD「中枢 · 搜索中」，无提示条（`.shots/off1.png`）；恢复 Wi-Fi 后无 banner（`.shots/off2.png`）。
+- 归档 `F:\SeeleAgest\apk-snapshots\1.12.7(1112)\app-release-1.12.7-1112.apk`，SHA-256 `161AF7EF9A8CA23919EE86DDBC835D6DFC59C32514633A20474A107F244DAC32`，`icacls DENY(W)` 已加。
+
+### 进行中
+- 无。
+
+### 待办
+- 场景/专注/本地记忆/静音四个 Dialog 页改 `PageOverlay`（工具箱 1-5 级已完成）。
+- `今日陪伴` 面板左上标题与返回箭头间距（50% 宽贴左，标题顶到 x≈0）。
+
+### 阻塞
+- 无。
+
+### 下一步
+- 继续把剩余四个二级页 overlay 化，每改一个装机截图验收。
+
 ## 状态板 2026-12-10 22:35 +08（1.12.6 二级页 overlay 重构 · lead）
 
 ### 已完成

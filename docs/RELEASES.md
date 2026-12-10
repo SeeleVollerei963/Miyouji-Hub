@@ -259,3 +259,13 @@
 - 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\`（0.4.24 + `MANIFEST-0.4.24.md` + `INDEX.md` 新行）；ACL 拒写。
 - 已知限制：Windows 关闭「显示所有系统托盘图标」时图标在溢出区，本会话未能自动点开菜单做运行验证。
 - 负责人：lead
+## 1.12.7（1112，2026-12-10 22:40 +08，lead）
+- 变更：主页删除「离线模式 / 正在重连」常驻提示，只保留中枢版本过低提醒。
+- 灰度：全量（Q3 样机 + Nova 3e 自测）。
+- 回滚预案：`latestVersion` 指回 1.12.6（1111），客户端不降级。
+- 归档：`F:\SeeleAgest\apk-snapshots\1.12.7(1112)`，SHA-256 `161AF7EF9A8CA23919EE86DDBC835D6DFC59C32514633A20474A107F244DAC32`。
+
+## 1.12.6（1111，2026-12-10 22:17 +08，lead）
+- 变更：二级页（工具箱 1-5 级）从 Dialog 改为 Activity 内 overlay；返回键分层；皮肤选择页上移。
+- 回滚预案：`latestVersion` 指回 1.12.5（1110）。
+- 归档：`F:\SeeleAgest\apk-snapshots\1.12.6(1111)`，SHA-256 `034033DFE9E35EF0BC6638C71EE27B46258A139FCA4568769E77BA50D1F8F6DA`。

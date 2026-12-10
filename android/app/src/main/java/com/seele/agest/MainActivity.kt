@@ -3199,6 +3199,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun refreshHubBanner() {
+        // 主页不再常驻「离线模式 / 正在重连」提示（用户要求删除）；
+        // 只保留中枢版本过低的升级提醒，其余状态交给顶部「中枢 · 已连接/离线」与抽屉。
         val banner = findViewById<android.widget.TextView>(R.id.tvHubBanner) ?: return
         val minHub = HubRuntime.minHub.ifBlank { "0.0.1" }
         val hv = HubRuntime.hubVersion
@@ -3208,25 +3210,15 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         } else {
             hv.isNotBlank() && cmpVersion(hv, minHub) < 0
         }
-        val show = oldHub || (!BridgeLink.online && !prefs.petMode)
-        banner.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE
-        if (show) {
-            // 只在文案变化时 setText，避免每秒重排导致横幅“闪烁/刷屏”的观感。
-            val text = if (oldHub) {
-                "中枢版本 v" + hv + " 过低，请升级 PC 端（≥" + minHub + "）"
-            } else if (HubRuntime.offlineMode) {
-                "离线模式 · 请检查电脑端中枢是否已启动（每 " +
-                    HubRuntime.retryDelaySec.coerceAtLeast(30) + " 秒自动重试）"
-            } else {
-                "中枢离线 · 正在重连（第 " + HubRuntime.reconnectCount.coerceAtLeast(1) + " 次）"
-            }
+        banner.visibility = if (oldHub) android.view.View.VISIBLE else android.view.View.GONE
+        if (oldHub) {
+            val text = "中枢版本 v" + hv + " 过低，请升级 PC 端（≥ " + minHub + "）"
             if (banner.tag != text) {
                 banner.tag = text
                 banner.text = text
             }
         }
     }
-
     private fun recentHubs(): MutableList<Triple<String, String, String>> =
         prefs.hubRecent.lines().filter { it.isNotBlank() }.map {
             val p = it.split("\t")
