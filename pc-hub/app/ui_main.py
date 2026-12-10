@@ -1364,6 +1364,7 @@ class UpdateDialog(QDialog):
 
     def __init__(self, parent, local: str, info: dict, force: bool = False) -> None:
         super().__init__(parent)
+        self._hub = getattr(parent, "hub", None)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
         self.setModal(True)
@@ -1538,20 +1539,44 @@ class UpdateDialog(QDialog):
         import os
         import tempfile
 
-        assets = updater.fetch_assets(self._latest)
-        url = ""
-        for a in assets:
-            if str(a.get("name", "")).lower().endswith(".exe"):
-                url = a.get("browser_download_url") or ""
-                break
-        if not url:
-            QTimer.singleShot(0, lambda: QDesktopServices.openUrl(QUrl(self._url)))
-            QTimer.singleShot(0, self.accept)
-            return
-        dest = os.path.join(tempfile.gettempdir(), f"MiyoujiHub.Install.{self._latest}.exe")
-        self._t0 = int(time.time() * 1000)
-        ok = updater.download(url, dest, on_progress=lambda d, t: self.progress_sig.emit(d, t, 0))
-        self.done_sig.emit(ok, dest)
+        try:
+            self._ubg(f"更新：开始解析 {self._latest} 的安装包附件")
+            assets = updater.fetch_assets(self._latest)
+            url = ""
+            for a in assets:
+                if str(a.get("name", "")).lower().endswith(".exe"):
+                    url = a.get("browser_download_url") or ""
+                    break
+            if not url:
+                self._ubg("更新：Release 里没有 .exe 附件（可能是上传中断）")
+                self.done_sig.emit(False, "ERR:Release 里没有安装包附件，请到网页手动下载")
+                return
+            dest = os.path.join(tempfile.gettempdir(), f"MiyoujiHub.Install.{self._latest}.exe")
+            self._t0 = int(time.time() * 1000)
+            self._ubg(f"更新：开始下载 {url} -> {dest}")
+            ok = updater.download(url, dest, on_progress=lambda d, t: self.progress_sig.emit(d, t, 0))
+            if ok:
+                self._ubg(f"更新：下载完成 {os.path.getsize(dest)} 字节")
+            else:
+                self._ubg("更新：下载失败（download 返回 False）")
+            self.done_sig.emit(ok, dest)
+        except Exception as exc:  # noqa: BLE001
+            msg = f"{type(exc).__name__}: {exc}"
+            self._ubg("更新：异常 " + msg)
+            self.done_sig.emit(False, "ERR:" + msg)
+
+    def _ubg(self, msg: str) -> None:
+        """更新过程写中枢日志（失败也要留下原因，不再卡在「正在准备…」）。"""
+        hub = getattr(self, "_hub", None)
+        try:
+            if hub is not None:
+                hub.log(msg, "warn" if "异常" in msg or "失败" in msg else "info")
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            updater._dbg(msg)
+        except Exception:  # noqa: BLE001
+            pass
 
     def _on_progress(self, done: int, total: int, _ms: int) -> None:
         if self.body.isVisible():
@@ -1572,7 +1597,8 @@ class UpdateDialog(QDialog):
             self.body.show()
             self.go.setEnabled(True)
             self.go.setText("重试")
-            self.plabel.setText("下载失败，请检查网络")
+            reason = path[4:] if path.startswith("ERR:") else "网络异常或超时"
+            self.plabel.setText(f"下载失败：{reason}（也可点「稍后提醒」后到网页手动下载）")
             return
         self.plabel.setText("下载完成，正在启动安装程序…")
         self.pbar.setValue(100)
