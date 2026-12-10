@@ -116,6 +116,14 @@
 
 **未完成/注意**：DS 线上验证受阻——当前 `config.json` 里的米游社 Cookie 已失效（`fetch_daily_note` 返回 10001 Please login），需用户重新粘贴 Cookie 后再验 1034/-100 实链路；`hub_id` 目前只在内存生成，等下一次配置保存才落盘。
 
+## 0.4.37（PC，2026-12-11 凌晨）
+
+- **版本**：`0.4.37` / versionCode `188` / BUILD_TIME `2026-12-11 00:24`
+- **构建**：122,204,160 B / SHA-256 `9C8F213717B48DE4BC7CAD01CD5A11C50EA683D1A7A5EB6EA92953C2DFCA5797`
+- **修复**：应用内「立即更新」卡在「正在准备…」——根因 `UpdateDialog._resolve_and_download()` 无 try/except，附件解析/下载任一步抛异常都会让线程静默死掉、按钮永不复位。现改为 try/except 捕获并把原因显示成「下载失败：<原因>（也可点稍后提醒到网页手动下载）」+「重试」，同时写中枢日志与 `%TEMP%\miyouji_upd.log`（`MIYOUJI_UPD_DEBUG=1` 时）。
+- **E2E 验证**：造测试 Release `v0.4.38`（同 exe）→ `tools/upd_sim_live.json` → `MIYOUJI_UPDATE_SIM=<绝对路径>` 启动 → 日志 `更新检查：发现新版本 0.4.38` → DPI-aware 点击「立即更新」(物理坐标 1435,862) → `更新：开始解析/开始下载/下载完成 122204160 字节`（约 16 秒）→ 应用退出并拉起 `MiyoujiHubInstaller`。测试 Release 已删除，latest 回到 v0.4.37。
+- **坑**：`Set-Content -Encoding UTF8` 写出的 sim JSON 带 BOM，`json.load` 失败且被静默忽略（表现成「查不到最新」）；未 `SetProcessDPIAware()` 时 `CopyFromScreen` 按 0.8 缩放，据此算的点击坐标必偏。
+
 ## 0.4.33 / 0.4.34 / 0.4.35（PC，2026-12-10 晚）
 - 0.4.33：UDP 单播兜底（`wsserver` 记录 last_phone_ip，`udp_broadcast` 广播后补单播），实测中枢启动 1 秒内手机自动连回。
 - 0.4.34：防火墙放行覆盖 public 网络（`app/system.py` profile=private,domain → private,domain,public），家庭/热点被判「公用」时也能连。
