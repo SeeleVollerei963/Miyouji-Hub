@@ -59,7 +59,8 @@ class EventAdapter : ListAdapter<SeeleEvent, EventAdapter.VH>(DIFF) {
                 else -> game.tint
             }
             binding.tvEvent.setTextColor(color)
-            binding.tvEvent.backgroundTintList = ColorStateList.valueOf(withAlpha(color, 30))
+            // 不再给标签加胶囊底色：卡片里套小卡片会被看成『双层面板』，改为纯文字标签。
+            binding.tvEvent.background = null
 
             val shotUrl = ev.screenshotUrl
             val blank = ev.screenshotQuality == "blank"

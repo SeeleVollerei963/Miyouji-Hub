@@ -20,14 +20,9 @@
             android:id="@+id/tvEvent"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_badge"
-            android:paddingStart="9dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="3dp"
             android:text="🌸 星铁日常"
             android:textColor="@color/ice"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
 
         <TextView
             android:id="@+id/tvTime"

@@ -208,6 +208,9 @@ object ToolboxUi {
         /** 返回键优先走页面自己的回退逻辑（例如子页返回工具箱），返回 true 表示已处理。 */
         var onBackPressed: (() -> Boolean)? = null
         val isShowing: Boolean get() = host != null
+        /** 横屏挖孔在左侧时，容器被反向平移的像素数；子内容据此补左边距。 */
+        var cutoutInsetLeft: Int = 0
+            private set
 
         fun setOnShowListener(l: () -> Unit) { onShow = l }
         fun setOnDismissListener(l: () -> Unit) { onDismiss = l }
@@ -218,6 +221,10 @@ object ToolboxUi {
             lp.height = h
             lp.gravity = gravity
             panel.layoutParams = lp
+            // 容器整体左移了 cutoutInsetLeft，居中面板会偏半格，这里补回来。
+            if ((gravity and Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.CENTER) {
+                panel.translationX = cutoutInsetLeft / 2f
+            }
         }
 
         fun show() {
@@ -253,6 +260,7 @@ object ToolboxUi {
                 val cut = if (android.os.Build.VERSION.SDK_INT >= 28)
                     act?.window?.decorView?.rootWindowInsets?.displayCutout else null
                 val insetLeft = cut?.safeInsetLeft ?: 0
+                cutoutInsetLeft = insetLeft
                 if (insetLeft > 0) {
                     container.translationX = -insetLeft.toFloat()
                     (container.layoutParams as? ViewGroup.LayoutParams)?.let {
@@ -379,6 +387,10 @@ object ToolboxUi {
         d.onBackPressed = { if (onBack != null) { onBack(d); true } else false }
         d.onLayout = {
             val dm = context.resources.displayMetrics
+            if (title == "今日陪伴") {
+                // 贴左面板会被整体左移一个挖孔宽度，标题需要补回这段左边距。
+                root.setPadding(dp(context, 20) + d.cutoutInsetLeft, dp(context, 16), dp(context, 20), dp(context, 18))
+            }
             val ww = if (title == "今日陪伴") (dm.widthPixels * 0.5f).toInt()
             else minOf(dp(context, 720), (dm.widthPixels * 0.86f).toInt())
             val g = if (title == "今日陪伴") Gravity.START or Gravity.TOP else Gravity.CENTER

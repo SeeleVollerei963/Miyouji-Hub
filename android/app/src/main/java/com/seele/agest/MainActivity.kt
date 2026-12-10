@@ -3879,7 +3879,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             background = HoloMemoryPanelDrawable(this@MainActivity)
             setPadding(dp(18), dp(12), dp(18), dp(14))
         }
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -4004,16 +4004,11 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         dialog.setOnShowListener {
             val dm = resources.displayMetrics
             val w = minOf(dp(640), (dm.widthPixels * 0.76f).toInt())
-            dialog.window?.setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
+            dialog.setLayout(w, 0)
         }
         dialog.setOnDismissListener { scenePulse?.cancel() }
-        // show() 之前设透明窗口底板，避免首帧主题深色底造成「打开瞬间闪黑边」。
-        runCatching {
-            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            dialog.window?.setDimAmount(0.5f)
-        }
         dialog.show()
-        fitTheme(dialog.window)
+
     }
 
     /** 供工具页调用：想一想到歪头。 */
@@ -4107,7 +4102,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         fun dp(v: Int) = (v * density).toInt()
         val active = focusEndAt > System.currentTimeMillis()
         var selected = 25
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(14), dp(20), dp(16))
@@ -4263,10 +4258,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         dialog.setContentView(root)
         dialog.setOnShowListener {
-            // 与工具箱/本地记忆等二级页统一：透明窗口 + 同一块全息毛玻璃底板。
-            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            dialog.window?.setDimAmount(0.5f)
-            dialog.window?.setLayout(dp(640), ViewGroup.LayoutParams.WRAP_CONTENT)
+            dialog.setLayout(dp(640), 0)
             if (active) {
                 if (focusTotalMs <= 0L) {
                     val leftMs = (focusEndAt - System.currentTimeMillis()).coerceAtLeast(60_000L)
@@ -4277,7 +4269,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         dialog.setOnDismissListener { uiHandler.removeCallbacks(tick) }
         dialog.show()
-        fitTheme(dialog.window)
+
     }
 
     private fun startFocus(minutes: Int) {
@@ -4497,7 +4489,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
 
         fun editField(key: String, title: String) {
-            val editor = seeleDialog()
+            val editor = PageShell()
             val box = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(16), dp(14), dp(16), dp(8))
@@ -4564,21 +4556,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
             editor.setContentView(box)
             editor.setOnShowListener {
-                editor.window?.setBackgroundDrawable(CyberPanelDrawable(this@MainActivity))
-                editor.window?.setDimAmount(0.55f)
-                editor.window?.setGravity(Gravity.CENTER)
-                editor.window?.setSoftInputMode(
-                    WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
-                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-                )
                 val dm = resources.displayMetrics
                 val w = minOf(dp(330), (dm.widthPixels * 0.78f).toInt())
-                editor.window?.setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
+                editor.setLayout(w, 0)
                 input.requestFocus()
                 input.setSelection(input.text.length)
             }
             editor.show()
-            fitTheme(editor.window)
+
         }
 
         fun makeCard(key: String, title: String, iconRes: Int, wide: Boolean): LinearLayout {
@@ -4649,7 +4634,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             return card
         }
 
-        val dialog = seeleDialog()
+        val dialog = PageShell()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(10), dp(16), dp(8))
@@ -4776,24 +4761,16 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         dialog.setContentView(GlowScrollView(this).apply {
             addView(root, ViewGroup.LayoutParams(-1, -2))
         })
-        // show() 之前挂好底板与 dim，避免首帧主题底色闪黑。
-        runCatching {
-            dialog.window?.setBackgroundDrawable(HoloMemoryPanelDrawable(this))
-            dialog.window?.setDimAmount(0.74f)
-        }
         dialog.setOnShowListener {
             val dm = resources.displayMetrics
             val w = minOf(dp(640), (dm.widthPixels * 0.88f).toInt())
-            val wSpec = View.MeasureSpec.makeMeasureSpec(w - dp(32), View.MeasureSpec.AT_MOST)
-            val hSpec = View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.AT_MOST)
-            root.measure(wSpec, hSpec)
-            val desired = root.measuredHeight + dp(28)
-            val h = minOf(desired, (dm.heightPixels * 0.88f).toInt())
-            dialog.window?.setLayout(w, h)
+            dialog.setLayout(w, (dm.heightPixels * 0.88f).toInt())
         }
         dialog.setOnDismissListener { subtitle.removeCallbacks(typer) }
         dialog.show()
-        fitTheme(dialog.window)
+        subtitle.postDelayed(typer, 160)
+        refreshProgress()
+
         subtitle.postDelayed(typer, 160)
         refreshProgress()
 
@@ -5643,6 +5620,53 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         val appOpOk = mode == android.app.AppOpsManager.MODE_ALLOWED
         return canDraw || appOpOk
+    }
+
+
+    /**
+     * 二级页统一壳：模拟旧 seeleDialog() 的最小用法（setContentView/show/dismiss/setLayout），
+     * 内部改成 Activity 内 overlay，避免 Dialog 窗口在横屏挖孔列留黑边。
+     */
+    private inner class PageShell {
+        private var content: View? = null
+        private var onShow: (() -> Unit)? = null
+        private var onDismiss: (() -> Unit)? = null
+        private var widthPx = 0
+        private var heightPx = 0
+        private var overlay: ToolboxUi.PageOverlay? = null
+
+        /** 旧代码里的 window?.xxx 一律空转；真正尺寸由 setLayout 记录。 */
+        val window: android.view.Window? get() = null
+        val isShowing: Boolean get() = overlay?.isShowing == true
+
+        fun setContentView(v: View) { content = v }
+        fun setOnShowListener(l: () -> Unit) { onShow = l }
+        fun setOnDismissListener(l: () -> Unit) { onDismiss = l }
+        fun setLayout(w: Int, h: Int) { widthPx = w; heightPx = h }
+
+        fun show() {
+            val root = content ?: return
+            // 旧 Dialog 依赖窗口底色；改 overlay 后必须自己给面板加毛玻璃底。
+            if (root.background == null) root.background = HoloMemoryPanelDrawable(this@MainActivity)
+            onShow?.invoke()
+            val dm = resources.displayMetrics
+            val w = widthPx.takeIf { it > 0 } ?: (dm.widthPixels * 0.86f).toInt()
+            val wantH = heightPx.takeIf { it > 0 }
+            val o = ToolboxUi.PageOverlay(this@MainActivity, root)
+            o.onLayout = {
+                root.measure(
+                    View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec((dm.heightPixels * 0.92f).toInt(), View.MeasureSpec.AT_MOST)
+                )
+                val ph = wantH ?: minOf(root.measuredHeight, (dm.heightPixels * 0.92f).toInt())
+                o.setPanelSize(w, ph, Gravity.CENTER)
+            }
+            o.setOnDismissListener { overlay = null; onDismiss?.invoke() }
+            o.show()
+            overlay = o
+        }
+
+        fun dismiss() { overlay?.dismiss(); overlay = null }
     }
 
 
@@ -7510,6 +7534,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 private const val MAX_CONVERSATION_TURNS = 6
 private const val VIEW_W = 600f
 private const val VIEW_H = 820f
+
 
 
 

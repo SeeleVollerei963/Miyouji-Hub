@@ -269,3 +269,7 @@
 - 变更：二级页（工具箱 1-5 级）从 Dialog 改为 Activity 内 overlay；返回键分层；皮肤选择页上移。
 - 回滚预案：`latestVersion` 指回 1.12.5（1110）。
 - 归档：`F:\SeeleAgest\apk-snapshots\1.12.6(1111)`，SHA-256 `034033DFE9E35EF0BC6638C71EE27B46258A139FCA4568769E77BA50D1F8F6DA`。
+## 1.12.8（1113，2026-12-10 22:52 +08，lead）
+- 变更：场景/专注/本地记忆改 Activity 内 overlay；今日陪伴标题补左边距；事件卡标签去掉胶囊底（不再「卡片套卡片」）。
+- 回滚预案：`latestVersion` 指回 1.12.7（1112）。
+- 归档：`F:\SeeleAgest\apk-snapshots\1.12.8(1113)`，SHA-256 `8DB85585C16E6C702BD7545F1B06EC93912A39572D148455C80941AABB56C018`。

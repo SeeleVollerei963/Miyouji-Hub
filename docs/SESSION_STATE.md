@@ -1,3 +1,24 @@
+## 状态板 2026-12-10 22:52 +08（1.12.8 剩余二级页 overlay 化 · lead）
+
+### 已完成
+- `1.12.8 / 1113`：新增 `MainActivity.PageShell`（模拟旧 `seeleDialog()` 的最小接口），把 `showSceneDialog()` / `showFocusDialog()` / `showLocalMemoryDialog()`（含字段编辑子弹窗）从 Dialog 换成 `ToolboxUi.PageOverlay`；页面行为不变，只是不再创建 Dialog 窗口。
+- `PageOverlay` 增补：`cutoutInsetLeft` 记录反向平移量；居中面板用 `translationX = inset/2` 补正；旧 Dialog 依赖的窗口底色改为 `root.background == null` 时补 `HoloMemoryPanelDrawable`。
+- `今日陪伴` 贴左面板补左边距：`root.setPadding(20dp + cutoutInsetLeft, ...)`，标题不再顶到 x≈0（`.shots/cp2.png`）。
+- 主页事件卡去掉「卡片里套小卡片」：`item_event.xml` 的 `tvEvent` 移除 `bg_badge` 胶囊底与内边距，`EventAdapter` 不再 `backgroundTintList`，改为纯文字标签（`.shots/ev1.png`）。
+- 验收：场景 `.shots/sc1.png`、专注 `.shots/sc3.png`、本地记忆 `.shots/sc9.png` 均无黑边/亮条，返回键与关闭都正常。
+- 归档 `F:\SeeleAgest\apk-snapshots\1.12.8(1113)\app-release-1.12.8-1113.apk`，SHA-256 `8DB85585C16E6C702BD7545F1B06EC93912A39572D148455C80941AABB56C018`，`icacls DENY(W)` 已加。
+
+### 进行中
+- 无。
+
+### 待办
+- `终端静音` 目前只是开关（非二级页），无需 overlay；其余 Dialog（提醒/天气/文档/关于/危险确认等）仍为 Dialog，按需再迁。
+
+### 阻塞
+- 无。
+
+### 下一步
+- 继续收尾剩余 Dialog 页面或回到 UI backlog 下一条。
 ## 状态板 2026-12-10 22:40 +08（1.12.7 删除主页离线提示 · lead）
 
 ### 已完成
