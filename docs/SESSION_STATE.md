@@ -1,3 +1,20 @@
+## 状态板 2026-12-10 22:12 +08（lead / PC-only）
+
+### 已完成（本轮）
+- 星铁控制台顶部 banner 改用用户提供的新图（`pc-hub/assets/starrail_banner.jpg`，3692x1136，903 KB）；`Banner(..., fit="full")` 整图完整显示、按原图比例自适应高度、不裁切不压缩，仅底部渐变压字。
+- 构建 **0.4.31 / 182**（122,201,600 B，SHA-256 `8869D4B5…C2839B`），robocopy 部署到 `D:\MiYouji`，运行中；截图 `pc-hub/tools/shots/starrail_banner_0.4.31.png` 验收通过。
+
+### 待办（PC）
+- 0.4.31 发 GitHub Release（F: 脱机不影响，资产用 `dist/installer` 本地产物）。
+- F: 恢复后归档 0.4.31 并补 `INDEX.md`。
+- `min_phone_code/min_phone_name` 阈值配置（等手机侧给版本号）。
+
+### 阻塞
+- F: 盘离线（归档与 1.12.3 资产补传受影响，后者已转交手机侧会话）。
+
+### 下一步
+- 发 0.4.31 Release → 等用户 PC 端新反馈。
+
 ## 状态板 2026-12-10 21:58 +08（lead / 范围收敛为 PC-only）
 
 ### 范围（用户 m03130）

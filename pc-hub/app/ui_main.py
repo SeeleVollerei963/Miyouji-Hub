@@ -662,17 +662,26 @@ class Banner(QWidget):
     """概览顶部横幅：压暗插图 + 标题。"""
 
     def __init__(self, parent=None, image: str = "banner.jpg", title: str = "米游姬中枢",
-                 subtitle: str = "MIYOUJI HUB · 局域网数据路由器") -> None:
+                 subtitle: str = "MIYOUJI HUB · 局域网数据路由器", fit: str = "cover") -> None:
         super().__init__(parent)
         self._pix = QPixmap(str(resource(image)))
         self._title = title
         self._sub = subtitle
+        # cover = 铺满裁切（概览页）；full = 整图完整显示、不裁切，高度按原图比例自适应
+        self._fit = fit
         self.setFixedHeight(84)
         self.setMinimumWidth(200)
 
     def set_subtitle(self, text: str) -> None:
         self._sub = text
         self.update()
+
+    def resizeEvent(self, ev) -> None:  # noqa: N802
+        super().resizeEvent(ev)
+        if self._fit == "full" and not self._pix.isNull() and self._pix.width() > 0:
+            want = max(84, int(self.width() * self._pix.height() / self._pix.width()))
+            if want != self.height():
+                self.setFixedHeight(want)
 
     def paintEvent(self, ev) -> None:  # noqa: N802
         p = QPainter(self)
@@ -681,15 +690,25 @@ class Banner(QWidget):
         path = QPainterPath()
         path.addRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), 14, 14)
         p.setClipPath(path)
-        if not self._pix.isNull():
-            scaled = self._pix.scaled(rect.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-            p.drawPixmap((rect.width() - scaled.width()) // 2, (rect.height() - scaled.height()) // 2, scaled)
-        p.fillRect(rect, QColor(8, 12, 20, 120))
-        grad = QLinearGradient(rect.left(), rect.top(), rect.right(), rect.top())
-        grad.setColorAt(0, QColor(6, 10, 16, 200))
-        grad.setColorAt(0.7, QColor(6, 10, 16, 60))
-        grad.setColorAt(1, QColor(6, 10, 16, 170))
-        p.fillRect(rect, grad)
+        if self._fit == "full" and not self._pix.isNull() and rect.width() > 0:
+            # 整图完整显示：宽度贴合，不裁切；底部渐变只压暗文字区
+            scaled = self._pix.scaledToWidth(rect.width(), Qt.SmoothTransformation)
+            p.drawPixmap((rect.width() - scaled.width()) // 2, 0, scaled)
+            grad = QLinearGradient(rect.left(), rect.top(), rect.left(), rect.bottom())
+            grad.setColorAt(0.0, QColor(6, 10, 16, 0))
+            grad.setColorAt(0.45, QColor(6, 10, 16, 46))
+            grad.setColorAt(1.0, QColor(6, 10, 16, 196))
+            p.fillRect(rect, grad)
+        else:
+            if not self._pix.isNull():
+                scaled = self._pix.scaled(rect.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+                p.drawPixmap((rect.width() - scaled.width()) // 2, (rect.height() - scaled.height()) // 2, scaled)
+            p.fillRect(rect, QColor(8, 12, 20, 120))
+            grad = QLinearGradient(rect.left(), rect.top(), rect.right(), rect.top())
+            grad.setColorAt(0, QColor(6, 10, 16, 200))
+            grad.setColorAt(0.7, QColor(6, 10, 16, 60))
+            grad.setColorAt(1, QColor(6, 10, 16, 170))
+            p.fillRect(rect, grad)
         p.setPen(QPen(QColor(255, 255, 255, 26), 1))
         p.setBrush(Qt.NoBrush)
         p.drawRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), 14, 14)
@@ -2377,7 +2396,7 @@ class HubWindow(QMainWindow):
         v.setSpacing(10)
 
         banner = Banner(None, "starrail_banner.jpg", "接下来想如何度过美妙的双人时间呢？",
-                        "当前设备连接正常 · 等待星铁数据同步")
+                        "当前设备连接正常 · 等待星铁数据同步", fit="full")
         self.sr_banner = banner
         v.addWidget(banner)
 

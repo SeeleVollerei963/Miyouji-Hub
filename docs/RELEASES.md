@@ -86,6 +86,18 @@
 - 构建坑：干净 worktree 里 `keystore.properties`、`android/keystore/seele-release.jks`、`app/src/main/assets`（voice 包，61MB，未入 git）都是本地文件，必须从主工作区拷入，否则报 `SigningConfig "release" is missing required property "storeFile"` 或 APK 缩水到 88MB。
 - 验证（未闭环）：安装后 `/health` 报 `phone.app_version=1.10.1 code=1101`；随后 USB 掉线（`adb devices` 空），完整 125MB 包未能在 Q3 复验、截图未取。待设备插回后补装补验。
 
+## 0.4.31
+
+| 项 | 值 |
+|---|---|
+| 版本 | **0.4.31 / 182**，BUILD_TIME `2026-12-10 22:10` |
+| 变更 | 星铁控制台顶部 banner 换用新主题图（用户提供，3692x1136）：`Banner(fit="full")` 整图完整显示、宽度贴合、按原图比例自适应高度（约 300px），不裁切不压缩；仅底部渐变压暗保证标题可读 |
+| 安装包 | `dist/installer/MiyoujiHub.Install.0.4.31.exe`，122,201,600 B，SHA-256 `8869D4B5201D16956C0FC066D1329852F842B0379BECD37A9344CF5BE3C2839B` |
+| 部署 | robocopy `dist\MiyoujiHub` → `D:\MiYouji`（排除 config.json 等），当前运行 0.4.31 |
+| 验收 | 截图 `pc-hub/tools/shots/starrail_banner_0.4.31.png`：整图可见、无裁切，标题/副标题压在原图上 |
+| 兼容 | `version.json` latestVersion=0.4.31；Android 1.12.x 协议不变 |
+| 归档 | **F: 盘脱机**，未能归档（恢复后补 `F:\SeeleAgest\apk-snapshots\pc-hub`） |
+
 ## 0.4.30 / 181 — 2026-12-10
 - 类型：补丁（修复「性能与系统」卡片长期空白）
 - versionCode：181 · 生命周期：已发布（gray 100，公开仓库）
