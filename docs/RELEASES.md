@@ -108,7 +108,7 @@
 | 安装包 | `dist/installer/MiyoujiHub.Install.0.4.32.exe`，122,201,600 B，SHA-256 `61FEA11599B801C2F3DF489D800AC761199A6FC7BA70FB0B1E5F7C9B10DC18DF` |
 | 验证 | 22:12 实测：裸 URL 返回 `0.4.30`（缓存），加时间戳返回 `0.4.31`（最新提交值）→ 穿透成立；部署 0.4.32 后 `检查更新` 返回「已是最新」 |
 | 部署 | robocopy `dist\MiyoujiHub` → `D:\MiYouji`，当前运行 0.4.32 |
-| 归档 | F: 盘脱机，待恢复后补归档 |
+| 归档 | 已归档 `F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.32.exe` + `MANIFEST-0.4.32.md`（2026-12-10 22:45 补） |
 
 ## 0.4.31
 
@@ -120,7 +120,7 @@
 | 部署 | robocopy `dist\MiyoujiHub` → `D:\MiYouji`（排除 config.json 等），当前运行 0.4.31 |
 | 验收 | 截图 `pc-hub/tools/shots/starrail_banner_0.4.31.png`：整图可见、无裁切，标题/副标题压在原图上 |
 | 兼容 | `version.json` latestVersion=0.4.31；Android 1.12.x 协议不变 |
-| 归档 | **F: 盘脱机**，未能归档（恢复后补 `F:\SeeleAgest\apk-snapshots\pc-hub`） |
+| 归档 | 已归档 `F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.31.exe` + `MANIFEST-0.4.31.md`（2026-12-10 22:45 补） |
 
 ## 0.4.30 / 181 — 2026-12-10
 - 类型：补丁（修复「性能与系统」卡片长期空白）
