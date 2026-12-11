@@ -7,12 +7,12 @@
     "Q3"
   ],
   "notes": "[0.4.55] M4 内存/线程趋势行、托盘悬停信息（设备/米游社/星铁/运行时长）。",
-  "updatedAt": "2026-12-11T17:03:29+08:00",
+  "updatedAt": "2026-12-11T18:49:47+08:00",
   "latestCode": 202,
   "version": "0.4.51",
   "versionCode": 202,
   "latestVersionCode": 206,
   "appMinVersion": "0.0.1",
-  "appLatestVersion": "1.12.58",
-  "appLatestVersionCode": 1163
+  "appLatestVersion": "1.12.59",
+  "appLatestVersionCode": 1164
 }

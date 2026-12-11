@@ -25,10 +25,20 @@ object UpdateGuard {
     private const val RELEASES_URL = "https://github.com/SeeleVollerei963/Miyouji-Hub/releases/latest"
     private const val CHECK_GAP_MS = 6 * 60 * 60 * 1000L
 
-    /** 用户点「检查更新」时用：无视 6h 节流。 */
-    fun checkNow(activity: Activity) {
+    /** 检查结果，供页内状态条使用。 */
+    data class Result(
+        val kind: Kind,
+        val current: String,
+        val min: String,
+        val latest: String
+    )
+
+    enum class Kind { UP_TO_DATE, OPTIONAL, FORCED, OFFLINE }
+
+    /** 用户点「检查更新」时用：无视 6h 节流；给了 onResult 就只回页面，不弹系统框（强制更新仍弹）。 */
+    fun checkNow(activity: Activity, onResult: ((Result) -> Unit)? = null) {
         activity.getSharedPreferences("seele", 0).edit().putLong("update_checked_at", 0L).apply()
-        check(activity)
+        checkInternal(activity, onResult)
     }
 
     /** 打开 Releases 下载页（更新页的「下载最新版」用）。 */
@@ -36,12 +46,18 @@ object UpdateGuard {
         runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL))) }
     }
 
-    fun check(activity: Activity) {
+    fun check(activity: Activity) = checkInternal(activity, null)
+
+    private fun checkInternal(activity: Activity, onResult: ((Result) -> Unit)?) {
         val sp = activity.getSharedPreferences("seele", 0)
         val last = sp.getLong("update_checked_at", 0L)
-        if (System.currentTimeMillis() - last < CHECK_GAP_MS) return
+        if (onResult == null && System.currentTimeMillis() - last < CHECK_GAP_MS) return
         Thread {
-            val json = runCatching { fetch() }.getOrNull() ?: return@Thread
+            val json = runCatching { fetch() }.getOrNull()
+            if (json == null) {
+                activity.runOnUiThread { onResult?.invoke(Result(Kind.OFFLINE, "", "", "")) }
+                return@Thread
+            }
             sp.edit().putLong("update_checked_at", System.currentTimeMillis()).apply()
             // appMin/appLatest 是「手机端」的策略；minVersion/latestVersion 是中枢自身的，避免把两者混用。
             val minVersion = json.optString("appMinVersion", json.optString("minVersion"))
@@ -52,14 +68,25 @@ object UpdateGuard {
             val needMin = versionLess(current, minVersion)
             val needNew = !needMin && versionLess(current, latestVersion)
             Log.i(TAG, "update check current=$current min=$minVersion latest=$latestVersion needMin=$needMin needNew=$needNew")
-            if (!needMin && !needNew) return@Thread
-            val lastSoftDay = sp.getString("update_soft_day", "")
-            val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-            if (!needMin && lastSoftDay == today) return@Thread
+            val kind = when {
+                needMin -> Kind.FORCED
+                needNew -> Kind.OPTIONAL
+                else -> Kind.UP_TO_DATE
+            }
             activity.runOnUiThread {
                 if (activity.isFinishing) return@runOnUiThread
-                showDialog(activity, current, minVersion, latestVersion, needMin)
-                if (!needMin) sp.edit().putString("update_soft_day", today).apply()
+                onResult?.invoke(Result(kind, current, minVersion, latestVersion))
+                // 强制更新始终弹系统框；可选更新只在「非页内」场景弹。
+                if (kind == Kind.FORCED) {
+                    showDialog(activity, current, minVersion, latestVersion, true)
+                    return@runOnUiThread
+                }
+                if (kind != Kind.OPTIONAL || onResult != null) return@runOnUiThread
+                val lastSoftDay = sp.getString("update_soft_day", "")
+                val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                if (lastSoftDay == today) return@runOnUiThread
+                showDialog(activity, current, minVersion, latestVersion, false)
+                sp.edit().putString("update_soft_day", today).apply()
             }
         }.start()
     }

@@ -6699,6 +6699,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         })
     }
 
+    private var updateStateView: TextView? = null
+
     /** 更新页顶部：应用图标 + 当前版本 + 检查/下载按钮。 */
     private fun buildUpdateHero(): LinearLayout {
         val card = helpCard {
@@ -6743,16 +6745,56 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             val actions = LinearLayout(this@MainActivity)
             actions.orientation = LinearLayout.HORIZONTAL
             actions.setPadding(0, dp(12), 0, 0)
-            actions.addView(updateAction("检查更新", filled = true) {
-                SeeleToast.makeText(this@MainActivity, "正在检查更新…", Toast.LENGTH_SHORT).show()
-                UpdateGuard.checkNow(this@MainActivity)
-            }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(8) })
+            actions.addView(updateAction("检查更新", filled = true) { runUpdateCheck() },
+                LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(8) })
             actions.addView(updateAction("下载最新版", filled = false) {
                 UpdateGuard.openDownloads(this@MainActivity)
             }, LinearLayout.LayoutParams(0, dp(40), 1f))
             addView(actions)
+
+            val state = TextView(this@MainActivity).apply {
+                visibility = View.GONE
+                textSize = 11f
+                setTextColor(Theme.muted)
+                setPadding(0, dp(9), 0, 0)
+            }
+            updateStateView = state
+            addView(state)
         }
         return card
+    }
+
+    /** 页内检查更新：只更新状态条，不弹系统框（强制更新仍由 UpdateGuard 弹）。 */
+    private fun runUpdateCheck() {
+        val state = updateStateView ?: return
+        state.visibility = View.VISIBLE
+        state.setTextColor(Theme.muted)
+        state.text = "正在检查更新…"
+        UpdateGuard.checkNow(this) { r ->
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                val st = updateStateView ?: return@runOnUiThread
+                st.visibility = View.VISIBLE
+                when (r.kind) {
+                    UpdateGuard.Kind.UP_TO_DATE -> {
+                        st.setTextColor(Theme.good)
+                        st.text = "已是最新版本 · ${r.current}"
+                    }
+                    UpdateGuard.Kind.OPTIONAL -> {
+                        st.setTextColor(Theme.accent)
+                        st.text = "发现新版本 ${r.latest}（当前 ${r.current}），可点「下载最新版」"
+                    }
+                    UpdateGuard.Kind.FORCED -> {
+                        st.setTextColor(Theme.warn)
+                        st.text = "当前版本过低（最低 ${r.min}），请先升级"
+                    }
+                    UpdateGuard.Kind.OFFLINE -> {
+                        st.setTextColor(Theme.muted)
+                        st.text = "检查失败：网络不可用或无法访问 GitHub"
+                    }
+                }
+            }
+        }
     }
 
     private fun updateAction(text: String, filled: Boolean, onClick: () -> Unit): TextView =
