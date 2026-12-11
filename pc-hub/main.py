@@ -499,6 +499,8 @@ def main(argv=None) -> int:
     win.show()
     app.processEvents()
     _boot_state["done"] = True
+    if not silent:
+        hub.log("主界面已启动；关闭窗口将收起到系统托盘", "info")
     if splash is not None:
         splash.finish(win if not silent else None)
     sysmod.close_pyi_splash()
@@ -675,7 +677,8 @@ def main(argv=None) -> int:
     except Exception:  # noqa: BLE001
         pass
 
-    hub.log("静默启动：已驻留托盘，Ctrl+Alt+M 或托盘菜单可唤出窗口" if silent else "主界面已启动；关闭窗口将收起到系统托盘")
+    if silent:
+        hub.log("静默启动：已驻留托盘，Ctrl+Alt+M 或托盘菜单可唤出窗口", "info")
 
     # 防火墙不再在启动时弹 UAC（会阻塞主线程、让 Windows 判定“未响应”），
     # 改为提示 + 设置页手动放行。

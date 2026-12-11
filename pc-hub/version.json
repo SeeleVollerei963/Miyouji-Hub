@@ -1,17 +1,17 @@
 {
-  "latestVersion": "0.4.57",
+  "latestVersion": "0.4.58",
   "minVersion": "0.0.1",
   "channel": "beta",
   "gradation": [
     "ANE-AL00",
     "Q3"
   ],
-  "notes": "[0.4.57] 修复 0.4.56 启动即退（延迟托盘/热键的调用顺序错误）；托盘/热键仍在 show 后 120ms 初始化。",
+  "notes": "[0.4.58] 启动里程碑提前到 show() 之后（不再等 splash 收尾）；启动看门狗 8s、单次判定。",
   "updatedAt": "2026-12-11T19:52:54+08:00",
   "latestCode": 202,
   "version": "0.4.51",
   "versionCode": 202,
-  "latestVersionCode": 208,
+  "latestVersionCode": 209,
   "appMinVersion": "0.0.1",
   "appLatestVersion": "1.12.60",
   "appLatestVersionCode": 1165

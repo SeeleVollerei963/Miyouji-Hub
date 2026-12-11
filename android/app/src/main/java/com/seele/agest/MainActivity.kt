@@ -6608,6 +6608,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         root.addView(header)
 
         val scroll = GlowScrollView(this)
+        scroll.glowEnabled = false
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
         val content = LinearLayout(this)
