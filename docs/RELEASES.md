@@ -117,6 +117,8 @@
 **未完成/注意**：DS 线上验证受阻——当前 `config.json` 里的米游社 Cookie 已失效（`fetch_daily_note` 返回 10001 Please login），需用户重新粘贴 Cookie 后再验 1034/-100 实链路；`hub_id` 目前只在内存生成，等下一次配置保存才落盘。
 
 - 观察期发现：还有一个 **2026-12-10 19:49 启动的旧采样器** 在跑（9 列旧格式），它和本轮新采样器同时写 `soak/bridge-rate-*.csv`，把 CSV 列搞混。已结束旧进程；`tools/sampler.ps1` 改成严格按 `soak_report.py` 的 9 列 schema 写（`ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`），并与 `/health` 实时值逐列核对一致；混入的 10 行旧格式已剔除（保留 111 行）。
+> 说明：0.4.43 / 0.4.44 为中间构建，未单独发布（被 0.4.45 取代），仅本地留档。
+
 ## 0.4.45（0.4.45/196，2026-12-11 13:30）
 
 - **修复**：米游社拉取在开机/重启后被误判「电脑已空闲 15 分钟」而暂停——`MiyoushePoller` 记录 `_started_at`，只有进程运行满 15 分钟才允许进入空闲暂停。
