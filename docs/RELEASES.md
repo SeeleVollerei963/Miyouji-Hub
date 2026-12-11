@@ -119,6 +119,13 @@
 - 观察期发现：还有一个 **2026-12-10 19:49 启动的旧采样器** 在跑（9 列旧格式），它和本轮新采样器同时写 `soak/bridge-rate-*.csv`，把 CSV 列搞混。已结束旧进程；`tools/sampler.ps1` 改成严格按 `soak_report.py` 的 9 列 schema 写（`ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`），并与 `/health` 实时值逐列核对一致；混入的 10 行旧格式已剔除（保留 111 行）。
 > 说明：0.4.43 / 0.4.44 为中间构建，未单独发布（被 0.4.45 取代），仅本地留档。
 
+## 0.4.47 (198) · 2026-12-11 14:18
+
+- **语音打断（第 3 项）**：全局热键触发时除显隐窗口外，`hub.broadcast({"type":"voice_stop","reason":"hotkey"})`，手机端立即停播并清空待播队列。
+- 手机端 1.12.43/1148：`handleHubMessage` 新增 `voice_stop` → `StandbyVoiceBank.stop()` + 日志「语音打断：已停止播报」；`MainActivity.startListening()` 入口先 `StandbyVoiceBank.stop()`（再次说话即打断，barge-in）。
+- 安装包：`MiyoujiHub.Install.0.4.47.exe` 122,315,264 B，SHA-256 `2FDC246F04C9E228700051817A0D8EEBA73632CC2CA267E786D34A77E52FE174`；APK `1.12.43(1148)` SHA-256 `DA60416BC1E1A1DB0C0BE08233E4B7FA8273985F1205B77B85C82234AF36A701`（已装机，versionName 1.12.43 code 1148）。
+- 备注：首次 Android 构建在 PC PyInstaller 并行时出现 Kotlin ICE，串行重跑成功。
+
 ## 0.4.46 (197) · 2026-12-11 14:06
 
 - **托盘「检查更新」接通**：之前只 `hub.notify("update-check")` 而无人订阅，点了完全无反应（用户 14:00 反馈）。现 `main.py` 的 `on_kind` 处理该事件：先 `win.show_front()` 亮出主界面，再在 GUI 线程 `_check_update(manual=True)`。
