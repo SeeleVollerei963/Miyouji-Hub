@@ -117,6 +117,14 @@
 **未完成/注意**：DS 线上验证受阻——当前 `config.json` 里的米游社 Cookie 已失效（`fetch_daily_note` 返回 10001 Please login），需用户重新粘贴 Cookie 后再验 1034/-100 实链路；`hub_id` 目前只在内存生成，等下一次配置保存才落盘。
 
 - 观察期发现：还有一个 **2026-12-10 19:49 启动的旧采样器** 在跑（9 列旧格式），它和本轮新采样器同时写 `soak/bridge-rate-*.csv`，把 CSV 列搞混。已结束旧进程；`tools/sampler.ps1` 改成严格按 `soak_report.py` 的 9 列 schema 写（`ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`），并与 `/health` 实时值逐列核对一致；混入的 10 行旧格式已剔除（保留 111 行）。
+## 0.4.45（0.4.45/196，2026-12-11 13:30）
+
+- **修复**：米游社拉取在开机/重启后被误判「电脑已空闲 15 分钟」而暂停——`MiyoushePoller` 记录 `_started_at`，只有进程运行满 15 分钟才允许进入空闲暂停。
+- **改进**：星铁便笺 retcode 细分：`10035` → 「米游社拒绝（风控/限流，稍后重试）」；`-10001` → 「请求被拒（参数/签名不符）」；米游社 `10001` → 登录失效提示 + 失效通知。
+- **验证**：最低手机版本阈值端到端生效——阈值临时设为 1200 时，手机 1.12.37(1142) 被断开并收到 `need_update`（日志实证）；正式阈值设为 1100 / 「1.11.x」。
+- 版本：`app/version.py` 0.4.45（code 196）；安装包 122,316,800 B，SHA-256 `D37E4D021823BBDFC09DB67424B9C65678A54CA388CF7D62269D33EEFF85F55F`。
+- Release：https://github.com/SeeleVollerei963/Miyouji-Hub/releases/tag/v0.4.45
+
 ## 0.4.42（PC 端 · 2026-12-11 01:47）
 
 - 版本：**0.4.42 / 193** · `MiyoujiHub.Install.0.4.42.exe` 122,216,960 B
