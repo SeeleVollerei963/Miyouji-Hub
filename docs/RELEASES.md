@@ -1,3 +1,6 @@
+
+### 1.12.58 (1163) · 2026-12-11
+- 更新日志页美化：顶部版本卡（图标/当前版本/已安装）+「检查更新」「下载最新版」；版本条目卡片化（UI 徽标 + 要点列表 + 最新标签）；滚动时标题栏浮起遮住溢出正文。
 ## 1.12.6 / 1111 — 2026-12-10 22:35（二级页 overlay 重构）
 - 类型：修复（补丁级）
 - 变更：`ToolboxUi.dialog()` 全部改为 `ToolboxUi.PageOverlay`（Activity 内 overlay，挂 decorView，按 displayCutout 反向平移），工具箱 1→5 级不再经过 Dialog 窗口；`MainActivity.onBackPressed()` 优先关闭最上层 overlay 并支持子页回退；皮肤选择页上移（topMargin 12dp、高度 92%）。

@@ -7,11 +7,12 @@
     "Q3"
   ],
   "notes": "[0.4.53] 品牌名统一为「米游姬」：窗口标题、横幅、页脚、更新弹窗、托盘通知、诊断报告。",
-  "updatedAt": "2026-12-11T16:26:33+08:00",
+  "updatedAt": "2026-12-11T17:03:29+08:00",
   "latestCode": 202,
   "version": "0.4.51",
   "versionCode": 202,
   "latestVersionCode": 204,
   "appMinVersion": "0.0.1",
-  "appLatestVersion": "1.12.54"
+  "appLatestVersion": "1.12.58",
+  "appLatestVersionCode": 1163
 }
