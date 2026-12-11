@@ -216,3 +216,16 @@ def system_idle_seconds() -> float:
         return max(0.0, millis / 1000.0)
     except Exception:  # noqa: BLE001
         return 0.0
+
+def log_dir():
+    r"""日志目录：%LOCALAPPDATA%/MiYouJiHub/logs，托盘「打开日志目录」用。"""
+    import os
+    from pathlib import Path as _P
+
+    base = os.environ.get("LOCALAPPDATA") or str(_P.home())
+    d = _P(base) / "MiYouJiHub" / "logs"
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+    except Exception:  # noqa: BLE001
+        pass
+    return d
