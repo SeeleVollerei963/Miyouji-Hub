@@ -422,6 +422,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         prefs.migrateQuietDefaultOff()
+        prefs.fixFullDayQuiet()
         prefs.skinIndex = SpineSkins.normalize(prefs.skinIndex)
         Theme.character = SpineSkins.currentCharacter(prefs)
         binding = ActivityMainBinding.inflate(layoutInflater)

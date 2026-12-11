@@ -95,6 +95,21 @@ class Prefs(context: Context) {
         set(value) = sp.edit().putString("quiet_end", value.trim()).apply()
 
     /** 一次性迁移：把「默认开启静音时段」改成默认关闭（2026-12-11 用户要求）。 */
+    /** 全时段静音（00:00–23:59）几乎都是误设：一次性纠正为 23:00–08:00 并关闭。 */
+    fun fixFullDayQuiet() {
+        if (sp.getBoolean("quiet_full_day_v1", false)) return
+        if (quietStart == "00:00" && quietEnd == "23:59") {
+            sp.edit()
+                .putBoolean("quiet_enabled", false)
+                .putString("quiet_start", "23:00")
+                .putString("quiet_end", "08:00")
+                .putBoolean("quiet_full_day_v1", true)
+                .apply()
+        } else {
+            sp.edit().putBoolean("quiet_full_day_v1", true).apply()
+        }
+    }
+
     fun migrateQuietDefaultOff() {
         if (sp.getBoolean("quiet_default_off_v1", false)) return
         sp.edit().putBoolean("quiet_enabled", false).putBoolean("quiet_default_off_v1", true).apply()
