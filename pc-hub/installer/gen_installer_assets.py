@@ -48,7 +48,7 @@ def banner(width=900, height=600) -> Image.Image:
     # 底部品牌字
     f_title = font(64)
     f_sub = font(22)
-    d.text((60, 492), "米游姬中枢", font=f_title, fill=(255, 246, 250))
+    d.text((60, 492), "米游姬", font=f_title, fill=(255, 246, 250))
     d.text((64, 566), "MIYOUJI HUB · 局域网数据路由器", font=f_sub, fill=(150, 160, 180))
     # 右下角小徽记（复用手机图标）
     ic = ASSETS / "miyouji.ico"

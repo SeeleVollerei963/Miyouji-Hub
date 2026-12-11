@@ -159,7 +159,7 @@ class Tray(QObject):
             return
         self.icon.setIcon(_circle_icon(self._base, False))
         self.icon.setContextMenu(self._build_menu())
-        self.icon.setToolTip("Miyouji · 等待手机")
+        self.icon.setToolTip("米游姬 · 等待手机")
         self.icon.activated.connect(self._on_activated)
         self.icon.show()
         self._alive = self.icon.isVisible()
@@ -204,7 +204,7 @@ class Tray(QObject):
                 self._online = online
                 self.icon.setIcon(_circle_icon(self._base, online))
             phone = s["clients"][0] if s["clients"] else "未连接"
-            self.icon.setToolTip(f"Miyouji · {'手机已连接' if online else '等待手机'}")
+            self.icon.setToolTip(f"米游姬 · {'手机已连接' if online else '等待手机'}")
             self.act_phone.setText(f"手机：{phone}")
             resin = s["stats"].get("resin")
             self.act_resin.setText(f"树脂：{resin}" if resin not in (None, "") else "树脂：—")

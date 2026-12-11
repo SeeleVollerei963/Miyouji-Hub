@@ -6596,7 +6596,15 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(22), dp(14), dp(22), dp(16))
-        root.addView(navHeader(title) { dialog.dismiss(); reopenDrawer() })
+        val header = navHeader(title) { dialog.dismiss(); reopenDrawer() }
+        // 标题栏盖在滚动内容之上：方块底色 + elevation（否则上滚时正文会糊到标题上）。
+        header.background = GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat()
+            setColor(withAlpha(Theme.cardBg, 0.98f))
+        }
+        header.elevation = dp(6).toFloat()
+        header.setPadding(dp(2), dp(4), dp(2), dp(10))
+        root.addView(header)
 
         val scroll = GlowScrollView(this)
         scroll.isVerticalScrollBarEnabled = false
@@ -6608,7 +6616,11 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         else content.addView(docBody(cleanDoc(raw)), LinearLayout.LayoutParams(-1, -2))
         scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
 
+        // 滚动内容必须在视口内裁切，否则滑到顶部会盖住标题栏。
+        scroll.clipChildren = true
+        scroll.clipToPadding = true
         val frame = FrameLayout(this)
+        frame.clipChildren = true
         frame.addView(scroll, FrameLayout.LayoutParams(-1, -1))
         frame.addView(fadeMask(), FrameLayout.LayoutParams(-1, dp(54), Gravity.BOTTOM))
         root.addView(frame, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -6662,34 +6674,195 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             col.addView(docBody(cleanDoc(raw)))
             return
         }
-        sections.take(5).forEach { (t, body) ->
+
+        col.addView(buildUpdateHero(), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
+        sections.take(6).forEachIndexed { index, (t, body) ->
             col.addView(
-                helpCard {
-                    addView(TextView(this@MainActivity).apply {
-                        text = t
-                        textSize = 14.5f
-                        setTypeface(Typeface.DEFAULT_BOLD)
-                        setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice))
-                        setPadding(0, 0, 0, dp(8))
-                    })
-                    addView(docBody(cleanDoc(body)))
-                },
-                LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
+                updateVersionCard(t, body, highlight = index == 0),
+                LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
             )
         }
-        if (sections.size > 5) {
-            val rest = sections.drop(5).joinToString("\n\n") { (t, b) -> t + "\n" + cleanDoc(b) }
+        if (sections.size > 6) {
+            val rest = sections.drop(6)
+                .joinToString("\n\n") { (t, b) -> t + "\n" + cleanDoc(b) }
             col.addView(
-                helpAccordion("更早的更新（${sections.size - 5} 个版本）", rest, "🕘"),
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }
+                helpAccordion("更早的更新（${sections.size - 6} 个版本）", rest, "🕘"),
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) }
             )
         }
         col.addView(TextView(this).apply {
-            text = "仅展示最近 5 个版本，更早记录已折叠。"
+            text = "仅展示最近 6 个版本，更早记录已折叠。"
             textSize = 10f
             setTextColor(Color.parseColor("#7F8EA6"))
-            setPadding(dp(4), dp(10), 0, 0)
+            setPadding(dp(4), dp(12), 0, 0)
         })
+    }
+
+    /** 更新页顶部：应用图标 + 当前版本 + 检查/下载按钮。 */
+    private fun buildUpdateHero(): LinearLayout {
+        val card = helpCard {
+            val row = LinearLayout(this@MainActivity)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            val icon = ImageView(this@MainActivity)
+            icon.setImageResource(R.mipmap.ic_launcher)
+            row.addView(icon, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginEnd = dp(12) })
+
+            val titles = LinearLayout(this@MainActivity)
+            titles.orientation = LinearLayout.VERTICAL
+            titles.addView(TextView(this@MainActivity).apply {
+                text = "米游姬 · 本地终端"
+                textSize = 14.5f
+                setTypeface(Typeface.DEFAULT_BOLD)
+                setTextColor(Theme.ink)
+            })
+            titles.addView(TextView(this@MainActivity).apply {
+                text = "当前版本 ${AppInfo.versionName} (${AppInfo.versionCode})"
+                textSize = 11f
+                setTextColor(Theme.muted)
+                setPadding(0, dp(3), 0, 0)
+            })
+            row.addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+            val tag = TextView(this@MainActivity).apply {
+                text = "已安装"
+                textSize = 10f
+                gravity = Gravity.CENTER
+                setTextColor(Theme.accent)
+                setPadding(dp(9), dp(3), dp(9), dp(3))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(9).toFloat()
+                    setColor(withAlpha(Theme.accent, 0.16f))
+                    setStroke(dp(1), withAlpha(Theme.accent, 0.5f))
+                }
+            }
+            row.addView(tag)
+            addView(row)
+
+            val actions = LinearLayout(this@MainActivity)
+            actions.orientation = LinearLayout.HORIZONTAL
+            actions.setPadding(0, dp(12), 0, 0)
+            actions.addView(updateAction("检查更新", filled = true) {
+                SeeleToast.makeText(this@MainActivity, "正在检查更新…", Toast.LENGTH_SHORT).show()
+                UpdateGuard.checkNow(this@MainActivity)
+            }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(8) })
+            actions.addView(updateAction("下载最新版", filled = false) {
+                UpdateGuard.openDownloads(this@MainActivity)
+            }, LinearLayout.LayoutParams(0, dp(40), 1f))
+            addView(actions)
+        }
+        return card
+    }
+
+    private fun updateAction(text: String, filled: Boolean, onClick: () -> Unit): TextView =
+        TextView(this).apply {
+            this.text = text
+            gravity = Gravity.CENTER
+            textSize = 12.5f
+            isClickable = true
+            isFocusable = true
+            if (filled) {
+                setTextColor(Color.parseColor("#1A0F14"))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(Theme.accent)
+                }
+            } else {
+                setTextColor(Theme.accent)
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(withAlpha(Theme.accent, 0.10f))
+                    setStroke(dp(1), withAlpha(Theme.accent, 0.55f))
+                }
+            }
+            setOnClickListener { onClick() }
+        }
+
+    /** 单条版本卡：左侧竖条 + 版本徽标 + 副标题 + 逐条要点。 */
+    private fun updateVersionCard(title: String, body: String, highlight: Boolean): LinearLayout {
+        val card = helpCard {
+            val accent = if (highlight) Theme.accent else Color.parseColor("#5E7A98")
+
+            val head = LinearLayout(this@MainActivity)
+            head.orientation = LinearLayout.HORIZONTAL
+            head.gravity = Gravity.CENTER_VERTICAL
+
+            val badge = TextView(this@MainActivity).apply {
+                val m = Regex("^(UI\\s*[0-9.]+)\\s*[（(]?(.*?)[）)]?$").find(title)
+                text = m?.groupValues?.getOrNull(1) ?: title.take(12)
+                textSize = 11.5f
+                setTypeface(Typeface.DEFAULT_BOLD)
+                setTextColor(accent)
+                setPadding(dp(8), dp(3), dp(8), dp(3))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(8).toFloat()
+                    setColor(withAlpha(accent, 0.16f))
+                }
+            }
+            head.addView(badge)
+
+            val sub = Regex("^(UI\\s*[0-9.]+)\\s*[（(]?(.*?)[）)]?$").find(title)?.groupValues?.getOrNull(2).orEmpty()
+            if (sub.isNotBlank()) {
+                head.addView(TextView(this@MainActivity).apply {
+                    text = sub
+                    textSize = 11.5f
+                    setTextColor(Theme.muted)
+                    setPadding(dp(8), 0, 0, 0)
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            } else {
+                head.addView(android.view.View(this@MainActivity), LinearLayout.LayoutParams(0, 1, 1f))
+            }
+
+            if (highlight) {
+                head.addView(TextView(this@MainActivity).apply {
+                    text = "最新"
+                    textSize = 10f
+                    setTextColor(Theme.accent)
+                    setPadding(dp(8), dp(2), dp(8), dp(2))
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(8).toFloat()
+                        setStroke(dp(1), withAlpha(Theme.accent, 0.55f))
+                    }
+                })
+            }
+            addView(head)
+
+            body.lines().map { it.trim() }.filter { it.isNotEmpty() }.forEachIndexed { i, line ->
+                val text = line.removePrefix("- ").trim()
+                if (text.isEmpty()) return@forEachIndexed
+                val row = LinearLayout(this@MainActivity)
+                row.orientation = LinearLayout.HORIZONTAL
+                row.setPadding(0, if (i == 0) dp(9) else dp(6), 0, 0)
+                val dot = TextView(this@MainActivity).apply {
+                    this.text = "•"
+                    textSize = 12f
+                    setTextColor(withAlpha(accent, 0.9f))
+                    setPadding(0, 0, dp(7), 0)
+                }
+                row.addView(dot)
+                row.addView(TextView(this@MainActivity).apply {
+                    this.text = text
+                    textSize = 12.5f
+                    setTextColor(Theme.body)
+                    setLineSpacing(dp(2).toFloat(), 1.35f)
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(row)
+            }
+        }
+        if (highlight) {
+            card.background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(Theme.cardBg)
+                setStroke(dp(1), withAlpha(Theme.accent, 0.55f))
+            }
+        }
+        return card
+    }
+
+    private fun withAlpha(color: Int, alpha: Float): Int {
+        val a = (Color.alpha(color) * alpha).toInt().coerceIn(0, 255)
+        return Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
     }
 
     // ---------------- 使用说明（Tabs + 折叠 + 键值表） ----------------

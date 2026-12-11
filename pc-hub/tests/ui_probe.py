@@ -26,7 +26,7 @@ def main() -> int:
     hub.add_client("realme-Q3", None, None)
     hub.update_phone({"battery": 92, "resin": 160, "bgi": "running", "device": "realme-Q3"})
     for msg, lvl in [
-        ("米游姬中枢 v1.0.0 启动（Python 3.12.7）", "info"),
+        ("米游姬 v1.0.0 启动（Python 3.12.7）", "info"),
         ("进程优先级：IDLE(最低) · GPU 调度：已设为核显优先", "info"),
         ("局域网地址：192.168.1.10", "info"),
         ("Webhook 已启动：http://127.0.0.1:8088/bettergi", "info"),

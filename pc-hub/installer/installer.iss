@@ -1,8 +1,8 @@
-; 米游姬中枢 安装包（Inno Setup 6.7+）
+; 米游姬 安装包（Inno Setup 6.7+）
 ; 编译：ISCC.exe installer\installer.iss
 ; 特性：BetterGI 风格经典向导（左侧角色插画）+ 自定义「选择安装盘符」页 + 快捷方式可选
 
-#define AppName "米游姬中枢"
+#define AppName "米游姬"
 #define AppNameEn "Miyouji Hub"
 #define AppVersion "1.04"
 #define AppPublisher "SeeleAgest"
@@ -54,26 +54,26 @@ ButtonCancel=取消
 ButtonYes=是
 ButtonNo=否
 ButtonOK=确定
-WelcomeLabel1=欢迎安装 米游姬中枢
-WelcomeLabel2=米游姬中枢是本地运行的「局域网数据路由器」：接收 BetterGI 通知，并通过 WebSocket 实时推送到你的手机。%n%n下一步可以自行选择安装盘符与快捷方式。
+WelcomeLabel1=欢迎安装 米游姬
+WelcomeLabel2=米游姬是本地运行的「局域网数据路由器」：接收 BetterGI 通知，并通过 WebSocket 实时推送到你的手机。%n%n下一步可以自行选择安装盘符与快捷方式。
 WizardSelectTasks=选择快捷方式
 SelectTasksDesc=选择需要创建的快捷方式。
-SelectTasksLabel2=请选择安装 米游姬中枢 时要创建的快捷方式，然后点击「下一步」。
+SelectTasksLabel2=请选择安装 米游姬 时要创建的快捷方式，然后点击「下一步」。
 WizardReady=准备安装
-ReadyLabel1=准备就绪，可以开始安装 米游姬中枢。
+ReadyLabel1=准备就绪，可以开始安装 米游姬。
 ReadyLabel2a=点击「安装」开始安装，或点击「上一步」检查设置。
 ReadyLabel2b=点击「安装」开始安装。
-PreparingDesc=安装程序正在准备安装 米游姬中枢。
+PreparingDesc=安装程序正在准备安装 米游姬。
 WizardInstalling=正在安装
-InstallingLabel=正在安装 米游姬中枢，请稍候……
+InstallingLabel=正在安装 米游姬，请稍候……
 FinishedHeadingLabel=安装完成
-FinishedLabel=米游姬中枢已成功安装。首次启动会询问是否放行 Windows 防火墙，请选择「是」。
+FinishedLabel=米游姬已成功安装。首次启动会询问是否放行 Windows 防火墙，请选择「是」。
 ClickFinish=点击「完成」退出安装程序。
-FinishedLabelNoIcons=米游姬中枢已成功安装。首次启动会询问是否放行 Windows 防火墙。
+FinishedLabelNoIcons=米游姬已成功安装。首次启动会询问是否放行 Windows 防火墙。
 StatusExtractFiles=正在解压文件……
 StatusCreateIcons=正在创建快捷方式……
 StatusUninstalling=正在卸载……
-UninstallAppFullTitle=卸载 米游姬中枢
+UninstallAppFullTitle=卸载 米游姬
 ConfirmUninstall=确定要完全卸载 %1 及其所有组件吗？
 UninstalledAll=%1 已成功卸载。
 
@@ -85,12 +85,12 @@ Name: "startmenuicon"; Description: "创建开始菜单快捷方式"; GroupDescr
 Source: "..\dist\MiyoujiHub\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\_internal\assets\miyouji.ico"; Comment: "米游姬中枢 · 局域网数据路由器"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\_internal\assets\miyouji.ico"; Comment: "米游姬 · 局域网数据路由器"; Tasks: desktopicon
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\_internal\assets\miyouji.ico"; Tasks: startmenuicon
 Name: "{group}\卸载 {#AppName}"; Filename: "{uninstallexe}"; Tasks: startmenuicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "立即运行 米游姬中枢"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "立即运行 米游姬"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: files; Name: "{app}\config.json"
@@ -108,7 +108,7 @@ var
 begin
   DriveList := TStringList.Create;
   DrivePage := CreateInputOptionPage(wpWelcome,
-    '选择安装盘符', '选择米游姬中枢的安装磁盘',
+    '选择安装盘符', '选择米游姬的安装磁盘',
     '安装程序会在所选磁盘中创建 MiYouJi 文件夹。', False, False);
 
   for i := Ord('A') to Ord('Z') do

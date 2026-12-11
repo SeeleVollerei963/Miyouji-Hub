@@ -1,17 +1,17 @@
 {
-  "latestVersion": "0.4.51",
+  "latestVersion": "0.4.53",
   "minVersion": "0.0.1",
   "channel": "beta",
   "gradation": [
     "ANE-AL00",
     "Q3"
   ],
-  "notes": "[0.4.51] 天气由中枢下发（两端一致）；hello 增加 min_hub_code；灰度名单先放两台内测机。",
+  "notes": "[0.4.53] 品牌名统一为「米游姬」：窗口标题、横幅、页脚、更新弹窗、托盘通知、诊断报告。",
   "updatedAt": "2026-12-11T16:26:33+08:00",
   "latestCode": 202,
   "version": "0.4.51",
   "versionCode": 202,
-  "latestVersionCode": 202,
+  "latestVersionCode": 204,
   "appMinVersion": "0.0.1",
   "appLatestVersion": "1.12.54"
 }

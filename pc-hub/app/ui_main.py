@@ -661,8 +661,8 @@ class Background(QWidget):
 class Banner(QWidget):
     """概览顶部横幅：压暗插图 + 标题。"""
 
-    def __init__(self, parent=None, image: str = "banner.jpg", title: str = "Miyouji",
-                 subtitle: str = "MIYOUJI HUB · 局域网数据路由器", fit: str = "cover") -> None:
+    def __init__(self, parent=None, image: str = "banner.jpg", title: str = "米游姬",
+                 subtitle: str = "局域网数据路由器", fit: str = "cover") -> None:
         super().__init__(parent)
         self._pix = QPixmap(str(resource(image)))
         self._title = title
@@ -1270,7 +1270,7 @@ class TitleBar(QWidget):
         self.icon = QLabel()
         self.icon.setFixedSize(18, 18)
         lay.addWidget(self.icon)
-        self.title = QLabel("Miyouji")
+        self.title = QLabel("米游姬")
         self.title.setStyleSheet(f"color: {TEXT}; font-size: 13px; font-weight: 600;")
         lay.addWidget(self.title)
         self.ver = QLabel(f"v{_version}")
@@ -1401,7 +1401,7 @@ class UpdateDialog(QDialog):
         v.setSpacing(10)
 
         head = QHBoxLayout()
-        title = QLabel("✨ 发现 Miyouji 新版本" if not force else "✨ 需要更新后才能继续使用")
+        title = QLabel("✨ 发现米游姬新版本" if not force else "✨ 需要更新后才能继续使用")
         title.setStyleSheet(f"color:{TEXT};font-size:18px;font-weight:700;")
         title.setFixedHeight(26)
         head.addWidget(title, 0)
@@ -1818,7 +1818,7 @@ class HubWindow(QMainWindow):
         self._upd_timer.timeout.connect(lambda: self._check_update(False))
         self._upd_timer.start()
 
-        self.setWindowTitle("Miyouji")
+        self.setWindowTitle("米游姬")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Window)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
         self.setMinimumSize(1000, 620)
@@ -1904,7 +1904,7 @@ class HubWindow(QMainWindow):
         nv.addWidget(b)
 
         nv.addStretch(1)
-        foot = QLabel("MIYOUJI HUB\n局域网数据路由器")
+        foot = QLabel("米游姬\n局域网数据路由器")
         foot.setObjectName("navtitle")
         nv.addWidget(foot)
         body.addWidget(nav)
@@ -1930,10 +1930,15 @@ class HubWindow(QMainWindow):
         rl.addSpacing(8)
 
         self.stack = QStackedWidget()
+        self._boot_mark("构建:概览 开始")
         self.stack.addWidget(self._page_overview())
+        self._boot_mark("构建:概览 结束 / 账号 开始")
         self.stack.addWidget(self._page_account())
+        self._boot_mark("构建:账号 结束 / 设置 开始")
         self.stack.addWidget(self._page_settings())
+        self._boot_mark("构建:设置 结束 / 星铁 开始")
         self.stack.addWidget(self._page_starrail())
+        self._boot_mark("构建:星铁 结束")
         rl.addWidget(self.stack, 1)
 
 
@@ -1949,6 +1954,18 @@ class HubWindow(QMainWindow):
         sc.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded if bar else Qt.ScrollBarAlwaysOff)
         sc.setWidget(w)
         return sc
+
+    def _boot_mark(self, tag: str) -> None:
+        """启动/构建阶段打点：卡死时日志最后一行就是卡住的位置。"""
+        try:
+            now = time.perf_counter()
+            t0 = getattr(self, "_boot_t0", None)
+            if t0 is None:
+                t0 = now
+                self._boot_t0 = now
+            self.hub.log(f"boot: {tag} (+{(now - t0) * 1000:.0f}ms)")
+        except Exception:  # noqa: BLE001
+            pass
 
     def _page_overview(self) -> QWidget:
         page = QWidget()
@@ -2565,6 +2582,7 @@ class HubWindow(QMainWindow):
 
         # 右两小卡
         def small(title: str, key: str):
+            self._boot_mark(f"星铁:small({title}) 开始")
             art = {"daily": "icon_pam.png", "su": "icon_su.png"}.get(key)
             card = ArtCard(art, 214) if art else QFrame()
             if not art:
@@ -2596,10 +2614,14 @@ class HubWindow(QMainWindow):
             row.addWidget(go, 0)
             row.addStretch(1)
             cl.addLayout(row)
+            self._boot_mark(f"星铁:small({title}) 结束")
             return card, val, sub, go
 
+        self._boot_mark("星铁:卡片区 开始")
         c1, self.sr_daily_val, self.sr_daily_sub, self.sr_daily_go = small("每日实训", "daily")
+        self._boot_mark("星铁:每日实训卡 完成")
         c2, self.sr_su_val, self.sr_su_sub, self.sr_su_go = small("模拟宇宙", "su")
+        self._boot_mark("星铁:模拟宇宙卡 完成")
 
         row = QHBoxLayout()
         row.setSpacing(12)
@@ -2670,7 +2692,10 @@ class HubWindow(QMainWindow):
         row2.addWidget(tip, 1)
         v.addLayout(row2, 2)
         v.addStretch(1)
-        return self._scroll(page, bar=False)
+        self._boot_mark("星铁:滚动容器 开始")
+        out = self._scroll(page, bar=False)
+        self._boot_mark("星铁:滚动容器 完成")
+        return out
 
 
     def _render_starrail(self) -> None:
@@ -3055,7 +3080,7 @@ class HubWindow(QMainWindow):
                 self.hotkey_edit.setToolTip("热键冲突：该组合键已被其它程序占用，请换一个")
 
     def _send_test(self) -> None:
-        self.hub.ingest({"type": "test", "title": "测试播报", "message": "来自 Miyouji 的测试消息"})
+        self.hub.ingest({"type": "test", "title": "测试播报", "message": "来自米游姬的测试消息"})
 
     def _clear_queue(self) -> None:
         n = self.hub.clear_queue()
@@ -3502,7 +3527,7 @@ class HubWindow(QMainWindow):
         try:
             d = self._perf_snapshot()
             txt = (
-                f"Miyouji {version.VERSION_NAME} ({version.VERSION_CODE}) {version.BUILD_TIME}\n"
+                f"米游姬 {version.VERSION_NAME} ({version.VERSION_CODE}) {version.BUILD_TIME}\n"
                 f"运行时长 {d['uptime']} / CPU·内存 {d['cpu']} / {d['threads']}\n"
                 f"设备 {d['link']} / 米游社 {d['poll']} / 日志 {d['disk']}"
             )
@@ -3600,7 +3625,7 @@ class HubWindow(QMainWindow):
 
     def tray_hint(self, msg: str) -> None:
         try:
-            self.tray.notify("Miyouji", msg)
+            self.tray.notify("米游姬", msg)
         except Exception:  # noqa: BLE001
             pass
 

@@ -1,4 +1,4 @@
-"""米游姬中枢入口：启动自检 → Webhook / WebSocket / UDP → 托盘 + 主界面。
+"""米游姬入口：启动自检 → Webhook / WebSocket / UDP → 托盘 + 主界面。
 
 用法：
     python main.py                # 正常启动（窗口 + 托盘）
@@ -151,6 +151,23 @@ def self_check() -> int:
     return 0 if info["ok"] else 1
 
 
+def _install_fault_dump() -> None:
+    """MIYOUJI_FAULT=1 时定时把全部线程栈落盘（排查启动卡死用）。"""
+    try:
+        if os.environ.get("MIYOUJI_FAULT") != "1":
+            return
+        import faulthandler
+        from pathlib import Path as _P
+
+        base = _P(sys.executable).parent if getattr(sys, "frozen", False) else _P(__file__).resolve().parent
+        logs = base / "logs"
+        logs.mkdir(parents=True, exist_ok=True)
+        fh = open(logs / f"fault-{os.getpid()}.log", "w", encoding="utf-8")
+        faulthandler.dump_traceback_later(12, repeat=True, file=fh)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def main(argv=None) -> int:
     if "--uninstall-ui" in (argv if argv is not None else sys.argv):
         from app import uninstall_ui
@@ -206,6 +223,7 @@ def main(argv=None) -> int:
     if args.quit:
         os._exit(0)
 
+    _install_fault_dump()
     cfg = config_mod.load()
     if args.webhook_port is not None:
         cfg["webhook_port"] = args.webhook_port
@@ -273,7 +291,7 @@ def main(argv=None) -> int:
         ico = ensure_icon()
 
     boot_note = "（开机自启）" if "--autostart" in sys.argv else ""
-    hub.log(f"米游姬中枢 v{app_pkg.__version__} 启动（Python {sys.version.split()[0]}）{boot_note}")
+    hub.log(f"米游姬 v{app_pkg.__version__} 启动（Python {sys.version.split()[0]}）{boot_note}")
     hub.log(f"进程优先级：{apply_priority()} · GPU 调度：{apply_gpu_preference()}")
     hub.local_ip = primary_ipv4()
     hub.log(f"局域网地址：{hub.local_ip or '未获取'}")
@@ -295,7 +313,7 @@ def main(argv=None) -> int:
                 import ctypes
 
                 # 15 秒自动关闭：无人值守时不能把进程永久卡在对话框上
-                ctypes.windll.user32.MessageBoxTimeoutW(0, hub.fatal, "米游姬中枢", 0x10, 0, 15000)
+                ctypes.windll.user32.MessageBoxTimeoutW(0, hub.fatal, "米游姬", 0x10, 0, 15000)
             except Exception:  # noqa: BLE001
                 pass
         return 1
@@ -634,7 +652,7 @@ def main(argv=None) -> int:
                             _c.flush()
                             try:
                                 if getattr(app, "_tray", None) is not None:
-                                    app._tray.notify("米游姬中枢", "已在运行，已为你唤出窗口")
+                                    app._tray.notify("米游姬", "已在运行，已为你唤出窗口")
                             except Exception:  # noqa: BLE001
                                 pass
 

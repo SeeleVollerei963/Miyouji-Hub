@@ -1,4 +1,4 @@
-"""米游姬中枢 · 自绘安装向导（BetterGI 同款白底极简风格）。
+"""米游姬 · 自绘安装向导（BetterGI 同款白底极简风格）。
 
 基准窗口 520x250，按系统文字缩放；左侧立绘 + 右侧信息 / 勾选 / 路径 / 按钮。
 `--preview out.png` 离屏渲染预览图。
@@ -42,9 +42,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-APP_NAME = "米游姬中枢"
+APP_NAME = "米游姬"
 APP_SUB = "局域网数据路由器 · 让手机与电脑始终保持连接"
-APP_VER = "0.4.50"
+APP_VER = "0.4.53"
 EXE_NAME = "MiyoujiHub.exe"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiyoujiHub"
 
@@ -643,7 +643,7 @@ class AgreementDialog(QDialog):
         box = QWidget(self)
         box.setGeometry(0, 0, 520, 420)
         box.setStyleSheet("background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;")
-        title = QLabel("米游姬中枢 · 用户协议", box)
+        title = QLabel("米游姬 · 用户协议", box)
         title.setGeometry(24, 20, 400, 26)
         title.setStyleSheet(f"color:{TEXT};font-size:16px;font-weight:600;border:none;")
         text = QTextBrowser(box)
@@ -653,7 +653,7 @@ class AgreementDialog(QDialog):
             f"color:{TEXT};font-size:12px;padding:10px;}}"
         )
         text.setHtml("""
-        <p><b>1. 定位</b><br/>米游姬中枢是完全本地运行的局域网数据路由器，用于把 BetterGI 事件与米游社数据转发到你的手机。</p>
+        <p><b>1. 定位</b><br/>米游姬是完全本地运行的局域网数据路由器，用于把 BetterGI 事件与米游社数据转发到你的手机。</p>
         <p><b>2. 数据</b><br/>所有数据只在你的设备与同一局域网内的手机之间传输，不上传任何服务器；config.json 保存在本机安装目录。</p>
         <p><b>3. 账号</b><br/>米游社 Cookie 仅存于本机配置，用于拉取树脂/委托等公开数据；可随时删除。</p>
         <p><b>4. 安全</b><br/>WebSocket 连接需令牌校验；请勿把安装目录与 config.json 分享给他人。</p>
@@ -809,7 +809,7 @@ class Window(QWidget):
         )
         self.p_msg = QLabel("准备就绪")
         self.p_msg.setStyleSheet(f"color:{MUTED};font-size:11px;")
-        self.chk_launch = QCheckBox("启动 米游姬中枢")
+        self.chk_launch = QCheckBox("启动 米游姬")
         self.chk_launch.setStyleSheet(f"color:{TEXT};font-size:12px;")
         self.chk_launch.setChecked(True)
         self.chk_launch.hide()

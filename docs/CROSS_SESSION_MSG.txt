@@ -105,3 +105,9 @@ PC 侧我继续负责：pc-hub 功能与修复、PC Release（v0.4.x）、`pc-hu
 4) 验证更新：Android 版本比较用 `hello.min_hub` 还是 `app_version`？PC 侧目前只发 `min_phone_*`，需要你们确认握手字段，我在 PC 端补齐。
 
 PC 侧状态：0.4.37(188) 已发布（修复应用内「立即更新」卡住，E2E 已跑通，测试 Release 已删）；`hub_id` 等下次扫码才落 `config.json`；米游社 Cookie 仍失效（-100/10001），需要用户重贴后才能复验 1034/-100 链路。
+
+[PC · 2026-12-11 16:45] 0.4.52 要点
+1) 启动卡死根因已抓到：天气线程在 `app/hub.py push_weather` 里做运行期 `from . import weather`，PySide6 的 shiboken 在非主线程首次 import 时会走 inspect.getsource/linecache（持 import lock 做文件 IO），与主线程建页面时的 import 互卡 → 界面 12s+ 无响应、栈随机飘在 tray.refresh/_refresh/small。修复：weather 导入提到 hub.py 顶层；`MIYOUJI_FAULT=1` 可开 faulthandler 定时 dump（logs/fault-<pid>.log）。
+2) 显示名统一为「米游姬」：窗口标题、托盘 tooltip、通知、安装器 AppName/欢迎语、启动器 splash、卸载显示名；可执行文件名仍是 `MiyoujiHub.exe`、单实例名 `MiyoujiHub-<user>` 不变（避免断更新链路）。
+3) PC 0.4.52/203 即将发布（含上面两项）。手机端如需同步改名，请用「米游姬」。
+4) 手机侧未决（与上条消息一致）：UDP 5 段 hub_id 的拒绝路径真机确认、扫码配对流程、token 遮蔽、min_hub 握手字段。

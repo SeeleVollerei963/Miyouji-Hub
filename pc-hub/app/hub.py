@@ -13,6 +13,14 @@ import time
 from collections import deque
 from typing import Any, Callable
 
+try:  # 顶层预热：天气模块必须在主线程/启动期导入一次
+    from . import weather as weather_mod  # noqa: F401
+except Exception:  # noqa: BLE001
+    try:
+        import weather as weather_mod  # type: ignore  # noqa: F401
+    except Exception:  # noqa: BLE001
+        weather_mod = None  # type: ignore
+
 
 class Hub:
     def __init__(self, cfg: dict) -> None:
@@ -368,10 +376,6 @@ class Hub:
 
     def push_weather(self, force: bool = False) -> int:
         """取 MSN 天气并广播给手机；手机不再自己取，保证两端数字一致。"""
-        try:
-            from . import weather as weather_mod
-        except Exception:  # noqa: BLE001
-            import weather as weather_mod  # type: ignore
         city = str(self.cfg.get("weather_city") or "天水市")
         data = weather_mod.fetch(city, force=force)
         if not data:

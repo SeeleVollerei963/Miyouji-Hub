@@ -25,6 +25,17 @@ object UpdateGuard {
     private const val RELEASES_URL = "https://github.com/SeeleVollerei963/Miyouji-Hub/releases/latest"
     private const val CHECK_GAP_MS = 6 * 60 * 60 * 1000L
 
+    /** 用户点「检查更新」时用：无视 6h 节流。 */
+    fun checkNow(activity: Activity) {
+        activity.getSharedPreferences("seele", 0).edit().putLong("update_checked_at", 0L).apply()
+        check(activity)
+    }
+
+    /** 打开 Releases 下载页（更新页的「下载最新版」用）。 */
+    fun openDownloads(activity: Activity) {
+        runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL))) }
+    }
+
     fun check(activity: Activity) {
         val sp = activity.getSharedPreferences("seele", 0)
         val last = sp.getLong("update_checked_at", 0L)
