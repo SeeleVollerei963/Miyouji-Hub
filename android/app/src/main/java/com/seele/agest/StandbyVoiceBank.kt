@@ -171,9 +171,14 @@ object StandbyVoiceBank {
     ): Boolean {
         val lines = load(context, character)
         val key = normalizeText(text)
+        DiagLog.log("voice", "lookup char=$character key=${key.take(24)}")
         val line = lines.firstOrNull { normalizeText(it.text) == key }
             ?: lines.firstOrNull { key.length >= 6 && normalizeText(it.text).startsWith(key) }
-            ?: return false
+            ?: run {
+                // 语音缺口留痕：便于对照“哪些台词没有音频”补齐。
+                DiagLog.log("voice", "missing text char=$character text=${text.take(40)}")
+                return false
+            }
         val ok = runCatching {
             playAsset(context, character, line, onDone, usage)
         }.getOrElse {

@@ -813,7 +813,7 @@ object ToolboxUi {
             textSize = 30f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
         }
-        c.drawText("SEELE AGEST  ·  配 装 卡 v2", 84f, 140f, small)
+        c.drawText("SEELE 桌宠  ·  配 装 卡 v2", 84f, 140f, small)
 
         val title = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
@@ -873,7 +873,7 @@ object ToolboxUi {
             color = Color.parseColor("#7C86A8")
             textSize = 26f
         }
-        c.drawText("本地记录 · 非官方工具 · 希儿 Agest", 84f, 1360f, footer)
+        c.drawText("本地记录 · 非官方工具 · 希儿桌宠", 84f, 1360f, footer)
         c.drawText(stamp.format(Date()), 760f, 1360f, footer)
 
         val dir = File(activity.cacheDir, "share").apply { mkdirs() }

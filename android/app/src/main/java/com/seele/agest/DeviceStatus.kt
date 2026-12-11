@@ -15,6 +15,7 @@ object DeviceStatus {
     data class Snapshot(
         val battery: Int,
         val charging: Boolean,
+        val full: Boolean,
         val tempC: Float,
         val network: String,
         val online: Boolean
@@ -57,7 +58,8 @@ object DeviceStatus {
                 else -> "离线"
             }
         }
-        return Snapshot(pct, charging, temp / 10f, network, online)
+        val full = status == BatteryManager.BATTERY_STATUS_FULL
+        return Snapshot(pct, charging, full, temp / 10f, network, online)
     }
 
     fun summary(context: Context): String {

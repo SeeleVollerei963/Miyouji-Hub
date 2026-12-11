@@ -104,6 +104,9 @@ class EventAdapter : ListAdapter<SeeleEvent, EventAdapter.VH>(DIFF) {
         return when {
             e.contains("starrail") || e.contains("hsr") || e.contains("dragon") ->
                 Game("starrail", "🌸 星铁日常", Game.PINK)
+            // 周本优先于「原神」：BetterGI 的 GENSHIN.WEEKLY 也带 genshin 字样，先判周本才不会串色。
+            e.contains("weekly") || e.contains("周本") || e.contains("abyss") ->
+                Game("weekly", "🗡️ 周本", Game.ICE)
             e.contains("genshin") || e.contains("原神") -> Game("genshin", "🌾 原神日常", Game.GOLD)
             e.startsWith("device.") -> Game("device", "📱 设备", Game.ICE)
             e.contains("reminder") -> Game("reminder", "⏰ 提醒", Game.GOLD)

@@ -42,6 +42,9 @@ class HoloMemoryPanelDrawable(context: Context) : Drawable() {
 
     /** 抽屉面板贴着屏幕左缘时，左/上/下描边会被裁掉；单独给右侧补一条 1px 微光边。 */
     var rightEdgeGlow = false
+    /** 左侧两角半径；0 表示沿用统一半径。用于贴屏幕边缘时对齐机身圆角。 */
+    var leftRadius = 0f
+    private val radii = FloatArray(8)
 
     override fun onBoundsChange(bounds: Rect) {
         val w = bounds.width().toFloat()
@@ -49,7 +52,10 @@ class HoloMemoryPanelDrawable(context: Context) : Drawable() {
         if (w <= 0f || h <= 0f) return
         rect.set(0f, 0f, w, h)
         clipPath.reset()
-        clipPath.addRoundRect(rect, radius, radius, Path.Direction.CW)
+        val lr = if (leftRadius > 0f) leftRadius else radius
+        radii[0] = lr; radii[1] = lr; radii[2] = radius; radii[3] = radius
+        radii[4] = radius; radii[5] = radius; radii[6] = lr; radii[7] = lr
+        clipPath.addRoundRect(rect, radii, Path.Direction.CW)
 
         fillPaint.shader = LinearGradient(
             0f, 0f, 0f, h, Theme.holoFill, floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
@@ -94,13 +100,13 @@ class HoloMemoryPanelDrawable(context: Context) : Drawable() {
 
         borderPaint.strokeWidth = 2.2f * density
         borderPaint.color = alphaOf(Theme.haloBorder, 6)
-        canvas.drawRoundRect(rect, radius, radius, borderPaint)
+        canvas.drawPath(clipPath, borderPaint)
         borderPaint.strokeWidth = 1.0f * density
         borderPaint.color = alphaOf(Theme.haloBorder, 12)
-        canvas.drawRoundRect(rect, radius, radius, borderPaint)
+        canvas.drawPath(clipPath, borderPaint)
         borderPaint.strokeWidth = 0.5f * density
         borderPaint.color = alphaOf(Theme.haloBorder, 52)
-        canvas.drawRoundRect(rect, radius, radius, borderPaint)
+        canvas.drawPath(clipPath, borderPaint)
 
         if (rightEdgeGlow) {
             // 右缘微光：沿右侧圆角描边，右上 / 右下两个圆弧一起发光，外层叠 3 层柔光。
@@ -108,13 +114,13 @@ class HoloMemoryPanelDrawable(context: Context) : Drawable() {
             canvas.clipRect(w - radius * 1.8f, 0f, w, h)
             borderPaint.strokeWidth = 7.0f * density
             borderPaint.color = alphaOf(Theme.haloBorder, 14)
-            canvas.drawRoundRect(rect, radius, radius, borderPaint)
+            canvas.drawPath(clipPath, borderPaint)
             borderPaint.strokeWidth = 3.2f * density
             borderPaint.color = alphaOf(Theme.haloBorder, 30)
-            canvas.drawRoundRect(rect, radius, radius, borderPaint)
+            canvas.drawPath(clipPath, borderPaint)
             borderPaint.strokeWidth = 1.1f * density
             borderPaint.color = alphaOf(Theme.haloBorder, 150)
-            canvas.drawRoundRect(rect, radius, radius, borderPaint)
+            canvas.drawPath(clipPath, borderPaint)
             canvas.restoreToCount(save)
         }
     }

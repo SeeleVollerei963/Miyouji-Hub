@@ -589,6 +589,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         memory = ConversationMemory(this)
         initAgent()
         handleWakeIntent(intent)
+        debugVoiceGate(intent)
         focusEndAt = prefs.focusEndAt
         if (focusEndAt > System.currentTimeMillis()) scheduleFocusFinish()
         binding.root.postDelayed({ showBriefingIfNeeded() }, 1500)
@@ -602,7 +603,13 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                     binding.tvEmpty.visibility = View.VISIBLE
                     return@collect
                 }
-                adapter.submitList(list)
+                // 新事件插到 index 0 时，RecyclerView 会保持「原首条」可见，把新卡顶到视口上方；
+                // 判断当前是否停在顶部（0/1），是就把视口拉回 0，保证新卡立刻可见。
+                val lmNow = binding.recycler.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager
+                val nearTop = (lmNow?.findFirstVisibleItemPosition() ?: 0) <= 1
+                adapter.submitList(list) {
+                    if (nearTop && list.isNotEmpty()) binding.recycler.scrollToPosition(0)
+                }
                 binding.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
                 binding.tvCount.text = ""
 
@@ -1706,7 +1713,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val panel = b.root
         panel.isClickable = false
         // 高不透明度玻璃 + 右侧 1px 微光边（左边贴屏幕不画线）
-        panel.background = HoloMemoryPanelDrawable(this).apply { rightEdgeGlow = true }
+        panel.background = HoloMemoryPanelDrawable(this).apply { rightEdgeGlow = true; leftRadius = 30f * resources.displayMetrics.density }
         // 不要 elevation：阴影会让面板左侧看起来“悬空”，要求贴死屏幕左缘。
         panel.elevation = 0f
         // 背景贴屏幕最左侧（X=0）；内容只留一点呼吸，图标靠近刘海。
@@ -2639,6 +2646,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         intent.getStringExtra("importPath")?.let { runCliImport(it) }
         handleWakeIntent(intent)
+        debugVoiceGate(intent)
         intent.getStringExtra("asrWav")?.let { wp ->
             Thread {
                 val bytes = runCatching { java.io.File(wp).readBytes() }.getOrNull()
@@ -2829,7 +2837,13 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         runCatching {
             val snap = DeviceStatus.snapshot(this)
             val speed = DeviceStatus.speed()
-            binding.tvBatteryStatus?.text = if (snap.battery >= 0) "${snap.battery}%" else "--"
+            // 充电三态要能一眼分辨：未充电=纯百分比；充电中=⚡前缀；满电=·满。
+            val pctText = if (snap.battery >= 0) "${snap.battery}%" else "--"
+            binding.tvBatteryStatus?.text = when {
+                snap.full -> "$pctText·满"
+                snap.charging -> "⚡$pctText"
+                else -> pctText
+            }
             binding.tvNetStatus?.text = "↓${speed.down}"
             binding.tvDeviceTemp?.text =
                 if (snap.tempC > 0f) String.format(java.util.Locale.US, "%.0f°C", snap.tempC) else "--°C"
@@ -3160,6 +3174,49 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         Log.d("SeeleAgest", "device care: $text")
     }
 
+    /** 调试门禁：`--ez dndTest true` / `--ez quietTest true` 直接置状态并播一条，便于无 UI 点击的声学复验。 */
+    private fun debugVoiceGate(intent: android.content.Intent?) {
+        val clearGate = intent?.getBooleanExtra("clearGate", false) == true
+        if (clearGate) {
+            prefs.dnd = false
+            prefs.quietEnabled = false
+            prefs.petMode = false
+        }
+        val dndTest = intent?.getBooleanExtra("dndTest", false) == true
+        val quietTest = intent?.getBooleanExtra("quietTest", false) == true
+        if (!dndTest && !quietTest && !clearGate) return
+        if (quietTest) {
+            prefs.quietEnabled = true
+            prefs.quietStart = "00:00"
+            prefs.quietEnd = "23:59"
+        }
+        prefs.dnd = dndTest
+        binding.root.postDelayed({
+            DiagLog.log(
+                "gate",
+                "debug dnd=" + prefs.dnd + " quiet=" + prefs.inQuietHours() +
+                    " quietEnabled=" + prefs.quietEnabled + " eventVoice=" + prefs.eventVoice + " pet=" + prefs.petMode
+            )
+            // 走真实事件路径（EventRepository → collector → voice gate），比直接 speak() 更能覆盖门禁逻辑。
+            // 走真实事件路径；连发两条，第二条才会触发 voice gate（首条被 firstEventScan 吞掉）。
+            repeat(2) { n ->
+                EventRepository.add(
+                    listOf(
+                        SeeleEvent(
+                            id = HubRuntime.nextEventId(),
+                            event = "AUTOMATION.STARRAIL",
+                            message = "一条龙完成：门禁调试" + if (n == 0) "" else "2",
+                            receivedAt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+                                .format(java.util.Date()),
+                            screenshotUrl = null,
+                            screenshotQuality = null,
+                            priority = "normal"
+                        )
+                    )
+                )
+            }
+        }, 2800)
+    }
     private fun speakLocal(text: String) {
         val skin = SpineSkins.byIndex(prefs.skinIndex)
         val engine = localTtsEngine ?: SystemTtsEngine(this, skin.voicePitch, skin.voiceSpeed).also { localTtsEngine = it }
@@ -5751,7 +5808,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = HoloMemoryPanelDrawable(this@MainActivity)
+            background = HoloMemoryPanelDrawable(this@MainActivity).apply { leftRadius = 30f * resources.displayMetrics.density }
             setPadding(dp(18), dp(14), dp(18), dp(12))
             isClickable = true
         }
@@ -6362,13 +6419,15 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         body.addView(content, LinearLayout.LayoutParams(0, -1, 0.70f))
         root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
 
-                val panelW = (screenW * 0.86f).toInt()
-        val panelH = (screenH * 0.86f).toInt()
-        overlay.addView(root, FrameLayout.LayoutParams(panelW, panelH, Gravity.CENTER))
+        // 连接设置页的左侧黑边来自「86% 居中卡片」：面板两侧留出 7% 的暗底。
+        // 与其它二级页统一为整屏宽度、顶部对齐，内部仍靠 root 的 padding 缩进内容。
+        overlay.addView(root, FrameLayout.LayoutParams(-1, (screenH * 0.94f).toInt(), Gravity.TOP))
         overlay.layoutParams = FrameLayout.LayoutParams(-1, -1)
         binding.tvStatus.visibility = View.GONE
         binding.tvBase.visibility = View.GONE
-        (binding.root as ViewGroup).addView(overlay, ViewGroup.LayoutParams(-1, -1))
+        // 挂到 decorView：binding.root 自身被挖孔安全区缩进，会导致面板左边漏一条暗边。
+        val host = (window?.decorView as? ViewGroup) ?: (binding.root as ViewGroup)
+        host.addView(overlay, ViewGroup.LayoutParams(-1, -1))
         settingsOverlay = overlay
         select(0)
         dirtyReady = true
@@ -6376,7 +6435,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
     private fun dismissSettings() {
         settingsRefresh = null
-        settingsOverlay?.let { (binding.root as ViewGroup).removeView(it) }
+        settingsOverlay?.let { v ->
+            (v.parent as? ViewGroup)?.removeView(v)
+        }
         settingsOverlay = null
         binding.tvStatus.visibility = View.VISIBLE
         binding.tvBase.visibility = View.VISIBLE
