@@ -171,6 +171,11 @@ class Prefs(context: Context) {
         get() = sp.getString("weather_summary", "") ?: ""
         set(value) = sp.edit().putString("weather_summary", value.trim()).apply()
 
+    /** 最近一次由中枢下发的天气时间；20 分钟内手机不再自己拉天气，保证两端数字一致。 */
+    var weatherHubAt: Long
+        get() = sp.getLong("weather_hub_at", 0L)
+        set(value) = sp.edit().putLong("weather_hub_at", value).apply()
+
     var sceneMode: String
         get() = sp.getString("scene_mode", "daily") ?: "daily"
         set(value) = sp.edit().putString("scene_mode", value).apply()

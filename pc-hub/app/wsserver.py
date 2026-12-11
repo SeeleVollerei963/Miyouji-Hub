@@ -182,7 +182,7 @@ class WSServer:
                 "type": "hello",
                 "proto": 2,
                 "enc": "aes-gcm" if enc_on else "",
-                "hub": self.cfg.get("hub_name", "米游姬"),
+                "hub": self.cfg.get("hub_name", "Miyouji"),
                 "version": __version__,
                 "version_code": version_code,
                 "min_hub": min_supported,
@@ -198,6 +198,8 @@ class WSServer:
                 self.hub.log(f"补发离线消息 {len(pending)} 条")
 
             snap = self.hub.snapshot()
+            # 连上就推一次天气：手机端以中枢下发为准，避免两端数字不一致。
+            threading.Thread(target=self.hub.push_weather, kwargs={"force": True}, daemon=True).start()
             status = dict(snap["stats"])
             status.setdefault("miyoushe", {
                 "uid": str(self.cfg.get("miyoushe_uid") or ""),

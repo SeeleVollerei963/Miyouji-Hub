@@ -131,6 +131,26 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     private val WEATHER_LOC_RC = 7712
     private var settingsRefresh: (() -> Unit)? = null
     private val uiHandler = Handler(Looper.getMainLooper())
+
+    /** 中枢下发的天气（WS → Service → 本广播），收到即刷新 HUD，避免两端数字不一致。 */
+    private val weatherRx = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context?, i: android.content.Intent?) {
+            runCatching { WeatherRefresh.onResume(this@MainActivity) }
+            runCatching { updateStatus() }
+        }
+    }
+
+    private fun registerWeatherRx() {
+        runCatching {
+            val f = android.content.IntentFilter("com.seele.agest.WEATHER")
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(weatherRx, f, android.content.Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("UnspecifiedRegisterReceiverFlag")
+                registerReceiver(weatherRx, f)
+            }
+        }
+    }
     private var uiState = "STANDBY"
     private var speechSeq = 0
     private val announceQueue = ArrayDeque<String>()
@@ -406,6 +426,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         Theme.character = SpineSkins.currentCharacter(prefs)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        registerWeatherRx()
         intent?.getStringExtra("debugGame")?.let { prefs.gameMode = it }
         intent?.getStringExtra("debugSkin")?.toIntOrNull()?.let { prefs.skinIndex = it }
         intent?.getStringExtra("debugStarTheme")?.let { prefs.starTheme = it }
@@ -2732,6 +2753,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(weatherRx) }
         chargeHandler.removeCallbacksAndMessages(null)
         ChargeNotifier.unregister(this)
         AgentTools.detach(this)

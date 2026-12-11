@@ -317,6 +317,17 @@ def main(argv=None) -> int:
         hub.fatal = hub.fatal or "WebSocket 端口绑定失败，请查看日志"
         hub.log("WebSocket 未能就绪", "error")
 
+    def _weather_tick():
+        """每 10 分钟把 MSN 天气下发给手机（两端同源，数字一致）。"""
+        while True:
+            try:
+                hub.push_weather()
+            except Exception:  # noqa: BLE001
+                pass
+            time.sleep(600)
+
+    threading.Thread(target=_weather_tick, name="hub-weather", daemon=True).start()
+
     bcast = None
     if not args.no_udp and hub.ws_port and int(cfg.get("udp_port") or 0) > 0:
         bcast = Broadcaster(hub, cfg)

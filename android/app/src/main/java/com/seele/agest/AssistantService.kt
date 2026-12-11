@@ -443,6 +443,25 @@ class AssistantService : Service() {
                 prefs.hubLastSeenAt = System.currentTimeMillis()
                 sendPhoneStatus()
             }
+            "weather" -> {
+                // 中枢从 MSN 取数后下发：手机直接采用，不再本地拉取，保证两端数字完全一致。
+                val w = obj.optJSONObject("weather")
+                if (w != null) {
+                    val place = w.optString("place").ifBlank { prefs.weatherCity }
+                    val cond = w.optString("condition")
+                    val temp = w.optInt("temp", Int.MIN_VALUE)
+                    if (temp != Int.MIN_VALUE) {
+                        prefs.weatherCity = place
+                        prefs.weatherSummary = "$place $cond ${temp}°C"
+                        prefs.weatherHubAt = System.currentTimeMillis()
+                        prefs.sp.edit().putString("weather_temp", temp.toString()).putString("weather_desc", cond).apply()
+                        HubRuntime.hubLog("天气下发：$place $cond ${temp}℃（以中枢为准）")
+                        runCatching {
+                            sendBroadcast(Intent("com.seele.agest.WEATHER").setPackage(packageName))
+                        }
+                    }
+                }
+            }
             "miyoushe_expired" -> {
                 HubRuntime.hubLog("米游社 Cookie 已失效：请在中枢「账号」页重新粘贴 Cookie")
                 runCatching { NotificationHelper.showMihoyoExpired(this) }

@@ -97,6 +97,17 @@ public final class WeatherRefresh {
             if (after != null) after.run();
             return;
         }
+        // 中枢 20 分钟内下发过天气：直接用它，避免两端数字不一致。
+        try {
+            SharedPreferences sp0 = activity.getSharedPreferences("seele", 0);
+            long hubAt = sp0.getLong("weather_hub_at", 0L);
+            if (hubAt > 0 && now - hubAt < 20 * 60 * 1000L) {
+                bind(activity);
+                if (after != null) after.run();
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
         if (fetching) {
             pendingAfter = after;
             return;
@@ -167,6 +178,9 @@ public final class WeatherRefresh {
         try {
             SharedPreferences sp = a.getSharedPreferences("seele", 0);
             String summary = sp.getString("weather_summary", "");
+            // 主界面只显示「条件 温度」，城市名留在数据里给弹窗用。
+            String city = sp.getString("weather_city", "");
+            if (!city.isEmpty() && summary.startsWith(city)) summary = summary.substring(city.length()).trim();
             int textId = a.getResources().getIdentifier("tvWeatherStatus", "id", a.getPackageName());
             if (textId != 0) {
                 TextView tv = a.findViewById(textId);

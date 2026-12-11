@@ -366,6 +366,22 @@ class Hub:
                 self.stats["sent"] += 1
         return sent
 
+    def push_weather(self, force: bool = False) -> int:
+        """取 MSN 天气并广播给手机；手机不再自己取，保证两端数字一致。"""
+        try:
+            from . import weather as weather_mod
+        except Exception:  # noqa: BLE001
+            import weather as weather_mod  # type: ignore
+        city = str(self.cfg.get("weather_city") or "天水市")
+        data = weather_mod.fetch(city, force=force)
+        if not data:
+            self.log("天气拉取失败（MSN），本轮跳过", "warn")
+            return 0
+        n = self.broadcast({"type": "weather", "weather": data})
+        place, cond, temp = data.get("place"), data.get("condition"), data.get("temp")
+        self.log(f"天气已下发：{place} {cond} {temp}℃ → {n} 台")
+        return n
+
     # ---------- 手机上报 ----------
     def update_phone(self, payload: dict) -> None:
         with self.lock:
