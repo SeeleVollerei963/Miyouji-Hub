@@ -2867,6 +2867,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             // 只保留「·满」提示；充电中不再加闪电前缀（图标已有动效）。
             val pctText = if (snap.battery >= 0) "${snap.battery}%" else "--"
             binding.tvBatteryStatus?.text = if (snap.full) "$pctText·满" else pctText
+        // 去掉闪电后靠图标颜色区分：充电中亮青、满电金色、未充电保持灰白。
+        binding.ivBattery?.setColorFilter(
+            when {
+                snap.full -> 0xFFF2C879.toInt()
+                snap.charging -> 0xFF8CF3FF.toInt()
+                else -> (if (Theme.dark) 0xFF8FA3BF else 0xFF52627A).toInt()
+            }
+        )
             binding.tvNetStatus?.text = "↓${speed.down}"
             binding.tvDeviceTemp?.text =
                 if (snap.tempC > 0f) String.format(java.util.Locale.US, "%.0f°C", snap.tempC) else "--°C"
