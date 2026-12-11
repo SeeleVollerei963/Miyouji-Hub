@@ -2870,7 +2870,10 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             binding.tvNetStatus?.text = "↓${speed.down}"
             binding.tvDeviceTemp?.text =
                 if (snap.tempC > 0f) String.format(java.util.Locale.US, "%.0f°C", snap.tempC) else "--°C"
-            binding.tvWeatherStatus?.text = prefs.weatherSummary.ifBlank { prefs.weatherCity }
+            // HUD 只留「天气 + 温度」：地点已在天气弹窗里，长串会把 HUD 推到角色身上。
+        val hudWxRaw = prefs.weatherSummary.ifBlank { prefs.weatherCity }
+        val hudWx = hudWxRaw.removePrefix(prefs.weatherCity).trim().ifBlank { hudWxRaw }
+        binding.tvWeatherStatus?.text = hudWx
             runCatching { deviceCare(snap) }
             val next = ReminderCenter.next(this)
             binding.tvReminderStatus?.text = if (next != null) ReminderCenter.format(next.at) else ""
@@ -5140,7 +5143,10 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                     prefs.weatherCity = city.trim().ifBlank { prefs.weatherCity }
                     WeatherRefresh.refreshNow(this@MainActivity) {
                         runOnUiThread {
-                            binding.tvWeatherStatus?.text = prefs.weatherSummary.ifBlank { prefs.weatherCity }
+                            // HUD 只留「天气 + 温度」：地点已在天气弹窗里，长串会把 HUD 推到角色身上。
+        val hudWxRaw = prefs.weatherSummary.ifBlank { prefs.weatherCity }
+        val hudWx = hudWxRaw.removePrefix(prefs.weatherCity).trim().ifBlank { hudWxRaw }
+        binding.tvWeatherStatus?.text = hudWx
                         }
                     }
                     Weather.speech(report)
