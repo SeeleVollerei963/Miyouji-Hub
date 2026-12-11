@@ -119,6 +119,18 @@
 - 观察期发现：还有一个 **2026-12-10 19:49 启动的旧采样器** 在跑（9 列旧格式），它和本轮新采样器同时写 `soak/bridge-rate-*.csv`，把 CSV 列搞混。已结束旧进程；`tools/sampler.ps1` 改成严格按 `soak_report.py` 的 9 列 schema 写（`ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`），并与 `/health` 实时值逐列核对一致；混入的 10 行旧格式已剔除（保留 111 行）。
 > 说明：0.4.43 / 0.4.44 为中间构建，未单独发布（被 0.4.45 取代），仅本地留档。
 
+## 0.4.48 - 2026-12-11（日志面板增量渲染，修界面卡顿）
+
+### 修复
+- **界面卡顿（hang-*.log 误报/真卡）**：`app/ui_main.py` `LogView.load()` 原来每次日志条数变化都 `clear()` 后重插最多 300 行富文本，主线程阻塞到秒级；改为**增量追加**（记录 `_rendered` 与过滤签名，仅在过滤变化或历史被裁剪时全量重建）。实测 300 行全量 13.3ms → 增量 1.0ms。
+- **watchdog 误报说明**：`main.py` 的 `_watchdog` 在写 MainThread 栈时追加注解——停在 `app.exec()` 的 C++ 层多为原生重绘（`PrintWindow`/`WM_PRINT`）、模态调用，不等于 Python 死锁。
+- 排查用工具：`pc-hub/tools/shot.ps1` 新增 `-Mode auto|screen|print`，auto 在窗口可见且未最小化时走屏幕抓取，避免 WM_PRINT 让被拍进程同步重绘（14:29–14:36 的 hang 日志即由此触发）。
+
+### 验证
+- 单测（脚本已删）：300 行首载只 clear 一次；追加 5 行不重建（`clears` 不变、`_rendered` 长度 305）；`add_line` 同步；切到「仅报错」才全量重建。
+- 装机：15:0x 部署 0.4.48，14:44:45 启动后至 14:47 无新 `hang-*.log`（此前 14:29/14:35/14:36 连续 5 份）。
+- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.48.exe`（122,317,824 B，SHA `1E531373A569B31FE8E11B43809503A42FFD5E48E2FD653FF0CE0AEB5FB2F477`），MANIFEST-0.4.48.md，保留最新 10 个（裁掉 0.4.35/0.4.36）。
+
 ## 0.4.47 (198) · 2026-12-11 14:18
 
 - **语音打断（第 3 项）**：全局热键触发时除显隐窗口外，`hub.broadcast({"type":"voice_stop","reason":"hotkey"})`，手机端立即停播并清空待播队列。

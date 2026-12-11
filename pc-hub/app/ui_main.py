@@ -1050,6 +1050,9 @@ class LogView(QTextEdit):
         self._search = ""
         self._paused = False
         self._lines: list[tuple[float, str, str]] = []
+        # 增量渲染：全量 clear()+300 行富文本重插会卡主线程，改为只补新增行
+        self._rendered: list[tuple[float, str, str]] = []
+        self._rendered_sig: tuple[str, str] | None = None
 
     def set_filter(self, name: str) -> None:
         self._filter = name
@@ -1066,6 +1069,7 @@ class LogView(QTextEdit):
 
     def clear_log(self) -> None:
         self._lines.clear()
+        self._rendered = []
         self.clear()
 
     def add_line(self, ts: float, msg: str, level: str = "info") -> None:
@@ -1076,11 +1080,28 @@ class LogView(QTextEdit):
             return
         if self._visible(msg, level):
             self._append(ts, msg, level)
+        self._rendered.append((ts, msg, level))
+        if len(self._rendered) > 500:
+            del self._rendered[:-500]
 
     def load(self, items: list[tuple[float, str, str]]) -> None:
-        self._lines = list(items)[-500:]
-        if not self._paused:
+        items = list(items)[-500:]
+        self._lines = items
+        if self._paused:
+            return
+        sig = (self._search, self._filter)
+        prev = self._rendered
+        n = len(prev)
+        # 过滤条件变了、或历史被裁剪/替换 → 退回全量重建
+        if sig != self._rendered_sig or (n and (len(items) < n or items[:n] != prev)):
             self._render()
+            return
+        for ts, msg, level in items[n:]:
+            if self._visible(msg, level):
+                self._append(ts, msg, level)
+            self._rendered.append((ts, msg, level))
+        if len(items) != n:
+            self.verticalScrollBar().setValue(self.verticalScrollBar().maximum())
 
     def _visible(self, msg: str, level: str) -> bool:
         if self._search and self._search not in msg.lower():
@@ -1095,9 +1116,12 @@ class LogView(QTextEdit):
 
     def _render(self) -> None:
         self.clear()
+        self._rendered = []
+        self._rendered_sig = (self._search, self._filter)
         for ts, msg, level in self._lines[-300:]:
             if self._visible(msg, level):
                 self._append(ts, msg, level)
+            self._rendered.append((ts, msg, level))
         self.verticalScrollBar().setValue(self.verticalScrollBar().maximum())
 
     def _append(self, ts: float, msg: str, level: str) -> None:

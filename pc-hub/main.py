@@ -644,6 +644,10 @@ def main(argv=None) -> int:
                     for ident, frame in frames.items():
                         f.write(f"\n===== thread {names.get(ident, ident)} =====\n")
                         f.write("".join(traceback.format_stack(frame)))
+                        if names.get(ident) == "MainThread" and len(traceback.extract_stack(frame)) <= 2:
+                            f.write("  # 主线程停在 Qt 事件循环的 C++ 层（app.exec）：\n"
+                                    "  # 多见于原生重绘（PrintWindow/WM_PRINT）、模态对话框或系统调用，\n"
+                                    "  # 与真正的 Python 死锁不同，一般会自行恢复。\n")
                 hub.log(f"检测到界面卡顿，已记录 logs/hang-{stamp}.log", "error")
             except Exception:  # noqa: BLE001
                 pass
