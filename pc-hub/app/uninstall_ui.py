@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 
 from app import __version__
 
-APP_NAME = "米游姬中枢"
+APP_NAME = "Miyouji"
 BG = "#ffffff"
 PANEL = "#f6f7f9"
 BORDER = "#e5e7eb"
@@ -304,7 +304,7 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(int(8 * self.scale))
         v.addStretch(1)
-        self.p_title = QLabel("正在卸载米游姬中枢…")
+        self.p_title = QLabel("正在卸载Miyouji…")
         self.p_title.setStyleSheet(f"color:{TEXT};font-size:20px;font-weight:700;")
         v.addWidget(self.p_title)
         self.p_stage = QLabel("正在结束中枢进程…")
@@ -431,9 +431,9 @@ QPushButton#primary:disabled {{ background: #b9d4ff; color: #ffffff; }}
 
         # 3) 快捷方式
         for lnk in (
-            Path.home() / "Desktop" / "米游姬中枢.lnk",
-            Path.home() / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "米游姬中枢.lnk",
-            Path.home() / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "米游姬中枢",
+            Path.home() / "Desktop" / "Miyouji.lnk",
+            Path.home() / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Miyouji.lnk",
+            Path.home() / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Miyouji",
         ):
             try:
                 if lnk.is_dir():

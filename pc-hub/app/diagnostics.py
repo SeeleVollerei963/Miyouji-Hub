@@ -133,7 +133,7 @@ def export(hub, cfg: dict, out_dir: Path | None = None) -> Path:
         )
         zf.writestr(
             "README.txt",
-            "米游姬中枢诊断包\n"
+            "Miyouji 诊断包\n"
             "- config.json：已脱敏，token/cookie 只保留长度标记\n"
             "- logs.txt：当前日志文件尾部 300 行\n"
             "- events.json：应用内「最近动态」尾部 200 条\n"

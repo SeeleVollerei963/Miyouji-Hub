@@ -1,4 +1,4 @@
-"""米游姬中枢 · 主界面（沉浸式背景 + Bento 卡片 + 玻璃质感）。
+"""Miyouji · 主界面（沉浸式背景 + Bento 卡片 + 玻璃质感）。
 
 布局：左侧 200px 导航 / 右侧页头（标题 + 全局状态）+ 单页内容。
 数据只读 hub.snapshot()，所有动作通过 hub / 系统接口完成，避免 UI 阻塞。
@@ -661,7 +661,7 @@ class Background(QWidget):
 class Banner(QWidget):
     """概览顶部横幅：压暗插图 + 标题。"""
 
-    def __init__(self, parent=None, image: str = "banner.jpg", title: str = "米游姬中枢",
+    def __init__(self, parent=None, image: str = "banner.jpg", title: str = "Miyouji",
                  subtitle: str = "MIYOUJI HUB · 局域网数据路由器", fit: str = "cover") -> None:
         super().__init__(parent)
         self._pix = QPixmap(str(resource(image)))
@@ -1270,7 +1270,7 @@ class TitleBar(QWidget):
         self.icon = QLabel()
         self.icon.setFixedSize(18, 18)
         lay.addWidget(self.icon)
-        self.title = QLabel("米游姬中枢")
+        self.title = QLabel("Miyouji")
         self.title.setStyleSheet(f"color: {TEXT}; font-size: 13px; font-weight: 600;")
         lay.addWidget(self.title)
         self.ver = QLabel(f"v{_version}")
@@ -1401,7 +1401,7 @@ class UpdateDialog(QDialog):
         v.setSpacing(10)
 
         head = QHBoxLayout()
-        title = QLabel("✨ 发现米游姬中枢新版本" if not force else "✨ 需要更新后才能继续使用")
+        title = QLabel("✨ 发现 Miyouji 新版本" if not force else "✨ 需要更新后才能继续使用")
         title.setStyleSheet(f"color:{TEXT};font-size:18px;font-weight:700;")
         title.setFixedHeight(26)
         head.addWidget(title, 0)
@@ -1818,7 +1818,7 @@ class HubWindow(QMainWindow):
         self._upd_timer.timeout.connect(lambda: self._check_update(False))
         self._upd_timer.start()
 
-        self.setWindowTitle("米游姬中枢")
+        self.setWindowTitle("Miyouji")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Window)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
         self.setMinimumSize(1000, 620)
@@ -3055,7 +3055,7 @@ class HubWindow(QMainWindow):
                 self.hotkey_edit.setToolTip("热键冲突：该组合键已被其它程序占用，请换一个")
 
     def _send_test(self) -> None:
-        self.hub.ingest({"type": "test", "title": "测试播报", "message": "来自米游姬中枢的测试消息"})
+        self.hub.ingest({"type": "test", "title": "测试播报", "message": "来自 Miyouji 的测试消息"})
 
     def _clear_queue(self) -> None:
         n = self.hub.clear_queue()
@@ -3502,7 +3502,7 @@ class HubWindow(QMainWindow):
         try:
             d = self._perf_snapshot()
             txt = (
-                f"米游姬中枢 {version.VERSION_NAME} ({version.VERSION_CODE}) {version.BUILD_TIME}\n"
+                f"Miyouji {version.VERSION_NAME} ({version.VERSION_CODE}) {version.BUILD_TIME}\n"
                 f"运行时长 {d['uptime']} / CPU·内存 {d['cpu']} / {d['threads']}\n"
                 f"设备 {d['link']} / 米游社 {d['poll']} / 日志 {d['disk']}"
             )
@@ -3600,7 +3600,7 @@ class HubWindow(QMainWindow):
 
     def tray_hint(self, msg: str) -> None:
         try:
-            self.tray.notify("米游姬中枢", msg)
+            self.tray.notify("Miyouji", msg)
         except Exception:  # noqa: BLE001
             pass
 

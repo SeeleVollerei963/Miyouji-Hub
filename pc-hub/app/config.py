@@ -1,4 +1,4 @@
-"""米游姬中枢 · 配置加载与持久化（config.json 与 exe 同目录）。"""
+"""Miyouji · 配置加载与持久化（config.json 与 exe 同目录）。"""
 from __future__ import annotations
 
 import json
@@ -19,7 +19,7 @@ def base_dir() -> Path:
 CONFIG_PATH = base_dir() / "config.json"
 
 DEFAULTS: dict = {
-    "hub_name": "米游姬",
+    "hub_name": "Miyouji",
     "webhook_host": "127.0.0.1",
     "webhook_port": 8088,
     "ws_host": "0.0.0.0",
