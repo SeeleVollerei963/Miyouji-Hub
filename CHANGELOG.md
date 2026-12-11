@@ -1,4 +1,11 @@
-﻿## UI 2.53 · 关于页与帮助入口
+## 1.12.39 · 系统提示音全部走角色语音包
+
+- `speakLocal()` 改为先查 `StandbyVoiceBank.playText()`（离线录音），命中即播、`onDone` 复位；仅缺句时才回退系统 TTS——修掉「电脑那边的连接断开了，我会陪着你的。」这类系统句一直用讯飞 TTS 的问题。
+- 天气提醒是动态句（带气温），改用固定播报句「外面有点冷，记得添件外套。」，屏幕仍显示真实气温；「下雪/下雨」两句一并核对。
+- 新增 `gen_400~402`（care）三角色各 3 条，edge-tts 生成、ffmpeg 转 24k 单声道 ogg；`tools/audit_system_lines.py` 静态核对 39 条系统台词 × 3 角色，缺口 0。
+- 调试钩子：`--ez localSpeakTest true`（固定句）、`--es speakText "..."`（任意句）走 `speakLocal` 验证语音包命中。
+- 实测 logcat：`voice play fixed id=gen_400 char=elysia`、`standby playing gen_400 isPlaying=true`。
+## UI 2.53 · 关于页与帮助入口
 
 - 抽屉「使用说明」改为「关于」页：希儿/米游姬·本地终端/非官方声明/签名/v1.01，连续点击 5 次（或长按标题）进入原有 4 页帮助。
 - 锁定页支持长按 2 秒直接唤醒密码框，提示文案同步；音量键在 LockTask 下系统不派发给 App，故保留 5 连点/长按作为主入口 + PC 解锁。

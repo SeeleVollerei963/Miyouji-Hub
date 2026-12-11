@@ -4999,6 +4999,45 @@
       "cooldown_min": 0,
       "repeatable": true,
       "mood": "SPEAK"
+    },
+    {
+      "id": "gen_400",
+      "character": "seele_black",
+      "category": "fixed",
+      "trigger": "care",
+      "text": "外面有点冷，记得添件外套。",
+      "file": "gen_400.ogg",
+      "duration_ms": 3216,
+      "priority": 60,
+      "cooldown_min": 0,
+      "repeatable": true,
+      "mood": "SPEAK"
+    },
+    {
+      "id": "gen_401",
+      "character": "seele_black",
+      "category": "fixed",
+      "trigger": "care",
+      "text": "下雪啦，出门注意路滑，穿暖一点。",
+      "file": "gen_401.ogg",
+      "duration_ms": 3912,
+      "priority": 60,
+      "cooldown_min": 0,
+      "repeatable": true,
+      "mood": "SPEAK"
+    },
+    {
+      "id": "gen_402",
+      "character": "seele_black",
+      "category": "fixed",
+      "trigger": "care",
+      "text": "今天有雨，出门记得带伞。",
+      "file": "gen_402.ogg",
+      "duration_ms": 3144,
+      "priority": 60,
+      "cooldown_min": 0,
+      "repeatable": true,
+      "mood": "SPEAK"
     }
   ]
 }
