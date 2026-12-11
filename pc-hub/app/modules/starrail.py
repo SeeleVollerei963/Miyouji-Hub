@@ -84,7 +84,13 @@ def fetch_starrail(cfg, timeout: float = 8.0) -> dict:
                     last_err = f"{label} {url.rsplit('/', 2)[-2]}/{url.rsplit('/', 1)[-1]}：{exc}"
                     continue
                 if int(data.get("retcode", -1)) != 0:
-                    last_err = f"retcode={data.get('retcode')} {data.get('message')}"
+                    rc = int(data.get("retcode"))
+                    if rc == 10035:
+                        last_err = "米游社拒绝（10035：风控/限流，稍后重试）"
+                    elif rc == -10001:
+                        last_err = "请求被拒（-10001：参数/签名不符）"
+                    else:
+                        last_err = f"retcode={rc} {data.get('message')}"
                     continue
                 d = data.get("data") or {}
                 return {

@@ -242,6 +242,9 @@ class GenshinPoller(threading.Thread):
         self._next_retry = 0.0
         # 手动「立即拉取」/ 冷却结束补验证 / 后台轮询可能同时触发，互斥避免请求叠加成突发
         self._lock = threading.Lock()
+        # 空闲判定基线：进程刚启动时 GetLastInputInfo 会指向开机时间，
+        # 若直接按「距上次输入 >15 分钟」判断，开机/重启后第一次轮询必然被误杀。
+        self._started_at = time.time()
 
     # ---------- 调度 ----------
     def interval(self) -> float:
@@ -258,7 +261,8 @@ class GenshinPoller(threading.Thread):
             try:
                 from app import system as sysmod
 
-                if sysmod.system_idle_seconds() > 900:
+                idle_ok = (time.time() - self._started_at) > 900
+                if idle_ok and sysmod.system_idle_seconds() > 900:
                     self.hub.log("电脑已空闲 15 分钟，暂停米游社拉取（有输入后恢复）", "info")
                     self.stop.wait(300.0)
                     continue
