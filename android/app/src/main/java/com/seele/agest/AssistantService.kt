@@ -433,12 +433,23 @@ class AssistantService : Service() {
         when (obj.optString("type")) {
             "hello" -> {
                 HubRuntime.hubName = obj.optString("hub", HubRuntime.hubName)
-                HubRuntime.proto = obj.optInt("proto", HubRuntime.proto)
+                HubRuntime.proto = obj.optInt("proto", 0)
                 HubRuntime.hubVersion = obj.optString("version", HubRuntime.hubVersion)
-            HubRuntime.minHub = obj.optString("min_hub", HubRuntime.minHub)
+                HubRuntime.minHub = obj.optString("min_hub", HubRuntime.minHub)
                 HubRuntime.hubVersionCode = obj.optLong("version_code", 0L)
                 HubRuntime.minHubCode = obj.optLong("min_hub_code", 0L)
-                HubRuntime.hubLog("hello hub=${HubRuntime.hubName} proto=${HubRuntime.proto} ver=${HubRuntime.hubVersion}")
+                prefs.hubProto = HubRuntime.proto
+                // v2 才有的加密链路：proto<2 一律走明文，避免老中枢收不到。
+                val encName = obj.optString("enc")
+                hubEncrypted = HubRuntime.proto >= 2 && encName.contains("aes") && hubToken.isNotBlank()
+                // 中枢自报的最低版本高于自身版本：提示升级中枢。
+                HubRuntime.hubTooOld = HubRuntime.minHubCode > 0L &&
+                        HubRuntime.hubVersionCode > 0L &&
+                        HubRuntime.hubVersionCode < HubRuntime.minHubCode
+                HubRuntime.hubLog(
+                    "hello hub=${HubRuntime.hubName} proto=${HubRuntime.proto} ver=${HubRuntime.hubVersion}" +
+                        " enc=${if (hubEncrypted) "aes-gcm" else "plain"} tooOld=${HubRuntime.hubTooOld}"
+                )
                 BridgeLink.note(true)
                 prefs.hubLastSeenAt = System.currentTimeMillis()
                 sendPhoneStatus()

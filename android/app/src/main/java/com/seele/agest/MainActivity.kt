@@ -427,6 +427,15 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         registerWeatherRx()
+        runCatching { UpdateGuard.check(this) }
+        if (intent?.getBooleanExtra("updateForceTest", false) == true) {
+            uiHandler.postDelayed({
+                val cur = runCatching {
+                    packageManager.getPackageInfo(packageName, 0).versionName
+                }.getOrNull() ?: "?"
+                runCatching { UpdateGuard.showForced(this, cur, "9.9.9") }
+            }, 1500L)
+        }
         intent?.getStringExtra("debugGame")?.let { prefs.gameMode = it }
         intent?.getStringExtra("debugSkin")?.toIntOrNull()?.let { prefs.skinIndex = it }
         intent?.getStringExtra("debugStarTheme")?.let { prefs.starTheme = it }
@@ -2881,6 +2890,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun updateStatus() {
+        runCatching { WeatherRefresh.applyTo(this) }
         perceptionMorning()
         if (focusEndAt > System.currentTimeMillis()) { if (focusPill == null) showFocusPill() } else if (focusPill != null) { hideFocusPill() }
         runCatching {

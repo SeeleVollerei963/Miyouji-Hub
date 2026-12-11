@@ -44,6 +44,8 @@ object HubRuntime {
     @Volatile var hubVersionCode: Long = 0L
     @Volatile var minHubCode: Long = 0L
     @Volatile var minHub: String = ""
+    /** 中枢版本低于协议要求时为 true（hello.min_hub_code > version_code），界面提示升级中枢。 */
+    @Volatile var hubTooOld: Boolean = false
     val lastSpoken = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private val logRing = ArrayDeque<String>(20)
 

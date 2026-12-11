@@ -5,6 +5,11 @@ import android.content.Context
 class Prefs(context: Context) {
     val sp = context.getSharedPreferences("seele", Context.MODE_PRIVATE)
 
+    /** 最近一次 hello 声明的协议号；<2 时禁用 v2 专属能力（中枢下发天气、加密链路）。 */
+    var hubProto: Int
+        get() = sp.getInt("hub_proto", 0)
+        set(value) = sp.edit().putInt("hub_proto", value).apply()
+
     var lastEventId: Int
         get() = sp.getInt("last_event_id", 0)
         set(value) = sp.edit().putInt("last_event_id", value).apply()

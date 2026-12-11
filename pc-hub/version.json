@@ -1,12 +1,17 @@
 {
-  "latestVersion": "0.4.50",
+  "latestVersion": "0.4.51",
   "minVersion": "0.0.1",
-  "channel": "stable",
-  "gradation": [],
-  "notes": "[0.4.50] 新增启动期看门狗（boot-hang-*.log）：窗口构建阶段卡死也能抓到线程栈。",
-  "updatedAt": "2026-12-11T16:05:00+08:00",
-  "latestCode": 201,
-  "version": "0.4.50",
-  "versionCode": 201,
-  "latestVersionCode": 201
+  "channel": "beta",
+  "gradation": [
+    "ANE-AL00",
+    "Q3"
+  ],
+  "notes": "[0.4.51] 天气由中枢下发（两端一致）；hello 增加 min_hub_code；灰度名单先放两台内测机。",
+  "updatedAt": "2026-12-11T16:26:33+08:00",
+  "latestCode": 202,
+  "version": "0.4.51",
+  "versionCode": 202,
+  "latestVersionCode": 202,
+  "appMinVersion": "0.0.1",
+  "appLatestVersion": "1.12.54"
 }

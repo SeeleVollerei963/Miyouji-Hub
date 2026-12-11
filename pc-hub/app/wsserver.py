@@ -11,7 +11,7 @@ from websockets.asyncio.server import serve
 
 from . import config as config_mod
 from . import __version__
-from .version import VERSION_CODE as version_code, MIN_SUPPORTED as min_supported
+from .version import VERSION_CODE as version_code, MIN_SUPPORTED as min_supported, MIN_SUPPORTED_CODE as min_supported_code
 
 
 class _EncConn:
@@ -186,6 +186,7 @@ class WSServer:
                 "version": __version__,
                 "version_code": version_code,
                 "min_hub": min_supported,
+            "min_hub_code": min_supported_code,
                 "min_phone_code": int(self.cfg.get("min_phone_code") or 0),
                 "min_phone_name": str(self.cfg.get("min_phone_name") or ""),
                 "server_time": time.time(),

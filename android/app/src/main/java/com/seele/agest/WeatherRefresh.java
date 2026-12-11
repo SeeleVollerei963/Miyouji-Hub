@@ -101,8 +101,10 @@ public final class WeatherRefresh {
         try {
             SharedPreferences sp0 = activity.getSharedPreferences("seele", 0);
             long hubAt = sp0.getLong("weather_hub_at", 0L);
-            if (hubAt > 0 && now - hubAt < 20 * 60 * 1000L) {
-                bind(activity);
+            // 只有协议 v2 才有中枢下发天气；v1 中枢继续本地拉取。
+            int hubProto = sp0.getInt("hub_proto", 0);
+            if (hubProto >= 2 && hubAt > 0 && now - hubAt < 20 * 60 * 1000L) {
+                applyTo(activity);
                 if (after != null) after.run();
                 return;
             }
@@ -142,7 +144,7 @@ public final class WeatherRefresh {
                 Runnable cb = pendingAfter;
                 pendingAfter = null;
                 Activity a = ref.get();
-                if (a != null) bind(a);
+                if (a != null) applyTo(a);
                 if (cb != null) cb.run();
                 if (r == null) {
                     main.postDelayed(() -> {
@@ -174,7 +176,7 @@ public final class WeatherRefresh {
         sp.edit().putString("weather_line", line).apply();
     }
 
-    private static void bind(Activity a) {
+    public static void applyTo(Activity a) {
         try {
             SharedPreferences sp = a.getSharedPreferences("seele", 0);
             String summary = sp.getString("weather_summary", "");
