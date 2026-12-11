@@ -232,6 +232,40 @@ def main(argv=None) -> int:
             pass
 
     hub = Hub(cfg)
+
+    # 启动期看门狗：主线程在窗口构建阶段卡死时（此时正式 watchdog 还没启动）也能留下线程栈
+    _boot = [time.time()]
+    _boot_state = {"done": False}
+
+    def _startup_watch() -> None:
+        import traceback
+
+        while not _boot_state["done"]:
+            time.sleep(2.0)
+            if _boot_state["done"]:
+                return
+            if time.time() - _boot[0] <= 8.0:
+                continue
+            try:
+                base = (
+                    Path(sys.executable).parent if getattr(sys, "frozen", False)
+                    else Path(__file__).resolve().parent
+                )
+                logs = base / "logs"
+                logs.mkdir(parents=True, exist_ok=True)
+                stamp = time.strftime("%Y%m%d-%H%M%S")
+                frames = sys._current_frames()
+                names = {t.ident: t.name for t in threading.enumerate()}
+                with open(logs / f"boot-hang-{stamp}.log", "w", encoding="utf-8") as f:
+                    f.write(f"# 启动阶段主线程 >8s 无进展 @ {time.strftime('%F %T')}\n")
+                    for ident, frame in frames.items():
+                        f.write(f"\n===== thread {names.get(ident, ident)} =====\n")
+                        f.write("".join(traceback.format_stack(frame)))
+                return
+            except Exception:  # noqa: BLE001
+                return
+
+    threading.Thread(target=_startup_watch, daemon=True, name="hub-boot-watch").start()
     ico = None
     if not args.headless:
         from app.icon import ensure_icon
@@ -405,12 +439,16 @@ def main(argv=None) -> int:
     _srv_name = f"MiyoujiHub-{os.environ.get('USERNAME', 'user')}"
 
     from app.tray import Tray
+    _boot[0] = time.time()
+    hub.log("界面构建：开始（HubWindow）", "info")
     from app.ui_main import HubWindow
     from app import system as sysmod
     from PySide6.QtWidgets import QMessageBox
     from PySide6.QtCore import QTimer as _QTimer
 
     win = HubWindow(hub, cfg, ico)
+    _boot[0] = time.time()
+    hub.log("界面构建：完成", "info")
     app.aboutToQuit.connect(win.save_geometry)
     win.setWindowIcon(app.windowIcon())
     # 任务栏图标兜底：直接把 exe 内嵌图标 SetIcon 到窗口
@@ -427,9 +465,11 @@ def main(argv=None) -> int:
     # 只有「开机自启」才受 silent_start 影响；手动双击/快捷方式永远显示主界面
     autostart_run = bool(getattr(args, "autostart", False) or "--autostart" in sys.argv)
     silent = bool(args.silent or (autostart_run and cfg.get("silent_start")))
-    if not silent:
-        win.show()
-        app.processEvents()
+    _boot[0] = time.time()
+    hub.log(f"主窗口 show()（silent={silent}）", "info")
+    win.show()
+    app.processEvents()
+    _boot_state["done"] = True
     if splash is not None:
         splash.finish(win if not silent else None)
     sysmod.close_pyi_splash()
@@ -617,14 +657,21 @@ def main(argv=None) -> int:
 
     def _watchdog() -> None:
         dumped = 0.0
+        miss = 0
+        # 阈值 5s 且连续两次确认：避免整机高负载（构建/杀毒扫描）把 2s 定时器拖延成误报
         while True:
             time.sleep(2.0)
-            if time.time() - pulse[0] <= 3.0:
+            if time.time() - pulse[0] <= 5.0:
+                miss = 0
                 continue
-            time.sleep(1.0)
-            if time.time() - pulse[0] <= 3.0:
+            time.sleep(1.5)
+            if time.time() - pulse[0] <= 5.0:
+                miss = 0
                 continue
-            if time.time() - dumped < 20:
+            miss += 1
+            if miss < 2:
+                continue
+            if time.time() - dumped < 30:
                 continue
             dumped = time.time()
             try:
@@ -640,7 +687,7 @@ def main(argv=None) -> int:
                 frames = sys._current_frames()
                 names = {t.ident: t.name for t in threading.enumerate()}
                 with open(logs / f"hang-{stamp}.log", "w", encoding="utf-8") as f:
-                    f.write(f"# 主线程无响应 >3s @ {time.strftime('%F %T')}\n")
+                    f.write(f"# 主线程无响应 >5s @ {time.strftime('%F %T')}\n")
                     for ident, frame in frames.items():
                         f.write(f"\n===== thread {names.get(ident, ident)} =====\n")
                         f.write("".join(traceback.format_stack(frame)))
@@ -648,7 +695,16 @@ def main(argv=None) -> int:
                             f.write("  # 主线程停在 Qt 事件循环的 C++ 层（app.exec）：\n"
                                     "  # 多见于原生重绘（PrintWindow/WM_PRINT）、模态对话框或系统调用，\n"
                                     "  # 与真正的 Python 死锁不同，一般会自行恢复。\n")
-                hub.log(f"检测到界面卡顿，已记录 logs/hang-{stamp}.log", "error")
+                # 用带超时的线程写日志：主线程若正持有 hub 锁，这里不能把 watchdog 也拖死
+                def _notify(_name=f"logs/hang-{stamp}.log") -> None:
+                    try:
+                        hub.log(f"检测到界面卡顿，已记录 {_name}", "error")
+                    except Exception:  # noqa: BLE001
+                        pass
+
+                nt = threading.Thread(target=_notify, daemon=True)
+                nt.start()
+                nt.join(2.0)
             except Exception:  # noqa: BLE001
                 pass
 

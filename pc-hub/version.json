@@ -1,12 +1,12 @@
 {
-  "latestVersion": "0.4.48",
+  "latestVersion": "0.4.50",
   "minVersion": "0.0.1",
   "channel": "stable",
   "gradation": [],
-  "notes": "[0.4.48] 日志面板增量渲染（全量重建→只追加新行，卡顿消除）；watchdog 增加“主线程停在 Qt C++ 层”的注解。",
+  "notes": "[0.4.50] 新增启动期看门狗（boot-hang-*.log）：窗口构建阶段卡死也能抓到线程栈。",
   "updatedAt": "2026-12-10T02:00:00+08:00",
   "latestCode": 186,
   "version": "0.4.42",
   "versionCode": 193,
-  "latestVersionCode": 199
+  "latestVersionCode": 201
 }

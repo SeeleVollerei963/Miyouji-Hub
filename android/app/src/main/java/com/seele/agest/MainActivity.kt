@@ -484,6 +484,17 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             uiHandler.postDelayed({ if (!isFinishing) sendTest() }, 1800L)
         }
         // 调试：`--es weatherCoords "34.57024,105.88965"` 直接把天气对齐到 PC 同点。
+        // 调试：`--es careTest rain|cold|snow` 直接播关怀语（验证角色原声）。
+        intent?.getStringExtra("careTest")?.let { kind ->
+            uiHandler.postDelayed({
+                if (isFinishing) return@postDelayed
+                when (kind) {
+                    "cold" -> careSay("外面只有 3℃，记得添件外套。", "外面有点冷，记得添件外套。")
+                    "snow" -> careSay("下雪啦，出门注意路滑，穿暖一点。")
+                    "rain" -> careSay("今天有雨，出门记得带伞。", "记得带伞，路上小心。")
+                }
+            }, 2000L)
+        }
         intent?.getStringExtra("weatherCoords")?.let { v ->
             prefs.weatherCoords = v
             uiHandler.postDelayed({ runCatching { WeatherRefresh.refreshNow(this) { } } }, 1200L)
@@ -3170,24 +3181,26 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val rainy = Regex("雨|雪|雷|冰雹").containsMatchIn(summary)
         if (temp != null && temp <= 8f && now - coldWarnAt > 6 * 3600_000L) {
             coldWarnAt = now
-            // 气温是动态值，没有录音；屏幕照常显示气温，播报改用角色自带的原话（音色正确）。
-            // 注：gen_400~402 是后补 TTS，音色与角色原声不一致，改用 manifest 里原有的 system/idle 台词。
-            careSay("外面只有 ${temp.toInt()}℃，记得添件外套。", lineFor("被子盖好，夜里别着凉了。", "天凉了，多穿一点，随时都可以叫我。"))
+            // gen_400~403 已用角色权重重录（2026-12-11），音色与角色一致。
+            careSay("外面只有 ${temp.toInt()}℃，记得添件外套。", "外面有点冷，记得添件外套。")
         } else if (rainy && now - rainWarnAt > 6 * 3600_000L) {
             rainWarnAt = now
-            careSay(
-                if (summary.contains("雪")) "下雪啦，出门注意路滑，穿暖一点。" else "今天有雨，出门记得带伞。",
-                lineFor("被子盖好，夜里别着凉了。", "下雨了，记得带伞，随时都可以叫我。")
-            )
+            if (summary.contains("雪")) careSay("下雪啦，出门注意路滑，穿暖一点。", "下雪啦，出门注意路滑，穿暖一点。")
+            else careSay("今天有雨，出门记得带伞。", "记得带伞，路上小心。")
         }
     }
 
-    private fun careSay(text: String, spoken: String = text) {
+    private fun careSay(text: String, speakAs: String = text) {
         lastCareAt = System.currentTimeMillis()
         binding.tvDialog.text = text
         binding.tvDialog.visibility = View.VISIBLE
         setMood("SPEAK")
-        runCatching { speakLocal(spoken) }
+        if (!prefs.eventVoice || prefs.dnd || VoiceCenter.dnd) return
+        runCatching {
+            StandbyVoiceBank.playText(this, voicePackCharacter(), speakAs, onMood = { mood -> runOnUiThread { setMood(mood) } })
+        }
+        Log.d("SeeleAgest", "device care: $text")
+        return
         Log.d("SeeleAgest", "device care: $text")
     }
 
