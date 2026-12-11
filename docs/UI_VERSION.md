@@ -217,3 +217,9 @@
   - quietTest：quiet=true，只有 gate，无播放（静音时段抑制）
 - 归档 F:\SeeleAgest\apk-snapshots\1.12.34(1139)，SHA-256 108dba701522258d12823bef3690f4e086b9d251b533150f262a0fa223914b43。
 - 踩坑记录：petMode=true 时事件根本不进列表，会让「静音/DND 复验」假阴性；调试入口必须同时清 petMode。
+## 1.12.35 (1140) — 2026-12-11 13:24
+- HUD 电量三态可辨：未充电 = 60%；充电中 = ⚡60%；满电 = 100%·满。
+- DeviceStatus.Snapshot 新增 ull（BATTERY_STATUS_FULL）；MainActivity 的 	vBatteryStatus 按 full/charging 分支渲染。
+- 真机复现方法：dumpsys battery set ac 0|1、set status 3|2|5、set level N，复位用 dumpsys battery reset。
+- 截图：charge-A-final.png / charge-B-final.png / charge-C-final.png。
+- 归档 F:\SeeleAgest\apk-snapshots\1.12.35(1140)，SHA-256 8b6cfb4eb1658c63ff217323d8cd9ac03c4499d8133511cd6b8dd0c4d8ec13f6。
