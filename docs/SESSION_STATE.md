@@ -677,3 +677,12 @@
 - ④ 静音/DND 声学复验已在 1.12.34 通过（clearGate 对照出声、dnd/quiet 均抑制）。
 ### 待办
 - ⑤ 24h 挂测 + 桥在线率；⑥ v2 协议灰度检查。
+
+## 语音对喊验收 2026-12-11 21:44 +08
+
+- 环境：Q3 样机、1.12.63 (1168)、黑希皮肤、中枢 `MiyoujiHub.exe` clients=1。
+- 唤醒：说「希儿」→ ASR `raw=希尔 fixed=希儿`，回复「我在。」（文字+语音）。
+- ASR：`raw=现在几点了 fixed=现在几点了`、`raw=今天天气怎么样 fixed=今天天气怎么样`，零错字。
+- TTS：时间与天气均有语音回答（用户现场确认）。
+- 结论：唤醒 / ASR / TTS / 对话回复 全链路通过；日志样本 `/sdcard/Android/data/com.seele.agest/files/voicetest.log`。
+- 备注：唤醒走 ASR 识别关键词（`vosk wake` 分支未触发），属当前设计路径。
