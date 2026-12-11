@@ -2317,7 +2317,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun showHubDiagnostics() {
-        val dlg = android.app.Dialog(this)
+        val dlg = PageShell()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(16), dp(20), dp(12))
@@ -2404,10 +2404,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         dlg.setContentView(root)
         dlg.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dlg.window?.setLayout((resources.displayMetrics.widthPixels * 0.72f).toInt(), (resources.displayMetrics.heightPixels * 0.72f).toInt())
+        dlg.setLayout((resources.displayMetrics.widthPixels * 0.72f).toInt(), (resources.displayMetrics.heightPixels * 0.72f).toInt())
         dlg.window?.setDimAmount(0.5f)
         dlg.show()
-        fitTheme(dlg.window)
     }
 
     private fun solidBgLocal(): android.graphics.drawable.GradientDrawable =
@@ -2849,13 +2848,9 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         runCatching {
             val snap = DeviceStatus.snapshot(this)
             val speed = DeviceStatus.speed()
-            // 充电三态要能一眼分辨：未充电=纯百分比；充电中=⚡前缀；满电=·满。
+            // 只保留「·满」提示；充电中不再加闪电前缀（图标已有动效）。
             val pctText = if (snap.battery >= 0) "${snap.battery}%" else "--"
-            binding.tvBatteryStatus?.text = when {
-                snap.full -> "$pctText·满"
-                snap.charging -> "⚡$pctText"
-                else -> pctText
-            }
+            binding.tvBatteryStatus?.text = if (snap.full) "$pctText·满" else pctText
             binding.tvNetStatus?.text = "↓${speed.down}"
             binding.tvDeviceTemp?.text =
                 if (snap.tempC > 0f) String.format(java.util.Locale.US, "%.0f°C", snap.tempC) else "--°C"
@@ -3394,7 +3389,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         )
         dlg.show()
-        dlg.window?.setLayout((resources.displayMetrics.widthPixels * 0.62f).toInt(), -2)
     }
 
     private fun rememberHub(nameV: String, ep: String, tok: String) {
@@ -3481,7 +3475,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun showQuietDialog() {
-        val dlg = android.app.Dialog(this)
+        val dlg = PageShell()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(18), dp(20), dp(14))
@@ -5832,7 +5826,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = HoloMemoryPanelDrawable(this@MainActivity).apply { leftRadius = 30f * resources.displayMetrics.density }
+            background = HoloMemoryPanelDrawable(this@MainActivity)
             setPadding(dp(18), dp(14), dp(18), dp(12))
             isClickable = true
         }
@@ -6229,13 +6223,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 runCatching { startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + packageName))) }
             }, LinearLayout.LayoutParams(-1, dp(40)).apply { topMargin = dp(6) })
 
-            v.addView(section("特殊权限"))
-            v.addView(action("后台弹窗 / 悬浮窗", false) {
-                runCatching {
-                    startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + packageName)))
-                }
-            }, LinearLayout.LayoutParams(-1, dp(40)).apply { topMargin = dp(6) })
-
             v.addView(section("功能权限"))
             fun permLine(label: String, granted: Boolean) {
                 v.addView(LinearLayout(this@MainActivity).apply {
@@ -6257,7 +6244,6 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             permLine("麦克风", hasPerm(android.Manifest.permission.RECORD_AUDIO))
             permLine("位置（天气）", hasPerm(android.Manifest.permission.ACCESS_FINE_LOCATION))
             permLine("通知", nfm.areNotificationsEnabled())
-            permLine("后台弹窗 / 悬浮窗", overlayGranted())
             permLine("忽略电池优化", bpm.isIgnoringBatteryOptimizations(packageName))
             permLine(
                 "精确闹钟（提醒）",
@@ -6443,15 +6429,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         body.addView(content, LinearLayout.LayoutParams(0, -1, 0.70f))
         root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        // 连接设置页的左侧黑边来自「86% 居中卡片」：面板两侧留出 7% 的暗底。
-        // 与其它二级页统一为整屏宽度、顶部对齐，内部仍靠 root 的 padding 缩进内容。
-        overlay.addView(root, FrameLayout.LayoutParams(-1, (screenH * 0.94f).toInt(), Gravity.TOP))
+        // 保持原样式：86% 居中卡片（用户 2026-12-11 明确要求不改布局）。
+        val panelW = (screenW * 0.86f).toInt()
+        val panelH = (screenH * 0.86f).toInt()
+        overlay.addView(root, FrameLayout.LayoutParams(panelW, panelH, Gravity.CENTER))
         overlay.layoutParams = FrameLayout.LayoutParams(-1, -1)
         binding.tvStatus.visibility = View.GONE
         binding.tvBase.visibility = View.GONE
-        // 挂到 decorView：binding.root 自身被挖孔安全区缩进，会导致面板左边漏一条暗边。
-        val host = (window?.decorView as? ViewGroup) ?: (binding.root as ViewGroup)
-        host.addView(overlay, ViewGroup.LayoutParams(-1, -1))
+        (binding.root as ViewGroup).addView(overlay, ViewGroup.LayoutParams(-1, -1))
         settingsOverlay = overlay
         select(0)
         dirtyReady = true
