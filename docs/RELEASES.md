@@ -1,6 +1,19 @@
 
 ### 1.12.58 (1163) · 2026-12-11
 - 更新日志页美化：顶部版本卡（图标/当前版本/已安装）+「检查更新」「下载最新版」；版本条目卡片化（UI 徽标 + 要点列表 + 最新标签）；滚动时标题栏浮起遮住溢出正文。
+## 0.4.65（2026-12-11 22:50）PC 正式候选：启动收口
+
+- **启动耗时收口**：0.4.56–0.4.64 连续回归定位到 3 个真实阻塞点并全部修掉：
+  1. 远端最低手机版本同步请求（GitHub 慢时卡 10s+）→ 移到后台线程 `hub-minphone`；
+  2. PyInstaller 在「多线程已启动后主线程再 import PySide6」时的导入锁卡死 → 启动早期预热 `app.tray/app.ui_main`；
+  3. 轮询线程 + GPU 偏好注册挪到首屏可见之后（`_start_pollers_and_gpu`）。
+- **回归修复**：0.4.62/0.4.63 因缩进改动引入 `NameError: app`、0.4.64 引入 `NameError: splash`；现于 main 作用域显式占位（`app = _qt_app`、`splash = None`）。
+- **实测**：`tools/boot_stability.ps1 -Count 6` → **6/6 OK，均值 7.23s（4.39–12.45s）**，CSV `soak/boot-stability-0.4.65.csv`；对比 0.4.57 的 0/3、0.4.64 的 4/6（均值 21.6s）。
+- **天气改由手机端本地获取**：PC 不再拉取 MSN 天气、不再 `push_weather`（用户 2026-12-11 决定），日志改为「天气：由手机端本地获取（PC 端不拉取）」。
+- **端口占用体验**：检测到 8088 被自家中枢占用（/health 有 ok/clients）时安静退出，不再弹「Web端口已被占用」模态框。
+- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.65.exe`（122,330,624 B，SHA-256 `7842EC3D…AA18`）。
+- 版本策略：0.4.56–0.4.64 为内部回归构建、未对外发布；0.4.63 在 GitHub 标 `prerelease`，0.4.65 为正式版。
+
 ## 1.12.6 / 1111 — 2026-12-10 22:35（二级页 overlay 重构）
 - 类型：修复（补丁级）
 - 变更：`ToolboxUi.dialog()` 全部改为 `ToolboxUi.PageOverlay`（Activity 内 overlay，挂 decorView，按 displayCutout 反向平移），工具箱 1→5 级不再经过 Dialog 窗口；`MainActivity.onBackPressed()` 优先关闭最上层 overlay 并支持子页回退；皮肤选择页上移（topMargin 12dp、高度 92%）。

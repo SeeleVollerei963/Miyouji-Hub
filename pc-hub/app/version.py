@@ -5,10 +5,10 @@
 """
 from __future__ import annotations
 
-VERSION_NAME = "0.4.60"
-VERSION_CODE = 211
+VERSION_NAME = "0.4.65"
+VERSION_CODE = 216
 CHANNEL = "stable"          # stable | beta | rc
-BUILD_TIME = "2026-12-11 21:30"
+BUILD_TIME = "2026-12-11 22:50"
 MIN_SUPPORTED = "0.0.1"     # 断网兜底：低于此值强制更新
 MIN_SUPPORTED_CODE = 1      # 同上，给客户端做数值比较
 REPO = "SeeleVollerei963/Miyouji-Hub"

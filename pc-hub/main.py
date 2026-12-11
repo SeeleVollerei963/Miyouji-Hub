@@ -194,6 +194,7 @@ def main(argv=None) -> int:
     # 单实例探测必须早于任何服务启动：重复启动 / --quit 要秒回。
     # 否则端口冲突对话框会先弹出来，把第二个进程卡在对话框里。
     _qt_app = None
+    splash = None  # GUI 段与 headless 段共用；提前占位避免作用域漏定义
     if not args.headless:
         from PySide6.QtWidgets import QApplication as _QApp
         from PySide6.QtNetwork import QLocalSocket as _QLS
@@ -250,6 +251,21 @@ def main(argv=None) -> int:
             pass
 
     hub = Hub(cfg)
+
+    # 关键：把所有「主线程稍后才 import」的模块提前加载完。
+    # PyInstaller 的导入器在「已有多个后台线程 + 主线程新 import」时会卡在 enum.py/importlib 锁上，
+    # 表现为启动随机卡死（boot-hang 栈停在 app\tray.py:19 或 pyimod02_importers）。
+    _warm = {}
+    if not args.headless:
+        try:
+            from app.tray import Tray as _Tray
+            from app.ui_main import HubWindow as _HubWindow
+            from app import system as _sysmod
+
+            _warm = {"Tray": _Tray, "HubWindow": _HubWindow, "sys": _sysmod}
+            _Tray  # noqa: B018
+        except Exception as exc:  # noqa: BLE001
+            hub.log(f"界面模块预加载失败：{exc}", "warn")
 
     # 启动期看门狗：主线程在窗口构建阶段卡死时（此时正式 watchdog 还没启动）也能留下线程栈
     _boot = [time.time()]
@@ -344,16 +360,9 @@ def main(argv=None) -> int:
         hub.fatal = hub.fatal or "WebSocket 端口绑定失败，请查看日志"
         hub.log("WebSocket 未能就绪", "error")
 
-    def _weather_tick():
-        """每 10 分钟把 MSN 天气下发给手机（两端同源，数字一致）。"""
-        while True:
-            try:
-                hub.push_weather()
-            except Exception:  # noqa: BLE001
-                pass
-            time.sleep(600)
-
-    threading.Thread(target=_weather_tick, name="hub-weather", daemon=True).start()
+    # 天气改由手机端本地获取（用户 2026-12-11 决定）：PC 不再拉取/下发天气，
+    # 避免两端数据源和时间不一致，也省掉启动时的外网阻塞。
+    hub.log("天气：由手机端本地获取（PC 端不拉取）", "info")
 
     bcast = None
     if not args.no_udp and hub.ws_port and int(cfg.get("udp_port") or 0) > 0:
@@ -364,17 +373,22 @@ def main(argv=None) -> int:
     elif not hub.ws_port:
         hub.log("WebSocket 未就绪，UDP 广播跳过", "warn")
 
-    try:
-        from app import updater as _upd
+    # 远端最低手机版本：放到后台线程（GitHub 慢时曾把启动卡住 10s+）
+    def _remote_min_phone_bg() -> None:
+        try:
+            from app import updater as _upd
 
-        if _upd.apply_remote_min_phone(cfg):
-            config_mod.save(cfg)
-            hub.log(
-                "最低手机版本已按远端配置更新：%s"
-                % (cfg.get("min_phone_name") or cfg.get("min_phone_code"))
-            )
-    except Exception as exc:  # noqa: BLE001
-        hub.log("读取远端最低手机版本失败：%s" % exc, "warn")
+            if _upd.apply_remote_min_phone(cfg):
+                config_mod.save(cfg)
+                hub.log(
+                    "最低手机版本已按远端配置更新：%s"
+                    % (cfg.get("min_phone_name") or cfg.get("min_phone_code")),
+                    "info",
+                )
+        except Exception as exc:  # noqa: BLE001
+            hub.log("读取远端最低手机版本失败：%s" % exc, "warn")
+
+    threading.Thread(target=_remote_min_phone_bg, name="hub-minphone", daemon=True).start()
 
     def _start_pollers_and_gpu() -> None:
         """轮询线程与 GPU 偏好放到首屏可见之后再起：省 1-3 秒启动时间。"""
@@ -479,10 +493,15 @@ def main(argv=None) -> int:
         _srv_name = f"MiyoujiHub-{os.environ.get('USERNAME', 'user')}"
 
 
-    from app.tray import Tray
+    app = _qt_app if _qt_app is not None else QApplication(sys.argv[:1])
+    Tray = _warm.get("Tray")
+    if Tray is None:
+        from app.tray import Tray  # noqa: PLC0415
     _boot[0] = time.time()
     hub.log("界面构建：开始（HubWindow）", "info")
-    from app.ui_main import HubWindow
+    HubWindow = _warm.get("HubWindow")
+    if HubWindow is None:
+        from app.ui_main import HubWindow  # noqa: PLC0415
     from app import system as sysmod
     from PySide6.QtWidgets import QMessageBox
     from PySide6.QtCore import QTimer as _QTimer
