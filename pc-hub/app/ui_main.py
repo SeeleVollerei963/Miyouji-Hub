@@ -1812,6 +1812,7 @@ class HubWindow(QMainWindow):
         self._t0 = time.time()
         self._update_url = ""
         self.tray = None
+        QTimer.singleShot(6_000, self._prefetch_update)   # 启动即后台预取版本号
         QTimer.singleShot(60_000, lambda: self._check_update(False))
         self._upd_timer = QTimer(self)
         self._upd_timer.setInterval(24 * 3600 * 1000)
@@ -1930,15 +1931,20 @@ class HubWindow(QMainWindow):
         rl.addSpacing(8)
 
         self.stack = QStackedWidget()
+        # 懒加载：启动只建概览页，其余页面首次切换时再建（冷启动少 7s 左右）
+        self._page_builders = {
+            1: self._page_account,
+            2: self._page_settings,
+            3: self._page_starrail,
+        }
+        self._page_placeholders: dict[int, QWidget] = {}
         self._boot_mark("构建:概览 开始")
         self.stack.addWidget(self._page_overview())
-        self._boot_mark("构建:概览 结束 / 账号 开始")
-        self.stack.addWidget(self._page_account())
-        self._boot_mark("构建:账号 结束 / 设置 开始")
-        self.stack.addWidget(self._page_settings())
-        self._boot_mark("构建:设置 结束 / 星铁 开始")
-        self.stack.addWidget(self._page_starrail())
-        self._boot_mark("构建:星铁 结束")
+        self._boot_mark("构建:概览 结束")
+        for _i in (1, 2, 3):
+            ph = QWidget()
+            self._page_placeholders[_i] = ph
+            self.stack.addWidget(ph)
         rl.addWidget(self.stack, 1)
 
 
@@ -2905,6 +2911,11 @@ class HubWindow(QMainWindow):
         op.clicked.connect(lambda: sysmod.open_path(self.cfg.get("_path", "")))
         add_row(c2, "配置文件 config.json", "", op)
 
+        logdir = QPushButton("打开")
+        logdir.setObjectName("ghost")
+        logdir.clicked.connect(lambda: sysmod.open_path(str(sysmod.log_dir())))
+        add_row(c2, "日志目录", "hub-YYYYMMDD.log / boot-hang / fault 都在这里", logdir)
+
         self.udp_token_box = Toggle(
             bool(self.cfg.get("udp_include_token", True)), on_change=self._toggle_udp_token
         )
@@ -2949,6 +2960,9 @@ class HubWindow(QMainWindow):
         self.m4_threads = QLabel("—")
         self.m4_threads.setStyleSheet(perf_css)
         add_row(c25, "线程 · 句柄", "", self.m4_threads)
+        self.m4_trend = QLabel("—")
+        self.m4_trend.setStyleSheet(perf_css)
+        add_row(c25, "内存 · 线程趋势", "近 4 分钟（每 2 秒一次采样）的峰值/均值", self.m4_trend)
         self.m4_link = QLabel("—")
         self.m4_link.setStyleSheet(perf_css)
         add_row(c25, "在线设备 · 待发队列", "WebSocket 客户端 / 离线事件缓存", self.m4_link)
@@ -3010,7 +3024,26 @@ class HubWindow(QMainWindow):
         return scroll
 
     # ---------- 交互 ----------
+    def _ensure_page(self, idx: int) -> None:
+        """按需构建页面：占位 widget 就地替换，避免启动时一次性建完四页。"""
+        builders = getattr(self, "_page_builders", None)
+        if not builders or idx not in builders:
+            return
+        ph = getattr(self, "_page_placeholders", {}).get(idx)
+        if ph is None:
+            return
+        names = {1: "账号", 2: "设置", 3: "星铁"}
+        self._boot_mark(f"构建:{names.get(idx, idx)} 开始（懒加载）")
+        page = builders[idx]()
+        self.stack.removeWidget(ph)
+        ph.deleteLater()
+        self.stack.insertWidget(idx, page)
+        del self._page_builders[idx]
+        self._page_placeholders.pop(idx, None)
+        self._boot_mark(f"构建:{names.get(idx, idx)} 结束（懒加载）")
+
     def _switch(self, idx: int) -> None:
+        self._ensure_page(idx)
         for b, page in zip(self._nav_buttons, self._nav_pages):
             b.setChecked(page == idx)
         self.stack.setCurrentIndex(idx)
@@ -3475,8 +3508,20 @@ class HubWindow(QMainWindow):
             proc = psutil.Process()
             cpu = proc.cpu_percent(interval=None)
             rss = proc.memory_info().rss / (1024 * 1024)
+            nth = proc.num_threads()
+            hist = getattr(self, "_perf_hist", None)
+            if hist is None:
+                from collections import deque
+
+                hist = deque(maxlen=120)
+                self._perf_hist = hist
+            hist.append((time.time(), rss, nth))
+            rs = [h[1] for h in hist]
+            ts = [h[2] for h in hist]
             data["cpu"] = f"{cpu:.1f}% · {rss:.0f} MB"
-            data["threads"] = f"{proc.num_threads()} 线程 · {proc.num_handles()} 句柄"
+            data["threads"] = f"{nth} 线程 · {proc.num_handles()} 句柄"
+            data["trend_mem"] = f"峰值 {max(rs):.0f} · 均 {sum(rs) / len(rs):.0f} MB（近 {len(rs)} 次）"
+            data["trend_th"] = f"峰值 {max(ts)} 线程"
         except Exception:  # noqa: BLE001
             pass
         try:
@@ -3520,6 +3565,8 @@ class HubWindow(QMainWindow):
             self.m4_uptime.setText(d["uptime"])
             self.m4_cpu.setText(d["cpu"])
             self.m4_threads.setText(d["threads"])
+            if hasattr(self, "m4_trend"):
+                self.m4_trend.setText(f"内存 {d.get('trend_mem') or '—'} / {d.get('trend_th') or '—'}")
             self.m4_link.setText(d["link"])
             self.m4_poll.setText(d["poll"])
             self.m4_disk.setText(d["disk"])
@@ -3565,11 +3612,35 @@ class HubWindow(QMainWindow):
             self.hub.log(f"导出诊断包失败：{exc}", "error")
             self.tray_hint(f"诊断包导出失败：{exc}")
 
+    def _prefetch_update(self) -> None:
+        """启动后后台预取版本号；手动「检查更新」时直接命中缓存（GitHub 裸连要 2 分钟）。"""
+        def _work():
+            try:
+                info = updater.fetch_latest()
+            except Exception:  # noqa: BLE001
+                info = None
+            if info:
+                self._update_prefetch = {"at": time.time(), "info": info}
+
+        self._update_prefetch = None
+        threading.Thread(target=_work, daemon=True).start()
+
     def _check_update(self, manual: bool = False, force: bool = False) -> None:
         """双阈值更新检查：latestVersion 来自 version.json（回退 Releases）。"""
         if getattr(self, "_update_busy", False):
             if manual:
                 self.update_lab.setText("上一次检查还在进行（网络较慢），请稍候")
+            return
+        cache = getattr(self, "_update_prefetch", None)
+        if cache and time.time() - float(cache.get("at") or 0) < 600:
+            if manual:
+                self.update_lab.setText("使用启动时预取的版本信息…")
+            info = cache.get("info")
+            try:
+                self._update_prefetch = None
+            except Exception:  # noqa: BLE001
+                pass
+            QTimer.singleShot(0, lambda: self._on_update_result({"info": info, "manual": manual, "force": force}))
             return
         self._update_busy = True
         if manual:
@@ -3588,11 +3659,19 @@ class HubWindow(QMainWindow):
             pass
 
     def _update_worker(self, manual: bool, force: bool = False) -> None:
-        try:
-            info = updater.fetch_latest()
-        except Exception as exc:  # noqa: BLE001
-            self.hub.log(f"更新检查异常：{type(exc).__name__}: {exc}", "warn")
-            info = None
+        info = None
+        for attempt in (1, 2, 3):
+            try:
+                info = updater.fetch_latest()
+            except Exception as exc:  # noqa: BLE001
+                self.hub.log(f"更新检查异常（第 {attempt}/3 次）：{type(exc).__name__}: {exc}", "warn")
+                info = None
+            if info:
+                if attempt > 1:
+                    self.hub.log(f"更新检查：第 {attempt} 次尝试成功", "info")
+                break
+            if attempt < 3:
+                time.sleep(1.5)
         self.update_result.emit({"info": info, "manual": manual, "force": force})
 
     def _on_update_result(self, payload) -> None:

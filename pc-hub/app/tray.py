@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import time
 
+from app import version
+
 from PySide6.QtCore import QObject, QTimer
 from PySide6.QtGui import QAction, QColor, QIcon, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
@@ -204,7 +206,19 @@ class Tray(QObject):
                 self._online = online
                 self.icon.setIcon(_circle_icon(self._base, online))
             phone = s["clients"][0] if s["clients"] else "未连接"
-            self.icon.setToolTip(f"米游姬 · {'手机已连接' if online else '等待手机'}")
+            up = int(max(0, time.time() - getattr(self, "_t0", time.time())))
+            hh, rem = divmod(up, 3600)
+            mm, ss = divmod(rem, 60)
+            ok_at = (s["stats"].get("miyoushe") or {}).get("ok_at")
+            sr0 = s["stats"].get("starrail") or {}
+            star_line = (f"星铁：开拓力 {sr0.get('power')}/{sr0.get('max_power') or 240}"
+                         if sr0.get("power") is not None else "星铁：—")
+            self.icon.setToolTip(
+                "米游姬 v" + version.VERSION_NAME + "\n"
+                + ("手机：已连接" if online else "手机：等待连接") + f"（{phone}）\n"
+                + ("米游社：已更新" if ok_at else "米游社：待更新") + "\n"
+                + star_line + f"\n运行 {hh:02d}:{mm:02d}:{ss:02d}"
+            )
             self.act_phone.setText(f"手机：{phone}")
             resin = s["stats"].get("resin")
             self.act_resin.setText(f"树脂：{resin}" if resin not in (None, "") else "树脂：—")

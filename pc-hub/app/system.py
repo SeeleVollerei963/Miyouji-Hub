@@ -9,7 +9,9 @@ from pathlib import Path
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 GPU_KEY = r"Software\Microsoft\DirectX\UserGpuPreferences"
-APP_VALUE = "MiyoujiHub"
+APP_VALUE = "米游姬"
+# 旧显示名留下的 Run 值：读到就迁到新名下，避免开机自启重复/失效
+LEGACY_VALUES = ("MiyoujiHub", "米游姬中枢")
 
 
 def autostart_command() -> str:
@@ -28,8 +30,41 @@ def autostart_enabled() -> bool:
         import winreg
 
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
-            value, _ = winreg.QueryValueEx(key, APP_VALUE)
-        return bool(value)
+            try:
+                value, _ = winreg.QueryValueEx(key, APP_VALUE)
+                if value:
+                    return True
+            except FileNotFoundError:
+                pass
+        return _migrate_autostart()
+    except Exception:
+        return False
+
+
+def _migrate_autostart() -> bool:
+    """旧值（MiyoujiHub / 米游姬中枢）存在时迁到新名并返回 True。"""
+    try:
+        import winreg
+
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_ALL_ACCESS) as key:
+            hit = ""
+            for name in LEGACY_VALUES:
+                try:
+                    value, _ = winreg.QueryValueEx(key, name)
+                except FileNotFoundError:
+                    continue
+                if value:
+                    hit = value
+                    break
+            if not hit:
+                return False
+            winreg.SetValueEx(key, APP_VALUE, 0, winreg.REG_SZ, hit)
+            for name in LEGACY_VALUES:
+                try:
+                    winreg.DeleteValue(key, name)
+                except FileNotFoundError:
+                    pass
+        return True
     except Exception:
         return False
 
@@ -40,12 +75,19 @@ def set_autostart(enabled: bool) -> tuple[bool, str]:
 
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
             if enabled:
-                winreg.SetValueEx(key, APP_VALUE, 0, winreg.REG_SZ, autostart_command())
+                cmd = autostart_command()
+                winreg.SetValueEx(key, APP_VALUE, 0, winreg.REG_SZ, cmd)
+                for name in LEGACY_VALUES:
+                    try:
+                        winreg.DeleteValue(key, name)
+                    except FileNotFoundError:
+                        pass
                 return True, "已加入开机自启"
-            try:
-                winreg.DeleteValue(key, APP_VALUE)
-            except FileNotFoundError:
-                pass
+            for name in (APP_VALUE,) + LEGACY_VALUES:
+                try:
+                    winreg.DeleteValue(key, name)
+                except FileNotFoundError:
+                    pass
             return True, "已取消开机自启"
     except Exception as exc:
         return False, f"开机自启设置失败：{exc}"
