@@ -1,17 +1,17 @@
 {
-  "latestVersion": "0.4.55",
+  "latestVersion": "0.4.57",
   "minVersion": "0.0.1",
   "channel": "beta",
   "gradation": [
     "ANE-AL00",
     "Q3"
   ],
-  "notes": "[0.4.55] M4 内存/线程趋势行、托盘悬停信息（设备/米游社/星铁/运行时长）。",
+  "notes": "[0.4.57] 修复 0.4.56 启动即退（延迟托盘/热键的调用顺序错误）；托盘/热键仍在 show 后 120ms 初始化。",
   "updatedAt": "2026-12-11T19:52:54+08:00",
   "latestCode": 202,
   "version": "0.4.51",
   "versionCode": 202,
-  "latestVersionCode": 206,
+  "latestVersionCode": 208,
   "appMinVersion": "0.0.1",
   "appLatestVersion": "1.12.60",
   "appLatestVersionCode": 1165

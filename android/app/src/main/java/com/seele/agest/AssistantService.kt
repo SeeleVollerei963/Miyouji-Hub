@@ -439,6 +439,10 @@ class AssistantService : Service() {
                 HubRuntime.hubVersionCode = obj.optLong("version_code", 0L)
                 HubRuntime.minHubCode = obj.optLong("min_hub_code", 0L)
                 prefs.hubProto = HubRuntime.proto
+                obj.optJSONObject("app")?.let { app ->
+                    prefs.hubAppLatest = app.optString("latest", "")
+                    prefs.hubAppMin = app.optString("min", "")
+                }
                 // v2 才有的加密链路：proto<2 一律走明文，避免老中枢收不到。
                 val encName = obj.optString("enc")
                 hubEncrypted = HubRuntime.proto >= 2 && encName.contains("aes") && hubToken.isNotBlank()

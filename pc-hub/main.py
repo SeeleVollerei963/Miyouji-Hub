@@ -503,6 +503,7 @@ def main(argv=None) -> int:
         splash.finish(win if not silent else None)
     sysmod.close_pyi_splash()
     tray = None
+    hotkey = None
 
     _quitting = {"done": False}
 
@@ -559,76 +560,87 @@ def main(argv=None) -> int:
             _QTimer.singleShot(0, _do_check)
 
     hub.subscribe(on_kind)
-    if not args.no_tray:
-        tray = Tray(hub, cfg, ico, win.show_front, win=win, on_quit=request_quit)
-        win.tray = tray
-        tray.start()
-        app._tray = tray
+    tray = None
     hotkey = None
-    try:
-        from app.hotkey import GlobalHotkey
 
-        def _hotkey_action():
-            # 热键除了显隐窗口，也顺手打断手机端正在播报的语音
-            try:
-                hub.broadcast({"type": "voice_stop", "reason": "hotkey"})
-                hub.log("语音打断：热键触发，已通知手机停止播报", "info")
-            except Exception:  # noqa: BLE001
-                pass
-            win.toggle_front()
+    def _start_side_services() -> None:
+        """托盘 + 全局热键：放在首屏 show 之后执行，避免拖慢可见时间。"""
+        nonlocal tray, hotkey
+        t0 = time.time()
+        if not args.no_tray:
+            tray = Tray(hub, cfg, ico, win.show_front, win=win, on_quit=request_quit)
+            win.tray = tray
+            tray.start()
+            app._tray = tray
+        hotkey = None
+        try:
+            from app.hotkey import GlobalHotkey
 
-        hotkey = GlobalHotkey(_hotkey_action, app, hwnd_provider=lambda: int(win.winId()))
-        win.hotkey_ctl = hotkey
-        if bool(cfg.get("hotkey_enabled", True)):
-            preferred = str(cfg.get("hotkey") or "Ctrl+Alt+M")
-            candidates = [preferred] + [
-                k for k in ("Ctrl+Alt+H", "Ctrl+Alt+F9", "Ctrl+Shift+H", "Ctrl+Alt+F8")
-                if k != preferred
-            ]
-            registered = ""
-            last_msg = ""
-            for idx, spec in enumerate(candidates):
-                ok, msg = hotkey.register(spec)
-                last_msg = msg
-                if not ok:
-                    continue
-                registered = spec
-                if idx > 0:
-                    cfg["hotkey"] = spec
-                    cfg.pop("hotkey_failed", None)
+            def _hotkey_action():
+                # 热键除了显隐窗口，也顺手打断手机端正在播报的语音
+                try:
+                    hub.broadcast({"type": "voice_stop", "reason": "hotkey"})
+                    hub.log("语音打断：热键触发，已通知手机停止播报", "info")
+                except Exception:  # noqa: BLE001
+                    pass
+                win.toggle_front()
+
+            hotkey = GlobalHotkey(_hotkey_action, app, hwnd_provider=lambda: int(win.winId()))
+            win.hotkey_ctl = hotkey
+            if bool(cfg.get("hotkey_enabled", True)):
+                preferred = str(cfg.get("hotkey") or "Ctrl+Alt+M")
+                candidates = [preferred] + [
+                    k for k in ("Ctrl+Alt+H", "Ctrl+Alt+F9", "Ctrl+Shift+H", "Ctrl+Alt+F8")
+                    if k != preferred
+                ]
+                registered = ""
+                last_msg = ""
+                for idx, spec in enumerate(candidates):
+                    ok, msg = hotkey.register(spec)
+                    last_msg = msg
+                    if not ok:
+                        continue
+                    registered = spec
+                    if idx > 0:
+                        cfg["hotkey"] = spec
+                        cfg.pop("hotkey_failed", None)
+                        hub.log(
+                            f"全局热键 {preferred} 被占用（{msg}），已自动改用备用键 {spec}；设置页可重新录制",
+                            "warn",
+                        )
+                        try:
+                            config_mod.save(cfg)
+                        except Exception:  # noqa: BLE001
+                            pass
+                        if tray is not None:
+                            tray.notify("全局热键已换用备用键", f"{preferred} 被占用，已改用 {spec}")
+                    else:
+                        hub.log("全局热键：" + msg, "info")
+                    break
+                if not registered:
+                    cfg["hotkey_failed"] = preferred
                     hub.log(
-                        f"全局热键 {preferred} 被占用（{msg}），已自动改用备用键 {spec}；设置页可重新录制",
-                        "warn",
+                        f"全局热键不可用：{last_msg}；请到 设置 → 全局热键 换一个组合键，或双击托盘图标唤出窗口",
+                        "error",
                     )
                     try:
                         config_mod.save(cfg)
                     except Exception:  # noqa: BLE001
                         pass
                     if tray is not None:
-                        tray.notify("全局热键已换用备用键", f"{preferred} 被占用，已改用 {spec}")
-                else:
-                    hub.log("全局热键：" + msg, "info")
-                break
-            if not registered:
-                cfg["hotkey_failed"] = preferred
-                hub.log(
-                    f"全局热键不可用：{last_msg}；请到 设置 → 全局热键 换一个组合键，或双击托盘图标唤出窗口",
-                    "error",
-                )
-                try:
-                    config_mod.save(cfg)
-                except Exception:  # noqa: BLE001
-                    pass
-                if tray is not None:
-                    tray.notify(
-                        "全局热键不可用",
-                        f"{preferred} 注册失败（可能被其它程序占用）。请到 设置 → 全局热键 换一个，"
-                        "或双击托盘图标打开窗口。",
-                    )
-        else:
-            hub.log("全局热键已关闭（设置里可开启）", "info")
-    except Exception as exc:  # noqa: BLE001
-        hub.log(f"热键注册失败：{exc}", "error")
+                        tray.notify(
+                            "全局热键不可用",
+                            f"{preferred} 注册失败（可能被其它程序占用）。请到 设置 → 全局热键 换一个，"
+                            "或双击托盘图标打开窗口。",
+                        )
+            else:
+                hub.log("全局热键已关闭（设置里可开启）", "info")
+        except Exception as exc:  # noqa: BLE001
+            hub.log(f"热键注册失败：{exc}", "error")
+        hub.log(f"侧载服务（托盘/热键）就绪 {int((time.time() - t0) * 1000)}ms", "info")
+
+    # 首屏 show 之后再拉起托盘/热键（120ms，让首帧先画出来）
+    _QTimer.singleShot(120, _start_side_services)
 
     try:
         from PySide6.QtNetwork import QLocalServer

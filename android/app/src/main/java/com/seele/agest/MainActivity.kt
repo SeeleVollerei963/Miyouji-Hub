@@ -6776,18 +6776,19 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 if (isFinishing) return@runOnUiThread
                 val st = updateStateView ?: return@runOnUiThread
                 st.visibility = View.VISIBLE
+                val src = if (r.fromHub) "（来自中枢）" else ""
                 when (r.kind) {
                     UpdateGuard.Kind.UP_TO_DATE -> {
                         st.setTextColor(Theme.good)
-                        st.text = "已是最新版本 · ${r.current}"
+                        st.text = "已是最新版本 · ${r.current}$src"
                     }
                     UpdateGuard.Kind.OPTIONAL -> {
                         st.setTextColor(Theme.accent)
-                        st.text = "发现新版本 ${r.latest}（当前 ${r.current}），可点「下载最新版」"
+                        st.text = "发现新版本 ${r.latest}（当前 ${r.current}），可点「下载最新版」$src"
                     }
                     UpdateGuard.Kind.FORCED -> {
                         st.setTextColor(Theme.warn)
-                        st.text = "当前版本过低（最低 ${r.min}），请先升级"
+                        st.text = "当前版本过低（最低 ${r.min}），请先升级$src"
                     }
                     UpdateGuard.Kind.OFFLINE -> {
                         st.setTextColor(Theme.muted)

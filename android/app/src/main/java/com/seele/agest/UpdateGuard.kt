@@ -30,7 +30,8 @@ object UpdateGuard {
         val kind: Kind,
         val current: String,
         val min: String,
-        val latest: String
+        val latest: String,
+        val fromHub: Boolean = false
     )
 
     enum class Kind { UP_TO_DATE, OPTIONAL, FORCED, OFFLINE }
@@ -54,17 +55,40 @@ object UpdateGuard {
         if (onResult == null && System.currentTimeMillis() - last < CHECK_GAP_MS) return
         Thread {
             val json = runCatching { fetch() }.getOrNull()
+            val current = runCatching {
+                activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
+            }.getOrNull() ?: ""
             if (json == null) {
-                activity.runOnUiThread { onResult?.invoke(Result(Kind.OFFLINE, "", "", "")) }
+                // GitHub 不通时用中枢在 hello 里下发的版本（中枢能上网）。
+                val hubLatest = activity.getSharedPreferences("seele", 0)
+                    .getString("hub_app_latest", "") ?: ""
+                val hubMin = activity.getSharedPreferences("seele", 0)
+                    .getString("hub_app_min", "") ?: ""
+                if (hubLatest.isNotBlank() || hubMin.isNotBlank()) {
+                    val needMin = hubMin.isNotBlank() && versionLess(current, hubMin)
+                    val needNew = !needMin && hubLatest.isNotBlank() && versionLess(current, hubLatest)
+                    val kind = when {
+                        needMin -> Kind.FORCED
+                        needNew -> Kind.OPTIONAL
+                        else -> Kind.UP_TO_DATE
+                    }
+                    Log.i(TAG, "update check via hub current=$current min=$hubMin latest=$hubLatest kind=$kind")
+                    activity.runOnUiThread {
+                        if (activity.isFinishing) return@runOnUiThread
+                        onResult?.invoke(Result(kind, current, hubMin, hubLatest, fromHub = true))
+                        if (kind == Kind.FORCED) {
+                            showDialog(activity, current, hubMin, hubLatest, true)
+                        }
+                    }
+                    return@Thread
+                }
+                activity.runOnUiThread { onResult?.invoke(Result(Kind.OFFLINE, current, "", "")) }
                 return@Thread
             }
             sp.edit().putLong("update_checked_at", System.currentTimeMillis()).apply()
             // appMin/appLatest 是「手机端」的策略；minVersion/latestVersion 是中枢自身的，避免把两者混用。
             val minVersion = json.optString("appMinVersion", json.optString("minVersion"))
             val latestVersion = json.optString("appLatestVersion", json.optString("latestVersion"))
-            val current = runCatching {
-                activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
-            }.getOrNull() ?: return@Thread
             val needMin = versionLess(current, minVersion)
             val needNew = !needMin && versionLess(current, latestVersion)
             Log.i(TAG, "update check current=$current min=$minVersion latest=$latestVersion needMin=$needMin needNew=$needNew")

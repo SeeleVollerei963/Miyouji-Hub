@@ -6,6 +6,15 @@ class Prefs(context: Context) {
     val sp = context.getSharedPreferences("seele", Context.MODE_PRIVATE)
 
     /** 最近一次 hello 声明的协议号；<2 时禁用 v2 专属能力（中枢下发天气、加密链路）。 */
+    /** 中枢 hello 里带的手机端最新/最低版本（GitHub 被墙时兜底）。 */
+    var hubAppLatest: String
+        get() = sp.getString("hub_app_latest", "") ?: ""
+        set(value) = sp.edit().putString("hub_app_latest", value).apply()
+
+    var hubAppMin: String
+        get() = sp.getString("hub_app_min", "") ?: ""
+        set(value) = sp.edit().putString("hub_app_min", value).apply()
+
     var hubProto: Int
         get() = sp.getInt("hub_proto", 0)
         set(value) = sp.edit().putInt("hub_proto", value).apply()

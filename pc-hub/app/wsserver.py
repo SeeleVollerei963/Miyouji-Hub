@@ -11,6 +11,7 @@ from websockets.asyncio.server import serve
 
 from . import config as config_mod
 from . import __version__
+from . import updater
 from .version import VERSION_CODE as version_code, MIN_SUPPORTED as min_supported, MIN_SUPPORTED_CODE as min_supported_code
 
 
@@ -189,6 +190,7 @@ class WSServer:
             "min_hub_code": min_supported_code,
                 "min_phone_code": int(self.cfg.get("min_phone_code") or 0),
                 "min_phone_name": str(self.cfg.get("min_phone_name") or ""),
+                "app": (updater.fetch_app_info() or None),
                 "server_time": time.time(),
             }), ensure_ascii=False))
 
@@ -276,3 +278,6 @@ class WSServer:
             self.hub.log("手机已确认强制解锁", "warn")
         elif mtype == "pong":
             pass
+        elif mtype == "update_query":
+            info = updater.fetch_app_info()
+            self.hub.broadcast({"type": "update_info", "app": info or {}})

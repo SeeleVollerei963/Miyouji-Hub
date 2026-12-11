@@ -109,6 +109,29 @@ def fetch_latest(timeout: float = 8.0) -> dict[str, Any] | None:
     }
 
 
+_APP_CACHE: dict[str, Any] = {"at": 0.0, "info": None}
+
+
+def fetch_app_info(timeout: float = 8.0) -> dict[str, Any] | None:
+    """version.json 里的手机端字段：appLatestVersion / appMinVersion（10 分钟缓存）。"""
+    now = time.time()
+    if _APP_CACHE["info"] is not None and now - _APP_CACHE["at"] < 600:
+        return _APP_CACHE["info"]
+    try:
+        r = _get(version.CONFIG_RAW, timeout, params={"_": int(now)}, headers={"Cache-Control": "no-cache"})
+        cfg = r.json()
+    except Exception:
+        return _APP_CACHE["info"]
+    latest = str(cfg.get("appLatestVersion") or "").strip()
+    minimum = str(cfg.get("appMinVersion") or "").strip()
+    if not latest and not minimum:
+        return _APP_CACHE["info"]
+    info = {"latest": latest, "min": minimum,
+            "url": f"https://github.com/{version.REPO}/releases/latest"}
+    _APP_CACHE.update({"at": now, "info": info})
+    return info
+
+
 def evaluate(local: str, info: dict[str, Any], snooze_until: float = 0, now: float | None = None) -> dict[str, Any]:
     now = time.time() if now is None else now
     min_v = info.get("min") or version.MIN_SUPPORTED
