@@ -110,7 +110,8 @@ public final class WeatherRefresh {
         final String place = city.trim();
         final Context app = activity.getApplicationContext();
         Thread t = new Thread(() -> {
-            Report report = fetch(place);
+            Report report = fetchOpenMeteo(app, place);
+            if (report == null) report = fetch(place);   // wttr.in 兜底
             final Report r = report;
             main.post(() -> {
                 fetching = false;
@@ -198,6 +199,105 @@ public final class WeatherRefresh {
         return desc + " " + temp + "°C" + (when.isEmpty() ? "" : " · " + when + " 更新");
     }
 
+    // Open-Meteo：免费、免 key、按经纬度取 current_weather，比 wttr.in 的小城市近似值准。
+    private static Report fetchOpenMeteo(Context app, String city) {
+        try {
+            double lat, lon;
+            SharedPreferences sp = app.getSharedPreferences("seele", 0);
+            Geo geo = geocode(city);
+            if (geo == null) return null;
+            lat = geo.lat; lon = geo.lon;
+            String u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
+                    + "&current=temperature_2m,weather_code&timezone=auto";
+            String body = get(u);
+            if (body == null) return null;
+            JSONObject root = new JSONObject(body);
+            JSONObject cur = root.optJSONObject("current");
+            if (cur == null) return null;
+            double tempC = cur.optDouble("temperature_2m", Double.NaN);
+            int code = cur.optInt("weather_code", -1);
+            if (Double.isNaN(tempC) || code < 0) return null;
+            String temp = String.valueOf(Math.round(tempC));
+            String desc = zhWmo(code);
+            return new Report(temp, String.valueOf(code), desc, iconWmo(code));
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static final class Geo { final double lat, lon; Geo(double a, double b) { lat = a; lon = b; } }
+
+    private static Geo geocode(String city) {
+        try {
+            String u = "https://geocoding-api.open-meteo.com/v1/search?name=" + URLEncoder.encode(city, "UTF-8")
+                    + "&count=1&language=zh&format=json";
+            String body = get(u);
+            if (body == null) return null;
+            JSONObject root = new JSONObject(body);
+            JSONArray arr = root.optJSONArray("results");
+            if (arr == null || arr.length() == 0) return null;
+            JSONObject r = arr.getJSONObject(0);
+            return new Geo(r.getDouble("latitude"), r.getDouble("longitude"));
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static String get(String url) {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(8000);
+            c.setRequestProperty("User-Agent", "SeeleAgest/1.0");
+            if (c.getResponseCode() != 200) return null;
+            BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line);
+            r.close();
+            return sb.toString();
+        } catch (Throwable e) {
+            return null;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    /** WMO weather_code → 中文描述。 */
+    private static String zhWmo(int code) {
+        if (code == 0) return "晴";
+        if (code == 1) return "晴间多云";
+        if (code == 2) return "多云";
+        if (code == 3) return "阴";
+        if (code == 45 || code == 48) return "雾";
+        if (code >= 51 && code <= 57) return "毛毛雨";
+        if (code == 61) return "小雨";
+        if (code == 63) return "中雨";
+        if (code == 65) return "大雨";
+        if (code == 66 || code == 67) return "冻雨";
+        if (code == 71) return "小雪";
+        if (code == 73) return "中雪";
+        if (code == 75) return "大雪";
+        if (code == 77) return "雪粒";
+        if (code >= 80 && code <= 82) return "阵雨";
+        if (code == 85 || code == 86) return "阵雪";
+        if (code == 95) return "雷阵雨";
+        if (code == 96 || code == 99) return "雷暴冰雹";
+        return "未知";
+    }
+
+    /** WMO weather_code → 图标。 */
+    private static int iconWmo(int code) {
+        if (code == 0 || code == 1) return R.drawable.ic_weather_sun;
+        if (code == 2) return R.drawable.ic_weather_cloud;
+        if (code == 3) return R.drawable.ic_weather_cloud;
+        if (code == 45 || code == 48) return R.drawable.ic_weather_fog;
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return R.drawable.ic_weather_rain;
+        if ((code >= 71 && code <= 77) || code == 85 || code == 86) return R.drawable.ic_weather_snow;
+        if (code >= 95) return R.drawable.ic_weather_thunder;
+        return R.drawable.ic_weather_cloud;
+    }
     private static Report fetch(String city) {
         HttpURLConnection c = null;
         try {

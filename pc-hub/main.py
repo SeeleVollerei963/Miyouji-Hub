@@ -472,6 +472,22 @@ def main(argv=None) -> int:
         if kind == "quit":
             # notify 可能来自托盘线程，必须切回 GUI 线程再碰 Qt 对象
             _QTimer.singleShot(0, request_quit)
+        elif kind == "update-check":
+            # 托盘「检查更新」：先亮出主界面，再在 GUI 线程触发检查，
+            # 否则窗口在托盘里时点了没有任何反馈（旧版本 bug）
+            def _do_check():
+                try:
+                    win.show_front()
+                except Exception:  # noqa: BLE001
+                    pass
+                try:
+                    win._check_update(manual=True)
+                except Exception as exc:  # noqa: BLE001
+                    try:
+                        hub.log(f"更新检查失败：{exc}", "warn")
+                    except Exception:  # noqa: BLE001
+                        pass
+            _QTimer.singleShot(0, _do_check)
 
     hub.subscribe(on_kind)
     if not args.no_tray:
