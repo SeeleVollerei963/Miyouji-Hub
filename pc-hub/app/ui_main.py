@@ -2349,6 +2349,7 @@ class HubWindow(QMainWindow):
             f" border-radius: 10px; color: {TEXT}; padding: 10px 12px; font-size: 12px; }}"
             f"QTextEdit:focus {{ border: 1px solid rgba(93,184,255,0.65); }}"
         )
+        self._boot_mark("账号:raw_in 建好")
         saved_raw = str(self.cfg.get("miyoushe_raw_cookie") or "")
         if saved_raw:
             self.raw_in.setPlainText(saved_raw)
@@ -2363,6 +2364,7 @@ class HubWindow(QMainWindow):
         self.raw_in.textChanged.connect(self._auto_uid)
         cv.addWidget(self.raw_in)
 
+        self._boot_mark("账号:cookie 文本完成")
         uid_row = QHBoxLayout()
         uid_row.setSpacing(8)
         uid_lab = QLabel("米游社 UID")
@@ -2381,6 +2383,7 @@ class HubWindow(QMainWindow):
         uid_row.addStretch(1)
         cv.addLayout(uid_row)
 
+        self._boot_mark("账号:UID 行完成")
         sr_row = QHBoxLayout()
         sr_row.setSpacing(8)
         sr_lab = QLabel("星铁 UID")
