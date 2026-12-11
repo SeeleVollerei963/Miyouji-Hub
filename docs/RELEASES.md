@@ -122,6 +122,24 @@
 - 观察期发现：还有一个 **2026-12-10 19:49 启动的旧采样器** 在跑（9 列旧格式），它和本轮新采样器同时写 `soak/bridge-rate-*.csv`，把 CSV 列搞混。已结束旧进程；`tools/sampler.ps1` 改成严格按 `soak_report.py` 的 9 列 schema 写（`ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`），并与 `/health` 实时值逐列核对一致；混入的 10 行旧格式已剔除（保留 111 行）。
 > 说明：0.4.43 / 0.4.44 为中间构建，未单独发布（被 0.4.45 取代），仅本地留档。
 
+## 0.4.53 (204) · 2026-12-11 17:05 品牌名统一「米游姬」+ 启动打点
+- 显示名：窗口标题、横幅、页脚、更新弹窗、托盘通知、诊断报告头全部改为「米游姬」；exe 名 `MiyoujiHub.exe`、单实例名 `MiyoujiHub-<user>` 不变。
+- 安装面：开始菜单 `米游姬\米游姬.lnk`；卸载项 DisplayName=米游姬（HKCU）。
+- 新增 `_boot_mark` 分段打点（概览/账号/设置/星铁 + 星铁卡片/滚动容器 + 账号页内 3 点）。
+- 构建：`MiyoujiHub.Install.0.4.53.exe` 122,320,896 B，SHA-256 `70BD50BFD6375670DC00CF9F6094B45837804721DDDD2FF5BC5095BF6D9B94FC`；发布 GitHub v0.4.53。
+
+## 0.4.52 (203) · 2026-12-11 16:48 启动卡死根因修复
+- 根因：天气线程运行期 `from . import weather` → shiboken 非主线程首次 import 走 `inspect.getsource/linecache`（持 import lock 做文件 IO），与主线程建页面互卡。
+- 修复：`app/hub.py` 顶层 `from . import weather`；`push_weather()` 不再运行期 import。
+- 构建 SHA-256 `A16BC9152069458E44D22AE1388CE4B1BB91D01ECC268C31BE2EAC924E8D2E4C`。
+
+## 0.4.51 (202) · 2026-12-11 16:20 排查钩子
+- `MIYOUJI_FAULT=1` 启用 `faulthandler.dump_traceback_later(12, repeat=True, file=logs/fault-<pid>.log)`。
+
+## 0.4.50 (201) · 2026-12-11 15:20 启动期看门狗
+- `_startup_watch` 线程：启动 >8s 写 `logs/boot-hang-<stamp>.log`（全线程栈）；`win.show()` 后置 done。
+- 构建 SHA-256 `1A7979DD092F9BF40AAAA84FEEBBDC487747BF46BF9401B69547336D923FB1FA`。
+
 ## 0.4.48 - 2026-12-11（日志面板增量渲染，修界面卡顿）
 
 ### 修复
