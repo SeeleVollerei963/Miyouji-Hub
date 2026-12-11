@@ -304,6 +304,15 @@ def main(argv=None) -> int:
             time.sleep(0.5)
             if not port_in_use(host, web_port):
                 break
+    if port_in_use(host, web_port) and _probe_running_hub(web_port):
+        # 端口被另一个「已是中枢」的进程占用（例如另一会话的无头实例）：
+        # 这不是错误，安静退出即可，避免弹模态框吓人。
+        hub.log(
+            f"已有中枢在运行（端口 {web_port} 占用中，健康检查通过），本次启动直接退出；"
+            f"可访问 http://127.0.0.1:{web_port}/health 查看",
+            "warn",
+        )
+        return 0
     if port_in_use(host, web_port):
         hub.fatal = f"Webhook 端口 {web_port} 已被占用（可能已有中枢在运行）"
         hub.log(hub.fatal, "error")
@@ -367,105 +376,108 @@ def main(argv=None) -> int:
     except Exception as exc:  # noqa: BLE001
         hub.log("读取远端最低手机版本失败：%s" % exc, "warn")
 
-    poller = GenshinPoller(hub, cfg)
+    def _start_pollers_and_gpu() -> None:
+        """轮询线程与 GPU 偏好放到首屏可见之后再起：省 1-3 秒启动时间。"""
+        poller = GenshinPoller(hub, cfg)
 
-    def _notify_phone_expired() -> None:
-        hub.log("米游社 Cookie 已失效，已通过 WebSocket 通知手机端重新绑定", "warn")
-        hub.broadcast({"type": "miyoushe_expired", "ts": time.time()})
+        def _notify_phone_expired() -> None:
+            hub.log("米游社 Cookie 已失效，已通过 WebSocket 通知手机端重新绑定", "warn")
+            hub.broadcast({"type": "miyoushe_expired", "ts": time.time()})
 
-    poller.on_expired = _notify_phone_expired
-    if getattr(args, "no_poll", False):
-        # 采样器只读 /health；再跑一套轮询会重复打接口、并在共享日志里刷「未填写 Cookie」
-        hub.log("轮询已关闭（--no-poll：采样/验证模式）")
-        hub.poller = poller
-    else:
-        poller.start()
-        hub.poller = poller
-    sr = StarRailPoller(hub, cfg)
-    if getattr(args, "no_poll", False):
-        hub.starrail_poller = sr
-    else:
-        sr.start()
-        hub.starrail_poller = sr
+        poller.on_expired = _notify_phone_expired
+        if getattr(args, "no_poll", False):
+            # 采样器只读 /health；再跑一套轮询会重复打接口、并在共享日志里刷「未填写 Cookie」
+            hub.log("轮询已关闭（--no-poll：采样/验证模式）")
+            hub.poller = poller
+        else:
+            poller.start()
+            hub.poller = poller
+        sr = StarRailPoller(hub, cfg)
+        if getattr(args, "no_poll", False):
+            hub.starrail_poller = sr
+        else:
+            sr.start()
+            hub.starrail_poller = sr
 
-    # 系统级：把本程序登记为「节能（核显）」，避免占用独显
-    try:
-        from app import system as _sys
-
-        ok_gpu, msg_gpu = _sys.set_gpu_low_power(True)
-        hub.log("已注册 GPU 偏好：节能核显" if ok_gpu else f"GPU 偏好未设置：{msg_gpu}", "info" if ok_gpu else "warn")
-    except Exception as exc:  # noqa: BLE001
-        hub.log(f"GPU 偏好设置异常：{exc}", "warn")
-
-    def monitor_network() -> None:
-        from app.udp_broadcast import primary_ipv4
-
-        while True:
-            time.sleep(20)
-            try:
-                ip = primary_ipv4()
-            except Exception:  # noqa: BLE001
-                continue
-            if ip and ip != hub.local_ip:
-                old, hub.local_ip = hub.local_ip, ip
-                hub.log(f"网络变化：局域网地址 {old or '—'} → {ip}，广播与配对码已刷新", "warn")
-
-    threading.Thread(target=monitor_network, name="hub-netmon", daemon=True).start()
-
-    if args.headless:
-        def stdout_listener(kind, payload):
-            if kind == "log":
-                print(f"[{time.strftime('%H:%M:%S')}] {payload['msg']}", flush=True)
-
-        hub.subscribe(stdout_listener)
-        for ln in list(hub.logs):
-            stdout_listener("log", ln)
-        print(f"[hub] READY webhook={web_port} ws={hub.ws_port} ip={hub.local_ip}", flush=True)
+        # 系统级：把本程序登记为「节能（核显）」，避免占用独显
         try:
+            from app import system as _sys
+
+            ok_gpu, msg_gpu = _sys.set_gpu_low_power(True)
+            hub.log("已注册 GPU 偏好：节能核显" if ok_gpu else f"GPU 偏好未设置：{msg_gpu}", "info" if ok_gpu else "warn")
+        except Exception as exc:  # noqa: BLE001
+            hub.log(f"GPU 偏好设置异常：{exc}", "warn")
+
+        def monitor_network() -> None:
+            from app.udp_broadcast import primary_ipv4
+
             while True:
-                time.sleep(0.5)
-        except KeyboardInterrupt:
+                time.sleep(20)
+                try:
+                    ip = primary_ipv4()
+                except Exception:  # noqa: BLE001
+                    continue
+                if ip and ip != hub.local_ip:
+                    old, hub.local_ip = hub.local_ip, ip
+                    hub.log(f"网络变化：局域网地址 {old or '—'} → {ip}，广播与配对码已刷新", "warn")
+
+        threading.Thread(target=monitor_network, name="hub-netmon", daemon=True).start()
+
+        if args.headless:
+            def stdout_listener(kind, payload):
+                if kind == "log":
+                    print(f"[{time.strftime('%H:%M:%S')}] {payload['msg']}", flush=True)
+
+            hub.subscribe(stdout_listener)
+            for ln in list(hub.logs):
+                stdout_listener("log", ln)
+            print(f"[hub] READY webhook={web_port} ws={hub.ws_port} ip={hub.local_ip}", flush=True)
+            try:
+                while True:
+                    time.sleep(0.5)
+            except KeyboardInterrupt:
+                pass
+            return 0
+
+        from PySide6.QtWidgets import QApplication
+        from PySide6.QtCore import QLibraryInfo, QLocale, QRect, QTranslator
+
+        app = _qt_app if _qt_app is not None else QApplication(sys.argv[:1])
+        # 中文：加载 Qt 自带 qtbase_zh_CN，右键菜单/对话框全部汉化
+        try:
+            QLocale.setDefault(QLocale(QLocale.Chinese, QLocale.China))
+            _tr = QTranslator(app)
+            _tdir = QLibraryInfo.path(QLibraryInfo.TranslationsPath)
+            if _tr.load("qtbase_zh_CN", _tdir) or _tr.load("qt_zh_CN", _tdir):
+                app.installTranslator(_tr)
+            _tr2 = QTranslator(app)
+            if _tr2.load("qt_zh_CN", _tdir):
+                app.installTranslator(_tr2)
+        except Exception:  # noqa: BLE001
             pass
-        return 0
+        from PySide6.QtGui import QIcon
 
-    from PySide6.QtWidgets import QApplication
-    from PySide6.QtCore import QLibraryInfo, QLocale, QRect, QTranslator
-
-    app = _qt_app if _qt_app is not None else QApplication(sys.argv[:1])
-    # 中文：加载 Qt 自带 qtbase_zh_CN，右键菜单/对话框全部汉化
-    try:
-        QLocale.setDefault(QLocale(QLocale.Chinese, QLocale.China))
-        _tr = QTranslator(app)
-        _tdir = QLibraryInfo.path(QLibraryInfo.TranslationsPath)
-        if _tr.load("qtbase_zh_CN", _tdir) or _tr.load("qt_zh_CN", _tdir):
-            app.installTranslator(_tr)
-        _tr2 = QTranslator(app)
-        if _tr2.load("qt_zh_CN", _tdir):
-            app.installTranslator(_tr2)
-    except Exception:  # noqa: BLE001
-        pass
-    from PySide6.QtGui import QIcon
-
-    app.setWindowIcon(QIcon(str(ico)) if ico else QIcon())
-    # 任务栏图标：不显式设 AppUserModelID。
-    # 自定义 AUMID 若没有同名快捷方式注册，Windows 会回退成通用图标；
-    # 保持默认（= exe 路径）时任务栏直接取 exe 内嵌图标（已确认为米游姬）。
-    splash = None
-    try:
-        from PySide6.QtWidgets import QSplashScreen
-        from PySide6.QtGui import QPixmap
-
-        _sp = Path(__file__).resolve().parent / "assets" / "splash.png"
-        if _sp.exists():
-            splash = QSplashScreen(QPixmap(str(_sp)))
-            splash.show()
-            app.processEvents()
-    except Exception:  # noqa: BLE001
+        app.setWindowIcon(QIcon(str(ico)) if ico else QIcon())
+        # 任务栏图标：不显式设 AppUserModelID。
+        # 自定义 AUMID 若没有同名快捷方式注册，Windows 会回退成通用图标；
+        # 保持默认（= exe 路径）时任务栏直接取 exe 内嵌图标（已确认为米游姬）。
         splash = None
+        try:
+            from PySide6.QtWidgets import QSplashScreen
+            from PySide6.QtGui import QPixmap
 
-    from PySide6.QtNetwork import QLocalServer
+            _sp = Path(__file__).resolve().parent / "assets" / "splash.png"
+            if _sp.exists():
+                splash = QSplashScreen(QPixmap(str(_sp)))
+                splash.show()
+                app.processEvents()
+        except Exception:  # noqa: BLE001
+            splash = None
 
-    _srv_name = f"MiyoujiHub-{os.environ.get('USERNAME', 'user')}"
+        from PySide6.QtNetwork import QLocalServer
+
+        _srv_name = f"MiyoujiHub-{os.environ.get('USERNAME', 'user')}"
+
 
     from app.tray import Tray
     _boot[0] = time.time()
@@ -501,6 +513,10 @@ def main(argv=None) -> int:
     _boot_state["done"] = True
     if not silent:
         hub.log("主界面已启动；关闭窗口将收起到系统托盘", "info")
+    try:
+        win._mark_boot_done()
+    except Exception:  # noqa: BLE001
+        pass
     if splash is not None:
         splash.finish(win if not silent else None)
     sysmod.close_pyi_splash()
@@ -640,6 +656,10 @@ def main(argv=None) -> int:
         except Exception as exc:  # noqa: BLE001
             hub.log(f"热键注册失败：{exc}", "error")
         hub.log(f"侧载服务（托盘/热键）就绪 {int((time.time() - t0) * 1000)}ms", "info")
+        try:
+            _start_pollers_and_gpu()
+        except Exception as exc:  # noqa: BLE001
+            hub.log(f"轮询/GPU 初始化失败：{exc}", "warn")
 
     # 首屏 show 之后再拉起托盘/热键（120ms，让首帧先画出来）
     _QTimer.singleShot(120, _start_side_services)

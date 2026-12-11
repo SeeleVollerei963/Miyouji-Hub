@@ -1,17 +1,17 @@
 {
-  "latestVersion": "0.4.58",
+  "latestVersion": "0.4.60",
   "minVersion": "0.0.1",
   "channel": "beta",
   "gradation": [
     "ANE-AL00",
     "Q3"
   ],
-  "notes": "[0.4.58] 启动里程碑提前到 show() 之后（不再等 splash 收尾）；启动看门狗 8s、单次判定。",
+  "notes": "[0.4.60] 启动优化：轮询线程与 GPU 偏好移到首屏可见之后；_refresh 打点只在启动阶段记录。",
   "updatedAt": "2026-12-11T19:52:54+08:00",
   "latestCode": 202,
   "version": "0.4.51",
   "versionCode": 202,
-  "latestVersionCode": 209,
+  "latestVersionCode": 211,
   "appMinVersion": "0.0.1",
   "appLatestVersion": "1.12.60",
   "appLatestVersionCode": 1165

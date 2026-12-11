@@ -1832,20 +1832,27 @@ class HubWindow(QMainWindow):
         self.bg.lower()
         self.setStyleSheet(QSS)
         self._build()
+        self._boot_mark("_build 返回")
         self.update_result.connect(self._on_update_result)
         self._update_busy = False
         QTimer.singleShot(20000, lambda: self._check_update(False))
         self._switch(0)
+        self._boot_mark("_switch(0) 返回")
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._safe_refresh)
         self.timer.start(1000)
+        self._boot_mark("首帧 _safe_refresh 开始")
         self._safe_refresh()
+        self._boot_mark("首帧 _safe_refresh 结束")
         self._perf_timer = QTimer(self)
         self._perf_timer.timeout.connect(self._update_perf)
         self._perf_timer.start(2000)
         QTimer.singleShot(400, self._update_perf)
         QTimer.singleShot(0, self._place_qr)
+
+    def _mark_boot_done(self) -> None:
+        self._boot_done = True
 
     def _safe_refresh(self) -> None:
         """刷新出错不拖垮进程：记一条日志，界面保持上一帧。"""
@@ -1945,6 +1952,7 @@ class HubWindow(QMainWindow):
             ph = QWidget()
             self._page_placeholders[_i] = ph
             self.stack.addWidget(ph)
+        self._boot_mark("占位页完成")
         rl.addWidget(self.stack, 1)
 
 
@@ -3729,6 +3737,8 @@ class HubWindow(QMainWindow):
         self.foot_dot.setStyleSheet(f"background: {color}; border-radius: 4px;")
 
     def _refresh(self) -> None:
+        if not getattr(self, "_boot_done", True):
+            self._boot_mark("_refresh 进入")
         self._update_cooldown_ui()
         snap = self.hub.snapshot()
         st = snap["stats"]
