@@ -10,25 +10,30 @@
                 <ImageButton android:layout_gravity="start|center" android:id="@+id/btnMenu" android:background="@drawable/bg_nav_item" android:padding="3.0dip" android:layout_width="24.0dip" android:layout_height="24.0dip" android:src="@drawable/ic_menu_dots" android:contentDescription="打开菜单" android:elevation="0.0dip" />
                 <TextView android:textSize="22.0sp" android:textStyle="bold" android:textColor="@color/ink" android:layout_gravity="start|center" android:id="@+id/tvTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="终端" android:layout_marginStart="36.0dip" />
                 <LinearLayout android:layout_gravity="start|center" android:orientation="vertical" android:paddingTop="2.0dip" android:paddingBottom="1.0dip" android:layout_width="wrap_content" android:layout_height="38.0dip" android:paddingStart="5.0dip" android:paddingEnd="5.0dip" android:layout_marginStart="96.0dip">
+                    <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content">
                     <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="16.0dip">
                         <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@+id/weatherCell" android:focusable="true" android:clickable="true" android:layout_width="wrap_content" android:layout_height="fill_parent" android:layout_marginEnd="3.0dip">
                             <ImageView android:id="@+id/weatherIcon" android:layout_width="10.0dip" android:layout_height="10.0dip" android:src="@drawable/ic_weather_cloud" />
                             <TextView android:textSize="7.5sp" android:textColor="@color/muted" android:alpha="0.78" android:id="@+id/tvWeatherStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="兰州 6°C" android:maxLines="1" android:shadowColor="#cc000000" android:shadowDx="0.0" android:shadowDy="1.0" android:shadowRadius="2.0" android:layout_marginStart="2.0dip" />
                         </LinearLayout>
+                        <Space android:layout_width="0.0dip" android:layout_height="1.0dip" android:layout_weight="1.0" />
                         <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="fill_parent" android:layout_marginEnd="3.0dip">
                             <ImageView android:layout_width="10.0dip" android:layout_height="10.0dip" android:src="@drawable/ic_status_battery" />
                             <TextView android:textSize="7.5sp" android:textColor="@color/muted" android:alpha="0.78" android:id="@+id/tvBatteryStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%" android:maxLines="1" android:shadowColor="#cc000000" android:shadowDx="0.0" android:shadowDy="1.0" android:shadowRadius="2.0" android:layout_marginStart="2.0dip" />
                         </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="16.0dip">
                         <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="fill_parent" android:layout_marginEnd="3.0dip">
                             <ImageView android:layout_width="10.0dip" android:layout_height="10.0dip" android:src="@drawable/ic_status_net" />
                             <TextView android:textSize="7.5sp" android:textColor="@color/muted" android:alpha="0.78" android:id="@+id/tvNetStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="↓0K/s" android:maxLines="1" android:shadowColor="#cc000000" android:shadowDx="0.0" android:shadowDy="1.0" android:shadowRadius="2.0" android:layout_marginStart="2.0dip" />
                         </LinearLayout>
-                        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="fill_parent">
+                        <Space android:layout_width="0.0dip" android:layout_height="1.0dip" android:layout_weight="1.0" />
+                        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="fill_parent" android:visibility="gone">
                             <ImageView android:layout_width="10.0dip" android:layout_height="10.0dip" android:src="@drawable/ic_status_phone" />
                             <TextView android:textSize="7.5sp" android:textColor="@color/muted" android:alpha="0.78" android:id="@+id/tvDeviceTemp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--°C" android:maxLines="1" android:layout_marginStart="2.0dip" />
                         </LinearLayout>
                         <TextView android:textSize="7.5sp" android:textColor="@color/muted" android:alpha="0.72" android:layout_gravity="center_vertical" android:id="@+id/tvHubStats" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="树脂 --/200 · 委托 -" android:maxLines="1" android:shadowColor="#cc000000" android:shadowDx="0.0" android:shadowDy="1.0" android:shadowRadius="2.0" android:layout_marginStart="8.0dip" />
-                        <Space android:layout_width="0.0dip" android:layout_height="1.0dip" android:layout_weight="1.0" />
+                    </LinearLayout>
                     </LinearLayout>
                     <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="16.0dip" android:layout_marginTop="0.0dip">
                         <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@+id/reminderCell" android:focusable="true" android:clickable="true" android:layout_width="0.0dip" android:layout_height="fill_parent" android:layout_weight="1.0">
