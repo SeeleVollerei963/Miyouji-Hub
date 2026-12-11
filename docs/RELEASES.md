@@ -119,6 +119,13 @@
 - 观察期发现：还有一个 **2026-12-10 19:49 启动的旧采样器** 在跑（9 列旧格式），它和本轮新采样器同时写 `soak/bridge-rate-*.csv`，把 CSV 列搞混。已结束旧进程；`tools/sampler.ps1` 改成严格按 `soak_report.py` 的 9 列 schema 写（`ts,clients,rss_mb,cpu_pct,threads,queue,phone,version,miyoushe`），并与 `/health` 实时值逐列核对一致；混入的 10 行旧格式已剔除（保留 111 行）。
 > 说明：0.4.43 / 0.4.44 为中间构建，未单独发布（被 0.4.45 取代），仅本地留档。
 
+## 0.4.46 (197) · 2026-12-11 14:06
+
+- **托盘「检查更新」接通**：之前只 `hub.notify("update-check")` 而无人订阅，点了完全无反应（用户 14:00 反馈）。现 `main.py` 的 `on_kind` 处理该事件：先 `win.show_front()` 亮出主界面，再在 GUI 线程 `_check_update(manual=True)`。
+- **托盘「打开日志目录」修复**：`app/system.py` 缺 `log_dir()`，`tray._open_logs` 每次 AttributeError → 日志「托盘：打开日志目录失败」（13:53:44、13:54:01 两次）。已补 `log_dir()`（`%LOCALAPPDATA%/MiYouJiHub/logs`，自动建目录）。
+- 无头单测：`on_kind("update-check")` → show_front + manual 检查（PASS）；`tray._open_logs()` → 打开真实存在的 logs 目录（PASS）。
+- 安装包：`MiyoujiHub.Install.0.4.46.exe` 122,317,824 B，SHA-256 `86D4FFCF F799EFCA CB8B389C 79406931 20F9AEF1 D1A44BF2 1CA8DBE1 2EAFD92A`（部署后 exe 哈希一致）。
+
 ## 0.4.45（0.4.45/196，2026-12-11 13:30）
 
 - **修复**：米游社拉取在开机/重启后被误判「电脑已空闲 15 分钟」而暂停——`MiyoushePoller` 记录 `_started_at`，只有进程运行满 15 分钟才允许进入空闲暂停。
