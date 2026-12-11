@@ -162,6 +162,11 @@ class Prefs(context: Context) {
         get() = sp.getString("weather_city", "上海")?.ifBlank { "上海" } ?: "上海"
         set(value) = sp.edit().putString("weather_city", value.trim().ifBlank { "上海" }).apply()
 
+    /** 天气坐标覆盖（"lat,lon"），用于和 PC 端天气对齐；空表示按城市名。 */
+    var weatherCoords: String
+        get() = sp.getString("weather_coords", "") ?: ""
+        set(value) = sp.edit().putString("weather_coords", value.trim()).apply()
+
     var weatherSummary: String
         get() = sp.getString("weather_summary", "") ?: ""
         set(value) = sp.edit().putString("weather_summary", value.trim()).apply()

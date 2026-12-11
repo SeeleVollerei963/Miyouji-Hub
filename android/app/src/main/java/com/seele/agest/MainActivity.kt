@@ -483,6 +483,11 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         if (intent?.getBooleanExtra("testEvent", false) == true) {
             uiHandler.postDelayed({ if (!isFinishing) sendTest() }, 1800L)
         }
+        // 调试：`--es weatherCoords "34.57024,105.88965"` 直接把天气对齐到 PC 同点。
+        intent?.getStringExtra("weatherCoords")?.let { v ->
+            prefs.weatherCoords = v
+            uiHandler.postDelayed({ runCatching { WeatherRefresh.refreshNow(this) { } } }, 1200L)
+        }
         intent?.getStringExtra("asrWav")?.let { wp ->
             Thread {
                 val dir = java.io.File(wp)
@@ -3638,6 +3643,8 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
     private fun startListening() {
         CompanionEngine.noteInteraction(this)
+        // 再次说话即打断正在播报的台词（barge-in）
+        runCatching { StandbyVoiceBank.stop() }
         if (prefs.petMode) {
             SeeleToast.makeText(this, "陪伴模式下请先退出本地陪伴", Toast.LENGTH_SHORT).show()
             return
@@ -4969,6 +4976,24 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         inputWrap.addView(locate, lpIcon)
         root.addView(inputWrap, LinearLayout.LayoutParams(-1, dp(46)))
 
+        // 可选坐标：填了就按经纬度取天气，和 PC（MSN 天气）同点。
+        val coordInput = EditText(this).apply {
+            setText(prefs.weatherCoords)
+            setSingleLine()
+            hint = "可选：纬度,经度（与 PC 天气同点）"
+            textSize = 11.5f
+            setTextColor(Theme.ink)
+            setHintTextColor(Theme.muted)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(10).toFloat()
+                setColor(Theme.inputBg)
+                setStroke(dp(1), Theme.inputStroke)
+            }
+            setPadding(dp(12), 0, dp(12), 0)
+            imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        }
+        root.addView(coordInput, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
+
         val query = TextView(this).apply {
             text = "查询天气"
             gravity = Gravity.CENTER
@@ -5073,6 +5098,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 return@setOnClickListener
             }
             prefs.weatherCity = city
+            prefs.weatherCoords = coordInput.text.toString().trim()
             dialog.dismiss()
             fetchWeatherAndSpeak(city)
         }

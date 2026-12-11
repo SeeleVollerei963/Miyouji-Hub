@@ -447,6 +447,11 @@ class AssistantService : Service() {
                 HubRuntime.hubLog("米游社 Cookie 已失效：请在中枢「账号」页重新粘贴 Cookie")
                 runCatching { NotificationHelper.showMihoyoExpired(this) }
             }
+            "voice_stop" -> {
+                // 中枢下发打断（用户按全局热键/再次说话）：立刻停播，别再排队
+                runCatching { StandbyVoiceBank.stop() }
+                HubRuntime.hubLog("语音打断：已停止播报（${obj.optString("reason", "hub")}）")
+            }
             "status_query" -> {
                 HubRuntime.hubLog("hub 请求状态刷新")
                 sendPhoneStatus()

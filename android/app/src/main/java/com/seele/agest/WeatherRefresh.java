@@ -110,7 +110,16 @@ public final class WeatherRefresh {
         final String place = city.trim();
         final Context app = activity.getApplicationContext();
         Thread t = new Thread(() -> {
-            Report report = fetchOpenMeteo(app, place);
+            // 与 PC 端（MSN 天气）对齐：优先 prefs.weather_coords（同点），其次城市名。
+            Report report = null;
+            String coords = sp.getString("weather_coords", "");
+            if (coords != null && coords.contains(",")) {
+                try {
+                    String[] p2 = coords.split(",");
+                    report = fetchOpenMeteoAt(Double.parseDouble(p2[0].trim()), Double.parseDouble(p2[1].trim()));
+                } catch (Throwable ignored) { }
+            }
+            if (report == null) report = fetchOpenMeteo(app, place);
             if (report == null) report = fetch(place);   // wttr.in 兜底
             final Report r = report;
             main.post(() -> {
@@ -199,12 +208,42 @@ public final class WeatherRefresh {
         return desc + " " + temp + "°C" + (when.isEmpty() ? "" : " · " + when + " 更新");
     }
 
+    /** 按经纬度直接取 Open-Meteo 当前天气（用于与 PC 同点对齐）。 */
+    private static Report fetchOpenMeteoAt(double lat, double lon) {
+        try {
+            String u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
+                    + "&current=temperature_2m,weather_code&timezone=auto";
+            String body = get(u);
+            if (body == null) return null;
+            JSONObject root = new JSONObject(body);
+            JSONObject cur = root.optJSONObject("current");
+            if (cur == null) return null;
+            double t = cur.optDouble("temperature_2m", Double.NaN);
+            int code = cur.optInt("weather_code", -1);
+            if (Double.isNaN(t) || code < 0) return null;
+            return new Report(String.valueOf(Math.round(t)), String.valueOf(code), zhWmo(code), iconWmo(code));
+        } catch (Throwable e) {
+            return null;
+        }
+    }
     // Open-Meteo：免费、免 key、按经纬度取 current_weather，比 wttr.in 的小城市近似值准。
     private static Report fetchOpenMeteo(Context app, String city) {
         try {
             double lat, lon;
             SharedPreferences sp = app.getSharedPreferences("seele", 0);
             Geo geo = geocode(city);
+            if (geo == null) {
+                // “天水市清水县”这类三级名 geocode 常查不到：降级到“清水县”再“天水市”。
+                java.util.List<String> cands = new java.util.ArrayList<>();
+                int cut = city.lastIndexOf("市");
+                if (cut > 0 && cut < city.length() - 1) cands.add(city.substring(cut + 1));
+                if (cut > 0) cands.add(city.substring(0, cut + 1));
+                for (String cand : cands) {
+                    if (cand.isEmpty()) continue;
+                    geo = geocode(cand);
+                    if (geo != null) break;
+                }
+            }
             if (geo == null) return null;
             lat = geo.lat; lon = geo.lon;
             String u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon

@@ -499,7 +499,16 @@ def main(argv=None) -> int:
     try:
         from app.hotkey import GlobalHotkey
 
-        hotkey = GlobalHotkey(win.toggle_front, app, hwnd_provider=lambda: int(win.winId()))
+        def _hotkey_action():
+            # 热键除了显隐窗口，也顺手打断手机端正在播报的语音
+            try:
+                hub.broadcast({"type": "voice_stop", "reason": "hotkey"})
+                hub.log("语音打断：热键触发，已通知手机停止播报", "info")
+            except Exception:  # noqa: BLE001
+                pass
+            win.toggle_front()
+
+        hotkey = GlobalHotkey(_hotkey_action, app, hwnd_provider=lambda: int(win.winId()))
         win.hotkey_ctl = hotkey
         if bool(cfg.get("hotkey_enabled", True)):
             preferred = str(cfg.get("hotkey") or "Ctrl+Alt+M")
