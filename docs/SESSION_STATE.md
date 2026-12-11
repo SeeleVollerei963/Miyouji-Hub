@@ -686,3 +686,11 @@
 - TTS：时间与天气均有语音回答（用户现场确认）。
 - 结论：唤醒 / ASR / TTS / 对话回复 全链路通过；日志样本 `/sdcard/Android/data/com.seele.agest/files/voicetest.log`。
 - 备注：唤醒走 ASR 识别关键词（`vosk wake` 分支未触发），属当前设计路径。
+## 24h 挂测结案 2026-12-11 22:30 +08
+
+- 用户 m08093 决定：以现有数据结案，不再重跑 24h。
+- 报告：`docs/SOAK_REPORT_24H.md`（43.7h / 965 样本）。
+- 结果：内存 49.3→82.8MB 无单向增长、CPU ≤0.1%（通过）；桥在线率 66.9%（不通过，目标 ≥95%）。
+- 归因：手机侧断连 221min（EMUI 后台回收，最长 47min）；中枢未运行 298min（装机/端口抢占，噪声）。
+- 已停止 `bridge_sampler.ps1` 与 `sampler.py`；已恢复 AC 电源设置（standby 20 / hibernate never / monitor 20 / unattend 20）；已删除 12-12 17:15 的汇总定时任务。
+- 桥在线率问题转入「断连根因修复」待办，不再挂测。
