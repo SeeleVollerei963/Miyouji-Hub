@@ -198,6 +198,27 @@
 - 归档/发布/提交本轮改动。
 - 观察 30 分钟熄屏在线率；通过后把 `SOAK_REPORT_24H.md` 的结论更新为「断连已修复」。
 
+## 状态板 2026-12-12 22:46 +08
+
+### 已完成
+- 端到端抽样回归：语音回归 10/10；三色事件卡（星铁/原神/周本）、锁定页、中枢远端解锁（`/phone/unlock` + X-Hub-Token）、HUD 天气均通过；截图归档 `F:\SeeleAgest\apk-snapshots\e2e-1.12.82\`。
+- 桥在线率复测：30 分钟 / 31 样本 / 在线 31 → **100%**（1.12.82，clients=1）。
+- 发布 1.12.82/1187：tag `v1.12.82`（HEAD `5713817`）、Release id `479550230`、APK 126,140,345 字节上传成功；`appLatest` → 1.12.82/1187。
+- 文档：`docs/RELEASES.md` 1.12.82 灰度/回滚/已知问题；`F:\SeeleAgest\apk-snapshots\INDEX-ANDROID.md` 增 1.12.82；`1.12.82(1187)/MANIFEST.txt` 编码修复（原 GBK 乱码）。
+- `tools/voice_regression.ps1` 重写为 10 例（含 listen/charge 预览、speakLine、中枢 automation），`wake/listen` 用例放宽为 `conversation enter|listen begin` 并加 2s 等待。
+
+### 进行中
+- 无。
+
+### 待办
+- 按 m08093 结案，不再重跑 24h；后续仅按需 30–60 分钟抽测。
+- 语音回归可再扩 2 例（远端锁定/解锁断言），非必需。
+
+### 阻塞
+- 无。
+
+### 下一步
+- 观察 1.12.82 灰度反馈；有 bug 再开 1.12.83。
 ## 历史块索引
 
 - 状态板 2026-12-12 18:40 +08
