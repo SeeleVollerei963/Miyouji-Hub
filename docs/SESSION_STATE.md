@@ -713,3 +713,12 @@
 - 归因：手机侧断连 221min（EMUI 后台回收，最长 47min）；中枢未运行 298min（装机/端口抢占，噪声）。
 - 已停止 `bridge_sampler.ps1` 与 `sampler.py`；已恢复 AC 电源设置（standby 20 / hibernate never / monitor 20 / unattend 20）；已删除 12-12 17:15 的汇总定时任务。
 - 桥在线率问题转入「断连根因修复」待办，不再挂测。
+## 关怀句 SoVITS 重录 2026-12-12 15:11 +08
+
+- 新增 `voice/tools/regen_care_sovits.py`（按角色起停 api_v2、合成 gen_400..403、转 ogg、回写 manifest）。
+- 白希：`white_希儿白-e9.ckpt` + `_e100_s3600.pth`，参考音 `white_default_ref.wav`；`gen_400` 3720ms。
+- 爱莉希雅：`【GPT2.0】Elysia-e10.ckpt` + `_e16_s8720.pth`，参考音 `【开心】这次的训练报告就填非常简单吧。.wav`；`gen_400` 4240ms。
+- 黑希维持 1.12.63 的重录结果（3600ms）。
+- 旧 `tools/gen_care_lines.py` 已改为 DEPRECATED 占位，不再调用 edge-tts。
+- 验收：`voice lookup char=seele`→`gen_400 dur=3720ms`；`char=elysia`→`gen_400 dur=4240ms`，均 `standby playing isPlaying=true`。
+- 1.12.64/1169 归档（见 apk-snapshots）。
