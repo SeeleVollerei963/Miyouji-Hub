@@ -633,6 +633,10 @@ class AssistantService : Service() {
                 if (!dup) {
                     prefs.sp.edit().putLong(dedupeKey, nowMs).apply()
                     EventRepository.add(listOf(ev))
+                    // 事件落库后主动通知主界面刷新：自动化事件以前要等下一条事件才出现在列表里。
+                    runCatching {
+                        sendBroadcast(Intent("com.seele.agest.EVENT_REFRESH").setPackage(packageName))
+                    }
                     if (!AppState.foreground) NotificationHelper.showEvent(this, ev)
                     if (game == "starrail" && !prefs.dnd) {
                         if (prefs.inQuietHours()) {

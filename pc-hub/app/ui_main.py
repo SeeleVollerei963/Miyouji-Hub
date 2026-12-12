@@ -840,8 +840,11 @@ class Ring(QWidget):
         self.setMaximumSize(120, 120)
 
     def set_value(self, value: int, maximum: int) -> None:
-        self.value = max(0, min(int(value), int(maximum) or 200))
-        self.maximum = int(maximum) or 200
+        v = max(0, min(int(value), int(maximum) or 200))
+        m = int(maximum) or 200
+        if v == self.value and m == self.maximum:
+            return
+        self.value, self.maximum = v, m
         self.update()
 
     def paintEvent(self, ev) -> None:  # noqa: N802
@@ -3375,6 +3378,11 @@ class HubWindow(QMainWindow):
     # ---------- 刷新 ----------
     def _set_state(self, key: str, text: str, color: str) -> None:
         lab: QLabel = self._vals[key]
+        # setStyleSheet 会触发整棵控件重新 polish（毫秒级），状态没变就别碰
+        sig = (text, color)
+        if getattr(lab, "_state_sig", None) == sig:
+            return
+        lab._state_sig = sig
         lab.setText(text)
         rgb = QColor(color)
         lab.setStyleSheet(
@@ -3458,6 +3466,18 @@ class HubWindow(QMainWindow):
             self.settings_qr.setText("二维码生成失败")
 
 
+    def _stext(self, obj, text: str) -> None:
+        """只在文本变化时 setText：避免每秒 20+ 次无谓的布局/重绘。"""
+        try:
+            if getattr(obj, "_last_txt", None) != text:
+                obj.setText(text)
+                obj._last_txt = text
+        except Exception:  # noqa: BLE001
+            try:
+                obj.setText(text)
+            except Exception:  # noqa: BLE001
+                pass
+
     def _update_perf(self) -> None:
         cpu = rss = None
         try:
@@ -3481,12 +3501,12 @@ class HubWindow(QMainWindow):
             m, sec = divmod(rem, 60)
             up_s = f"{h}h{m:02d}m" if h else (f"{m}m{sec:02d}s" if m else f"{sec}s")
             if hasattr(self, "perf_tick"):
-                self.perf_tick.setText("更新 " + time.strftime("%H:%M:%S"))
+                self._stext(self.perf_tick, "更新 " + time.strftime("%H:%M:%S"))
             ev = int(self.hub.stats.get("recv", 0))
-            self.perf_cpu.setText(f"CPU  {cpu_s}")
-            self.perf_mem.setText(f"内存  {mem_s}")
-            self.perf_up.setText(f"运行  {up_s}")
-            self.perf_ev.setText(f"事件  {ev}")
+            self._stext(self.perf_cpu, f"CPU  {cpu_s}")
+            self._stext(self.perf_mem, f"内存  {mem_s}")
+            self._stext(self.perf_up, f"运行  {up_s}")
+            self._stext(self.perf_ev, f"事件  {ev}")
             self._update_perf_m4()
         except Exception as exc:  # noqa: BLE001
             # 只记一次，避免 2 秒一次刷日志
@@ -3516,7 +3536,16 @@ class HubWindow(QMainWindow):
             proc = psutil.Process()
             cpu = proc.cpu_percent(interval=None)
             rss = proc.memory_info().rss / (1024 * 1024)
-            nth = proc.num_threads()
+            # num_threads/handles/日志目录体积在 Windows 上都要枚举全系统进程/目录（≈10ms），
+            # 每 10 秒才重采样一次，其余时间用缓存，避免 2 秒一次的卡顿。
+            heavy_at = getattr(self, "_perf_heavy_at", 0.0)
+            heavy = getattr(self, "_perf_heavy", None) or {}
+            if time.time() - heavy_at >= 10 or not heavy:
+                heavy = {"handles": proc.num_handles(), "threads": proc.num_threads(), "at": time.time()}
+                self._perf_heavy = heavy
+                self._perf_heavy_at = heavy["at"]
+            nh = heavy.get("handles")
+            nth = heavy.get("threads") if heavy.get("threads") is not None else proc.num_threads()
             hist = getattr(self, "_perf_hist", None)
             if hist is None:
                 from collections import deque
@@ -3527,7 +3556,7 @@ class HubWindow(QMainWindow):
             rs = [h[1] for h in hist]
             ts = [h[2] for h in hist]
             data["cpu"] = f"{cpu:.1f}% · {rss:.0f} MB"
-            data["threads"] = f"{nth} 线程 · {proc.num_handles()} 句柄"
+            data["threads"] = f"{nth} 线程 · {nh if nh is not None else '—'} 句柄"
             data["trend_mem"] = f"峰值 {max(rs):.0f} · 均 {sum(rs) / len(rs):.0f} MB（近 {len(rs)} 次）"
             data["trend_th"] = f"峰值 {max(ts)} 线程"
         except Exception:  # noqa: BLE001
@@ -3556,13 +3585,18 @@ class HubWindow(QMainWindow):
             d = str(Path(base) / "MiYouJiHub" / "logs")
             if not os.path.isdir(d):
                 d = str(Path(str((self.cfg or {}).get("_path") or ".")).parent / "logs")
-            total = 0
-            if os.path.isdir(d):
-                for f in os.listdir(d):
-                    fp = os.path.join(d, f)
-                    if os.path.isfile(fp):
-                        total += os.path.getsize(fp)
-            data["disk"] = f"{total / (1024 * 1024):.1f} MB · {os.path.basename(d)}"
+            disk = heavy.get("disk")
+            if disk is None or disk[0] != d:
+                total = 0
+                if os.path.isdir(d):
+                    for f in os.listdir(d):
+                        fp = os.path.join(d, f)
+                        if os.path.isfile(fp):
+                            total += os.path.getsize(fp)
+                disk = (d, total)
+                heavy["disk"] = disk
+                self._perf_heavy = heavy
+            data["disk"] = f"{disk[1] / (1024 * 1024):.1f} MB · {os.path.basename(d)}"
         except Exception:  # noqa: BLE001
             pass
         return data
@@ -3570,14 +3604,14 @@ class HubWindow(QMainWindow):
     def _update_perf_m4(self) -> None:
         try:
             d = self._perf_snapshot()
-            self.m4_uptime.setText(d["uptime"])
-            self.m4_cpu.setText(d["cpu"])
-            self.m4_threads.setText(d["threads"])
+            self._stext(self.m4_uptime, d["uptime"])
+            self._stext(self.m4_cpu, d["cpu"])
+            self._stext(self.m4_threads, d["threads"])
             if hasattr(self, "m4_trend"):
-                self.m4_trend.setText(f"内存 {d.get('trend_mem') or '—'} / {d.get('trend_th') or '—'}")
-            self.m4_link.setText(d["link"])
-            self.m4_poll.setText(d["poll"])
-            self.m4_disk.setText(d["disk"])
+                self._stext(self.m4_trend, f"内存 {d.get('trend_mem') or '—'} / {d.get('trend_th') or '—'}")
+            self._stext(self.m4_link, d["link"])
+            self._stext(self.m4_poll, d["poll"])
+            self._stext(self.m4_disk, d["disk"])
         except Exception:  # noqa: BLE001
             pass
 

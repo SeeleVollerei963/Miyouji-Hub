@@ -19,8 +19,11 @@ from app import system as sysmod
 from app.qr import pairing_text
 
 
-def _circle_icon(base: QIcon, online: bool) -> QIcon:
-    """把原图标缩到 48 再画右上角状态点，输出多尺寸 QIcon。"""
+_DOT_COLORS = {"ok": QColor(34, 197, 94), "cool": QColor(245, 158, 11), "wait": QColor(148, 163, 184)}
+
+
+def _circle_icon(base: QIcon, state: str = "wait") -> QIcon:
+    """把原图标缩到 48 再画右上角状态点：绿=手机在线，黄=米游社冷却，灰=等待连接。"""
     pm = base.pixmap(48, 48)
     if pm.isNull():
         pm = QPixmap(48, 48)
@@ -30,7 +33,7 @@ def _circle_icon(base: QIcon, online: bool) -> QIcon:
     p = QPainter(out)
     p.setRenderHint(QPainter.SmoothPixmapTransform, True)
     p.drawPixmap(0, 0, pm.scaled(48, 48))
-    p.setBrush(QColor(34, 197, 94) if online else QColor(239, 68, 68))
+    p.setBrush(_DOT_COLORS.get(state, _DOT_COLORS["wait"]))
     p.setPen(QColor(0, 0, 0))
     p.drawEllipse(34, 34, 14, 14)
     p.end()
@@ -159,9 +162,9 @@ class Tray(QObject):
         if self._base.isNull():
             self.hub.log("托盘图标缺失，跳过托盘（请检查 assets/miyouji.ico）", "warn")
             return
-        self.icon.setIcon(_circle_icon(self._base, False))
+        self.icon.setIcon(_circle_icon(self._base, "wait"))
         self.icon.setContextMenu(self._build_menu())
-        self.icon.setToolTip("米游姬 · 等待手机")
+        self.icon.setToolTip("米游姬 · 等待连接")
         self.icon.activated.connect(self._on_activated)
         self.icon.show()
         self._alive = self.icon.isVisible()
@@ -202,9 +205,12 @@ class Tray(QObject):
         try:
             s = self.hub.snapshot()
             online = bool(s["clients"])
-            if online != self._online:
+            cd_left0 = int(float(self.cfg.get("miyoushe_cooldown_until") or 0) - time.time())
+            state = "ok" if online else ("cool" if cd_left0 > 0 else "wait")
+            if state != getattr(self, "_state", None):
+                self._state = state
                 self._online = online
-                self.icon.setIcon(_circle_icon(self._base, online))
+                self.icon.setIcon(_circle_icon(self._base, state))
             phone = s["clients"][0] if s["clients"] else "未连接"
             up = int(max(0, time.time() - getattr(self, "_t0", time.time())))
             hh, rem = divmod(up, 3600)
@@ -218,6 +224,7 @@ class Tray(QObject):
                 + ("手机：已连接" if online else "手机：等待连接") + f"（{phone}）\n"
                 + ("米游社：已更新" if ok_at else "米游社：待更新") + "\n"
                 + star_line + f"\n运行 {hh:02d}:{mm:02d}:{ss:02d}"
+                + (f"\n米游社冷却中：{cd_left0 // 60:02d}:{cd_left0 % 60:02d} 后重试" if cd_left0 > 0 else "")
             )
             self.act_phone.setText(f"手机：{phone}")
             resin = s["stats"].get("resin")
@@ -250,7 +257,7 @@ class Tray(QObject):
         except Exception:  # noqa: BLE001
             pass
 
-    def notify(self, title: str = "Miyouji", message: str = "") -> None:
+    def notify(self, title: str = "米游姬", message: str = "") -> None:
         try:
             self.icon.showMessage(title, message, QSystemTrayIcon.Information, 4000)
         except Exception:  # noqa: BLE001

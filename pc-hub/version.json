@@ -1,17 +1,17 @@
 {
-  "latestVersion": "0.4.65",
+  "latestVersion": "0.4.66",
   "minVersion": "0.0.1",
   "channel": "beta",
   "gradation": [
     "ANE-AL00",
     "Q3"
   ],
-  "notes": "[0.4.65] 修复 0.4.62–0.4.64 的启动作用域回归（app/splash）；天气改由手机端本地获取，PC 不再拉取。",
+  "notes": "[0.4.66] P2 收尾：性能卡片 14.3ms→0.4ms、_refresh 7.3ms→4.8ms（重采样 10s 节流 + setStyleSheet 脏检查）；托盘状态点三态（绿/黄/灰）+ 冷却倒计时写入悬停；设置页「日志目录」已验证。",
   "updatedAt": "2026-12-11T19:52:54+08:00",
   "latestCode": 202,
   "version": "0.4.51",
   "versionCode": 202,
-  "latestVersionCode": 216,
+  "latestVersionCode": 217,
   "appMinVersion": "0.0.1",
   "appLatestVersion": "1.12.60",
   "appLatestVersionCode": 1165

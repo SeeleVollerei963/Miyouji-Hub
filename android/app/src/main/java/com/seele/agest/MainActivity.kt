@@ -468,6 +468,16 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 override fun onReceive(c: android.content.Context?, i: android.content.Intent?) { recreate() }
             }, android.content.IntentFilter("com.seele.agest.GAME_MODE"))
         }
+        runCatching {
+            registerReceiver(object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context?, i: android.content.Intent?) {
+                    val list = EventRepository.events.value
+                    adapter.submitList(list)
+                    binding.recycler.scrollToPosition(0)
+                    binding.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+                }
+            }, android.content.IntentFilter("com.seele.agest.EVENT_REFRESH"))
+        }
         startChargeTicker()
         ChargeNotifier.register(this)
         if (Theme.elysia) {
