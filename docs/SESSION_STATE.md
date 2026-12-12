@@ -1,3 +1,26 @@
+## 状态板 2026-12-12 18:40 +08
+
+### 已完成
+- ①音色：三角色关怀句全部改用各自 SoVITS 重录（黑希 3600ms / 白希 3720ms / 爱莉希雅 4240ms），`voice lookup char=…` → `gen_400` → `standby playing isPlaying=true` 真机通过。
+- ⑤流程：新增 `voice/tools/regen_care_sovits.py`（起停 api_v2、合成、转 ogg、回写 manifest）；`tools/gen_care_lines.py` 降级为 DEPRECATED；仓库不再依赖 edge-tts。
+- ②断连修复：定位「socket 半开 + `done.await()` 挂 6h + 看门狗被 `connected` 条件废掉」，改「30s 建连超时 + 2s 巡检 + 45s 看门狗」，叠加 20s 应用层 ping 与 `registerDefaultNetworkCallback`；实测 Wi-Fi 恢复 150ms 重连、熄屏 3 分钟自动重连。
+- ③文档：`docs/RELEASES.md` 补 1.12.56–1.12.66 全量条目（含 SHA 与回滚预案）。
+- 版本：1.12.64/1169、1.12.66/1171 已归档；提交 `bd76ddf`、`37abcdb` 已推送。
+- 24h 挂测结案：`docs/SOAK_REPORT_24H.md`（内存/CPU 通过，桥在线率 66.9% 不通过，归因见报告）。
+
+### 进行中
+- （无）
+
+### 待办
+- 1.12.66 装机后做一次 30 分钟熄屏观察，确认桥在线率能稳定到 ≥95%（用于替换 24h 报告里的不通过项）。
+- `automation` 事件落库后主界面卡片要等下一条事件才刷新的 UI 时序问题。
+- 语音唤醒/ASR/TTS 的回归清单（唤醒词、时间、天气、事件播报）已手工通过，待并入自动化。
+
+### 阻塞
+- 无（中枢 `clients=0` 计数问题属 PC 侧，已移交）。
+
+### 下一步
+- 观察 30 分钟熄屏在线率；通过后把 `SOAK_REPORT_24H.md` 的结论更新为「断连已修复」。
 ## 状态板 2026-12-11 18:05 +08
 
 ### 已完成
