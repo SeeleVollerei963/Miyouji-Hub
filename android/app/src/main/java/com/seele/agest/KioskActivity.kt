@@ -50,6 +50,13 @@ class KioskActivity : Activity() {
                 android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         )
+        runCatching {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = if (android.os.Build.VERSION.SDK_INT >= 30)
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
@@ -116,6 +123,19 @@ class KioskActivity : Activity() {
             }
         }
         setContentView(root)
+        root.post {
+            // 锁定页铺到物理边缘：横屏挖孔在左，窗口仍会按安全区内缩约 86px。
+            val cut = if (android.os.Build.VERSION.SDK_INT >= 28) window.decorView.rootWindowInsets?.displayCutout else null
+            val left = cut?.safeInsetLeft ?: 0
+            if (left > 0) {
+                val dm = resources.displayMetrics
+                window.attributes = window.attributes.apply {
+                    width = dm.widthPixels + left * 2
+                    x = -left
+                    gravity = android.view.Gravity.TOP or android.view.Gravity.START
+                }
+            }
+        }
         if (!prefs().kioskLocked) finish()
         startZzz(zzz)
     }
