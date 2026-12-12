@@ -784,3 +784,23 @@
 
 ### 下一步
 - 事件句补录 → 1.12.81 构建 → 回归脚本扩例跑通。
+## 状态板 2026-12-12 21:42 +08
+
+### 已完成
+- 事件句补录（18 句，非 20：模板实为 6 对）：爱莉 gen_410–415（4000ms 段）、希儿/黑希 gen_420–425；生成走 `voice/tools/regen_care_sovits.py --lines-file ... --trigger bettergi --priority 70`。
+- 静态覆盖 18/18（按 `manifest.lines`、去标点归一化比对）。
+- 1.12.81/1186 构建+装机；真机 `--es speakText '钓鱼结束了，收获怎么样？'` → `voice lookup char=seele key=钓鱼结束了收获怎么样` 并有 `voice play fixed`，未走 TTS。
+- 归档 `F:\SeeleAgest\apk-snapshots\1.12.81(1186)`，SHA `feb2441548e3…`。
+
+### 进行中
+- 无。
+
+### 待办
+- 发版：GitHub Releases 打 tag、`version.json` appLatest 可提到 1.12.81。
+- 回归脚本再跑一遍确认 10/10（资源变更后）。
+
+### 阻塞
+- 无。
+
+### 下一步
+- 推送后跑一次 10 例回归，收口本日工作。
