@@ -804,22 +804,16 @@
 
 ### 下一步
 - 推送后跑一次 10 例回归，收口本日工作。
-## 状态板 2026-12-12 21:46 +08
-
-### 已完成
-- BACKLOG 清尾：关闭两条陈旧 OPEN（真实 automation 事件卡、场景/专注/本地记忆/静音 overlay 化），当前 OPEN=0。
-- 1.12.81 事件句补齐后回归 10/10。
-
-### 待办
-- 发版：GitHub Releases tag + ersion.json appLatest→1.12.81。
-- （可选）manifest 去重：gen_379 等旧句与新 gen_420-425 同文本并存。
 
 ## 状态板 2026-12-12 21:47 +08
 
 ### 已完成
-- 语音包去重：seele 400→394、elysia 405→399、black 395→393；删除旧同文本 id 14 条 + 孤儿 ixed_108.ogg；tools/dedupe_voice_manifest.ps1 留档。
-- 静态覆盖 21/21（18 事件句 + 3 角色关怀句）；真机验证 钓鱼结束了，收获怎么样？ 命中 gen_423（3820ms）而非旧 gen_379。
-- 1.12.82/1187 归档，SHA ${hash}…。
+- BACKLOG 清尾：关闭两条陈旧 OPEN（真实 automation 事件卡、场景/专注/本地记忆/静音 overlay 化），当前 OPEN=0。
+- 语音包去重：seele 400→394、elysia 405→399、black 395→393；删除旧同文本 id 14 条 + 孤儿 fixed_108.ogg；`tools/dedupe_voice_manifest.ps1` 留档。
+- 静态覆盖 21/21（18 事件句 + 3 角色关怀句）；真机验证「钓鱼结束了，收获怎么样？」命中 gen_423（3820ms）而非旧 gen_379。
+- 1.12.82/1187 归档，SHA e42050982eed…；version.json appLatest=1.12.82/1187。
 
 ### 待办
-- 发版 tag/Release。
+- 发版：GitHub Releases tag v1.12.82 + 上传 APK。
+- 1.12.82 上复跑 24h 挂测（上次报告基于 1.12.64）。
+- Q3 样机 UI 验收。
