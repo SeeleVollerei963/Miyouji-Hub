@@ -7,12 +7,12 @@
                       "Q3"
                   ],
     "notes":  "[0.4.66] P2 收尾：性能卡片 14.3ms→0.4ms、_refresh 7.3ms→4.8ms（重采样 10s 节流 + setStyleSheet 脏检查）；托盘状态点三态（绿/黄/灰）+ 冷却倒计时写入悬停；设置页「日志目录」已验证。；[安卓 1.12.80] 关怀句三角色本音色、锁定页铺满、语音提示气泡跟角色主题。",
-    "updatedAt":  "2026-12-12T21:19:23+08:00",
+    "updatedAt":  "2026-12-12T21:42:35+08:00",
     "latestCode":  202,
     "version":  "0.4.51",
     "versionCode":  202,
     "latestVersionCode":  217,
     "appMinVersion":  "0.0.1",
-    "appLatestVersion":  "1.12.80",
-    "appLatestVersionCode":  1185
+    "appLatestVersion":  "1.12.81",
+    "appLatestVersionCode":  1186
 }
