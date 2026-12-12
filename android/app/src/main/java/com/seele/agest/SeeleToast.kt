@@ -64,12 +64,12 @@ class SeeleToast private constructor(
         fun dp(value: Int) = (value * density).toInt()
         val bg = GradientDrawable().apply {
             cornerRadius = dp(14).toFloat()
-            setColor(0xF20A101C.toInt())
-            setStroke(dp(1), 0x66A9C3E6)
+            setColor(Theme.cardBg)
+            setStroke(dp(2), Theme.accent or 0xCC000000.toInt())
         }
         return TextView(activity).apply {
             text = this@SeeleToast.text
-            setTextColor(Color.parseColor("#DCE7F5"))
+            setTextColor(Theme.ink)
             textSize = 13f
             gravity = Gravity.CENTER
             setLineSpacing(dp(4).toFloat(), 1.15f)

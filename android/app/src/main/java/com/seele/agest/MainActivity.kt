@@ -5471,11 +5471,15 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         val tv = TextView(this).apply {
             this.text = text
             textSize = 11.5f
-            setTextColor(0xEEF6E9F2.toInt())
+            setTextColor(Theme.ink)
             setPadding(dp(14), dp(8), dp(14), dp(8))
             maxLines = 2
             gravity = Gravity.CENTER
-            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_transient_caption)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(Theme.cardBg)
+                setStroke(dp(2), Theme.accent or 0xCC000000.toInt())
+            }
             alpha = 0f
         }
         val lp = FrameLayout.LayoutParams(
