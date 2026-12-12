@@ -12,6 +12,18 @@
 | 1.12.65 | 1170 | 12-12 18:1x | （内部构建，未归档）会话等待改为 30s 建连超时 + 2s 巡检 + 45s 无下行看门狗；增加 20s 应用层 ping | — |
 | 1.12.66 | 1171 | 12-12 18:30 | 断连修复完成：叠加 `registerDefaultNetworkCallback` + `hubWake` 通道，网络恢复 150ms 内重连 | `45218007…` |
 
+## 0.4.66（2026-12-12 18:55）P2 收尾：性能采样节流 + 托盘状态 + 日志入口
+
+- **P2-④ 富文本/刷新耗时**：无头基准（60 次 `_refresh`/`_update_perf`，offscreen）显示
+  `_update_perf` **14.3ms → 0.41ms**（38x），`_refresh` **7.3ms → 4.8ms**。做法：
+  1. `psutil.num_threads()/num_handles()` 与日志目录体积在 Windows 上要枚举全系统进程/目录（单次 ≈10ms），改为 **10 秒节流重采样 + 缓存**；
+  2. `_set_state()` 的 `setStyleSheet` 增加脏检查（状态未变直接返回），避免每次 refresh 触发整棵控件 polish；
+  3. 新增 `_stext()`：`setText` 前比较，文本没变不重排。
+- **P2-⑤ 托盘状态点/悬停**：状态点三态——绿（手机在线）/ 黄（米游社冷却）/ 灰（等待连接），悬停提示追加「米游社冷却中：MM:SS 后重试」，并保留 版本/手机/米游社/星铁/运行时长。无头单测 9/9 PASS（三个状态点取色、tooltip 内容、state 计算）。
+- **设置页「日志目录」入口**：确认已有（点「打开」调 `sysmod.log_dir()` → explorer），本轮补截图存证 `tools/shots/p2_0.4.66.png`。
+- 归档：`F:\SeeleAgest\apk-snapshots\pc-hub\MiyoujiHub.Install.0.4.66.exe`（122,330,624 B，SHA-256 `D536ACA9…7DA1` 为安装包；payload exe `7AE400D8…`）。
+- 已知：设置页在 1080 宽窗口下右侧按钮仍会被裁掉（PrintWindow 取证同样可见），属布局最小宽度问题，未在本轮范围。
+
 ## 1.12.66（1171，2026-12-12 18:30 +08，lead）
 - 类型：修复（补丁级）
 - 变更：`AssistantService.runHubSession` 不再无限等 `done.await()`（原上限 6h）；改为「30s 建连超时 → 每 2s 巡检 → 45s 无下行看门狗 → 主动 close 重连」，与 `HubRuntime.connected` 解耦；`statusJob` 循环去掉 `connected` 条件；新增应用层 `{"type":"ping"}`（20s）与 `ConnectivityManager.registerDefaultNetworkCallback`（`hubWake` 立即打断退避）。
