@@ -762,3 +762,25 @@
 - 旧 `tools/gen_care_lines.py` 已改为 DEPRECATED 占位，不再调用 edge-tts。
 - 验收：`voice lookup char=seele`→`gen_400 dur=3720ms`；`char=elysia`→`gen_400 dur=4240ms`，均 `standby playing isPlaying=true`。
 - 1.12.64/1169 归档（见 apk-snapshots）。
+
+## 状态板 2026-12-12 21:25 +08
+
+### 已完成
+- 发布收口：`docs/RELEASES.md` 补 1.12.58–1.12.80 收口段（含 SHA/灰度/回滚/已知问题）；`pc-hub/version.json` 的 `appLatestVersion` 提到 1.12.80 / 1185。
+- 归档索引：新建 `F:\SeeleAgest\apk-snapshots\INDEX-ANDROID.md`（1.12.58–1.12.80 全部 SHA 前 12 位与备注）。
+- UI_BACKLOG 复核：输入法全屏留白 → [CLOSED]（用户确认可接受）；Nova 3e 整页右下移 → [PASS]（1.12.80 待机/聆听「终端」bounds 均 `[198,47][370,162]`）。
+- 新开 [OPEN] 事件句跨角色补齐：审计到 eventSpeakLine 模板句在多角色语音包缺失（爱莉 4 句、希儿 6 句、黑希 10 句），命中缺失会退回系统 TTS；生成器已支持 `--lines-file/--trigger/--priority` 参数，待逐角色补录。
+
+### 进行中
+- 语音回归扩例：拟在 `tools/voice_regression.ps1` 增加 wake（`--ez wake true`）、charge（`--ez chargeTest true`）、weather/reminder（`--es speakText`）三类用例。
+
+### 待办
+- 事件句补录 20 句（按 UI_BACKLOG 清单）。
+- 语音回归 7→10 例。
+- 1.12.80 之后如需真实发版：GitHub Releases + F: 索引复核。
+
+### 阻塞
+- 无。
+
+### 下一步
+- 事件句补录 → 1.12.81 构建 → 回归脚本扩例跑通。
