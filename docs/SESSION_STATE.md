@@ -813,3 +813,13 @@
 ### 待办
 - 发版：GitHub Releases tag + ersion.json appLatest→1.12.81。
 - （可选）manifest 去重：gen_379 等旧句与新 gen_420-425 同文本并存。
+
+## 状态板 2026-12-12 21:47 +08
+
+### 已完成
+- 语音包去重：seele 400→394、elysia 405→399、black 395→393；删除旧同文本 id 14 条 + 孤儿 ixed_108.ogg；tools/dedupe_voice_manifest.ps1 留档。
+- 静态覆盖 21/21（18 事件句 + 3 角色关怀句）；真机验证 钓鱼结束了，收获怎么样？ 命中 gen_423（3820ms）而非旧 gen_379。
+- 1.12.82/1187 归档，SHA ${hash}…。
+
+### 待办
+- 发版 tag/Release。
