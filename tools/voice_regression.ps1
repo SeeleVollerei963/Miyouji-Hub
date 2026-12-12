@@ -79,6 +79,24 @@ $log = Get-Log
 Add-Result "speak-local" (($log -match "standby playing") -or ($log -match "tts")) `
   ((($log -split "`n" | Select-String -Pattern "standby playing|tts|speak" | Select-Object -First 2) -join " | "))
 
+# 6. 唤醒词链路
+Restart-App @("--ez", "wake", "true")
+Start-Sleep -Seconds 6
+$log = Get-Log
+Add-Result "wake-word" ($log -match "conversation enter trigger=") ((($log -split "`n" | Select-String -Pattern "conversation enter trigger=" | Select-Object -First 1) -join ""))
+
+# 7. 充电播报
+Restart-App @("--ez", "chargePreview", "true")
+Start-Sleep -Seconds 6
+$log = Get-Log
+Add-Result "charge-voice" (($log -match "charge preview played=") -or ($log -match "standby playing")) ((($log -split "`n" | Select-String -Pattern "charge preview played=|standby playing" | Select-Object -First 1) -join ""))
+
+# 8. 天气/提醒句走语音包
+Restart-App @("--es", "speakText", "该休息一下啦，别把自己累坏了。")
+Start-Sleep -Seconds 4
+$log = Get-Log
+Add-Result "speak-line" ($log -match "voice lookup") ((($log -split "`n" | Select-String -Pattern "voice lookup|standby playing" | Select-Object -First 1) -join ""))
+
 # 6. 中枢链路仍在
 try {
   $h2 = Invoke-RestMethod -Uri "$Hub/health" -TimeoutSec 5

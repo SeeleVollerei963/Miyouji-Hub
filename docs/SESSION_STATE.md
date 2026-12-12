@@ -772,7 +772,7 @@
 - 新开 [OPEN] 事件句跨角色补齐：审计到 eventSpeakLine 模板句在多角色语音包缺失（爱莉 4 句、希儿 6 句、黑希 10 句），命中缺失会退回系统 TTS；生成器已支持 `--lines-file/--trigger/--priority` 参数，待逐角色补录。
 
 ### 进行中
-- 语音回归扩例：拟在 `tools/voice_regression.ps1` 增加 wake（`--ez wake true`）、charge（`--ez chargeTest true`）、weather/reminder（`--es speakText`）三类用例。
+- 语音回归扩例：已完成，`tools/voice_regression.ps1` 增至 10 例，2026-12-12 21:24 跑通 10/10（新增 wake-word / charge-voice / speak-line）。
 
 ### 待办
 - 事件句补录 20 句（按 UI_BACKLOG 清单）。
