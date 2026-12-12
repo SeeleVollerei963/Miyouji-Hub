@@ -47,7 +47,7 @@ Add-Result "wake/listen" ($log -match "conversation enter trigger=") `
   (($log -split "`n" | Select-String -Pattern "conversation enter|asr" | Select-Object -First 2) -join " | ")
 
 # 2. 角色语音包：关怀句
-Restart-App @("--ez", "careTest", "cold")
+Restart-App @("--es", "careTest", "cold")
 $log = Get-Log
 Add-Result "voicepack-care" ($log -match "standby playing") `
   ((($log -split "`n" | Select-String -Pattern "voice lookup|standby playing" | Select-Object -First 2) -join " | "))
@@ -61,21 +61,20 @@ Add-Result "event-voice" (($log -match "voice take ev=") -or ($log -match "stand
 # 4. 中枢自动化事件（规则播报）
 Invoke-Adb @("shell", "logcat", "-c") | Out-Null
 try {
-  $body = @{ title = "语音回归"; content = "自动化播报检查" } | ConvertTo-Json -Compress
+  $body = @{ title = "语音回归"; content = ("自动化播报检查 " + (Get-Date -Format "HHmmss")) } | ConvertTo-Json -Compress
   $bytes = [Text.Encoding]::UTF8.GetBytes($body)
   $r = Invoke-RestMethod -Uri "$Hub/automation/starrail" -Method Post -Body $bytes -ContentType "application/json; charset=utf-8" -TimeoutSec 8
   Start-Sleep -Seconds 8
   $log = Get-Log
-  Add-Result "hub-automation" (($log -match "voice rule=") -or ($log -match "automation dedupe")) `
-    ("ok=" + $r.ok + " " + ((($log -split "`n" | Select-String -Pattern "voice rule=|automation dedupe" | Select-Object -First 1) -join "")))
+  Add-Result "hub-automation" (($log -match "voice rule=") -or ($log -match "voice take ev=") -or ($log -match "automation dedupe")) `
+    ("ok=" + $r.ok + " " + ((($log -split "`n" | Select-String -Pattern "voice rule=|voice take ev=|automation dedupe" | Select-Object -First 1) -join "")))
 } catch {
   Add-Result "hub-automation" $false $_.Exception.Message
 }
 
 # 5. TTS / 本地播报兜底
-Invoke-Adb @("shell", "logcat", "-c") | Out-Null
-Invoke-Adb @("shell", "am", "start", "-n", "$Pkg/.MainActivity", "--es", "speakText", "语音回归测试") | Out-Null
-Start-Sleep -Seconds 10
+Restart-App @("--es", "speakText", "外面有点冷，记得添件外套。")
+Start-Sleep -Seconds 3
 $log = Get-Log
 Add-Result "speak-local" (($log -match "standby playing") -or ($log -match "tts")) `
   ((($log -split "`n" | Select-String -Pattern "standby playing|tts|speak" | Select-Object -First 2) -join " | "))

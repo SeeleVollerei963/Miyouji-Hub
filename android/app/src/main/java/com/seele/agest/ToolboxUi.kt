@@ -277,6 +277,7 @@ object ToolboxUi {
                 }
                 onLayout?.invoke()
             }
+            runCatching { activity.disableImeExtract(container) }
             onShow?.invoke()
         }
 

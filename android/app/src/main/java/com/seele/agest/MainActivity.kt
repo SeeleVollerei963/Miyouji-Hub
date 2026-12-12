@@ -2083,7 +2083,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun editProfileName() {
-        val input = android.widget.EditText(this).apply {
+        val input = android.widget.EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             setText(prefs.profileName)
             filters = arrayOf(android.text.InputFilter.LengthFilter(12))
             setSingleLine(true)
@@ -2132,7 +2132,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
     }
 
     private fun editProfileSign() {
-        val input = android.widget.EditText(this).apply {
+        val input = android.widget.EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             setText(prefs.profileSign)
             filters = arrayOf(android.text.InputFilter.LengthFilter(24))
             setSingleLine(true)
@@ -3404,7 +3404,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             setTextColor(Theme.muted)
             setPadding(0, dp(6), 0, dp(12))
         })
-        val et = android.widget.EditText(this).apply {
+        val et = android.widget.EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             setText(cur)
             hint = "家里 / 公司 / 测试机"
             setSingleLine(true)
@@ -3573,14 +3573,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
         }
-        val etA = android.widget.EditText(this).apply {
+        val etA = android.widget.EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             setText(prefs.quietStart)
             hint = "23:00"
             textSize = 14f
             setTextColor(Theme.ink)
             setPadding(dp(6), dp(4), dp(6), dp(4))
         }
-        val etB = android.widget.EditText(this).apply {
+        val etB = android.widget.EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             setText(prefs.quietEnd)
             hint = "08:00"
             textSize = 14f
@@ -4659,7 +4659,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 textSize = 13.5f
                 setTypeface(Typeface.DEFAULT_BOLD)
             })
-            val input = EditText(this).apply {
+            val input = EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
                 setText(read(key))
                 setHint(
                     when (key) {
@@ -5006,7 +5006,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
         // 输入框 + 内嵌定位靶心
         val inputWrap = FrameLayout(this)
-        val cityInput = EditText(this).apply {
+        val cityInput = EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             setText(prefs.weatherCity)
             setSingleLine()
             hint = "输入城市名"
@@ -5019,7 +5019,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 setStroke(dp(1), Theme.inputStroke)
             }
             setPadding(dp(12), 0, dp(44), 0)
-            imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             setSelection(text.length)
         }
         inputWrap.addView(cityInput, FrameLayout.LayoutParams(-1, dp(46)))
@@ -5044,7 +5044,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         root.addView(inputWrap, LinearLayout.LayoutParams(-1, dp(46)))
 
         // 可选坐标：填了就按经纬度取天气，和 PC（MSN 天气）同点。
-        val coordInput = EditText(this).apply {
+        val coordInput = EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             setText(prefs.weatherCoords)
             setSingleLine()
             hint = "可选：纬度,经度（与 PC 天气同点）"
@@ -5057,7 +5057,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
                 setStroke(dp(1), Theme.inputStroke)
             }
             setPadding(dp(12), 0, dp(12), 0)
-            imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
         }
         root.addView(coordInput, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
 
@@ -5837,6 +5837,14 @@ class MainActivity : AndroidApplication(), ApplicationListener {
 
 
     /** 统一对话框窗口：show() 前就把窗口底板设透明，避免首帧用主题深色底导致「打开瞬间闪黑边」。 */
+    /** 横屏 IME 的“全屏提取输入”会按挖孔安全区留一条空白，这里统一关掉该模式。 */
+    fun disableImeExtract(root: View) {
+        when (root) {
+            is android.widget.EditText ->
+                root.imeOptions = root.imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            is ViewGroup -> for (i in 0 until root.childCount) disableImeExtract(root.getChildAt(i))
+        }
+    }
     private fun seeleDialog(): Dialog = Dialog(this).apply {
         window?.setBackgroundDrawableResource(android.R.color.transparent)
     }
@@ -5845,6 +5853,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
         win ?: return
         if (win !== window) {
             win.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x00000000))
+            win.decorView.post { disableImeExtract(win.decorView) }
             win.decorView.setPadding(0, 0, 0, 0)
             // 2 = SHORT_EDGES：Nova 3e 横屏挖孔在左侧，用 1(NEVER) 会让对话框整窗右移，边缘露出黑条。
             runCatching { win.attributes.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
@@ -5953,7 +5962,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             cornerRadius = dp(10).toFloat(); setColor(if (Theme.dark) 0xFF1A0E12.toInt() else 0xFFFFF1F3.toInt()); setStroke(dp(1), if (Theme.dark) 0xFFB34D5A.toInt() else 0xFFD0566A.toInt())
         }
         var markDirty: (() -> Unit)? = null
-        fun input(hintV: String, value: String): EditText = EditText(this).apply {
+        fun input(hintV: String, value: String): EditText = EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             this.hint = hintV
             setText(value)
             textSize = 12f
@@ -7790,7 +7799,7 @@ class MainActivity : AndroidApplication(), ApplicationListener {
             text = "退出终端锁定"
             textSize = 14f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt())
         })
-        val input = EditText(this).apply {
+        val input = EditText(this).apply { imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
             hint = "输入紧急解锁密码"
             setHintTextColor(0xFF6F7F96.toInt())
             setTextColor(0xFFFFFFFF.toInt()); textSize = 13f

@@ -436,8 +436,8 @@ class AssistantService : Service() {
                 if (statusTick % 18 == 0) sendPhoneStatus()
                 if (statusTick % 20 == 0) runCatching { c.send("{\"type\":\"ping\"}") }
                 val idle = System.currentTimeMillis() - HubRuntime.lastMsgAt
-                if (HubRuntime.lastMsgAt > 0 && idle > 45_000L) {
-                    // 半开连接看门狗：45s 无任何下行就主动重连
+                if (HubRuntime.lastMsgAt > 0 && idle > 150_000L) {
+                    // 半开连接看门狗：150s 无任何下行才重连（中枢 status_query 约 60s 一次，阈值必须大于它）
                     DiagLog.log("hub", "watchdog idle ${idle / 1000}s，主动重连")
                     HubRuntime.hubLog("watchdog idle ${idle / 1000}s")
                     runCatching { c.close() }
@@ -445,7 +445,7 @@ class AssistantService : Service() {
                 }
             }
         }
-        // 连接阶段最多等 30s；之后每 2s 巡检，45s 无任何下行就主动断开重连。
+        // 连接阶段最多等 30s；之后每 2s 巡检，150s 无任何下行才主动断开重连（大于中枢 60s 心跳）。
         // 原实现只等 done.await()，socket 半开且回调不来时会挂到 6 小时，是夜间断连不恢复的根因。
         val ok = try {
             val opened = withTimeoutOrNull(30_000L) {
@@ -463,7 +463,7 @@ class AssistantService : Service() {
                         if (r != null) { result = r; break }
                         if (!HubRuntime.connected) break
                         val idle = System.currentTimeMillis() - HubRuntime.lastMsgAt
-                        if (idle > 45_000L) {
+                        if (idle > 150_000L) {
                             DiagLog.log("hub", "watchdog idle ${idle / 1000}s，主动重连")
                             HubRuntime.hubLog("watchdog idle，主动重连")
                             runCatching { c.close() }

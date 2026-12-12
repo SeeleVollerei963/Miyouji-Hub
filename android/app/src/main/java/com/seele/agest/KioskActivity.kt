@@ -1,6 +1,8 @@
 package com.seele.agest
 
 import android.app.Activity
+import android.app.Dialog
+import android.graphics.drawable.ColorDrawable
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -135,46 +137,76 @@ class KioskActivity : Activity() {
         getSharedPreferences("seele_kiosk", MODE_PRIVATE).getString("pin", "2468") ?: "2468"
 
     private fun askPin() {
-        val box = LinearLayout(this).apply {
+        val dlg = Dialog(this)
+        dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(14))
+            background = HoloMemoryPanelDrawable(this@KioskActivity)
+            setPadding(dp(20), dp(18), dp(20), dp(18))
         }
-        box.addView(TextView(this).apply {
+        root.addView(TextView(this).apply {
             text = "退出终端锁定"
-            textSize = 14f
+            textSize = 15f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(Color.WHITE)
+            setTextColor(Theme.ink)
+        })
+        root.addView(TextView(this).apply {
+            text = "输入紧急解锁密码"
+            textSize = 11f
+            setTextColor(Theme.muted)
+            setPadding(0, dp(4), 0, dp(12))
         })
         val input = EditText(this).apply {
-            hint = "输入紧急解锁密码"
-            setHintTextColor(0xFF6F7F96.toInt())
-            setTextColor(Color.WHITE)
+            hint = "密码"
+            setHintTextColor(Theme.muted)
+            setTextColor(Theme.ink)
             textSize = 13f
             setSingleLine(true)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            setBackgroundColor(0x1F0B1322)
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = pill(Theme.inputBg, 12, Theme.inputStroke)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
         }
-        box.addView(input, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(10) })
-        val dlg = AlertDialog.Builder(this)
-            .setView(box)
-            .setPositiveButton("确认解锁") { d, _ ->
-                if (input.text.toString().trim() == pin()) {
-                    d.dismiss()
-                    unlock()
-                } else {
-                    Toast.makeText(this, "密码不对", Toast.LENGTH_SHORT).show()
-                }
+        root.addView(input, LinearLayout.LayoutParams(-1, dp(44)))
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(14), 0, 0)
+        }
+        row.addView(flatButton("取消", false) { dlg.dismiss() },
+            LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(10) })
+        row.addView(flatButton("确认解锁", true) {
+            if (input.text.toString().trim() == pin()) {
+                dlg.dismiss()
+                unlock()
+            } else {
+                Toast.makeText(this, "密码不对", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("取消", null)
-            .create()
-        dlg.setOnShowListener {
-            dlg.window?.setBackgroundDrawable(HoloMemoryPanelDrawable(this))
-            dlg.window?.setDimAmount(0.75f)
-        }
+        }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        root.addView(row)
+        dlg.setContentView(root)
+        dlg.window?.setBackgroundDrawable(ColorDrawable(0x00000000))
+        dlg.window?.setDimAmount(0.75f)
+        dlg.setOnDismissListener { }
         dlg.show()
+        dlg.window?.setLayout((resources.displayMetrics.widthPixels * 0.62f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
+    private fun pill(color: Int, radiusDp: Int, stroke: Int? = null): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(color)
+            if (stroke != null) setStroke(1, stroke)
+        }
+
+    private fun flatButton(text: String, primary: Boolean, onClick: () -> Unit): TextView =
+        TextView(this).apply {
+            this.text = text
+            gravity = Gravity.CENTER
+            textSize = 12.5f
+            isClickable = true
+            setTextColor(if (primary) 0xFF1A1020.toInt() else Theme.muted)
+            background = if (primary) pill(Theme.accent, 10) else pill(0x22FFFFFF, 10, Theme.inputStroke)
+            setOnClickListener { onClick() }
+        }
     private fun unlock() {
         prefs().kioskLocked = false
         suppressRelock = true

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\y2463\Documents\deepseek-harness\default-workspace\seele-agest\pc-hub\main.py", line 805, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\y2463\Documents\deepseek-harness\default-workspace\seele-agest\pc-hub\main.py", line 496, in main
+    app = _qt_app if _qt_app is not None else QApplication(sys.argv[:1])
+                                              ^^^^^^^^^^^^
+NameError: name 'QApplication' is not defined
