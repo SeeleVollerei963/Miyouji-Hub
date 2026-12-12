@@ -41,3 +41,17 @@
 - 停止采样器，恢复电源设置（standby 20min / hibernate never / monitor 20min / unattend 20min，AC 基线）——已完成。
 - 取消 12-12 17:15 的汇总定时任务——已删除。
 - 桥在线率问题转入「断连根因修复」，不再重跑 24h。
+
+## 断连根因与修复（2026-12-12）
+
+根因：`AssistantService.runHubSession` 只等 `done.await()`（上限 6 小时），socket 半开且 OkHttp 回调不来时永远不返回；同时 `statusJob` 的循环条件带 `HubRuntime.connected`，一旦该标志被置 false 看门狗就退出，导致夜间断连后 2 小时以上不重连。
+
+修复（1.12.65/1.12.66）：
+- 会话改为「30s 建连超时 + 每 2s 巡检 + 45s 无下行看门狗」，与 `connected` 标志解耦。
+- 增加应用层 20s ping，保持 NAT 并让 `lastMsgAt` 有下行可判。
+- `ConnectivityManager.registerDefaultNetworkCallback`：网络恢复时 `hubWake` 立即打断退避。
+
+实测（中枢 8088 + 手机 ANE-AL00）：
+- Wi-Fi 断开：`18:29:21 hub fail ConnectException`。
+- Wi-Fi 恢复：`18:29:54 network available，触发立即重连` → `ws open` 150ms 内完成（修复前同场景 39s）。
+- 熄屏 3 分钟：无需手动操作，`18:23:04` 自动重连（修复前挂起 2h17m）。

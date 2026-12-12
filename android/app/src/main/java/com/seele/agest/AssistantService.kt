@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -23,6 +24,8 @@ import org.json.JSONObject
 class AssistantService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** 网络恢复/手动重连时用来打断退避等待。 */
+    private val hubWake = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
     private var pollJob: Job? = null
     private var mihoyoJob: Job? = null
     private val mihoyo = MihoyoClient()
@@ -69,6 +72,7 @@ class AssistantService : Service() {
     }
 
     override fun onCreate() {
+        registerNetWatch()
         super.onCreate()
         AppContextHolder.init(this)
         prefs = Prefs(this)
@@ -94,6 +98,27 @@ class AssistantService : Service() {
             }
         }
         hubJob = scope.launch { hubLoop() }
+    }
+
+    // 网络恢复时立刻打断退避，避免 Wi-Fi 回来后还要等 30s。
+    private val netCallback = object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: android.net.Network) {
+            if (!HubRuntime.connected) {
+                DiagLog.log("hub", "network available，触发立即重连")
+                hubWake.trySend(Unit)
+            }
+        }
+    }
+    private var netRegistered = false
+
+    private fun registerNetWatch() {
+        if (netRegistered) return
+        runCatching {
+            val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            cm.registerDefaultNetworkCallback(netCallback)
+            netRegistered = true
+            DiagLog.log("hub", "network callback registered")
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -124,7 +149,7 @@ class AssistantService : Service() {
     private suspend fun mihoyoLoop() {
         while (scope.isActive) {
             if (System.currentTimeMillis() < prefs.mihoyoRiskBlockedUntil) {
-                delay(60_000)
+                hubDelay(60_000L)
                 continue
             }
             if (false && !prefs.petMode && prefs.mihoyoCookie.isNotBlank() && prefs.mihoyoUid.isNotBlank()) {
@@ -234,12 +259,17 @@ class AssistantService : Service() {
 
     // ---------------- 米游姬中枢（WebSocket 直连，见手册） ----------------
 
+    private suspend fun hubDelay(ms: Long) {
+        if (ms <= 0L) return
+        withTimeoutOrNull(ms) { hubWake.receive() }
+    }
+
     private suspend fun hubLoop() {
         var failures = 0
         var attemptsSinceDiscovery = 0
         while (scope.isActive) {
             if (System.currentTimeMillis() < hubUpdateBlockedUntil) {
-                delay(60_000)
+                hubDelay(60_000L)
                 continue
             }
             var ep = currentHub()
@@ -251,7 +281,7 @@ class AssistantService : Service() {
                     val wait = retryDelaySec(failures)
                     HubRuntime.retryDelaySec = wait
                     HubRuntime.nextRetryAt = System.currentTimeMillis() + wait * 1000L
-                    delay(wait * 1000L)
+                    hubDelay(wait * 1000L)
                     continue
                 }
                 var found = HubDiscovery.discover(if (offline) 3000L else 6000L)
@@ -275,7 +305,7 @@ class AssistantService : Service() {
                     HubRuntime.retryDelaySec = wait
                     HubRuntime.nextRetryAt = System.currentTimeMillis() + wait * 1000L
                     DiagLog.log("hub", "discovery timeout failures=$failures，${wait}s 后重试")
-                    delay(wait * 1000L)
+                    hubDelay(wait * 1000L)
                     continue
                 }
                 saveHub(found)
@@ -294,7 +324,7 @@ class AssistantService : Service() {
             val wait = retryDelaySec(failures)
             HubRuntime.retryDelaySec = wait
             HubRuntime.nextRetryAt = System.currentTimeMillis() + wait * 1000L
-            delay(wait * 1000L)
+            hubDelay(wait * 1000L)
         }
     }
 
@@ -389,7 +419,7 @@ class AssistantService : Service() {
         c.connect()
         var statusTick = 0
         val statusJob = scope.launch {
-            while (scope.isActive && HubRuntime.connected) {
+            while (scope.isActive) {
                 delay(1_000L)
                 if (HubRuntime.forceRediscover) {
                     HubRuntime.forceRediscover = false
@@ -404,6 +434,7 @@ class AssistantService : Service() {
                 }
                 statusTick += 1
                 if (statusTick % 18 == 0) sendPhoneStatus()
+                if (statusTick % 20 == 0) runCatching { c.send("{\"type\":\"ping\"}") }
                 val idle = System.currentTimeMillis() - HubRuntime.lastMsgAt
                 if (HubRuntime.lastMsgAt > 0 && idle > 45_000L) {
                     // 半开连接看门狗：45s 无任何下行就主动重连
@@ -414,8 +445,34 @@ class AssistantService : Service() {
                 }
             }
         }
+        // 连接阶段最多等 30s；之后每 2s 巡检，45s 无任何下行就主动断开重连。
+        // 原实现只等 done.await()，socket 半开且回调不来时会挂到 6 小时，是夜间断连不恢复的根因。
         val ok = try {
-            withTimeout(6 * 60 * 60 * 1000L) { done.await() }
+            val opened = withTimeoutOrNull(30_000L) {
+                while (!HubRuntime.connected) delay(200L)
+                true
+            } ?: false
+            DiagLog.log("hub", "session opened=$opened")
+            if (!opened) {
+                false
+            } else {
+                var result = false
+                withTimeout(6 * 60 * 60 * 1000L) {
+                    while (isActive) {
+                        val r = withTimeoutOrNull(2_000L) { done.await() }
+                        if (r != null) { result = r; break }
+                        if (!HubRuntime.connected) break
+                        val idle = System.currentTimeMillis() - HubRuntime.lastMsgAt
+                        if (idle > 45_000L) {
+                            DiagLog.log("hub", "watchdog idle ${idle / 1000}s，主动重连")
+                            HubRuntime.hubLog("watchdog idle，主动重连")
+                            runCatching { c.close() }
+                            break
+                        }
+                    }
+                }
+                result
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
