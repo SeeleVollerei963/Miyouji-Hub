@@ -35,7 +35,7 @@
 - [PASS] 事件卡毛玻璃（半透明底 + 顶部高光 + 1dp 粉描边 + 16dp 圆角）、标签去代码化（🌸 星铁日常）、中文温度化标题、任务代码次行、时间戳变淡。
 - [PASS] 瞬时提示迁到底部胶囊（2.6s 淡出），`没有听到声音，已结束。` 不再常驻左上角。
 - [PASS] 事件到达 `spine.cheer()` 动作。
-- [OPEN] 真实 `automation.starrail` 事件卡（🌸芯片 + `任务代码 · notify-test-C`）待中枢恢复后补验；当前中枢未运行，用本地测试事件验收。
+- [PASS 2026-12-12] 真实 `automation.starrail` 事件卡：经中枢 POST 后 2 秒内出现在顶部（🌸芯片 + 任务代码行），见 `.shots/m6.png`。
 - 证据：`android/screenshots/ui199_home_glass.png`、`android/screenshots/ui199_card.png`；细节见 `docs/UI_HOME_GLASS_1.9.9.md`。
 
 ## 2026-12-10 侧边抽屉重构（1.10.0/1100）
@@ -62,6 +62,6 @@
 - [PASS] 工具箱/今日陪伴/子页改为 Activity 内 overlay（`ToolboxUi.PageOverlay`），不再经过 Dialog 窗口；左侧挖孔列被遮罩覆盖，无黑边/亮条（`.shots/ov6.png`、`.shots/ov7.png`）。
 - [PASS] 返回键按层级回退：子页 → 工具箱 → 主界面（`.shots/pa.png`）。
 - [PASS] 皮肤选择页整体上移（topMargin 12dp、高度 92%）（`.shots/sk3.png`）。
-- [OPEN] 场景/专注/本地记忆/静音仍为 Dialog，待同套 overlay 化。
+- [PASS 2026-12-12] 场景/专注/本地记忆/静音时段均已迁 `PageShell` overlay（`.shots/q5.png`、`.shots/sc2.png`、`.shots/sc3.png`、`.shots/sc9.png`、`.shots/fx6.png`）。
 ## 2026-12-10 主页离线提示删除（1.12.7/1112）
 - [PASS] 主页不再显示「离线模式/正在重连」常驻提示；仅保留中枢版本过低提醒（`.shots/off1.png`、`.shots/off2.png`）。
